@@ -21,6 +21,10 @@
 **大肥鱼引擎**是 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.15 的**适配配置 + 参数 + 实测集合**（fork 自 KVMem，Apache-2.0），不是又一个推理引擎。它把「6 GB 显存 + 32/48 GB 内存的 Windows 老机器怎么跑 Qwen4-35B-A3B」这件事上所有踩过的坑写成了可复现的配置：
 复现了 B 站 UP 主「6G 显存跑 Qwen4 均速 92」的配方，解决关 KVMem 后速度掉、看门狗误杀加载中引擎、面板重启后一片 `–` 等一堆问题，并给出每一步的实测数据。
 
+
+
+**[B站视频 · 6G显存跑35B大模型：80+ tok/s、1M上下文，还开源了](https://www.bilibili.com/video/BV17XUqzGE5B)**
+
 ## 实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5）
 
 | 项 | 结果 |
