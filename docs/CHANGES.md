@@ -46,3 +46,13 @@
 - `scripts/windows/start-polystrata.ps1`：把 hydrate 参数转发给 `tools/polystrata/server.py`
 - `tools/polystrata/server.py`：`--hydrate-*` argparse + 追加 `--kvmem-hydrate-*` worker 参数
 - 生产启动（`start-kvmem-8083.ps1`）：1M ctx、HostMiB 16384、hydration 目录、defer-rank/tail-skip 等（见 `configs/rtx2060-6gb/`）
+
+## 5. 生产启动方式（2026-12-18 13:00 起：8083 = 原生 poly.15）
+
+- `.engine-mode`（`D:\HarnessWork\kvmem\.engine-mode`）：`native` / `kvmem`（默认 kvmem）。调度器 `start-8083.ps1` 按它调用 `start-native-8083.ps1`（poly.15 原版 + `serve.server --engine strata`）或 `start-kvmem-8083.ps1`（KVMem 11D）。
+- watchdog-8083.ps1 与计划任务 `KVMem-Engine` 都改为调用调度器；换脚本后要重启 watchdog 进程才会装新脚本（内存里的旧路径不会自己更新）。
+- 8083 原生配置：`native-8083.json`（1M ctx、视频参数、`vision` 段用 CPU strata-vision）。
+- 验证：`/health` ok + 1M + images true；`/v1/chat/completions` 流式 200；带图请求 200；`/metrics` 字段同形；面板 8095 正常；m400 75.55（有其它 CPU 负载时）、28 题 thinking-on 28/28（genTps 86.32）、needle 16,798 通过；杀引擎+server 后 watchdog 180 s 内自动回到 native（日志 `health failed (2/2)` → 起引擎 → loaded）。
+- 回退：`.engine-mode` 写 `kvmem`，再 `schtasks /Run /TN KVMem-Engine`。
+- 原生模式没有 hydration / rk4v4（留在 KVMem 回退模式）；`.kvhyd` 存档保留在 D:\HarnessWork\kvmem\hydrate-8083。
+- 面板：新增“启动中”状态（strata-poly 在但 /health 未 ready）；速度中位只统计本次引擎启动（totals.since）；native 模式下 KVMem 专属字段（预算/host/会话）显示 –。
