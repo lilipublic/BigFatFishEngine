@@ -122,3 +122,8 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 模式回退实测：面板切换 `kvmem` → 15 s loaded（model=kvmem-polystrata-qwen4）；切回 `native` → 75 s loaded。
 - 解码优先级：`strata-poly` 设为 **High**（启动脚本在 health OK 后自动设置）后 m400 中位 **79.04**（71.81/79.04/79.56）。CPU 被其它程序占用时仍会掉到 55–60——瓶颈是 CPU（6GB 卡 ~9400/10496 专家在内存里算）。
 - 要稳定 ≥70：关掉占 CPU 的程序（Edge/Taskmgr/其它 agent）、保持引擎 High 优先级；硬件上限由 CPU 与显存决定。`--threads` 未再试（现 12）。
+
+### 9.1 追加（2026-12-18 晚）
+- 长上下文加压：needle 119,699 prompt tokens → 通过（`7Q4-棒槌-9157`），prefill 831.9 tok/s，144.3 s（native 1M 配置、KV 在显存下正常腾挪）。
+- 命名预设：应用 `稳准（关近似）` → 31 s loaded；回 `默认（视频配方）` → 74 s loaded；参数回读正确。
+- 更新流程：`update-native-exe.ps1` 冒烟测试通过（测试 chat "Hello there, friend."）→ 部署 → 8083 loaded，全程 77 s（14:07:58→14:09:15）；失败分支会保留旧 exe 重启。
