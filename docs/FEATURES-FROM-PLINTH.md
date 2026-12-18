@@ -17,8 +17,11 @@
 ## 已落地
 - `tools/hf_download.py`：8 线程 32MB 分块、断点续传（.chunks.json）、403 换签名 URL 重试；下完用 `Get-FileHash` 对 HF 的 `x-linked-etag`（sha256）核对。
 
-## 待做（按价值）
-1. 面板“跑分”（spawn m400，返回中位 tok/s，写进面板）。
-2. 面板“模式切换”（native/KVMem，写 .engine-mode 后走调度器重启）。
-3. `tools/fit_estimate.py`（读 GGUF 头部估显存/内存/磁盘）。
+## 已落地（2026-12-18 晚）
+1. 面板“跑分”按钮：`/api/bench` spawn `bench/m400.mjs`，显示中位 tok/s（实测 75.27，17 s）。
+2. 面板“引擎切换”按钮：`/api/engine-mode?m=native|kvmem` → 写 `.engine-mode` → 查杀引擎 → `schtasks /Run /TN KVMem-Engine` → 调度器按模式起；实测 native→native 重启 99 s 到 loaded。
+3. `tools/fit_estimate.py`：读 GGUF 头部估显存/内存（本机 IQ4_XS：dense 2.33 GiB + expert 16.77 GiB，KV 0.53 GiB，6GB 卡约 1776/10496 专家进显存，其余 13.93 GiB 需 RAM → OK）。
+
+## 待做
 4. 命名配置（参数预设保存）。
+5. 更新前启动测试 + 自动回滚（现在只有手动 .engine-mode 回退）。
