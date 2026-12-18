@@ -102,3 +102,15 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 流式 chat 200 / 视觉请求 200 / 面板与 `/metrics` 正常
 - 报告：`reports/native-8083-cutover-20261218.md`（本机）
 - 回退：`.engine-mode` 写 `kvmem` → 重启 → KVMem 11D（hydration+rk4v4）
+
+## 8. 智力/有损评估（2026-12-18 晚，新题集 GSM8K）
+
+用的不是自己出题：**GSM8K test 前 20 题**（raw.githubusercontent.com/openai/grade-school-math 的 test.jsonl），thinking-on、temperature 0、max_tokens 1400；答案从 `####` 后取数。
+脚本：`tools/gsm8k_eval.mjs <port> <n> think`。
+
+| 配置 | GSM8K-20 | m400 | 说明 |
+|---|---:|---:|---|
+| 8083 现产线（原生，视频配方） | **19/20**（错第 12 题） | 75–80 | 默认 |
+| 质量安全版（去掉 dense-requant q4_k、`--snap-dtype f32`、`--tail-skip 0`、`--cache-bias 0`、`--prefill-cache-bias 0`） | **19/20**（同样错第 12 题） | **36.26** | 速度腰斩，题目答对率一样 |
+
+结论：这 20 题上**看不到“加速开关”的质量损失**（失败集完全相同）；但这只是 20 题的粗测。加速开关（dense-requant / cache-bias / tail-skip / snap fp16）确实是有损近似，代价换来了约 2× 的速度。更细的评估（更大样本 / 逐位对比）还没做。
