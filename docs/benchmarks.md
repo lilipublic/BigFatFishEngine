@@ -114,3 +114,11 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 | 质量安全版（去掉 dense-requant q4_k、`--snap-dtype f32`、`--tail-skip 0`、`--cache-bias 0`、`--prefill-cache-bias 0`） | **19/20**（同样错第 12 题） | **36.26** | 速度腰斩，题目答对率一样 |
 
 结论：这 20 题上**看不到“加速开关”的质量损失**（失败集完全相同）；但这只是 20 题的粗测。加速开关（dense-requant / cache-bias / tail-skip / snap fp16）确实是有损近似，代价换来了约 2× 的速度。更细的评估（更大样本 / 逐位对比）还没做。
+
+## 9. 上线前预检（2026-12-18 晚，8083 原生模式）
+
+脚本 `tools/preflight.mjs`（15 项，**15/15 PASS**，5.7 s）：health、max_context=1048576、/v1/models、/props、/slots、/metrics 字段、OpenAI 非流式、OpenAI 流式（17 行 SSE + [DONE]）、Anthropic /v1/messages、非法 JSON→400、缺 messages→400、超大 prompt（2,000,023 tokens）→400 拒绝、2 路并发→200/200、流式中途 abort 后下一请求→200、测后 health 正常。
+
+- 模式回退实测：面板切换 `kvmem` → 15 s loaded（model=kvmem-polystrata-qwen4）；切回 `native` → 75 s loaded。
+- 解码优先级：`strata-poly` 设为 **High**（启动脚本在 health OK 后自动设置）后 m400 中位 **79.04**（71.81/79.04/79.56）。CPU 被其它程序占用时仍会掉到 55–60——瓶颈是 CPU（6GB 卡 ~9400/10496 专家在内存里算）。
+- 要稳定 ≥70：关掉占 CPU 的程序（Edge/Taskmgr/其它 agent）、保持引擎 High 优先级；硬件上限由 CPU 与显存决定。`--threads` 未再试（现 12）。

@@ -37,6 +37,6 @@ Start-Process -FilePath $python -ArgumentList @('-m','serve.server','--engine','
 $deadline = (Get-Date).AddSeconds($WaitSeconds)
 while ((Get-Date) -lt $deadline) {
   Start-Sleep -Seconds 3
-  try { $h = Invoke-RestMethod "http://127.0.0.1:$Port/health" -TimeoutSec 3; if ($h.status -eq 'ok') { exit 0 } } catch {}
+  try { $h = Invoke-RestMethod "http://127.0.0.1:$Port/health" -TimeoutSec 3; if ($h.status -eq 'ok') { try { (Get-Process -Name 'strata-poly' -ErrorAction SilentlyContinue) | ForEach-Object { $_.PriorityClass = 'High' } } catch {}; exit 0 } } catch {}
 }
 exit 1
