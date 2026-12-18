@@ -147,3 +147,19 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 注意：本机是 abliterated IQ4_XS + 原生 poly.15 参数（tail-skip 4、dense-requant q4_k、snap-dtype fp16、cache-bias 0.5）——不是纯量化对照；
 - MMLU-Pro 只有 45%，是本次最弱项（英文多学科知识，和模型/量化/参数都有关）；GSM8K 漏 3 题；HumanEval 漏 1 题。
 - 判分脚本首跑末尾 JSON 序列化遇到 bytes（subprocess stderr）崩溃，得分已打印；脚本已修（`decode('utf-8','ignore')`）。
+
+## 11. Q4_K_M 精度/速度对照（2026-12-18 晚，8083 原生，同口径）
+
+模型：abliterated **UD-Q4_K_M 两片 32.8 GB**（`C:\kvmem-models\qwen4-abliterated-q4km\`，sha256 与 HF x-linked-etag 一致），与 IQ4_XS 版同一套 native 参数（tail-skip 4 / dense-requant q4_k / snap fp16 / cache-bias 0.5 / window 8 / 1M ctx）、同一套 89 题（seed 42、零样本、关思考）。
+
+| 指标 | UD-IQ4_XS | UD-Q4_K_M |
+|---|---:|---:|
+| 89 题总 | **66/89 = 74.2%** | **62/89 = 69.7%** |
+| MMLU-Pro | 9/20 | 8/20 |
+| CMMLU | 14/20 | 11/20 |
+| GSM8K | 17/20 | 19/20 |
+| HumanEval | 9/10 | 8/10 |
+| IFEval | 17/19 | 16/19 |
+| m400 中位 | **80.82** | **63.73** |
+
+结论：在这台机/这套参数下 **Q4_K_M 比 IQ4_XS 慢 21%、89 题还低 4.5 个点**（UP 视频里 Q4_K_M 71/89 > IQ4_XS 66/89 的结论没有复现；可能是动态量化方案/模型版本差异）。所以不换 Q4_K_M，保留 IQ4_XS。
