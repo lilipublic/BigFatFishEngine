@@ -3,7 +3,8 @@
 基于 [KVMem](https://github.com/kvmem/kvmem) v0.20 与 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.11 的本地推理引擎改良版（Apache-2.0 / MIT fork）。
 目标：让一张 6 GB 显存的老显卡（本机 RTX 2060）在 50 万～100 万 token 上下文中跑 Qwen4-35B-A3B，且尽量不损失质量。
 
-> 状态：**引擎与文档就绪**；本地 git 仓库已提交（待填 GitHub 远端后推送）。发布视频文案见 `docs/RELEASE-VIDEO-FINAL.md`。
+> **第一次用？先看 [docs/QUICKSTART.md](docs/QUICKSTART.md)（小白三步走）**：从下载引擎/模型到聊天全流程、模型下载链接、常见问题。
+> 状态：仓库已上 GitHub（`lilipublic/BigFatFishEngine`，main 分支）；发布视频文案见 `docs/RELEASE-VIDEO-FINAL.md`。
 
 ## 本机实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5 sm_75）
 
