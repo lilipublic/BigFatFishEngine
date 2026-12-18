@@ -258,3 +258,12 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 结论：**打开思考（`reasoning_effort=high`）是唯一“不降速度（decode 不受影响）还涨智力”的杠杆**——知识选择题 23/40 → **34/40**（+11 题），28 题 28/28，GSM8K 19/20；`xhigh` 在 40 题上和 high 没差、只是多 token；`low` 保持 28/28 且 token −35%（要快用 low）；`off` 会掉到 23/28、知识题 23/40（群聊 bot 才用）。
 - abliterated IQ4_XS 的 89 题（关思考）66/89 = 74.2%，与 UP 的 IQ4_XS 66/89 一致；换量化/换模型没有测出更好的（Q4_K_M 62/89、更慢）。
 - 复检：preflight 15/15。
+
+## 17. 智力：AtomicChat “Unlooped” 微调调研与下载尝试（2026-12-19 01:20–01:45）
+
+调研来源：`AtomicChat/Qwen4-35B-A3B-Uncensored-Unlooped-GGUF`（HF 模型卡 + metrics/benchmark-scores.csv + comparison.csv）+ B站 BV1wvmmzrEXK「三种量化能力实测」。
+- Unlooped 是 Qwen4-35B-A3B 的微调（base_model=Qwen/Qwen4-35B-A3B，Apache-2.0），可选 4MB “Boost” LoRA；8 档量化（23–60GB），AD-IQ4_XS = 21.08 + 11.92 GB。
+- 其自称成绩（AD-IQ4_XS，GPT/llama.cpp 口径，非本机）：GPQA-Diamond 60/66=90.9%、MMLU-Pro 86.6%、C-Eval 92.3%、MATH-500 92.0%、BBH 98.3%、LiveCodeBench v6 70.8%、AIME 2026 76.7%、IFBench strict 30.0%；与自家 v1.8 对比：MMLU-Pro +4.3pp、tokens −22%（AD-IQ2_XXS 行；各档不同）。
+- 尝试：下 35.4GB（两片 sha256 期望 75b95aff… / e9fc67c0…）。**CDN（hf-mirror→xethub）被限流**（429，`retry-after:10` 但恢复后速率掉到 0.1 MB/s，`~2248 min` 剩余；16 并发也不出块）。文件预分配后无 chunk 进度，SHA 校验不符 → 已删掉残片。**今晚无法完成 Unlooped 对照**。
+- 量化方向：Xylolabs 表 UD-Q4_K_XL 91.25%（top-1）vs UD-IQ4_XS 89.58%（+1.7pp），但 UD-Q4_K_XL 36.2GB（比 IQ4_XS 大 13%→专家常驻更少、更慢）；我们自己的 Q4_K_M 实测 62/89（更差）且 m400 63.7。结论：换更高保真量化会掉速，和“又要速度”冲突。
+- 现状：8083 未动（IQ4_XS，loaded），网络恢复后可续做 Unlooped 的 28/89 题对照。
