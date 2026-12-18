@@ -267,3 +267,15 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 尝试：下 35.4GB（两片 sha256 期望 75b95aff… / e9fc67c0…）。**CDN（hf-mirror→xethub）被限流**（429，`retry-after:10` 但恢复后速率掉到 0.1 MB/s，`~2248 min` 剩余；16 并发也不出块）。文件预分配后无 chunk 进度，SHA 校验不符 → 已删掉残片。**今晚无法完成 Unlooped 对照**。
 - 量化方向：Xylolabs 表 UD-Q4_K_XL 91.25%（top-1）vs UD-IQ4_XS 89.58%（+1.7pp），但 UD-Q4_K_XL 36.2GB（比 IQ4_XS 大 13%→专家常驻更少、更慢）；我们自己的 Q4_K_M 实测 62/89（更差）且 m400 63.7。结论：换更高保真量化会掉速，和“又要速度”冲突。
 - 现状：8083 未动（IQ4_XS，loaded），网络恢复后可续做 Unlooped 的 28/89 题对照。
+
+## 18. appergb/Qwen4-8G-Turbo v1.1.1 调研 + sm_75 编译实测（2026-12-19 01:50–02:00）
+
+- 仓库 `appergb/Qwen4-8G-Turbo`（Apache-2.0，v1.1.1-turbo，2026-12-17）公布了完整源码：`serve.py` / `qwen_local/` / `local.py` + `native/qwen4-sm89.patch`（279 KB，upstream PolyStrata commit 5d1dc8a09b4f…；build-info：target **sm_89**、CUDA 12.8.61、MSVC 14.44）+ Heretic-v3 **Q4_K_Pure** 模型（19.88+10.73 GB）。
+- 优化清单（其 README/build-info）：混合 DDR5 冷专家镜像 `STRATA_POLY_MIRROR_PIN_GIB`、`MOE_SKIP_NULL`、UVA DFlash2 codebook / `OUTPUT_UVA` + 2-bit shortlist、`DF2_SCREEN_VOCAB=98304`、top-128 sparse logits + grammar-aware sampler、float4 PCIe bell_ring、双 tier CUDA VMM 1M KV、`block_scores_rg_kernel<6/8>` + BF16 QSA idx_pool、`PASS_GRAPHS=16`、`WIDE_MMA`、`READ_MIB=256` 等。
+- 在 2060 sm_75 上实测（用同一份 8083 参数+模型）：拉 upstream 5d1dc8a → 打 `qwen4-sm89.patch` → CUDA 13.5 编 sm_75 `strata-poly.exe`（80.3 MB，NINJA_EXIT=0）
+  - 默认参数：**m400 中位 81.42**（81.42/84.23/80.67）
+  - 加上其 `lowbit_engine.py` 的全部 `STRATA_POLY_*` 环境变量：**80.07**（78.82/85.83/80.07）
+  - → **在 2060 上没有超过现有 80–84**（sm_89 的优化项对我们 sm_75 不吃香）。
+- 未完成：Heretic-v3 Q4_K_Pure 模型 30.6GB 没下（CDN 限流）；其便携包面向 ≥8GB（作者说 <8GB 会慢），我们 6GB 不占优。
+- 50 系（sm_120）编译可行（同源码+补丁改架构即可）；但向 appergb 提 PR 需要 GitHub token/ fork 权限，本机只有 `lilipublic` 的 SSH 推送。
+- 8083 已恢复：m400 中位 **80.49**（79.87/84.25/80.49），preflight 15/15。
