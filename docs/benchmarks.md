@@ -127,3 +127,23 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 长上下文加压：needle 119,699 prompt tokens → 通过（`7Q4-棒槌-9157`），prefill 831.9 tok/s，144.3 s（native 1M 配置、KV 在显存下正常腾挪）。
 - 命名预设：应用 `稳准（关近似）` → 31 s loaded；回 `默认（视频配方）` → 74 s loaded；参数回读正确。
 - 更新流程：`update-native-exe.ps1` 冒烟测试通过（测试 chat "Hello there, friend."）→ 部署 → 8083 loaded，全程 77 s（14:07:58→14:09:15）；失败分支会保留旧 exe 重启。
+
+## 10. UP 口径的 89 题混编（2026-12-18 晚，8083 原生，IQ4_XS）
+
+参照 B 站 UP 月下雪之奶（BV1nEkSzaEqr）的口径：MMLU-Pro / CMMLU / GSM8K / HumanEval / IFEval 抽样，固定种子 42、零样本、关思考、temperature 0。
+组成：MMLU-Pro 20 + CMMLU 20 + GSM8K 20 + HumanEval 10 + IFEval 19 = **89**。
+脚本 `tools/mixed89_eval.py`，结果 `docs/mixed89-result-20261218.json`。
+
+| 数据集 | 得分 | 判分方式 |
+|---|---:|---|
+| MMLU-Pro | 9/20 | 选项字母匹配 |
+| CMMLU | 14/20 | 选项字母匹配 |
+| GSM8K | 17/20 | `####` 数字匹配 |
+| HumanEval | 9/10 | **执行代码 + 官方 check() 测试** |
+| IFEval | 17/19 | **官方 instruction_following_eval loose 验证器** |
+| **合计** | **66/89 = 74.2%** | |
+
+- 与 UP 的 IQ4_XS 成绩（66/89 = 74.2%）相同；他对比的 Q4_K_M 是 71/89。
+- 注意：本机是 abliterated IQ4_XS + 原生 poly.15 参数（tail-skip 4、dense-requant q4_k、snap-dtype fp16、cache-bias 0.5）——不是纯量化对照；
+- MMLU-Pro 只有 45%，是本次最弱项（英文多学科知识，和模型/量化/参数都有关）；GSM8K 漏 3 题；HumanEval 漏 1 题。
+- 判分脚本首跑末尾 JSON 序列化遇到 bytes（subprocess stderr）崩溃，得分已打印；脚本已修（`decode('utf-8','ignore')`）。

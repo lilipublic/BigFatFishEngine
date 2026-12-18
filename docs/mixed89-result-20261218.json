@@ -1,0 +1,20 @@
+{
+ "port": 8083,
+ "seed": 42,
+ "dataset": {
+  "mmlupro": 20,
+  "cmmlu": 20,
+  "gsm8k": 20,
+  "humaneval": 10,
+  "ifeval": 19
+ },
+ "summary": {
+  "mmlupro": "9/20",
+  "cmmlu": "14/20",
+  "gsm8k": "17/20",
+  "humaneval": "9/10",
+  "ifeval": "17/19"
+ },
+ "total": "66/89",
+ "note": "zero-shot, thinking off, temperature 0; HumanEval executed tests; IFEval official loose verifier"
+}
