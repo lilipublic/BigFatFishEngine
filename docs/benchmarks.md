@@ -224,3 +224,20 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 结论：正常质量范围内，本轮单旋钮没有把 m400 推上 90（最高 80.78 draft-vocab；defer-rank 2 为 80.56）。**激进跳过（cache-bias 2.0 + tail-skip 32）能到 126 tok/s，但质量崩了（2/28），不能用**。
 - 测完 8083 已恢复：`m400 中位 80.69`（74.34 / 82.04 / 80.69），loaded=true，1M ctx。
 - 要真正上 90（且质量不崩）：需要 UP 那套未公开的 `dqcache` 补丁/或更激进的引擎级优化；我们已验证 key 旋钮、双槽、上下文、prompt-batch 都到顶。另一个口径：28 题 genTps 已是 86–92（引擎 predicted_per_second 平均），m400（端到端）80–84。
+
+## 15. 冲 90 的其它“无损”候选（2026-12-19 00:55，8085 临时实例）
+
+| 变体 | m400 中位 |
+|---|---:|
+| `--kv-block-cache 4096`（KV 主要放 pinned RAM，解码省 VRAM 给专家） | 68.91 |
+| `--max-context 262144`（KV 从 1M 缩到 256K，省 VRAM） | 79.59 |
+| `--kv q4_0`（KV 量化减半） | 76.14 |
+| `--defer-rank 2 --draft-vocab-file draft_vocab.bin` | 80.26 |
+| `--cache-bias-from-rank 2`（前 2 槽不偏置，提质量） | 73.49 |
+| `--max-context 262144 --kv-block-cache 4096` | 78.68 |
+| 默认（8083 恢复后） | **81.40**（77.48/82.12/81.40） |
+
+全部没有超过默认（80–82）。**单路上 90 今晚没做到**。
+- 机子压榨评估（2000 词生成期间采样）：**GPU util 91–93%**、**VRAM 5.5/6.1 GiB（90%）**、**CPU 总占用 67–73%**（引擎 12 线程）→ 综合约 **85–90%**；瓶颈在 GPU 算力和显存（专家常驻仅 1643/10496 = 16%）。
+- 视频（engine-tuning-kit）的实践清单：kernel-iteration 探针做过（iq4xs/q4k 无收益；q6_256 −37.8%、wqkv −8.3% 进了 KVMem 构建，**原生 poly.15 无这些**）；rk4v4 KV 压缩（仅 KVMem）；会话水合（KVMem）；多路双槽（今晚 +34%：102.7 tok/s 合计）；小卡 KV 进内存（KVMem）。未实践：UP 的私有 dqcache 补丁、原生 poly.15 的 kernel 调优。
+- 唯一“上 100”的数字是双槽合计 102.7 tok/s（不是单路）；单路最好记录仍是 86.9（单次 m400 跑）与 28 题 genTps 86.32（QUASAR 模型 92.39）。
