@@ -56,3 +56,15 @@
 - 回退：`.engine-mode` 写 `kvmem`，再 `schtasks /Run /TN KVMem-Engine`。
 - 原生模式没有 hydration / rk4v4（留在 KVMem 回退模式）；`.kvhyd` 存档保留在 D:\HarnessWork\kvmem\hydrate-8083。
 - 面板：新增“启动中”状态（strata-poly 在但 /health 未 ready）；速度中位只统计本次引擎启动（totals.since）；native 模式下 KVMem 专属字段（预算/host/会话）显示 –。
+
+## 6. 命名参数预设（2026-12-18 晚）
+
+- 面板新增“预设”下拉 + “保存预设”：`GET /api/presets`、`POST /api/presets/save?name=…`（把当前模板参数存成预设）、`POST /api/presets/apply?name=…`（改模板 → 写 `.engine-mode=native` → 杀引擎 → `schtasks /Run KVMem-Engine` 重启）。
+- `presets.json` 目前两个：`默认（视频配方）`（完整 args 快照）、`稳准（关近似）`（overrides：snap-dtype f32 / tail-skip 0 / cache-bias 0 / prefill-cache-bias 0 / 去掉 dense-requant q4_k）。实测应用耗时 31 s / 30 s / 74 s，参数回读正确；GSM8K 同分（19/20），m400 36.26 vs 75–80。
+- 注意：overrides 型预设是在当前模板上改，想完全恢复请用 `默认` 这类带完整 `args` 的快照预设。
+
+## 7. 更新前启动测试 + 失败自动回滚
+
+- 脚本 `configs/rtx2060-6gb/update-native-exe.ps1 -NewExe <候选 exe>`：暂停 watchdog → 停 8083 → 候选 exe 拷到 `_upstream\poly15\cand\strata-poly.exe`（连同 DLL，服务端按文件名识别 PolyStrata）→ 在 8086 启测试配置 → 等 `/health.loaded=true` → 发一条 chat 冒烟 → 通过则备份旧 exe、部署、启动 8083 并等 loaded；失败则保留旧 exe 重启 8083。
+- 实测通过路径：候选=当前 exe 副本 → 测试 `Hello there, friend.` → 部署 → 8083 loaded（日志 `update-native.log`）。
+- 坑记录：候选必须与 DLL 同目录、且文件名必须是 `strata-poly.exe`（否则 server 认为不是 PolyStrata 引擎、会追加 `--vision` 参数而引擎不认）；启动生产用异步 Start-Process（同步调用会因服务器进程继承管道而卡住）。
