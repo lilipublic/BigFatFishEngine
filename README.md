@@ -3,26 +3,25 @@
 基于 [KVMem](https://github.com/kvmem/kvmem) v0.20 与 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.11 的本地推理引擎改良版（Apache-2.0 / MIT fork）。
 目标：让一张 6 GB 显存的老显卡（本机 RTX 2060）在 50 万～100 万 token 上下文中跑 Qwen4-35B-A3B，且尽量不损失质量。
 
-> 状态：个人实验项目，**尚未发布到 GitHub**（代码/补丁整理中）；本目录先放 README、许可证、复现配置和基准数据。
+> 状态：**引擎与文档就绪**；本地 git 仓库已提交（待填 GitHub 远端后推送）。发布视频文案见 `docs/RELEASE-VIDEO-FINAL.md`。
 
 ## 本机实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5 sm_75）
 
-| 项 | 数值 |
-|---|---|
-| decode（m400，400 token，1M 配置） | 60–66 tok/s（多次中位 63.8 / 64.95） |
-| prefill | ~400–500 tok/s（17,288 tok 针测 490.7） |
-| 上下文 | 配置上限 1,048,576 token；实测 255K prompt 召回正确（另测 42.6K / 262K） |
-| 质量（28 题综合） | 24–27 / 28（不同运行/配置，温度 0 仍有整题翻转） |
-| needle（14,419 tok） | 命中 `7Q4-棒槌-9157` |
-| 显存 | 4.5–5.4 / 6.1 GiB；专家槽 206（1M 配置，q8_0 KV） |
-| 主机内存 | `--kvmem-host-mib 16384` 预算；KV payload 444 MiB（q8_0）/ 257 MiB（rk4v4） |
-| 模型 | Qwen4-35B-A3B-abliterated-UD-IQ4_XS（GGUF，2 分片） |
+| 项 | 8083 现产线：原生 poly.15（1M） | KVMem 回退模式 |
+|---|---|---|
+| decode（m400，3×400 token） | **75–80 tok/s**（75.27 / 75.55 / 78.74 / 80.15） | 63.8–65 |
+| 28 题（thinking-on） | **28/28**（genTps 86.3；另一次 27/28 genTps 92.4） | 24–27/28 |
+| needle | 通过 16,798 tok（prefill ~860 tok/s） | 通过 14,419 / 42.6K / 255K |
+| 上下文 | 1,048,576（原生加载 OK） | 1,048,576 |
+| 显存 | ~5.9–6.2 / 6.1 GiB（专家 1643/10496 在 VRAM，其余 15.3 GiB 在 pinned RAM） | 4.5–5.4 GiB；专家槽 206 |
+| 水合 / rk4v4 | 无 | 有（prefill 11.4 s → 0.92 s；KV −42%） |
+| 模型 | Qwen4-35B-A3B-abliterated-UD-IQ4_XS（GGUF，2 分片） | 同左 |
 
 ## 两种运行模式（2026-12-18：**8083 产线已切到原生 poly.15**）
 
 > 2026-12-18 13:00 起，8083 生产端口运行 **原生 PolyStrata poly.15** 模式（启动器 `start-8083.ps1` 读 `.engine-mode=native`；回退到 KVMem 只需把 `.engine-mode` 写 `kvmem` 并重启）。KVMem 栈（hydration + rk4v4）作为回退模式保留。
 
-| | KVMem 模式（默认，8083 产线） | 原生 PolyStrata poly.15（8085，无 KVMem） |
+| | KVMem 模式（8083 回退） | 原生 PolyStrata poly.15（8083 现行，无 KVMem） |
 |---|---|---|
 | 引擎 | KVMem v0.20.poly1 + PolyStrata poly.11（+ 本仓库补丁） | PolyStrata v0.2.20-poly.15 原版 + `serve.server` |
 | 关键参数 | `--kvmem-budget 32768 --kvmem-mtp --window 2 …` | `--window 8 --lookup 3 --prompt-cache 4 --snap-dtype fp16 --draft-cache-boost 2.0 --kv q8_0 --vram-pool --tail-skip 4 --defer-rank -1 --expert-swaps 256 --vram-reserve-mib 256 --prompt-int8 --dense-requant q4_k --cache-bias 0.5 --prefill-cache-bias 0.5 --threads 12 --draft-head-q4 --draft-screen` |
@@ -69,6 +68,6 @@
 
 - 速度目标「≥ 70 tok/s」在**原生 poly.15 模式**下达成（m400 80.15；thinking-on genTps 90.25）；KVMem 产线仍是 60–66。
 - 28 题口径统一为 **thinking-on**（`chat_template_kwargs.enable_thinking=true`）；thinking-off 时同一原生配置 23/28，差异来自思考开关不是引擎。
-- 尚未完成：GitHub 仓库发布（本目录未初始化 git / 未推送）、发布视频、`iq4xs_gateup` / `q4k_down` 新维度 kernel-iteration。
+- 待办：推送到 GitHub（需填远端与凭据）、按 `docs/RELEASE-VIDEO-FINAL.md` 录视频；`iq4xs_gateup` / `q4k_down` 的新 kernel-iteration 维度在原生模式下未做（相关 MMVQ tune 在 KVMem 侧）。
 - 仅验证单卡 sm_75、Windows、这一套模型/量化；其他显卡、量化与多并发未测。
 - 有损项（tail-skip、tail 4、水合数值差、dense-requant、snap-dtype fp16）已标注；不宣称逐位无损。
