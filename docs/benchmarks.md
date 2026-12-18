@@ -163,3 +163,18 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 | m400 中位 | **80.82** | **63.73** |
 
 结论：在这台机/这套参数下 **Q4_K_M 比 IQ4_XS 慢 21%、89 题还低 4.5 个点**（UP 视频里 Q4_K_M 71/89 > IQ4_XS 66/89 的结论没有复现；可能是动态量化方案/模型版本差异）。所以不换 Q4_K_M，保留 IQ4_XS。
+
+## 12. reasoning_effort=low / 思考减半（2026-12-18 晚，8083 原生 IQ4_XS）
+
+参考 B站 BV1L5CmznEVK 的“思考减半”思路；PolyStrata 支持 `reasoning_effort: low / high / xhigh`。同一套 28 题、thinking 开：
+
+| 模式 | 28 题 | 平均 gen token/题 | 28 题总 token | 28 题总耗时 |
+|---|---:|---:|---:|---:|
+| 默认（high） | **28/28** | 92.4 | 2,586 | 41.6 s |
+| `reasoning_effort=low` | **28/28** | 59.8 | 1,675 | 31.9 s |
+| 思考关（off） | 23/28 | — | — | — |
+
+结论：**low 保持 28/28，生成 token 少 35%，总耗时少 23%**；28 题外还没充分验证（需要更大 max_tokens 的 89 题/工具调用测试）。`off` 会掉到 23/28，不适合难题。
+- 备注（未计入成绩）：89 题混编用 thinking 开 + low 跑时，多选/选择题 max_tokens=8/6 全被思考吃掉 → MMLU-Pro 0/20、CMMLU 1/20，**该次 42/89 不算数**（测试脚本 max_tokens 不适配），89 题基准仍以“关思考 66/89”为准。
+- 测后复检：preflight 15/15，m400 中位 **80.98**（80.95 / 80.98 / 82.49）。
+- 脚本：`tools/bench28_effort.mjs --port 8083 --effort low`；结果 `docs/effort-low-28q-20261218.json`。
