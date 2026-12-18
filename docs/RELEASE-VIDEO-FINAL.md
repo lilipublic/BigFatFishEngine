@@ -1,5 +1,7 @@
 # 发布视频文案（可照读版 v2）— 大肥鱼引擎 dafeiyu-engine
 
+> 已上传：B站 **BV17XUqzGE5B**（2026-12-19，标题「6G显存跑35B大模型：80+ tok/s、1M上下文，还开源了」）· https://www.bilibili.com/video/BV17XUqzGE5B
+
 > 用法：口播稿直接照读；【画面】是录屏提示。数字口径：本机 2026-12-18 ~ 12-19 实测
 > （RTX 2060 6GB / i7-10700 / 48GB DDR4 / Win11 / CUDA 13.5 / Qwen4-35B-A3B-abliterated-UD-IQ4_XS · 原生 PolyStrata v0.2.20-poly.15）。
 > 仓库：https://github.com/lilipublic/BigFatFishEngine
