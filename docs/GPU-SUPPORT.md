@@ -37,3 +37,11 @@
 3. `/health` 应为 `max_context 1048576`、`images:true`。
 4. `node bench/m400.mjs`（端口改 8085）看 tok/s；`bench2.mjs` 28 题；`needle.mjs --tokens 14000`。
 5. 结果（卡型号 + 量化 + 显存 + tok/s + 28 题 + needle）发 issue 或 PR。
+
+## 多架构构建结果（2026-12-18 15:39）
+- `poly15/build-multi/strata-poly.exe` 编译完成（`NINJA_EXIT=0`），**1,076,155,904 字节**（12 套 cubin 内嵌，单架构版只有 ~85 MB）。
+- `cuobjdump -lelf` 确认包含 `sm_75, 80, 86, 87, 88, 89, 90, 100, 103, 110, 120, 121` 全部 12 个架构的 cubin。
+- 已部署为 8083 生产 exe（sha256 前缀 `56F4BCAD…`，旧单架构 exe 备份 `strata-poly.exe.bak-sm75-20261218`，sha `4E1A5520…`）。
+- **sm_75（RTX 2060）回归通过**：加载 90 s、`/health` loaded=true（1M ctx、images true）、**m400 中位 80.82**（75.33 / 84.81 / 80.82），与单架构版无回归。
+- 其余架构（80/86/87/88/89/90/100/103/110/120/121）**仅保证编译通过并已内嵌**，没有对应显卡实测——需要社区按上面「测试清单」验证。
+- 编译时间参考：单架构约 5 分钟；12 架构在 4 核上约 1 小时+（-j 8 也用了约 1 小时；build 期间会跟推理抢 CPU，最好停机编）。
