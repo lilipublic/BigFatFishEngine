@@ -4,6 +4,7 @@
 目标：让一张 6 GB 显存的老显卡（本机 RTX 2060）在 50 万～100 万 token 上下文中跑 Qwen4-35B-A3B，且尽量不损失质量。
 
 > **第一次用？先看 [docs/QUICKSTART.md](docs/QUICKSTART.md)（小白三步走）**：从下载引擎/模型到聊天全流程、模型下载链接、常见问题。
+> **模型下载**：官方版 [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)（安装器自动下）· 本仓库实测的 abliterated 版 [SC117/Qwen4-35B-A3B-abliterated-UD-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF)（国内镜像：把 huggingface.co 换成 hf-mirror.com）。具体文件、大小和命令行见 QUICKSTART 第 2 节。
 > 状态：仓库已上 GitHub（`lilipublic/BigFatFishEngine`，main 分支）；发布视频文案见 `docs/RELEASE-VIDEO-FINAL.md`。
 
 ## 本机实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5 sm_75）
