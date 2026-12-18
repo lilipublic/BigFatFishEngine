@@ -18,7 +18,9 @@
 | 主机内存 | `--kvmem-host-mib 16384` 预算；KV payload 444 MiB（q8_0）/ 257 MiB（rk4v4） |
 | 模型 | Qwen4-35B-A3B-abliterated-UD-IQ4_XS（GGUF，2 分片） |
 
-## 两种运行模式（2026-12-18 新增：原生 poly.15 高速模式）
+## 两种运行模式（2026-12-18：**8083 产线已切到原生 poly.15**）
+
+> 2026-12-18 13:00 起，8083 生产端口运行 **原生 PolyStrata poly.15** 模式（启动器 `start-8083.ps1` 读 `.engine-mode=native`；回退到 KVMem 只需把 `.engine-mode` 写 `kvmem` 并重启）。KVMem 栈（hydration + rk4v4）作为回退模式保留。
 
 | | KVMem 模式（默认，8083 产线） | 原生 PolyStrata poly.15（8085，无 KVMem） |
 |---|---|---|

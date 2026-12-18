@@ -93,3 +93,12 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 
 - 备注：KVMem 模式 64–65 vs 原生 80；原生模式没有 hydration/rk4v4。
 - 报告：`reports/native-poly15-20261218.md`、`reports/native-poly15-8085.json`、`reports/native-poly15-think.json`。
+
+### 7.1 8083 产线切换后的实测（2026-12-18 13:00，原生模式，1M ctx，视觉 CPU）
+- `/health` ok，`max_context 1048576`，`images:true`
+- m400：75.55 / 80.52 / 74.97 → 中位 **75.55**（当时系统有后台 CPU 负载）
+- 28 题 thinking-on（8083）：**28/28**，genTps **86.32**
+- needle 16,798 tok：通过（`7Q4-棒槌-9157`），prefill 863 tok/s，19.8 s
+- 流式 chat 200 / 视觉请求 200 / 面板与 `/metrics` 正常
+- 报告：`reports/native-8083-cutover-20261218.md`（本机）
+- 回退：`.engine-mode` 写 `kvmem` → 重启 → KVMem 11D（hydration+rk4v4）
