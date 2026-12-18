@@ -69,5 +69,5 @@
 - 速度目标「≥ 70 tok/s」在**原生 poly.15 模式**下达成（m400 80.15；thinking-on genTps 90.25）；KVMem 产线仍是 60–66。
 - 28 题口径统一为 **thinking-on**（`chat_template_kwargs.enable_thinking=true`）；thinking-off 时同一原生配置 23/28，差异来自思考开关不是引擎。
 - 待办：推送到 GitHub（需填远端与凭据）、按 `docs/RELEASE-VIDEO-FINAL.md` 录视频；`iq4xs_gateup` / `q4k_down` 的新 kernel-iteration 维度在原生模式下未做（相关 MMVQ tune 在 KVMem 侧）。
-- 仅验证单卡 sm_75、Windows、这一套模型/量化；其他显卡、量化与多并发未测。
+- 仅验证单卡 sm_75、Windows、这一套模型/量化；其他显卡、量化与多并发未测。多架构编译说明与各显存档参数建议见 `docs/GPU-SUPPORT.md`。
 - 有损项（tail-skip、tail 4、水合数值差、dense-requant、snap-dtype fp16）已标注；不宣称逐位无损。
