@@ -1,0 +1,13 @@
+﻿# 本地模型/权重
+*.gguf
+*.safetensors
+# 构建产物
+build/
+out-*/
+*.obj
+*.log
+# 本地缓存
+.kvhyd
+__pycache__/
+*.pyc
+$/

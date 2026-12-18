@@ -1,0 +1,95 @@
+# 基准与证据（RTX 2060 6GB / Qwen4-35B-A3B-abliterated-UD-IQ4_XS）
+
+所有数值均为本机实测；同机不同时间/不同运行间有方差（尤其 decode ±5–10%），下文标注时间与配置。
+原始报告在 `D:\HarnessWork\kvmem\reports\`（文件名见各节）。
+
+## 1. 解码速度（m400：3 条 prompt × 400 token，客户端 SSE 计时，含 reasoning 计数）
+
+| 日期/配置 | 样本 | 中位 |
+|---|---|---|
+| 2026-12-17 rk4v4 版（prefill 慢 12–14%） | 54.55 / 55.08 / 61.2 / 64.38 | 58.14（同 worker q8_0 64.68） |
+| 2026-12-18 10:00 hydration+rk4v4（q8_0） | 65.72 / 63.80 / 62.56 | **63.8** |
+| 2026-12-18 10:11 加 MMVQ 调优 | 64.95 / 66.83 / 59.29 | **64.95** |
+| 2026-12-18 10:2x A/B 重测（噪声大） | 63.52 / 62.87 / 46.29 → 62.87；51.78 / 59.82 / 56.06 → 56.06；50.56 / 61.55 / 48.81 → 50.56 | 不可比 |
+
+注意：重启式 A/B 受系统噪声（其他窗口/GPU 调度）影响达 ±10%，本轮 A/B **不能证明** MMVQ 调优的端到端收益；
+kernel 级证据见第 4 节（探针 ABBA）。
+
+## 2. 质量门（28 题综合，temp 0，思考关）
+
+| 配置 | 总分 | 分类 |
+|---|---|---|
+| 极速（defer-rank 2 + tail-skip 4）基线 | 24/28 | 数学 7/9、逻辑 4/4、代码 6/6、知识 6/6、指令 3/3 |
+| 稳准（defer-rank 4） | 25/28 | — |
+| rk4v4 | 26/28 | 数学 7/9、逻辑 4/4、代码 6/6、知识 6/6、指令 3/3 |
+| hydration+rk4v4（12-18 10:02） | **27/28** | 数学 9/9、逻辑 3/4、代码 6/6、知识 6/6、指令 3/3 |
+| +MMVQ 调优（12-18 10:14） | **26/28** | 数学 7/9、逻辑 4/4、代码 6/6、知识 6/6、指令 3/3 |
+
+门槛 ≥24/28 通过。同一二进制两次运行可差 1–3 题（整题翻转），属运行间方差。
+
+## 3. 长上下文与召回
+
+- needle 14,419 tok：命中 `7Q4-棒槌-9157`（12-17/12-18 多次）。
+- 42.6K（40,851 prompt）`seq=9210` 命中；255K（255,318 prompt）`seq=56799` 命中（rk4v4）。
+- 256K prompt 预填 311 tok/s、decode 30.7 tok/s（q8_0 早期）。
+- 1M 配置下专家槽 206（vs 524K 时 216；仅差 10 槽，上下文设 1M 本身几乎不降速）。
+
+## 4. kernel-iteration（396 臂探针，sm_75，独立进程 ABBA）
+
+| 项目（形状） | 基线 µs | calls/token | 占比 | 结论 |
+|---|---:|---:|---:|---|
+| iq4xs_gateup (IQ4_XS 2048×1024) | 10.02 | 328 | 24.1% | NW/ROWS/minBlocks/PF 维度 0 臂胜出 |
+| q4k_down (Q4_K 512×2048) | 9.46 | 328 | 22.8% | 同上 |
+| wqkv (Q5_K 2048×12288) | 66.56 | 30 | 14.7% | `q5k_w4r2` 0.924（−8.3%）**已集成** |
+| q6_256 (Q6_K 256×8192) | 23.87 | 82 | 14.4% | `q6k_w1r4_m1p0` 0.622（−37.8%）**已集成** |
+| q8_4096 | 32.56 | 41 | 9.8% | 无慢筛通过 |
+| q8_8192x260 / q8_2048x512 / q8_512 | 11.09 / 8.14 / 9.15 | 82/82/41 | 6.7%/4.9%/2.8% | 0 臂 |
+
+- 逐位一致（exact_all）通过；预取与 minBlocks 维度无收益。
+- 推算（模型级）：两个胜者合计 ≈6.6% GPU kernel 时间（≈0.9 ms/token）。
+- 报告：`reports/kernel-iter-result.md`、`kernel-iter-phase2-result.md`、`kernel-iter-phase3-result.md`。
+
+## 5. 会话水合（hydration）
+
+| 场景 | prompt | prefill | 说明 |
+|---|---:|---:|---|
+| 冷启动（空 hydrate 目录） | 4,220 | 11.41 s | 全量 |
+| 水合（存档 4,202） | 4,220 | **0.917 s** | `KVMEM_HYDRATE event=restore tokens=4202`、`KVMEM_REUSE planned=4202 actual=4202 source=shared` |
+| G4 篡改/截断 | 4,220 | 11.4 s | 正确拒绝并回退全量 |
+| needle 5,023 → 水合后 5,049 | 5,049 | 1.25 s | 召回正确（`7Q4-棒槌-9157`） |
+
+- 首次水合输出与冷启动非逐位一致（已知限制）；多存档可能选错（miss 回退）。
+- 报告：`reports/session-hydration-result.md`。
+
+## 6. 复现命令（记录）
+
+```
+# 28 题
+node D:\HarnessWork\kvmem\bench-coldq2\bench2.mjs --port 8083 --label <label> --out <json>
+# needle
+node D:\HarnessWork\kvmem\bench-coldq2\needle.mjs --port 8083 --tokens 12000
+# decode
+node D:\HarnessWork\kvmem\bench\m400.mjs
+# hydration（8083 现用；8085 测试装置在 D:\HarnessWork\kvmem\hydration-8085）
+python D:\HarnessWork\kvmem\tools\hydration_gate.py arm --port 8083 --prompt-file <prompt.txt> --max-tokens 24 --label cold --out cold.json
+python D:\HarnessWork\kvmem\tools\hydration_gate.py park --port 8083 --text "Name three colors." --max-tokens 2
+python D:\HarnessWork\kvmem\tools\hydration_gate.py wait-save --dir D:\HarnessWork\kvmem\hydrate-8083 --since <epoch> --timeout 180
+python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-file <prompt.txt> --question "Name three colors." --max-tokens 24 --label hydrate --out followup.json
+```
+
+## 7. 原生 PolyStrata poly.15 高速模式（2026-12-18，复现 B 站 BV1JzUhzoEsU）
+
+关 KVMem（无任何 `--kvmem-*`），`PolyStrata v0.2.20-poly.15` 原版 + `serve.server`，配置见 `configs/rtx2060-6gb/native-poly15.json`。
+
+| 指标 | 数值 |
+|---|---|
+| m400（3 次） | 73.21 / 80.15 / 80.57 → **中位 80.15** |
+| 28 题 thinking-on | **27/28**（数学 9/9、逻辑 3/4、代码 6/6、知识 6/6、指令 3/3），genTps 90.25 |
+| 28 题 thinking-off（同配置） | 23/28 —— 差异来自 `enable_thinking:false`，不是引擎退化 |
+| needle | 16,798 prompt tokens 通过（`7Q4-棒槌-9157`），prefill 846–882 tok/s，19–20 s |
+| 1M 上下文 | 可加载（57.9 s，1643/10496 专家进 VRAM 2.6 GiB）；needle 1M 配置下通过 |
+| draft 接受 | MTP window 8：69–81%（131/190、166/206、143/183） |
+| DFlash2（`--draft-model`） | 可加载（Q4_0, 5 层, block=8, 381.3 MiB），m400 80.14 → 无增益 |
+
+- 备注：KVMem 模式 64–65 vs 原生 80；原生模式没有 hydration/rk4v4。
+- 报告：`reports/native-poly15-20261218.md`、`reports/native-poly15-8085.json`、`reports/native-poly15-think.json`。
