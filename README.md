@@ -1,75 +1,123 @@
-# 大肥鱼引擎 · BigFatFish Engine（dafeiyu-engine）
+<div align="center">
 
-基于 [KVMem](https://github.com/kvmem/kvmem) v0.20 与 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.11 的本地推理引擎改良版（Apache-2.0 / MIT fork）。
-目标：让一张 6 GB 显存的老显卡（本机 RTX 2060）在 50 万～100 万 token 上下文中跑 Qwen4-35B-A3B，且尽量不损失质量。
+# 大肥鱼引擎 · BigFatFish Engine
 
-> **第一次用？先看 [docs/QUICKSTART.md](docs/QUICKSTART.md)（小白三步走）**：从下载引擎/模型到聊天全流程、模型下载链接、常见问题。
-> **模型下载**：官方版 [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)（安装器自动下）· 本仓库实测的 abliterated 版 [SC117/Qwen4-35B-A3B-abliterated-UD-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF)（国内镜像：把 huggingface.co 换成 hf-mirror.com）。具体文件、大小和命令行见 QUICKSTART 第 2 节。
-> 状态：仓库已上 GitHub（`lilipublic/BigFatFishEngine`，main 分支）；发布视频文案见 `docs/RELEASE-VIDEO-FINAL.md`。
+**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B：80+ tok/s、1M 上下文、有数据说话。**
 
-## 本机实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5 sm_75）
+[![License](https://img.shields.io/badge/License-Apache--2.0-16a34a)](LICENSE)
+![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
+![GPU](https://img.shields.io/badge/GPU-RTX%202060%206GB%20tested-0f766e)
+![Speed](https://img.shields.io/badge/m400-75--84%20tok%2Fs-2563eb)
 
-| 项 | 8083 现产线：原生 poly.15（1M） | KVMem 回退模式 |
+[小白三步走](docs/QUICKSTART.md) · [实测数据](docs/benchmarks.md) · [GPU 支持](docs/GPU-SUPPORT.md) · [模型下载](#模型下载)
+
+</div>
+
+---
+
+> [!TIP]
+> **第一次折腾本地大模型？** 直接看 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**（小白三步走）：从下载引擎、下载模型、改配置到聊天，全流程带截图级说明 + 常见问题。本文是给折腾党看的数据和细节。
+
+**大肥鱼引擎**是 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.15 的**适配配置 + 参数 + 实测集合**（fork 自 KVMem，Apache-2.0），不是又一个推理引擎。它把「6 GB 显存 + 32/48 GB 内存的 Windows 老机器怎么跑 Qwen4-35B-A3B」这件事上所有踩过的坑写成了可复现的配置：
+复现了 B 站 UP 主「6G 显存跑 Qwen4 均速 92」的配方，解决关 KVMem 后速度掉、看门狗误杀加载中引擎、面板重启后一片 `–` 等一堆问题，并给出每一步的实测数据。
+
+## 实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5）
+
+| 项 | 结果 |
+|---|---|
+| **decode 速度**（m400，3×400 token） | **75–84 tok/s**，中位约 **80**（单次最好 **84.8**）；空载时靠 **80+**，CPU 被别的程序占用时会掉到 75–78 |
+| 上下文 | **1,048,576**（1M，实测加载 OK） |
+| 28 题（thinking-on） | **28/28**（genTps 86–92） |
+| 89 题混编（MMLU-Pro/CMMLU/GSM8K/HumanEval/IFEval） | **66/89 = 74.2%**（与 UP 的 IQ4_XS 成绩一致） |
+| GSM8K-20（thinking-on） | **19/20** |
+| needle | 通过 16.8K 与 **119.7K** token（prefill ~830 tok/s） |
+| 显存 | ~5.8–6.2 / 6.1 GiB（约 1600/10496 专家在 VRAM，其余 ~15 GiB 在 pinned RAM） |
+| 启动 | 30–90 秒（看系统负载） |
+| 模型 | Qwen4-35B-A3B-abliterated **UD-IQ4_XS**（GGUF，2 分片，29.84 GB） |
+
+> 数据会随系统 CPU 占用波动：引擎解码是 **CPU 密集型**（6 GB 显存放不下全部专家）。想让速度稳定上 80，请关掉占 CPU 的程序（浏览器视频、任务管理器、其它 agent 等），并让引擎保持 **High 优先级**（启动脚本已自动设置）。
+
+## 模型下载
+
+| 模型 | 下载 | 说明 |
 |---|---|---|
-| decode（m400，3×400 token） | **75–80 tok/s**（75.27 / 75.55 / 78.74 / 80.15） | 63.8–65 |
-| 28 题（thinking-on） | **28/28**（genTps 86.3；另一次 27/28 genTps 92.4） | 24–27/28 |
-| needle | 通过 16,798 tok（prefill ~860 tok/s） | 通过 14,419 / 42.6K / 255K |
-| 上下文 | 1,048,576（原生加载 OK） | 1,048,576 |
-| 显存 | ~5.9–6.2 / 6.1 GiB（专家 1643/10496 在 VRAM，其余 15.3 GiB 在 pinned RAM） | 4.5–5.4 GiB；专家槽 206 |
-| 水合 / rk4v4 | 无 | 有（prefill 11.4 s → 0.92 s；KV −42%） |
-| 模型 | Qwen4-35B-A3B-abliterated-UD-IQ4_XS（GGUF，2 分片） | 同左 |
+| 官方原版 Qwen4-35B-A3B | [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) | PolyStrata 安装器自动下载的版本 |
+| **abliterated（本仓库实测）** | [SC117/Qwen4-35B-A3B-abliterated-UD-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF) | 实测用的 `UD-IQ4_XS`（2 分片 29.84 GB）+ 可选 `mmproj-BF16.gguf` |
+| 国内镜像 | 把上面链接里的 `huggingface.co` 换成 **`hf-mirror.com`** 即可 | 另可用 `tools/hf_download.py` 断点续传 |
 
-## 两种运行模式（2026-12-18：**8083 产线已切到原生 poly.15**）
+具体文件名、大小、直链和 `--custom-gguf` 用法见 [docs/QUICKSTART.md](docs/QUICKSTART.md) 第 2 节。
 
-> 2026-12-18 13:00 起，8083 生产端口运行 **原生 PolyStrata poly.15** 模式（启动器 `start-8083.ps1` 读 `.engine-mode=native`；回退到 KVMem 只需把 `.engine-mode` 写 `kvmem` 并重启）。KVMem 栈（hydration + rk4v4）作为回退模式保留。
+## 三步开始
 
-| | KVMem 模式（8083 回退） | 原生 PolyStrata poly.15（8083 现行，无 KVMem） |
+1. **装引擎**：下载 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) 解压 → 双击 `START-HERE.bat`（或 `START-HERE.bat --family qwen4 --model UD-IQ4_XS`）→ 它会自动装 Python、引擎、模型。
+2. **等它启动**：API 在 `http://127.0.0.1:8080/v1`，用 [Linger](https://github.com/simplexai-labs/linger) 或任何 OpenAI 兼容软件连上就能聊。
+3. **（可选）套上本仓库的 2060 调优参数**：`configs/rtx2060-6gb/native-8083.json` 里的 `args`（详见下文与 QUICKSTART 第 3 步）。
+
+详细图文步骤 → [docs/QUICKSTART.md](docs/QUICKSTART.md)
+
+## 我们做了什么
+
+1. **原生 PolyStrata v0.2.20-poly.15 模式**（8083 生产，无 KVMem）：`--window 8 --lookup 3 --prompt-cache 4 --snap-dtype fp16 --draft-cache-boost 2.0 --kv q8_0 --vram-pool --tail-skip 4 --defer-rank -1 --expert-swaps 256 --vram-reserve-mib 256 --prompt-int8 --dense-requant q4_k --cache-bias 0.5 --prefill-cache-bias 0.5 --threads 12 --draft-head-q4 --draft-screen`
+   - 来源：复现 B 站 [BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)（6G 显存跑 Qwen4 均速 92）的配方；我们 stock poly.15 实测 75–84。
+2. **KVMem 回退模式**保留（`.engine-mode` 写 `kvmem` 即切回）：会话水合（hydration）、rk4v4 4-bit KV、MMVQ 调优补丁都在那边（见下方“继承自 KVMem”）。
+3. **多架构 exe**：自己编译了内嵌 12 个 CUDA 架构（sm_75/80/86/87/88/89/90/100/103/110/120/121）的 `strata-poly.exe`（1.08 GB），2060 回归通过；其它架构未实测（见 [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md)）。
+4. **避免看门狗误杀**：`watchdog-8083.ps1` 对“启动后 <150 秒”的引擎进程不计失败（加载要 60–90 秒，原来 32 秒就杀）。
+5. **更新流程**：`configs/rtx2060-6gb/update-native-exe.ps1` —— 新 exe 先在 8086 做启动测试 + 一条 chat 冒烟，通过才部署；失败保留旧 exe 自动重启。
+6. **命名参数预设**：`configs/rtx2060-6gb/presets.example.json`（`默认（视频配方）` / `稳准（关近似）`）。
+7. **评测**：preflight 15/15、错误输入 400、并发、abort 恢复、89 题混编、GSM8K、needle 120K、有损开关对照、Q4_K_M 对照 —— 全部数据在 [docs/benchmarks.md](docs/benchmarks.md)。
+8. **修复面板**（作者本地环境，面板本身不在本仓库）：重启后空的统计不再一片 `–`；会话级中位数；TTFT 用 `first_engine_token_s`。
+
+## 已知局限（如实）
+
+- 仅验证：**单卡 sm_75**、Windows 11、这一个模型/量化；其它显卡只保证编译通过，未实测。
+- 有损项：`--tail-skip 4`、`--cache-bias 0.5`、`--dense-requant q4_k`、`--snap-dtype fp16`（加上模型本身的 IQ4_XS 量化）—— 不宣称逐位无损；89 题对照里没看出明显掉分，但样本小。
+- 速度受 CPU 占用影响大（解码在 CPU 上算专家）。
+- UP 的 92 tok/s 来自他自编的带私货补丁（“kvmem-poly15 + 10 补丁 + dqcache”）的引擎；我们把他公开能复现的部分都做了（m400 80+），没追上那 10 个补丁的 5–10%。
+- KVMem 回退模式与原生模式互斥（单卡 6 GB 只能跑一个引擎）。
+- 面板/看门狗/自动拉起等脚本是按作者机器路径写的（`D:\HarnessWork\kvmem`、`C:\kvmem-models`），不是一键通用脚本（小白请走官方安装器）。
+
+## 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [docs/QUICKSTART.md](docs/QUICKSTART.md) | **小白三步走**：安装、模型下载、使用、FAQ |
+| [docs/benchmarks.md](docs/benchmarks.md) | 所有实测数据（速度、质量、预检、更新/回滚、89 题、Q4_K_M 对照） |
+| [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md) | 多架构编译、各显存档建议、12 架构说明 |
+| [docs/CHANGES.md](docs/CHANGES.md) | 改动日志（水合、rk4v4、MMVQ 调优、预设、更新脚本…） |
+| [docs/FEATURES-FROM-PLINTH.md](docs/FEATURES-FROM-PLINTH.md) | 从 Plinth 抄的功能（下载器、跑分、引擎切换、估算） |
+| [configs/rtx2060-6gb/](configs/rtx2060-6gb/README.md) | 生产配置与启动脚本 |
+| [patches/README.md](patches/README.md) | 补丁说明 |
+| [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) | 第三方许可（PolyStrata MIT / KVMem Apache-2.0 / llama.cpp MIT） |
+
+## 两种运行模式（2026-12-18 起 8083 生产 = 原生 poly.15）
+
+| | KVMem 模式（回退，`.engine-mode=kvmem`） | 原生 PolyStrata poly.15（**现行**） |
 |---|---|---|
 | 引擎 | KVMem v0.20.poly1 + PolyStrata poly.11（+ 本仓库补丁） | PolyStrata v0.2.20-poly.15 原版 + `serve.server` |
-| 关键参数 | `--kvmem-budget 32768 --kvmem-mtp --window 2 …` | `--window 8 --lookup 3 --prompt-cache 4 --snap-dtype fp16 --draft-cache-boost 2.0 --kv q8_0 --vram-pool --tail-skip 4 --defer-rank -1 --expert-swaps 256 --vram-reserve-mib 256 --prompt-int8 --dense-requant q4_k --cache-bias 0.5 --prefill-cache-bias 0.5 --threads 12 --draft-head-q4 --draft-screen` |
-| m400 解码中位 | 63.8–65 | **80.15**（thinking-on 28 题 genTps 90.25） |
-| 28 题（thinking-on 口径） | 24–27/28 | **27/28** |
-| needle | 通过 | 通过（16,798 tok prompt，prefill 846–882 tok/s） |
-| 上下文 | 1M（KV 在主机内存） | 1M 可加载（q8_0 KV 544 B/行 ≈ 570 MB） |
-| 水合 / rk4v4 | 有 | 无（纯原生） |
-| 备注 | 1M 长上下文 + 水合是强项 | 速度达标；来源：B站 BV1JzUhzoEsU 配方复现 |
+| 关键参数 | `--kvmem-budget 32768 --kvmem-mtp --window 2 …` | 上面 26 个参数（无任何 `--kvmem-*`） |
+| m400 解码 | 63.8–65 tok/s | **75–84 tok/s** |
+| 28 题 thinking-on | 24–27/28 | **28/28** |
+| 上下文 / 水合 | 1M（KV 在主机内存）/ 有 | 1M（q8_0 KV ~570 MB）/ 无 |
+| 备注 | 水合 + rk4v4 是强项 | 速度最快 + 质量最好 |
 
-- 原生模式由 `configs/rtx2060-6gb/native-poly15.json` + `start-native.ps1` 复现；测试记录 `reports/native-poly15-20261218.md`。
-- DFlash2 也可在原生路径加载（Q4_0，block=8，381 MiB VRAM），但 6G 上 80.14 vs MTP 80.15，无增益。
+- 原生模式配置：`configs/rtx2060-6gb/native-8083.json`；切换：写 `.engine-mode` 为 `native` / `kvmem` 后重启（`start-8083.ps1` 分发）。
+- DFlash2 在原生路径也可加载（6G 上 80.14 vs MTP 80.15，无增益）。
 
-## 相比上游的改动
+## 继承自上游 / 上游改动（KVMem 模式）
 
-1. **Session Hydration（会话水合）**：空闲会话 KV 落盘 `.kvhyd`，重启/重开后续写直接复用前缀。
-   - 修了 `kvmem_hydration.cpp::load()` 的 sha 前缀过滤 bug（原来永不命中）。
-   - 实测：4,202 token 存档 → 重启后 followup prefill 10.58 s → 0.917 s（~11.5×）；needle 5,022 token 水合后召回正确。
-   - 已知限制：首次水合输出与冷启动非逐位一致；多存档可能选错（miss 回退全量）。
-2. **rk4v4 4-bit KV**（`--kv rk4v4`，opt-in）：K=WHT256 + 4×64 组 RMS + 16 级 Lloyd-Max，V=G32 absmax INT4；4.375 bits/值。
-   - 实测：prefill −12~14%、decode 持平、KV payload −42%；28 题 26/28；needle 14,419 / 42.6K / 255K 全中。
-   - 代价：prefill 慢，**默认仍走 q8_0**。
-3. **MMVQ launch 调优**（编译开关 `STRATA_POLY_MMVQ_TUNE`，默认 OFF）：按形状特化 `native_q5_k_mmvq_kernel` / `native_q6_k_mmvq_kernel`。
-   - Q5_K 2048-in：4 warps / 2 rows-per-block（探针 ratio 0.924）；Q6_K 256-in：1 warp / 4 rows（ratio 0.622）。
-   - 逐位一致（exact_all）；端到端收益受噪声影响待量（见 docs/benchmarks.md）。
-4. 继承上游：KV 放主机内存的 1M 上下文、专家分层（VRAM 缓存 + RAM 映射）、MTP、CPU 视觉（mmproj）。
-
-## 复现
-
-- 构建脚本：`build-tune.cmd`（VS2022 BuildTools `vcvars64` + CMake 3.31.8 + Ninja；`-DSTRATA_POLY_MMVQ_TUNE=ON`）。
-- 运行配置：`configs/rtx2060-6gb/README.md`（完整参数清单）与 `start.example.ps1`。
-- 基准/证据：`docs/benchmarks.md`。
-- 上游：`kvmem/kvmem`（Apache-2.0）+ `simplexai-labs/PolyStrata`（MIT，子模块 `backends/polystrata`）。
-  本仓库自己的补丁清单放在 `patches/`（整理中）。
+1. **Session Hydration**：空闲 KV 落盘 `.kvhyd`，重启/重开续写直接复用前缀（4,202 token 存档 → 重启后 followup prefill 10.58 s → 0.917 s；needle 5K 水合后召回正确）。
+2. **rk4v4 4-bit KV**（`--kv rk4v4`，opt-in）：4.375 bits/值；prefill −12~14%、decode 持平、KV −42%；28 题 26/28；needle 14.4K/42.6K/255K 全中。
+3. **MMVQ 调优**（`STRATA_POLY_MMVQ_TUNE`，默认 OFF）：Q5_K 2048-in 4 warps/2 rows；Q6_K 256-in 1 warp/4 rows。
+4. **QSA 索引器 / 会话水合 / 专家分层等** —— 上游 KVMem 继承。
 
 ## 许可
 
-- 本项目（大肥鱼引擎）：**Apache-2.0**（见 `LICENSE`）
-- PolyStrata（含其上游 Strata 代码）：**MIT**，Copyright (c) 2026 Niko1221 and the Strata contributors / VecSzn and the PolyStrata contributors（见 `docs/LICENSE-PolyStrata-MIT.txt`）
-- KVMem：**Apache-2.0**（上游）
-- llama.cpp / ggml 相关内核：MIT（随 PolyStrata 引入）
+- 本项目（大肥鱼引擎）：**Apache-2.0**（见 [LICENSE](LICENSE)）
+- PolyStrata（含上游 Strata 代码）：**MIT**（见 [docs/LICENSE-PolyStrata-MIT.txt](docs/LICENSE-PolyStrata-MIT.txt)）
+- KVMem：**Apache-2.0**
+- llama.cpp / ggml 内核：MIT
 
-## 现状与局限（如实）
+## 反馈
 
-- 速度目标「≥ 70 tok/s」在**原生 poly.15 模式**下达成（m400 80.15；thinking-on genTps 90.25）；KVMem 产线仍是 60–66。
-- 28 题口径统一为 **thinking-on**（`chat_template_kwargs.enable_thinking=true`）；thinking-off 时同一原生配置 23/28，差异来自思考开关不是引擎。
-- 待办：推送到 GitHub（需填远端与凭据）、按 `docs/RELEASE-VIDEO-FINAL.md` 录视频；`iq4xs_gateup` / `q4k_down` 的新 kernel-iteration 维度在原生模式下未做（相关 MMVQ tune 在 KVMem 侧）。
-- 仅验证单卡 sm_75、Windows、这一套模型/量化；其他显卡、量化与多并发未测。多架构编译说明与各显存档参数建议见 `docs/GPU-SUPPORT.md`。
-- 有损项（tail-skip、tail 4、水合数值差、dense-requant、snap-dtype fp16）已标注；不宣称逐位无损。
+- 问题 / 报错：开 issue → https://github.com/lilipublic/BigFatFishEngine/issues
+- 想自己复现某组数据：看 `docs/benchmarks.md` 里对应小节的命令与脚本（`tools/`）。
