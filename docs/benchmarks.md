@@ -293,3 +293,25 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 
 - 结论：**Unlooped 没有提到精度（89 题 65≈66、28 题 27 vs 28），还慢了约 10%（模型大 3.2 GB → 显存里专家更少）**；不采用，保留 IQ4_XS。其 4MB Boost LoRA 没加载（PolyStrata 无 LoRA 选项）。
 - 8083 已恢复：preflight 15/15。
+
+## 20. Heretic-v3 Q4_K_Pure 对照 + 50 系（sm_120）编译（2026-12-19 03:30–04:45）
+
+### 20.1 Heretic-v3 Q4_K_Pure（appergb 便携包里的模型）
+- 下载自 ``TRIPqing/Qwen4-8G-Turbo-Win64`` 的 ``lowbit/Heretic-v3-Q4_K_Pure``（19.88 + 10.73 GiB），用 429-aware 分块下载器（10 workers，7.3 MB/s，shard1 2805 s / shard2 1964 s），SHA-256 与 HF etag 一致（46fe29cf… / 419b9385…）。
+- 同配置同参数（8083 的 1M native poly.15 参数）在 8085 测：
+
+| 指标 | IQ4_XS（现产线） | Heretic-v3 Q4_K_Pure |
+|---|---:|---:|
+| m400 中位 | **80–84** | 80.75（79.67/83.77/80.75） |
+| 28 题（thinking on） | **28/28**（genTps 86.32，avgTok 92.4） | **28/28**（genTps 92.74，avgTok 74.0） |
+| 89 题（thinking off） | **66/89** | **59/89**（MMLU-Pro 7/20 · CMMLU 14/20 · GSM8K 15/20 · HumanEval 7/10 · IFEval 16/19） |
+
+→ 速度一样、28 题一样；**89 题少 7 题（59 vs 66），不采用**，继续 IQ4_XS。（它的 28 题 token 更少、genTps 更高，是输出风格差异。）
+
+### 20.2 50 系（sm_120）编译
+- 用 appergb 的补丁（``qwen4-sm89.patch``）打 PolyStrata upstream ``5d1dc8a…``，CUDA 13.5 + VS2022 编译成功：
+  - ``sm_120`` 单架构 exe：103.4 MB（sha256 ``88cb145254c46d90ee7b94061d73e224dc19c31b9539f844e10101951ba2542c``），zip 54.3 MB，放在本仓库 ``contrib/qwen4-sm120/``
+  - ``sm_75;120;121`` 验证版：268 MB，在 RTX 2060（sm_75）加载正常，m400 中位 76.18（冷 58.23/76.18/83.02）——补丁代码在 sm_75 上运行 OK
+  - sm_120/121 部分**只编译通过**（无 50 系卡实测）
+- 本机无 GitHub token / fork 权限 → 无法直接给 appergb 提 PR；产物与说明放本仓库 ``contrib/qwen4-sm120/``。
+- 测试用的 Heretic / Unlooped / IQ2 残片已删（释放 ~130 GB）；8083 已恢复，preflight 15/15。
