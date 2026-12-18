@@ -204,3 +204,23 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 其它 prefill 相关选项（未扫）：`--stage-ahead`（默认 1024）、`--stage-mib`、`--stage-ring`、`--stage-next`、`--stage-read-mib`、`--prompt-cache`/`--prompt-cache-every`（前缀复用）。
 - 参考基线：needle 16.8K prefill 863 tok/s；needle 119.7K 831.9 tok/s；133.4K 836 tok/s。
 - 测后 8083 已恢复（loaded=true，1M ctx，images true）。
+
+## 14. 解码速度调参扫描（2026-12-19 午夜，8083/8085 原生 IQ4_XS，1M ctx）
+
+目标：冲 90 tok/s 超过 UP 主（92）。每次只改一组参数，8085 临时实例 + m400（3×400 token）。
+
+| 变体（相对默认） | m400 中位 |
+|---|---:|
+| base（默认配置，冷） | 75.55 |
+| `--window 12` / `16` | **LOAD_FAIL**（引擎限制：`a window is 1 to 8 tokens`） |
+| `--draft-vocab-file terminal/data/draft_vocab.bin` | **80.78** |
+| `--draft-cache-boost 4.0` | 78.17 |
+| `--cache-bias 1.0 --tail-skip 8` | 79.96 |
+| `--defer-rank 2` | 80.56 |
+| `--expert-swaps 512` | **LOAD_FAIL** |
+| `--cache-bias 1.0 --tail-skip 16 --defer-rank 2 --draft-vocab-file` | 79.06 |
+| **`--cache-bias 2.0 --tail-skip 32 --defer-rank 2 --draft-vocab-file`** | **126.48**（152.5/120.0/126.5）——但 **28 题 2/28，输出乱码/空**，不可用 |
+
+- 结论：正常质量范围内，本轮单旋钮没有把 m400 推上 90（最高 80.78 draft-vocab；defer-rank 2 为 80.56）。**激进跳过（cache-bias 2.0 + tail-skip 32）能到 126 tok/s，但质量崩了（2/28），不能用**。
+- 测完 8083 已恢复：`m400 中位 80.69`（74.34 / 82.04 / 80.69），loaded=true，1M ctx。
+- 要真正上 90（且质量不崩）：需要 UP 那套未公开的 `dqcache` 补丁/或更激进的引擎级优化；我们已验证 key 旋钮、双槽、上下文、prompt-batch 都到顶。另一个口径：28 题 genTps 已是 86–92（引擎 predicted_per_second 平均），m400（端到端）80–84。
