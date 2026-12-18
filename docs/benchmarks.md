@@ -241,3 +241,20 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 机子压榨评估（2000 词生成期间采样）：**GPU util 91–93%**、**VRAM 5.5/6.1 GiB（90%）**、**CPU 总占用 67–73%**（引擎 12 线程）→ 综合约 **85–90%**；瓶颈在 GPU 算力和显存（专家常驻仅 1643/10496 = 16%）。
 - 视频（engine-tuning-kit）的实践清单：kernel-iteration 探针做过（iq4xs/q4k 无收益；q6_256 −37.8%、wqkv −8.3% 进了 KVMem 构建，**原生 poly.15 无这些**）；rk4v4 KV 压缩（仅 KVMem）；会话水合（KVMem）；多路双槽（今晚 +34%：102.7 tok/s 合计）；小卡 KV 进内存（KVMem）。未实践：UP 的私有 dqcache 补丁、原生 poly.15 的 kernel 调优。
 - 唯一“上 100”的数字是双槽合计 102.7 tok/s（不是单路）；单路最好记录仍是 86.9（单次 m400 跑）与 28 题 genTps 86.32（QUASAR 模型 92.39）。
+
+## 16. 智力优化：思考模式（2026-12-19 凌晨，8083 原生 IQ4_XS）
+
+**调研来源**：Xylolabs/Qwen4-35B-A3B-GGUF 的 `BENCHMARKS.md`（各量化 WikiText/KL/top-1：unsloth UD-IQ4_XS top-1 89.58%、Xylolabs IQ4_XS 90.12% 等）；orcarouter 使用手册（thinking budget：xhigh=复杂/ high=普通/ low=快/ off=禁）；arXiv 2612.27736（Qwen4-35B-A3B 各 thinking effort 在 HMMT+APEX 等上的成绩）；B站 BV1pJyFzvECA「Qwen4 思考砍半，实测反而更强」、BV1c2CSzTEWT「Swift Qwen4 35B 实测：思考减半，质量还顶得住吗」；PolyStrata 社区基准（base vs abliterated）。
+
+同机、同模型、同题，唯一变量 = 思考开关 / `reasoning_effort`：
+
+| 模式 | 28 题 | GSM8K-20 | MMLU-Pro | CMMLU | 28 题平均生成 token |
+|---|---:|---:|---:|---:|---:|
+| 关思考 `off` | 23/28 | — | 9/20 | 14/20 | — |
+| `low` | 28/28 | — | — | — | 59.8 |
+| **`high`（默认）** | 28/28 | 19/20 | **16/20** | **18/20** | 92.4 |
+| `xhigh` | 28/28 | 19/20 | 15/20 | 17/20 | 99.7 |
+
+结论：**打开思考（`reasoning_effort=high`）是唯一“不降速度（decode 不受影响）还涨智力”的杠杆**——知识选择题 23/40 → **34/40**（+11 题），28 题 28/28，GSM8K 19/20；`xhigh` 在 40 题上和 high 没差、只是多 token；`low` 保持 28/28 且 token −35%（要快用 low）；`off` 会掉到 23/28、知识题 23/40（群聊 bot 才用）。
+- abliterated IQ4_XS 的 89 题（关思考）66/89 = 74.2%，与 UP 的 IQ4_XS 66/89 一致；换量化/换模型没有测出更好的（Q4_K_M 62/89、更慢）。
+- 复检：preflight 15/15。
