@@ -279,3 +279,17 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 未完成：Heretic-v3 Q4_K_Pure 模型 30.6GB 没下（CDN 限流）；其便携包面向 ≥8GB（作者说 <8GB 会慢），我们 6GB 不占优。
 - 50 系（sm_120）编译可行（同源码+补丁改架构即可）；但向 appergb 提 PR 需要 GitHub token/ fork 权限，本机只有 `lilipublic` 的 SSH 推送。
 - 8083 已恢复：m400 中位 **80.49**（79.87/84.25/80.49），preflight 15/15。
+
+## 19. Unlooped（AtomicChat）对照实测（2026-12-19 03:05–03:20）
+
+- 模型：`AtomicChat/Qwen4-35B-A3B-Uncensored-Unlooped-GGUF` 的 **AD-IQ4_XS**（21.08 + 11.92 GiB，约 35.4 GB），用 429-aware 分块下载器（10 workers，~6 MB/s，shard1 3340 s / shard2 2663 s）从 hf-mirror 下完，**SHA-256 与 HF x-linked-etag 一致**（75b95aff… / e9fc67c0…），放 SSD `C:\kvmem-models\qwen4-unlooped-iq4xs\`。
+- 同配置同参数（8083 的 1M native poly.15 参数），换模型在 8085 测：
+
+| 指标 | IQ4_XS（现产线） | Unlooped AD-IQ4_XS |
+|---|---:|---:|
+| m400 中位 | **80–84** | **71.77**（64.39/71.77/74.71） |
+| 28 题（thinking on） | **28/28**（genTps 86.32） | 27/28（genTps 79.43，错 if1） |
+| 89 题（thinking off） | **66/89** | 65/89（MMLU-Pro 8/20 · CMMLU 13/20 · GSM8K 18/20 · HumanEval 9/10 · IFEval 17/19） |
+
+- 结论：**Unlooped 没有提到精度（89 题 65≈66、28 题 27 vs 28），还慢了约 10%（模型大 3.2 GB → 显存里专家更少）**；不采用，保留 IQ4_XS。其 4MB Boost LoRA 没加载（PolyStrata 无 LoRA 选项）。
+- 8083 已恢复：preflight 15/15。
