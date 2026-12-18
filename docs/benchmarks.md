@@ -178,3 +178,29 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 备注（未计入成绩）：89 题混编用 thinking 开 + low 跑时，多选/选择题 max_tokens=8/6 全被思考吃掉 → MMLU-Pro 0/20、CMMLU 1/20，**该次 42/89 不算数**（测试脚本 max_tokens 不适配），89 题基准仍以“关思考 66/89”为准。
 - 测后复检：preflight 15/15，m400 中位 **80.98**（80.95 / 80.98 / 82.49）。
 - 脚本：`tools/bench28_effort.mjs --port 8083 --effort low`；结果 `docs/effort-low-28q-20261218.json`。
+
+## 13. 双槽并发 / 深上下文 / 预填充扫描（2026-12-18 深夜，8083 原生 IQ4_XS）
+
+### 13.1 深上下文（120K 提示）
+- prompt 133,378 tokens → **prefill 836.0 tok/s**（159.5 s），生成 24 token @ **49.9 tok/s**（对比浅上下文 ~80）。
+- 再发一条略长（~133,450 tokens）→ **HTTP 400 `no VRAM for a prompt's buffers (2 MiB more)`**：**6GB 上实际提示上限约 133K**（`max_context` 声明 1M 是上限，不是 6GB 能走到；119.7K 与 133.4K 都通过，~133.5K 就满显存）。
+- 结论：深上下文解码掉到 ~50 tok/s（浅上下文 ~80）；长上下文速度还有空间可挖（参考 llama.cpp 1.1.1 在 128K 深度 decode 的提升）。
+
+### 13.2 双槽并发（`--batch 2 --batch-mtp on`，16K ctx，8085 临时实例）
+| 场景 | 每路耗时 | 合计吞吐 |
+|---|---:|---:|
+| 单路 1200 token | 15.6 s（76.8 tok/s） | 76.8 tok/s |
+| 双路并发 2×1200 token | 22.5 / 23.4 s（各 ~51–53 tok/s） | **102.7 tok/s（+34%）** |
+
+- 截图来自 Basalt 视频的 +55% 思路：我们这里 +34%（不同模型/上下文/硬件，方向一致）。生产 8083 目前仍是单槽；要开双槽需在配置里加 `--batch 2 --batch-mtp on` 并降上下文（16K 档）以塞进 6GB。
+
+### 13.3 预填充（11,032 token 提示，8085 临时实例，改 `--prompt-batch`）
+| `--prompt-batch` | prefill |
+|---:|---:|
+| 512 | 815.3 tok/s |
+| 1024（默认） | 866.9 tok/s |
+| **2048** | **903.5 tok/s（+4.2% vs 默认，+10.8% vs 512）** |
+
+- 其它 prefill 相关选项（未扫）：`--stage-ahead`（默认 1024）、`--stage-mib`、`--stage-ring`、`--stage-next`、`--stage-read-mib`、`--prompt-cache`/`--prompt-cache-every`（前缀复用）。
+- 参考基线：needle 16.8K prefill 863 tok/s；needle 119.7K 831.9 tok/s；133.4K 836 tok/s。
+- 测后 8083 已恢复（loaded=true，1M ctx，images true）。
