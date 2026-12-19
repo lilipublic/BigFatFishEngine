@@ -1,4 +1,4 @@
-﻿# 本地模型/权重
+# 本地模型/权重
 *.gguf
 *.safetensors
 # 构建产物
@@ -11,3 +11,14 @@ out-*/
 __pycache__/
 *.pyc
 $/
+# 4090 本机大件 / 运行态（不进 git）
+.venv/
+PolyStrata/
+engine/
+downloads/
+logs/
+tmp/
+.active
+# 4090 调优实验的临时配置（生产配置在 configs/rtx4090-24gb/）
+/native-8083*.json
+/start-native-8083.ps1

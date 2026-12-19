@@ -68,3 +68,13 @@
 - 脚本 `configs/rtx2060-6gb/update-native-exe.ps1 -NewExe <候选 exe>`：暂停 watchdog → 停 8083 → 候选 exe 拷到 `_upstream\poly15\cand\strata-poly.exe`（连同 DLL，服务端按文件名识别 PolyStrata）→ 在 8086 启测试配置 → 等 `/health.loaded=true` → 发一条 chat 冒烟 → 通过则备份旧 exe、部署、启动 8083 并等 loaded；失败则保留旧 exe 重启 8083。
 - 实测通过路径：候选=当前 exe 副本 → 测试 `Hello there, friend.` → 部署 → 8083 loaded（日志 `update-native.log`）。
 - 坑记录：候选必须与 DLL 同目录、且文件名必须是 `strata-poly.exe`（否则 server 认为不是 PolyStrata 引擎、会追加 `--vision` 参数而引擎不认）；启动生产用异步 Start-Process（同步调用会因服务器进程继承管道而卡住）。
+
+## 8. 引擎模块：seppia 缝进大肥鱼（2026-12-19）
+
+- 新增 `modules/engines/`：`base.py`（EngineAdapter：health/models/start/stop/chat/smoke + Windows netstat/tasklist 工具）、`registry.py`（扫描 `configs\rtx4090-24gb\*.json` 的 `engine` 字段，动态 import 适配器；`.active` 记当前引擎）、`strata.py`、`seppia.py`、`cli.py`；入口 `tools/bfe_engine.py`（`list | status | use <name> | stop | smoke`）。
+- 新增 `configs/rtx4090-24gb/`：`seppia.json`（v0.7.0，hybrid DFlash2+Suffix、kv=fp8、dense=fp8、embed-host on、ctx 1M、thinking-answer-reserve 512、thinking-loop-guard on、带 vision mmproj）、`strata.json`（`serve.server --engine strata --config strata-native-8083.json`）+ `strata-native-8083.json`（= 根目录 `native-8083.json` 的拷贝）+ README。
+- 行为：`use` = 按 8083 监听 PID 杀进程树 → 起新引擎 → 等 `/health` → 发一条 chat 冒烟；实测 seppia→strata 28.1 s、strata→seppia 28.2 s。`status` 显示 PID/health/模型名。
+- seppia 用 v0.7.0：**v0.8.0 在 24GB 上开不了 1M**（planner 只给 262K/seal2 或 114K/int8；硬开 seal2+1M 会 spill 掉到 104–121 tok/s）。0.7.0 fp8 1M + vision = chat 379.3 tok/s、4K prefill 17,420。v0.8.0 的 262K 是 330.4。
+- 新增 `docs/ENGINES.md`（模块设计 / 加引擎三步）、`docs/BENCH-4090.md`（4090 公开数据 + 本机实测；含 seppia README、PolyStrata qwen4.md、PR #7778、lainyzine 六引擎对比、ninfer 等出处）。
+- README：文档索引加 3 行 + 新节「引擎模块」。
+- .gitignore：加 `.venv/`、`PolyStrata/`、`engine/`、`downloads/`、`logs/`、`.active`、`tmp/`（4090 大件不进 git）。

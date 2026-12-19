@@ -1,0 +1,86 @@
+# 引擎模块（modules/engines）— 一条命令切换引擎
+
+> 2026-12-19 新增。把「大肥鱼 → PolyStrata 原生」和「seppia」做成同一个接口下的两个**引擎模块**：
+> `python tools\bfe_engine.py use seppia` ↔ `use strata` 一条命令切换（实测各 ~28 秒）。
+> 以后再加引擎 = 加一个适配器文件 + 一份 JSON 配置，不改 CLI。
+
+## 现在有哪两个引擎（RTX 4090 24GB）
+
+| 名字 | 到底是什么 | 上下文 | 本机 decode（chat） | 本机 4K prefill |
+|---|---|---:|---:|---:|
+| `strata` | 大肥鱼精调的 PolyStrata v0.2.20-poly.16 原生 + DFlash2 | 1M | 283.8 tok/s | 7,853 tok/s |
+| `seppia` | seppia v0.7.0（Hybrid DFlash2+Suffix，fp8 KV） | 1M + vision | 379.3 tok/s | 17,420 tok/s |
+
+两个都吃同一份模型权重（`D:\seppia\models\Qwen4-35B-A3B\UD-IQ4_XS`），**8083 端口只能跑一个**。
+谁在跑记在 `configs\rtx4090-24gb\.active`。
+
+## 怎么用
+
+```powershell
+cd D:\BigFatFishEngine
+.\.venv\Scripts\python.exe tools\bfe_engine.py list            # 有哪两个引擎
+.\.venv\Scripts\python.exe tools\bfe_engine.py status          # 8083 现在是谁（PID/health/模型名）
+.\.venv\Scripts\python.exe tools\bfe_engine.py use seppia      # 停 strata → 起 seppia → 等 health → 冒烟
+.\.venv\Scripts\python.exe tools\bfe_engine.py use strata      # 换回来
+.\.venv\Scripts\python.exe tools\bfe_engine.py smoke           # 发一条 chat 冒烟
+.\.venv\Scripts\python.exe tools\bfe_engine.py stop            # 停掉 8083 的引擎
+```
+
+`use` 做的事：`stop`（按 8083 的监听 PID 杀进程树）→ 按配置起新引擎 → 等 `/health` 直到真正 ready
+→ 发一条 chat 冒烟。`--wait` / `--no-smoke` 可调。实测：
+
+| 切换 | 停旧 | 起新等 health | 冒烟 | 合计 |
+|---|---:|---:|---|---:|
+| seppia → strata | 1.3 s | 27.8 s | ok `OK` 20 tok @331 tok/s | 28.1 s |
+| strata → seppia | ~1 s | 27.7 s | ok `OK` 14 tok @73 tok/s（冷） | 28.2 s |
+
+HTTP 还是同一个口：`http://127.0.0.1:8083/v1`（OpenAI 兼容），不需要改任何客户端。
+
+## 目录结构
+
+```
+tools/bfe_engine.py           入口（薄壳，转 modules.engines.cli:main）
+modules/engines/base.py       EngineAdapter 接口 + Windows 工具（netstat/tasklist/taskkill/http）
+modules/engines/registry.py   扫描 configs\rtx4090-24gb\*.json 发现引擎；读写 .active
+modules/engines/seppia.py     seppia 适配器：seppia.exe serve …（子进程）
+modules/engines/strata.py     PolyStrata 适配器：python -m serve.server --engine strata --config …
+modules/engines/cli.py        list | status | use | stop | smoke
+configs/rtx4090-24gb/
+  seppia.json                 引擎配置（"engine": "seppia"）
+  strata.json                 引擎配置（"engine": "strata"）
+  strata-native-8083.json     strata 的完整 4090 args（run 的时候传给 serve.server --config）
+  .active                     use 之后写下当前引擎名（不提交）
+```
+
+## 加一个新引擎 / 改一个引擎
+
+1. 在 `modules/engines/<name>.py` 里写 `EngineAdapter` 子类，模块级 `ADAPTER = <实例>`。
+   `start()` 负责起进程（`self.cfg` 是配置 dict），`stop()` 有默认实现（按端口杀进程树）。
+2. 在 `configs/rtx4090-24gb/<name>.json` 里写上 `"engine": "<name>"` 和它的字段。
+3. `python tools\bfe_engine.py list` 能看到 → `use <name>`。
+
+**接口（base.EngineAdapter）**：`api` / `port` / `cfg` / `name` 属性；
+`health()`、`models()`、`model_info()`、`alive()`、`wait_http(timeout, proc=None)`、`start()`、`stop()`、`chat(prompt, max_tokens=…)`、`smoke()`。
+公共字段：`engine`（模块名）、`label`、`port`、`context`、`vision`、`ready_timeout_s`；
+seppia 另有 `exe`、`cwd`、`log`、`args`（`{port}` 会替换）；strata 另有 `python`、`terminal`、`template`、`stdout`/`stderr`。
+`registry` 用 `configs\rtx4090-24gb\*.json` 里的 `engine` 字段动态 import `modules.engines.<engine>`（找不到就跳过）。
+
+## 与原来启动脚本的关系
+
+- `start-native-8083.ps1`（原 strata 启动脚本）**原样保留**——它读根目录 `native-8083.json`；
+  模块用的是拷贝 `configs\rtx4090-24gb\strata-native-8083.json`（内容相同），改参数改这份即可。
+- `use strata` 不跑 ps1：它直接用 `.venv` 的 python 起
+  `python -m serve.server --engine strata --config <template> --port 8083 --host 127.0.0.1`
+  （cwd = `PolyStrata\terminal`，日志 `logs\native-8083.out.log` / `.err.log`），ready 后把 `strata-poly` 设 High 优先级。
+- seppia 的 0.7.0 参数=生产配置（`D:\seppia070\start.ps1` 同款）：`--drafter hybrid`、`--quant kv=fp8`、
+  `--quant dense=fp8`、`--embed-host on`、`--ctx 1048576`、`--thinking-answer-reserve 512`、
+  `--thinking-loop-guard on`、`--vision …mmproj-BF16.gguf`。
+- 本机**没有** watchdog/计划任务在抢 8083（2026-12-19 查过）；别机器上 2060 的 KVMem-Engine 计划任务与本模块无关。
+
+## 实测注意
+
+- `use` 前如果 8083 上不是本模块起的进程（比如旧 ps1 起的），照杀（按端口）—— 停旧引擎是设计行为。
+- seppia 冷启动第一次冒烟只有 ~70 tok/s（权重刚加载、cache 冷），跑一两条就回到 300+。
+- 两个引擎的 `/v1/models` 返回不一样：seppia 有 `input_modalities: ["text","image"]` 且 owned_by `seppia`；
+  strata 只有 `max_model_len: 1048576`，看 `/health` 的 `"service":"strata","images":true,"loaded":true` 认。
+- `status` 只看 8083；换端口用 `--port` 或改配置。

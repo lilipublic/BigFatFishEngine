@@ -141,6 +141,9 @@
 | [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md) | 多架构编译、各显存档建议、12 架构说明 |
 | [docs/CHANGES.md](docs/CHANGES.md) | 改动日志（水合、rk4v4、MMVQ 调优、预设、更新脚本…） |
 | [docs/FEATURES-FROM-PLINTH.md](docs/FEATURES-FROM-PLINTH.md) | 从 Plinth 抄的功能（下载器、跑分、引擎切换、估算） |
+| [docs/ENGINES.md](docs/ENGINES.md) | **引擎模块**：`seppia` ↔ `strata` 一条命令切换（`tools/bfe_engine.py`）|
+| [docs/BENCH-4090.md](docs/BENCH-4090.md) | RTX 4090 公开数据汇总 + 本机实测（seppia 0.7.0 / PolyStrata 调优）|
+| [configs/rtx4090-24gb/](configs/rtx4090-24gb/README.md) | 4090 引擎配置（seppia.json / strata.json）|
 | [configs/rtx2060-6gb/](configs/rtx2060-6gb/README.md) | 生产配置与启动脚本 |
 | [patches/README.md](patches/README.md) | 补丁说明 |
 | [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) | 第三方许可（PolyStrata MIT / KVMem Apache-2.0 / llama.cpp MIT） |
@@ -158,6 +161,24 @@
 
 - 原生模式配置：`configs/rtx2060-6gb/native-8083.json`；切换：写 `.engine-mode` 为 `native` / `kvmem` 后重启（`start-8083.ps1` 分发）。
 - DFlash2 在原生路径也可加载（6G 上 80.14 vs MTP 80.15，无增益）。
+
+## 引擎模块（2026-12-19 起，4090：一条命令在 seppia / strata 间切换）
+
+4090 这台 8083 上有两条路，同一份权重、同一个端口，用 `tools/bfe_engine.py` 选：
+
+| 名字 | 引擎 | ctx | chat decode | 4K prefill |
+|---|---|---:|---:|---:|
+| `seppia`（现用）| seppia v0.7.0，Hybrid DFlash2+Suffix，fp8 KV | 1M + vision | 379.3 tok/s | 17,420 tok/s |
+| `strata` | 大肥鱼 PolyStrata 原生（DFlash2、q8_0 KV、hc-fp8）| 1M | 283.8 tok/s | 7,853 tok/s |
+
+```powershell
+.\.venv\Scripts\python.exe tools\bfe_engine.py list
+.\.venv\Scripts\python.exe tools\bfe_engine.py status
+.\.venv\Scripts\python.exe tools\bfe_engine.py use seppia    # 或 use strata（~28 秒）
+```
+
+- 模块在 `modules/engines/`（base / registry / seppia / strata / cli），配置在 `configs/rtx4090-24gb/`；**加引擎 = 加一个适配器 + 一份 JSON**，见 [docs/ENGINES.md](docs/ENGINES.md)。
+- 4090 公开数据与本机实测：[docs/BENCH-4090.md](docs/BENCH-4090.md)。
 
 ## 继承自上游 / 上游改动（KVMem 模式）
 

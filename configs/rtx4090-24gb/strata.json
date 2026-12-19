@@ -1,0 +1,16 @@
+{
+  "engine": "strata",
+  "label": "PolyStrata 原生 — 1M ctx (DFlash2, q8_0 KV, 4090 调优)",
+  "port": 8083,
+  "probe_host": "127.0.0.1",
+  "python": "D:\\BigFatFishEngine\\.venv\\Scripts\\python.exe",
+  "terminal": "D:\\BigFatFishEngine\\PolyStrata\\terminal",
+  "template": "D:\\BigFatFishEngine\\configs\\rtx4090-24gb\\strata-native-8083.json",
+  "stdout": "D:\\BigFatFishEngine\\logs\\native-8083.out.log",
+  "stderr": "D:\\BigFatFishEngine\\logs\\native-8083.err.log",
+  "log": "D:\\BigFatFishEngine\\logs\\native-8083.log",
+  "ready_timeout_s": 1800,
+  "context": 1048576,
+  "vision": true,
+  "notes": "template = 4090 原生 8083 参数（DFlash2/q8_0 KV/hc-fp8/prompt-int8）, 与根目录 native-8083.json 同一份"
+}
