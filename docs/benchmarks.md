@@ -325,3 +325,13 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 配置模板 `2-配置/config.template.json` 的关键参数和我们的 8083 产线一致（window 8 / lookup 3 / prompt-cache 4 / snap-dtype fp16 / draft-cache-boost 2.0 / tail-skip 4 / defer-rank -1 / vram-reserve 256 / kv q8_0 / cache-bias 0.5 等），模型是 QUASAR **IQ3_XXS** + 可选 21G Q8 engram 表（`--ple-gguf`），256K 上下文。
 - 实测（同我们 8083 的 IQ4_XS abliterated 模型 + 同参数，仅换他们的 sm_75 exe，8085）：**m400 中位 77.83**（75.56 / 77.83 / 79.21）——**没超过我们自己的 poly.15 多架构版（80–84）**，所以不换引擎。
 - 8083 已恢复，preflight 15/15。
+
+## 22. 用 poly15-share 源码编 30/40/50 系 + dqcache / 服务层清点（2026-12-19 13:10–13:35）
+
+- 用分享包源码（KVMem v0.20.0 + `backends/polystrata` PolyStrata v0.2.20-poly.15 + 本地 dqcache）在 CUDA **13.5** 下编出 **sm_86;89;120** 三架构 `strata-poly.exe`：267.4 MB，sha256 `C94561AA5729849EE04D9EA22909759C9D19D6E0D87CB1289D8C593762DE61E7`；cuobjdump 确认 sm_86/89/120 cubin 都在（源码直编，没走 `prepare-backends.py`——分享包缺 `SOURCE-MANIFEST.json`，backend 已是准备好的状态）。
+  - 编译需把含中文的目录换成 ASCII 路径（`5-源码与编译` 在 .cmd 里会变 `?`，建 junction `_poly15share\src`）。
+  - 打包：zip 154.6 MB（> GitHub 100 MB 上限）→ 拆成 `contrib/poly15-share-86-89-120/part1`（80.0 MB）+ `part2`（74.6 MB），`拼.bat` 合回；README 里写了配 CUDA 13 DLL（cublas64_13 等）。
+  - 架构只编译通过（本机 sm_75），同源码 sm_75 exe 用 IQ4_XS 实测 m400 77.83。
+- **精度按 Q4 来**：引擎与量化无关；测试模型始终是 IQ4_XS（Q4）；不用分享包的 QUASAR IQ3_XXS。
+- **dqcache**（engine.cpp `dense_cache_open()` 等）：`--dense-requant q4_k` 时首次加载会做 CPU requant，它把结果缓存到 `<model>.dense-requant-<spec>.L<lo>-<hi>.cache`（magic `STRATA-DQ-CACHE`，按模型指纹+spec+层范围校验），后续加载直接命中、跳过 CPU requant；`STRATA_DENSE_REQUANT_CACHE=0` 可关。→ **只加速加载、不加速解码**；值得在源码编译时带上，暂未并入（我们产线用官方预编译 exe）。
+- **服务层（6-服务层-可选/serve）**：比我们的 terminal/serve（287 文件）新（350 文件）；新增 kvmem 网页/监控（我们关 KVMem 用不上）、generated_history、KaTeX 数学渲染、IME、chatstore、history-export 等，40 个文件有改动。**不整包并**（风险大），可挑的：数学渲染 / IME / generated_history。
