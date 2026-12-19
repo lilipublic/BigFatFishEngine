@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.2.0 — 2026-12-19
+
+### 新增
+- **联想 ThinkBook 16 G6+ IMH（21LE）· RTX 4060 Laptop 8GB 专项配置** `configs/thinkbook-16-g6-plus-4060-8gb/`
+  - `--max-context 131072`（128K）· **`--vram-physical`**（内屏走 Intel Arc 核显，4060 不驱动显示）· `--prompt-batch 2048` · `--threads 12`
+  - 去掉 `--expert-profile`（2060 机训的，不适用）
+  - README 逐条说明和 2060 配方的差别、开跑前设置（插电/性能模式/混合显卡/高性能 GPU）、32GB 内存注意点、上游同卡参考值（prefill 658–672、writing 48–50 tok/s）
+  - **状态：未在这台笔记本实测**（作者只有 2060 6GB 机器）→ 等实机 m400 数据
+- README 新增「机型配置」表
+
 ## v1.1.0 — 2026-12-19
 
 **这次主要是更正说法 + 加「上下文长度」选项。**

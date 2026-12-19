@@ -79,6 +79,13 @@
 > 内存低于 32GB、显存低于 6GB、或模型放机械盘 → 不保证能启动 / 速度会很难看（HDD 实测 ~5 tok/s）。
 > 显存 8GB+ / 内存 48GB 会更宽裕；超过 6GB 的卡我们没实测（只看编译通过）。
 
+## 机型配置
+
+| 机型 | 配置 |
+|---|---|
+| RTX 2060 6GB（作者实测） | [configs/rtx2060-6gb/](configs/rtx2060-6gb/README.md) |
+| **联想 ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + Core Ultra 5 125H + 32GB）** | **[configs/thinkbook-16-g6-plus-4060-8gb/](configs/thinkbook-16-g6-plus-4060-8gb/README.md)** — 128K ctx、`--vram-physical`、`--prompt-batch 2048`（**未在实机验证**，按硬件+上游同卡数据推导） |
+
 ## 模型下载
 
 | 模型 | 下载 | 说明 |
