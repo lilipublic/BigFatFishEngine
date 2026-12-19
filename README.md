@@ -9,16 +9,34 @@
 ![GPU](https://img.shields.io/badge/GPU-RTX%202060%206GB%20tested-0f766e)
 ![Speed](https://img.shields.io/badge/m400-75--84%20tok%2Fs-2563eb)
 
-[小白三步走](docs/QUICKSTART.md) · [实测数据](docs/benchmarks.md) · [GPU 支持](docs/GPU-SUPPORT.md) · [模型下载](#模型下载)
+[小白三步走](docs/QUICKSTART.md) · [实测数据](docs/benchmarks.md) · [**版本迭代**](docs/ITERATIONS.md) · [GPU 支持](docs/GPU-SUPPORT.md) · [模型下载](#模型下载)
 
 </div>
 
-> **版本：v1.5.3** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.5.4** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
 > [!TIP]
 > **第一次折腾本地大模型？** 直接看 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**（小白三步走）：从下载引擎、下载模型、改配置到聊天，全流程带截图级说明 + 常见问题。本文是给折腾党看的数据和细节。
+
+## 📋 版本迭代说明
+
+**完整版本时间线 + 每次性能迭代的实测 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 逐版本变更 → [CHANGELOG.md](CHANGELOG.md)
+
+| 版本 | 日期 | 一句话 |
+|---|---|---|
+| **v1.5.4** | 2026-12-20 | README 主页面加「版本迭代说明」入口 + 版本时间线摘要 |
+| **v1.5.3** | 2026-12-20 | 新增 docs/ITERATIONS.md：版本时间线 + 性能迭代 v1–v20 全记录 |
+| **v1.5.2** | 2026-12-20 | 冲 88 第 2 轮（v9–v20）+ Agentic387 思路文档：cache-bias 1.2→87.79 但 28 题 16/28（否）；cold-q2-lut 84.95 但 24/28（否）|
+| **v1.5.1** | 2026-12-20 | 冲 100 第 1 轮（v1–v8）：无一超过基线 81.94（最高 82.80，噪声内）|
+| **v1.5.0** | 2026-12-20 | **1M 上下文首次端到端通过**：1,044,507 token，prefill 12,095.7 s，3h21m |
+| **v1.4.0** | 2026-12-19 | RTX 4090 24GB 适配：seppia / strata 双引擎、bfe_engine、BENCH-4090 |
+| **v1.3.0** | 2026-12-19 | 一键优化：tools/optimize.mjs + m400.mjs + OPTIMIZE.md |
+| **v1.2.0** | 2026-12-19 | ThinkBook 16 G6+（RTX 4060 Laptop 8GB）专项配置 |
+| **v1.1.0** | 2026-12-19 | 1M 说法更正 + 上下文 128K/256K/512K/1M 可选 |
+
+**性能迭代一览（m400 中位，生产基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**目前生产配置不变（默认（视频配方））。**
 
 **大肥鱼引擎**是 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.15 的**适配配置 + 参数 + 实测集合**（fork 自 KVMem，Apache-2.0），不是又一个推理引擎。它把「6 GB 显存 + 32/48 GB 内存的 Windows 老机器怎么跑 Qwen4-35B-A3B」这件事上所有踩过的坑写成了可复现的配置：
 复现了 B 站 UP 主 **月下雪之奶**「6G 显存跑 Qwen4 均速 92」的配方（[BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)），解决关 KVMem 后速度掉、看门狗误杀加载中引擎、面板重启后一片 `–` 等一堆问题，并给出每一步的实测数据。
