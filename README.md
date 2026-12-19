@@ -91,6 +91,7 @@
 |---|---|
 | RTX 2060 6GB（作者实测） | [configs/rtx2060-6gb/](configs/rtx2060-6gb/README.md) |
 | **联想 ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + Core Ultra 5 125H + 32GB）** | **[configs/thinkbook-16-g6-plus-4060-8gb/](configs/thinkbook-16-g6-plus-4060-8gb/README.md)** — 128K ctx、`--vram-physical`、`--prompt-batch 2048`（**未在实机验证**，按硬件+上游同卡数据推导） |
+| **RTX 4090 24GB**（i9-13900KF / 63.8 GiB RAM / Windows 11，**实测**） | **[configs/rtx4090-24gb/](configs/rtx4090-24gb/README.md)** — 两条路一条命令切：`python tools\bfe_engine.py use seppia` / `use strata`（[docs/ENGINES.md](docs/ENGINES.md)）· seppia v0.7.0 **379.3** tok/s / 4K prefill 17,420 · strata 283.8 / 7,853 · 1M 上下文 · 数据 [docs/BENCH-4090.md](docs/BENCH-4090.md) |
 
 ## 模型下载
 
