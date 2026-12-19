@@ -420,3 +420,10 @@ README 原来写「1M 上下文（实测加载 OK）」，但 §13.1 早测出 6
 - `--kv-resident 32768` 的代价很大（启动只有 447 个专家在 VRAM，333K 下 decode 只有 29.6 tok/s）→ 只当「深上下文模式」用，日常仍是默认配方。
 - 选项：面板「预设」下拉里新增 **上下文 128K / 256K / 512K / 1M（默认）**（改 `--max-context`，见 presets.example.json）。选 1M 只是把上限放开，6GB 装不装得下看上面。
 - 测试客户端注意：Node 的 fetch (undici) 默认 headersTimeout=300 s，>300 s 的 prefill 会「fetch failed」被误判成引擎挂了 → 用 `node:http` 的 `req.setTimeout(0)`（`bench/deeptest2.mjs`）。
+
+## 28. 外部实测：RTX 4060 Laptop 也就在 ~50 tok/s 档（2026-12-19）
+
+- 用户转述：有人用 **RTX 4060 Laptop + 32GB DDR5-4800（16×2）+ i5-13500HX → ~50 tok/s**。
+- 与上游 PolyStrata DETAILS 里 RTX 4060 Laptop 8GB 的实测一致：128K 上下文、`--vram-pool`（加不加 `--vram-physical` 差不多）→ writing **47.8–50.3 tok/s**，prompt read 658–672 tok/s。
+- 所以之前「4060 笔记本会更宽裕/更快」的期待要改：**4060 Laptop 的显存带宽只有 256 GB/s（2060 桌面是 336 GB/s）**，CPU 也不同 → 我们 2060 的 80–84 不被 4060 Laptop 超过，很正常。
+- ThinkBook 的专项配置（`configs/thinkbook-16-g6-plus-4060-8gb/`）没有实机数据，**按 ~50 tok/s 档来预期**，别宣传更快。
