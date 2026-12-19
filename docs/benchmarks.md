@@ -384,3 +384,20 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 **当前还原**：8083 = 生产配置（poly15 + 打过 12-07 MTP 补丁的 IQ4_XS），m400 80–84，preflight 15/15。**没有任何配置改动被采用**（不能拿噪声当提升）。
 
 补：最后又扫了 `--threads` 10 / 14 和 `--defer-rank 4`（irfahlevi 仓库的取值）→ m400 80.46 / 80.02 / 79.48，全都不如现产线（12 / -1）。收工。
+
+## 26. 按「月下雪之奶」整包思路完整复测（2026-12-19 19:05–20:00）
+
+之前只把他的 exe 换到我们的模型上（77.83）；这次用他的**整套配方**：QUASAR Swift **IQ3_XXS** + **Q8 engram 外挂表** + 256K + 他的 config 模板。
+
+- 重新下的 HF 文件：`QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF` 的 IQ3_XXS 两片（15,524,537,056 + 11,520,261,056 B）+ `ngram/Swift-…-ngram-Q8_0.gguf_file`（21,760,490,432 B），sha256 与 etag 一致（84299c60… / 284ea283… / 661e096a…）。
+  - 先放 D: HDD 上测 → **5.12 tok/s**（PLE 表在 HDD 上被读）→ 复制到 C: SSD 后正常 → **磁盘位置很关键**。
+- 配置（他的模板）：`--max-context 262144 --kv q8_0 --vram-pool --tail-skip 4 --defer-rank -1 --prompt-cache 4 --expert-swaps 256 --vram-reserve-mib 256 --prompt-int8 --cache-bias 0.5 --dense-requant q4_k --prefill-cache-bias 0.5 --lookup 3 --window 8 --draft-screen --draft-head-q4 --threads 12 --ple-gguf <ngram-Q8> --snap-dtype fp16 --draft-cache-boost 2.0`，跑在官方 poly16 exe 上（他的 exe 已被删）。
+- 实测：
+  | 配置 | 结果 |
+  |---|---:|
+  | 带我们的 experts-trained.bin（IQ4 模型训的，不匹配） | m400 **71.99** |
+  | **去掉 --expert-profile** | m400 **78.79**（75.66/80.45/78.79） |
+  | 同口径 curve（同脚本同提示） | ctx0 **90.44** / 8K **78.95** / 32K **74.53** |
+  | 我们 IQ4_XS（8083，同口径） | ctx0 87.49–89.18（预热后）/ 8K **86.48** / 32K **79.72** |
+- → 短上下文打平（他说的 92 是峰值口径，我们同口径也能到 89）；**8K/32K 我们更快**；整包没有提升。而且 IQ3_XXS 是 Q3 精度。
+- 8083 已还原 IQ4_XS，preflight 15/15。QUASAR 的模型文件留 C:\kvmem-models\qwen4-quasar-iq3xxs（48.6 GB）。
