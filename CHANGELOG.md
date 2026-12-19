@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.5.2 — 2026-12-20
+
+### 第二轮迭代（目标 88）+ Agentic387 思路文档
+- 新文档 `docs/AGENTIC387-IDEAS.md`（Agentic387 的后训练 / 量化 / 推理思路逐条判定：哪些可用、不可用、待试）
+- 本轮实测（benchmarks §30）：`--cold-lut` 75–79（更慢）；`--cold-q2-lut` 84.95 中位但 **28 题 24/28**（从 28/28 掉）→ 不采纳。
+- 再扫 12 个变体（v9–v20）：`--cache-bias` 0.6→84.64、0.7→85.66、0.9→86.46、**1.2→87.79**（逼近 88），
+  但 1.2 的 28 题 **16/28** → 质量崩，不采纳；88 未达成。
+- DSH 接 Freefall MCP：本机装了 Freefall 0.3.0（venv）+ `@local/freefall-mcp` 配置型 bundle → `mcp__freefall__*` 工具，
+  `freefall_observe` 已返回屏幕帧（dry-run，Listening）。bundle 在 `D:\HarnessWork\dsh-freefall-mcp`（不入仓库）。
 ## v1.5.1 — 2026-12-20
 
 ### 8 轮「冲 100 tok/s」迭代（未达成，记录在案）

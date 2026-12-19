@@ -447,3 +447,28 @@ README 原来写「1M 上下文（实测加载 OK）」，但 §13.1 早测出 6
 - 这些全是「不改答案」的选项（stage-ring / prompt-batch / lookup / ple-direct / draft-vocab / leviathan 均为无损投机/调度类）；20 小时前测过的有损开关（tail-skip / cache-bias / dense-requant）本来就在生产里。
 - 踩坑：`--stage-ring` 要带值（`--stage-ring 1`）；只写 `--stage-ring` 会把后面的 `8192` 当值 → `unknown option 8192`（v3 第一次 LOAD_FAIL，修正后重跑）。
 - 实验后 8083 已恢复（preflight 15/15）。
+
+## 30. 第二轮迭代（目标 88）+ cache-bias 质量门（2026-12-20 02:05–02:25）
+
+上轮 §29 冲 100 没成，这轮目标降到 88：在 `--prompt-batch 2048` 之上扫了 12 个变体（v9–v20，8085 临时实例）。
+
+| 迭代 | 改动（在 prompt-batch 2048 之上） | m400 中位 |
+|---|---|---:|
+| v9 | `--tail-skip 5` | 78.19 |
+| v10 | `--tail-skip 6` | 80.15 |
+| v11 | `--cache-bias 0.6` | 84.64 |
+| v12 | `--cache-bias 0.7` | 85.66 |
+| v13 | `--draft-cache-boost 2.5` | 78.47 |
+| v14 | `--expert-swaps 192` | 80.16 |
+| v15 | `--threads 11` | 79.55 |
+| v16 | `--threads 13` | 79.97 |
+| v17 | `--cache-bias 0.8` | 85.17 |
+| v18 | `--cache-bias 0.9` | 86.46 |
+| v19 | `--cache-bias 1.0` | 85.18 |
+| v20 | `--cache-bias 1.2` | **87.79**（89.68 / 87.40 / 87.79） |
+
+- 趋势：cache-bias 0.5（基线 81.94）→ 0.6 84.64 → 0.7 85.66 → 0.9 86.46 → 1.2 **87.79**。
+- **质量门：v20 的 28 题 16/28**（基线 28/28；avgTok 177.9 vs 92.4；错了一堆 co/kn/if/lo 题）→ **质量崩，不采纳**。
+  cache-bias 是在路由上给 VRAM 专家加分（近似）；加到 1.2 就伤质量了。**88 仍未达成**（没找到既不伤质量、又能上 88 的设置）。
+- 下一步：对 0.6 / 0.7 / 0.8 / 0.9 逐个跑 28 题，找「还 28/28 的最大 cache-bias」（0.6–0.7 可能能保住）。
+- 另：本轮同时把 Freefall 的 MCP 接进了 DSH（`@local/freefall-mcp` bundle，`mcp__freefall__*` 工具；dry-run 的 observe 已验证）。
