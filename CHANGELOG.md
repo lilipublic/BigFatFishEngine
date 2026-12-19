@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.5 — 2026-12-20
+
+### bench_v2 100 题基线补完（thinking off）
+- **64/100 = 64.0%**（macro 63.5%），hard 27/55 = 49.1%；数学 8/20、逻辑 8/15、**代码 18/20**、知识 16/25、指令 14/20；7 题 finish=length（按错计）；avg 384 tok/题、genTps 均值 92.24；elapsed 465.7s。
+- 修复 IFEval `number_sentences` 的 NLTK punkt_tab LookupError（判分 bug，不是模型错；2 题重答后 64/100）；runner 默认设 NLTK_DATA。
+- 未测：默认 thinking on + effort high 的全量（留作以后的质量门口径）。
 ## v1.6.4 — 2026-12-20
 
 ### 夜班最终汇总：docs/NIGHT-SUMMARY.md（+ PREFILL.md round 2）

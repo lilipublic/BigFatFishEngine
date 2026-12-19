@@ -65,6 +65,9 @@ const DRY = Boolean(A['dry-run']);
 const PYTHON = String(A.python || process.env.BENCH_V2_PYTHON || (fs.existsSync(DEFAULT_PYTHON) ? DEFAULT_PYTHON : 'python'));
 const EVALDATA = String(A.evaldata || process.env.BENCH_V2_EVALDATA || DEFAULT_EVALDATA);
 const PYARROW = String(A.pyarrow || process.env.BENCH_V2_PYARROW || DEFAULT_PYARROW);
+// IFEval 的 length_constraints:number_sentences 需要 NLTK punkt_tab（4.3 MB）。
+// 本地放在 evaldata/nltk_data（2026-12-20 从 nltk_data gh-pages 下载）；可用 --nltk-data 覆盖。
+const NLTK_DATA = String(A['nltk-data'] || process.env.BENCH_V2_NLTK_DATA || path.join(EVALDATA, 'nltk_data'));
 
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const nowIso = () => new Date().toISOString();
@@ -276,6 +279,7 @@ function runIfeval(item, raw) {
   const env = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' };
   const pyp = [PYARROW, EVALDATA, process.env.PYTHONPATH || ''].filter(Boolean).join(path.delimiter);
   env.PYTHONPATH = pyp;
+  env.NLTK_DATA = NLTK_DATA;
   const r = spawnSync(PYTHON, [path.join(HERE, 'bench_v2_ifeval_check.py')], {
     input: payload,
     encoding: 'utf8',

@@ -26,7 +26,7 @@
 | 题目来源 | 全手写、短题、单步算术/常识 | 全部公开数据集抽题 | **公开数据 + 自写验证题**（见 §2） |
 | 难度 | 低；基线 28/28 | 偏基础（GSM8K 17/20；MMLU-Pro 9/20、CMMLU 14/20） | **hard 55%**：AIME + GPQA Diamond + MMLU-Pro + 多步逻辑；`hard` 子集单独汇报 |
 | 判分 | 正则精确匹配；思考 on；max_tokens 400 | 规则提取；**thinking off**；IFEval 用 `loose` | 规则提取 / 子进程真跑 / 官方 **IFEval strict**；默认 thinking on；`--thinking off` 可复刻旧口径 |
-| 基线 | 28/28（已到顶） | 66/89 = 74.2% | 见 §6（目前是 41/100 的中断快照，续跑中） |
+| 基线 | 28/28（已到顶） | 66/89 = 74.2% | **64/100 = 64.0%**（thinking off；macro 63.5%；见 §6） |
 
 28 题仍保留为**冒烟/速度回归**（尤其是 effort、量化、cache 开关的快速质量门），
 89 题作为与旧记录连续的趋势线；新改动主看 bench_v2。
@@ -98,14 +98,19 @@ $node = 'C:\Users\huoys\AppData\Local\Programs\DeepSeek Harness\resources\runtim
 `--effort high`（会放进请求体 `reasoning_effort`，和旧 28 的 `--effort` 一样）、
 `--max-tokens N`（覆盖每题默认上限）、`--timeout ms`（默认 600000，单题）、
 `--cases FILE`、`--base URL`、`--resume`、`--only`、`--ids`、`--limit`、`--dry-run`、`--selftest`、
-`--python` / `BENCH_V2_PYTHON`、`--evaldata`、`--pyarrow`、`--model`。
+`--python` / `BENCH_V2_PYTHON`、`--evaldata`、`--pyarrow`、`--nltk-data` / `BENCH_V2_NLTK_DATA`、`--model`。
 
 **python 依赖**：runner 需要 python 跑 HumanEval 和 IFEval。默认优先
 `D:\HarnessWork\kvmem\app\kvmem-v0.20.poly1\runtime\python\python.exe`（3.12；`_pyarrow` 里的
 regex 扩展是 cp312，系统 python 3.10 不能直接搭 `_pyarrow`）。IFEval helper 用环境变量
 `PYTHONPATH = D:\HarnessWork\_pyarrow; D:\HarnessWork\_upstream\evaldata` 调起
 `instruction_following_eval`（原 mixed89 就用这个包，只是 v2 改为 strict）。
-可另行传 `--python` / `--evaldata` / `--pyarrow`。没装 python 时规则题仍可跑，但 code/instruction 会判错。
+**IFEval 的 `length_constraints:number_sentences` 还需要 NLTK `punkt_tab`**：
+2026-12-20 从 nltk_data gh-pages 把 `punkt_tab.zip`（4.3 MB）解到了
+`D:\HarnessWork\_upstream\evaldata\nltk_data\tokenizers\punkt_tab`，runner 默认把它设为
+子进程的 `NLTK_DATA`。没有这个数据时，带 number_sentences 的 IFEval 会返回
+`LookupError`（judge error，不是模型答错）；换机器要补下载或传 `--nltk-data`。
+可另行传 `--python` / `--evaldata` / `--pyarrow` / `--nltk-data`。没装 python 时规则题仍可跑，但 code/instruction 会判错。
 
 **重生成题面**（一般不用；快照已提交）：
 
@@ -175,39 +180,39 @@ $env:PYTHONPATH = 'D:\HarnessWork\_pyarrow'
   gen cap、`grade_v2` judge）。它 / 公开跑分不是 v2 的对照物；v2 是**本机便宜、可复现**的
   内部回归，不用于对外宣称「追上/超过 Agentic387」。
 
-## 6. 当前基线（2026-12-20，部分）
+## 6. 当前基线（2026-12-20，thinking off，100 题完整）
 
-**8083 口径**：native PolyStrata v0.2.20-poly.15 IQ4_XS、`--thinking off`（非默认，只是
-和 mixed89 同口径）、每题默认 max_tokens、`temperature 0`、非流式。03:27 开始，
-03:32:13 night-tuner 为 Strata 测试暂停了 8083（写 `.paused`，不是模型 crash），
-跑到第 42 题 `v2-code-he-07` 起后面的请求 `fetch failed`。已落盘 41 题
-（`docs/bench-v2-baseline-8083-off.json`；`meta.partial_interrupted:true`）：
+**8083 口径**：native PolyStrata v0.2.20-poly.15 IQ4_XS、`--thinking off`（不是默认；为了
+和 mixed89 同口径）、每题默认 max_tokens、`temperature 0`、非流式。
+`docs/bench-v2-baseline-8083-off.json` 现在是 **100/100 完整结果：`meta.complete=true`、
+`summary.errors=0`**。
 
-| 类别 | 已答 | 对 | 已答准确率 |
+**过程**：03:27 开始；03:32:13 night-tuner 为 Strata 测试暂停 8083（写 `.paused`，不是 crash），
+当时 41/100 已答、后 59 个 `fetch failed`；05:08 8083 loaded 后 `--resume` 补完（41 → 100，
+累计 elapsed_s 465.7）。补完后发现 2 条 IFEval（v2-if-11、v2-if-14）的
+`number_sentences` 判分因本机缺 NLTK `punkt_tab` 抛 LookupError（judge error，不是模型答错）；
+装好 `punkt_tab` 并让 runner 设 `NLTK_DATA` 后，只删掉这 2 行、重答该 2 题（其余 98 题原样）：
+v2-if-11 仍 FAIL（101），v2-if-14 PASS（11）。下面的 64/100 是修正后的最终值
+（中间态 63/100 作废；输入/输出/设置除这 2 条重答外未变）。
+
+| 类别 | n | 对 | 准确率 |
 |---|---:|---:|---:|
 | 数学 math | 20 | 8 | 40.0% |
 | 逻辑 logic | 15 | 8 | 53.3% |
-| 代码 code | 6 | 5 | 83.3% |
-| 知识 knowledge | 0 | — | 未到达 |
-| 指令 instruction | 0 | — | 未到达 |
-| **合计** | **41** | **21** | **51.2%** |
+| 代码 code | 20 | 18 | 90.0% |
+| 知识 knowledge | 25 | 16 | 64.0% |
+| 指令 instruction | 20 | 14 | 70.0% |
+| **合计** | **100** | **64** | **64.0%** |
 
-- `answered_only` = 21/41 = 51.2%；`macro_pct_answered_only` = 58.9%（只有数学、逻辑、代码三类有已答题）。
-- hard 已答 35 题中 16 对（45.7%）；**5 题 `finish_reason=length` 截断**（AIME24-01、AIME24-05、
-  AIME25-02、MMLU-Pro math-01、logic-12），按错计。
-- 这次 thinking off 的 41 题耗时 259 s、completion 24,621 tokens（均 600.5 tok/题，gen ~100 tok/s）。
-  **注意**：`enable_thinking:false` 不保证回答短；AIME 等难题仍会输出很长（有的 1000–2560 tokens），
-  所以 100 题全量要按 10–20 分钟预算，或在硬题上适当降 max_tokens。
-- 当前 JSON 的 `summary.total` 是 21/100（把 59 个网络 error 当错）；**这不是分数**。
-  看 `summary.answered_only` / `by_cat[*].answered`。等 8083 恢复后：
-  ```powershell
-  & $node ...\tools\bench_v2.mjs --port 8083 --thinking off --label baseline-8083-off `
-    --out ...\docs\bench-v2-baseline-8083-off.json --resume
-  ```
-  （`--resume` 跳过已答 41 行，从 `v2-code-he-07` 继续；`complete:true` 后再写最终分。）
-- thinking on（默认）的全量 v2 尚未测：等一个 8083 空闲窗口。它会比 thinking off 慢很多
-  （默认上限 AIME 2560 / GPQA 1536），但才是「质量门口径」。可用 `--effort high` 试
-  （请求里的 `reasoning_effort`）。记录时务必同时写清 `thinking`、`effort`、`max_tokens`。
+- **总 micro = 64/100 = 64.0%**；**macro = (40.0+53.3+90.0+64.0+70.0)/5 = 63.5%**；
+  **hard = 27/55 = 49.1%**；`answered_only` 同 64/100（errors=0）。
+- **7 题 `finish_reason=length` 截断**（按错计）：v2-math-aime24-01、v2-math-aime24-05、
+  v2-math-aime25-02、v2-math-mp-01、v2-logic-12、v2-if-05、v2-if-16。
+- 完整 100 题累计 **elapsed 465.7 s**（含中断前 259 s）、completion **38,413 tokens**（avg 384.1）、
+  genTps 均值 92.24。`enable_thinking:false` 不保证回答短：AIME 等难题仍输出很长
+  （有的 1024–2560 tokens 截断），所以 100 题全量按 10–20 分钟预算。
+- **尚未测**：默认 `--thinking on`（质量门口径）的全量 100 题；可用 `--effort high`
+  （请求里的 `reasoning_effort`，不是 `--thinking high`）。记录时务必写清 `thinking`/`effort`/`max_tokens`。
 
 ## 7. 已知限制
 
@@ -230,5 +235,5 @@ $env:PYTHONPATH = 'D:\HarnessWork\_pyarrow'
 | `tools/bench_v2_prepare.py` | 从 evaldata + `bench_v2_sources` 重新生成并断言的脚本 |
 | `tools/bench_v2_ifeval_check.py` | IFEval strict 单条判分 helper（stdin JSON → stdout JSON） |
 | `tools/bench_v2_sources/*` | AIME24/25、GPQA Diamond MC 小文件 + 来源/hash 的 README |
-| `docs/bench-v2-baseline-8083-off.json` | 2026-12-20 中断快照（41 已答 + 59 error；可 --resume） |
+| `docs/bench-v2-baseline-8083-off.json` | 2026-12-20 thinking-off 完整基线（100 题，meta.complete=true；曾中断，已 --resume 补齐） |
 | `docs/BENCH-V2.md` | 本文 |
