@@ -23,7 +23,7 @@
 
 
 
-**[B站视频 · 6G显存跑35B大模型：80+ tok/s、1M上下文，还开源了](https://www.bilibili.com/video/BV17XUqzGE5B)**
+**[B站视频 · 6G显存跑Qwen4：换引擎+两个开关，从60干到80+](https://www.bilibili.com/video/BV1sEUVzEEA4)**
 
 ## 实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5）
 
