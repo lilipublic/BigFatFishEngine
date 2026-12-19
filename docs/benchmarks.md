@@ -400,7 +400,7 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
   | 同口径 curve（同脚本同提示） | ctx0 **90.44** / 8K **78.95** / 32K **74.53** |
   | 我们 IQ4_XS（8083，同口径） | ctx0 87.49–89.18（预热后）/ 8K **86.48** / 32K **79.72** |
 - → 短上下文打平（他说的 92 是峰值口径，我们同口径也能到 89）；**8K/32K 我们更快**；整包没有提升。而且 IQ3_XXS 是 Q3 精度。
-- 8083 已还原 IQ4_XS，preflight 15/15。QUASAR 的模型文件留 C:\kvmem-models\qwen4-quasar-iq3xxs（48.6 GB）。
+- 8083 已还原 IQ4_XS，preflight 15/15。QUASAR 的模型文件（C:\kvmem-models\qwen4-quasar-iq3xxs，48.6 GB）与其它没提速的测试件（D:\HarnessWork\_quasar、_poly16、_df2）2026-12-19 晚已删。
 
 ## 27. 上下文上限实测：1M 是「能设」不是「能用」，加压到 333K（2026-12-19 晚）
 
