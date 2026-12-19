@@ -52,6 +52,30 @@
         "--prefill-cache-bias": "0",
         "--dense-requant": null
       }
+    },
+    {
+      "name": "上下文 128K",
+      "overrides": {
+        "--max-context": "131072"
+      }
+    },
+    {
+      "name": "上下文 256K",
+      "overrides": {
+        "--max-context": "262144"
+      }
+    },
+    {
+      "name": "上下文 512K",
+      "overrides": {
+        "--max-context": "524288"
+      }
+    },
+    {
+      "name": "上下文 1M（默认）",
+      "overrides": {
+        "--max-context": "1048576"
+      }
     }
   ]
 }

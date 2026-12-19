@@ -401,3 +401,22 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
   | 我们 IQ4_XS（8083，同口径） | ctx0 87.49–89.18（预热后）/ 8K **86.48** / 32K **79.72** |
 - → 短上下文打平（他说的 92 是峰值口径，我们同口径也能到 89）；**8K/32K 我们更快**；整包没有提升。而且 IQ3_XXS 是 Q3 精度。
 - 8083 已还原 IQ4_XS，preflight 15/15。QUASAR 的模型文件留 C:\kvmem-models\qwen4-quasar-iq3xxs（48.6 GB）。
+
+## 27. 上下文上限实测：1M 是「能设」不是「能用」，加压到 333K（2026-12-19 晚）
+
+README 原来写「1M 上下文（实测加载 OK）」，但 §13.1 早测出 6GB 上 133K 就报 `no VRAM for a prompt's buffers`。这次重测、找修法、加选项。
+
+| 配置（IQ4_XS，`--max-context 1048576`） | 提示 tokens | 结果 |
+|---|---:|---|
+| 默认生产配方（`--vram-reserve-mib 256`） | 133,378 | 通过，prefill 836 tok/s，decode 49.9（§13.1） |
+| 同上 | 133,450 | HTTP 400 `no VRAM for a prompt's buffers (2 MiB more)` |
+| `--vram-reserve-mib 512` | 150,057 | **通过**，180.5 s、833.7 tok/s，decode 47.6；专家 1643→1407 |
+| `--vram-reserve-mib 512` | 333,397 | 读到 129,473 时报 400 `no VRAM for the attention cache (2 MiB more)`（176 s） |
+| `--vram-reserve-mib 512 --kv-resident 32768` | 333,397 | **通过**，475.0 s、701.8 tok/s，decode 29.6 tok/s；启动 447 专家进 VRAM、10496 专家全在 pinned RAM |
+| 同上 | 1,044,507 | 读到 506,705（1801 s）时 prefill 从 ~615 掉到 **~50 tok/s**（估还要几小时）→ **主动中止，未验证完** |
+
+- **结论：1M 在 6GB 默认配方上不成立**（默认 133K 上限）；`--vram-reserve-mib 512` → 150K；再加 `--kv-resident 32768` → 333K 通过。
+- 这些失败报的都是 VRAM（prompt buffers / attention cache）；host 侧也紧（333K 的 kv-resident 跑完 commit 67.8/71.2 GB、RAM avail ~3.7 GB、日志里 host RAM pressure 在 release 引擎 host buffers）——「虚拟内存不足」在 Windows 上是另一个墙，扩页面文件/关别的东西只是缓解，不解决 VRAM。
+- `--kv-resident 32768` 的代价很大（启动只有 447 个专家在 VRAM，333K 下 decode 只有 29.6 tok/s）→ 只当「深上下文模式」用，日常仍是默认配方。
+- 选项：面板「预设」下拉里新增 **上下文 128K / 256K / 512K / 1M（默认）**（改 `--max-context`，见 presets.example.json）。选 1M 只是把上限放开，6GB 装不装得下看上面。
+- 测试客户端注意：Node 的 fetch (undici) 默认 headersTimeout=300 s，>300 s 的 prefill 会「fetch failed」被误判成引擎挂了 → 用 `node:http` 的 `req.setTimeout(0)`（`bench/deeptest2.mjs`）。

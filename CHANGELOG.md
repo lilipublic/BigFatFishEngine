@@ -1,0 +1,21 @@
+# 更新日志
+
+## v1.1.0 — 2026-12-19
+
+**这次主要是更正说法 + 加「上下文长度」选项。**
+
+### 新增
+- **上下文长度可选**：面板「预设」下拉、`configs/rtx2060-6gb/presets.example.json` 新增
+  `上下文 128K` / `上下文 256K` / `上下文 512K` / `上下文 1M（默认）` —— 改 `--max-context` 后重启引擎。
+- `docs/VERIFICATION.md`：README / QUICKSTART 关键声明的逐条核对（哪些真、哪些是推断、哪些改了）。
+- `docs/benchmarks.md` §27：6GB 上的上下文上限实测。
+
+### 更正（原来写错了 / 说过头了）
+- **「1M 上下文」是错的**：`--max-context 1048576` 只是参数上限。默认配方实测提示 **133,378 通过、133,450 就 `no VRAM for a prompt's buffers (2 MiB more)`**。
+  - 修法 1：`--vram-reserve-mib 512` → 150,057 token 通过（833.7 tok/s）。
+  - 修法 2：再加 `--kv-resident 32768` → **333,397 token 通过**（prefill 701.8 tok/s，decode 29.6 tok/s）。
+  - 1M 没验证完：1,044,507 token 的请求读到 506,705 时掉到 ~50 tok/s，主动中止。
+  - README 标题 / 实测表 / QUICKSTART 全部改成实情，并加了上下文上限警告。
+- 「最低启动要求」里 **32GB 内存 / 4核8线程 / 40GB SSD 是推断**（没实测）→ 注明。
+- 「放 HDD 只剩 ~5 tok/s」是 QUASAR IQ3_XXS 的数据（不是 IQ4_XS）→ 注明。
+- 「UP 的 92 来自私货补丁、我们没追上」→ 按他的整包复测（m400 78.79；8K/32K 更慢），删掉这个推测。

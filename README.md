@@ -2,7 +2,7 @@
 
 # 大肥鱼引擎 · BigFatFish Engine
 
-**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B：80+ tok/s、1M 上下文、有数据说话。**
+**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B：80+ tok/s、实测最长 333K 上下文、有数据说话。**
 
 [![License](https://img.shields.io/badge/License-Apache--2.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
@@ -12,6 +12,8 @@
 [小白三步走](docs/QUICKSTART.md) · [实测数据](docs/benchmarks.md) · [GPU 支持](docs/GPU-SUPPORT.md) · [模型下载](#模型下载)
 
 </div>
+
+> **版本：v1.1.0** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -37,7 +39,7 @@
 | 项 | 结果 |
 |---|---|
 | **decode 速度**（m400，3×400 token） | **75–84 tok/s**，中位约 **80**（单次最好 **84.8**）；空载时靠 **80+**，CPU 被别的程序占用时会掉到 75–78 |
-| 上下文 | **1,048,576**（1M，实测加载 OK） |
+| 上下文 | `--max-context` 可设 **1,048,576**；**6GB 默认配方实测提示到 133K 就满显存**（133,450 → `no VRAM for a prompt's buffers`）。加压后实测到 **333,397 token 通过**（`--vram-reserve-mib 512 --kv-resident 32768`，decode ~30 tok/s）。**1M 没验证到**（跑到 506K 掉到 50 tok/s 中止）→ 见 §27 |
 | 28 题（thinking-on） | **28/28**（genTps 86–92） |
 | 89 题混编（MMLU-Pro/CMMLU/GSM8K/HumanEval/IFEval） | **66/89 = 74.2%**（与 UP 的 IQ4_XS 成绩一致） |
 | GSM8K-20（thinking-on） | **19/20** |
@@ -50,6 +52,15 @@
 
 > 数据会随系统 CPU 占用波动：引擎解码是 **CPU 密集型**（6 GB 显存放不下全部专家）。想让速度稳定上 80，请关掉占 CPU 的程序（浏览器视频、任务管理器、其它 agent 等），并让引擎保持 **High 优先级**（启动脚本已自动设置）。
 
+## 上下文到底能开多大（2026-12-19 实测，6GB / IQ4_XS）
+
+- `--max-context 1048576` **只是上限参数，不等于 6GB 能真的走到**。
+- 默认配方：提示 **133,378 token 通过**（prefill 836 tok/s）；**133,450 → HTTP 400 `no VRAM for a prompt's buffers (2 MiB more)`**。
+- 把 `--vram-reserve-mib` 从 256 提到 **512**：150,057 token 通过（833.7 tok/s）；再大（~333K）→ `no VRAM for the attention cache`。
+- 再加 **`--kv-resident 32768`**（KV 放主机内存，只驻留 32768 格）：**333,397 token 通过**（prefill 701.8 tok/s，decode 29.6 tok/s）。
+- 1M：加到 `--kv-resident 32768 --vram-reserve-mib 512` 试 1,044,507 token → 读到 506,705 时速度已从 ~615 掉到 **~50 tok/s**（估还要几小时），**主动中止，未验证完**。
+- **现在可选上下文长度**：面板「预设」下拉新增 `上下文 128K / 256K / 512K / 1M（默认）` 四项（改 `--max-context`）。6GB 上能不能真的走到，看上面 —— 选 1M 只是允许到 1M，不代表 6GB 装得下。
+
 ## 最低启动要求（本套 8083 生产配置，实测）
 
 | 项 | 最低（能启动） | 本机实测 / 推荐 |
@@ -57,10 +68,12 @@
 | 显卡 | NVIDIA **6 GB 显存**（sm_75 实测；多架构 exe 含 sm_75–121，其它架构未实测） | RTX 2060 6GB |
 | CPU | x86-64，**AVX2**，4 核 8 线程起 | i7-10700（8C16T）`--threads 12` |
 | 内存 | **32 GB**（引擎工作集 27.4 GB、系统 commit 37.2 GB） | **48 GB** 更稳 |
-| 硬盘 | **≥40 GB 空闲、SSD**（UD-IQ4_XS 模型 29.8 GB + mmproj 0.8 GB + 引擎/运行库） | C: SSD；放 HDD 实测只剩 ~5 tok/s |
+| 硬盘 | **≥40 GB 空闲、SSD**（UD-IQ4_XS 模型 29.8 GB + mmproj 0.8 GB + 引擎/运行库） | C: SSD；HDD 慢（QUASAR IQ3_XXS 的 HDD 实测 5.12 tok/s，IQ4_XS 未测 HDD） |
 | 系统 | Windows 10/11 x64（PowerShell 5.1） | Windows 11 实测 |
 | 驱动 | NVIDIA 驱动 **580+**（CUDA 运行库随包，不用装 CUDA） | — |
 | 其它 | 启动时可用显存 ≥5.5 GB；关掉浏览器视频/游戏等占显存和 CPU 的程序 | 页面文件 20 GB（系统托管） |
+
+> 注：表里 **32GB 内存 / 4核8线程 / 40GB SSD 是推断，没在这些配置上实测**（我们只有一台 48GB / i7-10700）；实测的是右列那台。
 
 > 也就是说：**6GB 显存 + 32GB 内存 + 40GB 空闲 SSD + AVX2 的 x86-64 CPU + Win10/11** 就能启动这套配置。
 > 内存低于 32GB、显存低于 6GB、或模型放机械盘 → 不保证能启动 / 速度会很难看（HDD 实测 ~5 tok/s）。
@@ -92,7 +105,7 @@
 3. **多架构 exe**：自己编译了内嵌 12 个 CUDA 架构（sm_75/80/86/87/88/89/90/100/103/110/120/121）的 `strata-poly.exe`（1.08 GB），2060 回归通过；其它架构未实测（见 [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md)）。
 4. **避免看门狗误杀**：`watchdog-8083.ps1` 对“启动后 <150 秒”的引擎进程不计失败（加载要 60–90 秒，原来 32 秒就杀）。
 5. **更新流程**：`configs/rtx2060-6gb/update-native-exe.ps1` —— 新 exe 先在 8086 做启动测试 + 一条 chat 冒烟，通过才部署；失败保留旧 exe 自动重启。
-6. **命名参数预设**：`configs/rtx2060-6gb/presets.example.json`（`默认（视频配方）` / `稳准（关近似）`）。
+6. **命名参数预设**：`configs/rtx2060-6gb/presets.example.json`（`默认（视频配方）` / `稳准（关近似）` / **`上下文 128K` / `256K` / `512K` / `1M（默认）`**）。
 7. **评测**：preflight 15/15、错误输入 400、并发、abort 恢复、89 题混编、GSM8K、needle 120K、有损开关对照、Q4_K_M 对照 —— 全部数据在 [docs/benchmarks.md](docs/benchmarks.md)。
 8. **修复面板**（作者本地环境，面板本身不在本仓库）：重启后空的统计不再一片 `–`；会话级中位数；TTFT 用 `first_engine_token_s`。
 
@@ -101,7 +114,7 @@
 - 仅验证：**单卡 sm_75**、Windows 11、这一个模型/量化；其它显卡只保证编译通过，未实测。
 - 有损项：`--tail-skip 4`、`--cache-bias 0.5`、`--dense-requant q4_k`、`--snap-dtype fp16`（加上模型本身的 IQ4_XS 量化）—— 不宣称逐位无损；89 题对照里没看出明显掉分，但样本小。
 - 速度受 CPU 占用影响大（解码在 CPU 上算专家）。
-- UP 的 92 tok/s 来自他自编的带私货补丁（“kvmem-poly15 + 10 补丁 + dqcache”）的引擎；我们把他公开能复现的部分都做了（m400 80+），没追上那 10 个补丁的 5–10%。
+- UP 的 92 tok/s 是**短上下文峰值**口径。2026-12-19 按他的整套配方复测（QUASAR IQ3_XXS + Q8 engram + 256K + 全部参数，官方 poly16 exe）：m400 78.79；曲线 ctx0 90.44 / 8K 78.95 / 32K 74.53；我们 IQ4_XS 同口径 87.49–89.18 / 86.48 / 79.72 → **整包没有超过 IQ4_XS**（8K/32K 更慢）。他的私改 exe 已被删，未再测。
 - KVMem 回退模式与原生模式互斥（单卡 6 GB 只能跑一个引擎）。
 - 面板/看门狗/自动拉起等脚本是按作者机器路径写的（`D:\HarnessWork\kvmem`、`C:\kvmem-models`），不是一键通用脚本（小白请走官方安装器）。
 

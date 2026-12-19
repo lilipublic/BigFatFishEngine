@@ -103,6 +103,9 @@
 --cache-bias 0.5 --prefill-cache-bias 0.5 --threads 12 --draft-head-q4 --draft-screen
 ```
 
+
+> ⚠️ **`--max-context 1048576` 只是参数上限，6GB 默认配方实测到 133K 就 `no VRAM for a prompt's buffers`。** 想更大：`--vram-reserve-mib 512` → 150K 通过；再加 `--kv-resident 32768` → 333K 通过（decode ~30 tok/s）。1M 没验证完。详见 [benchmarks.md](benchmarks.md) §27。上下文长度可在面板预设下拉里选 128K / 256K / 512K / 1M。
+
 - 这组参数是 **6GB 显存 + 12 线程（i7-10700）** 试出来的；`--threads` 按你 CPU 的物理核数改（8 核 → 8~12）。
 - 不想动参数就不动，官方默认也能跑。
 - 注意：`--dense-requant q4_k`、`--tail-skip 4`、`--cache-bias 0.5`、`--snap-dtype fp16` 是**有损**近似开关（用一点精度换速度）；我们在 89 题对照里没看到明显掉分（详见 [benchmarks.md](benchmarks.md)）。
