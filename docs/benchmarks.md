@@ -344,3 +344,17 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - 用同一份 IQ4_XS + 同 8083 参数在 8085 测 poly.16：**m400 中位 81.45**（80.97 / 82.37 / 81.45）≈ poly.15 的 80–84；28 题 **28/28**（genTps 87.99，avgTok 88.8）。→ **单流没提升**；它主打的 DFlash2 批量（c≥2）、8GB WDDM cliff guard、Apple Metal 也跟我们 6GB 单流无关。
 - 四个旋钮复扫（poly.16；每次重启加载后 m400）：threads 8 = **78.68**、threads 16 = **76.92**、lookup 4 = **72.47**、window 7 = **76.76** → 都比现产线（threads 12 / lookup 3 / window 8）差，全部回退。
 - 因此仍用 poly.15 产线配置不动。测试中把 8083 停了以后发现看门狗没把引擎拉回来（watchdog 进程不在了）→ 重新拉起 watchdog-8083.ps1，8083 恢复 loaded=true，preflight **15/15**。
+
+## 24. 按 AI观模者《Qwen4-35B本地部署终极选型》视频（BV18zCdzKEjH）再试两招（2026-12-19 15:05–15:45）
+
+- 视频提到两点：① 官方 2026-12-07 更新了 **MTP head 权重**；② 不想用 MTP 可以外挂 **DFlash2** 草稿模型（0.8G，推荐用于避免 MTP 对输出的可能影响）。
+- 发现 SC117 的 abliterated UD-GGUF 仓 12-16 更新过：我们本地 shard1 sha 是旧版 `ba74a00b…`，仓里现在是 `7cfc30e5…`；`mtp_patch/UD-IQ4_XS-mtp-20261207.bin`（593,886,776 B，sha `3d8f427a…`；header old→new 正好是 ba74…→7cfc…）。
+  - 用 `apply_mtp_patch.py --in-place --expect-dst-sha256 …` 打好（kvmem python 对这个模型 `open('r+b')` 会 PermissionError，要用 DSH 自带 Python 3.12 跑）；**shard1 现在 = 7cfc30e5…（与 repo 一致）**。
+- 实测（poly16 + 同参数 IQ4_XS）：
+  | 配置 | m400 中位 |
+  |---|---:|
+  | 旧 MTP（补丁前） | 81.45 |
+  | **新 MTP 20261207（补丁后）** | **81.59**（72.41/81.59/83.23；drafts accepted 179/358、216/360、196/348） |
+  | + DFlash2（0.74G，`--draft-model D:\HarnessWork\_df2`） | 77.77（74.14/79.75/77.77） |
+- → 新 MTP 没提速（持平，保留：官方更新、修了一些缺陷）；DFlash2 单流更慢（77.77），不采用。速度上限仍是 80–84。
+- 8083 已恢复（poly15 + 打过 MTP 补丁的模型），preflight 15/15。
