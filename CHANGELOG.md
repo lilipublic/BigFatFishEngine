@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.1 — 2026-12-20
+
+### 过夜调研：docs/NIGHT-RESEARCH.md
+- GitHub（PolyStrata 上游 / Niko1221 Strata）、B站、lcz、Reddit、外网论文的一晚调研（47KB）。
+- 最优先未试杠杆：**`STRATA_SM75_PERF=1`**（PolyStrata Turing 系列内核，源码说 bitwise 等价；公开 sm_75 机器 +1.5–23%，也有人测无变化）；其次 poly.16 + `STRATA_READ_AHEAD=0`（只 prefill）；Niko 0.1.84 的 sm_75 env（`STRATA_BF16_TC=1` 等，会改舍入）；CPU 专家 AVX2 prefetch 补丁（PR #686/#687）。
+- 明确纠正：`STRATA_BF16_TC`/`SELECT_SIMT`/`PA_V2T`/`SM75_EXP` 是 Niko 引擎的，poly15 exe 没有。
 ## v1.6.0 — 2026-12-20
 
 ### 评测升级 + prefill 基准（bench-v2 子代理交付）
