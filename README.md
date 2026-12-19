@@ -2,7 +2,7 @@
 
 # 大肥鱼引擎 · BigFatFish Engine
 
-**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B：80+ tok/s、实测最长 333K 上下文、有数据说话。**
+**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B：80+ tok/s、1M 上下文实测通过（3h21m）、有数据说话。**
 
 [![License](https://img.shields.io/badge/License-Apache--2.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.4.0** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.5.0** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -39,7 +39,7 @@
 | 项 | 结果 |
 |---|---|
 | **decode 速度**（m400，3×400 token） | **75–84 tok/s**，中位约 **80**（单次最好 **84.8**）；空载时靠 **80+**，CPU 被别的程序占用时会掉到 75–78 |
-| 上下文 | `--max-context` 可设 **1,048,576**；**6GB 默认配方实测提示到 133K 就满显存**（133,450 → `no VRAM for a prompt's buffers`）。加压后实测到 **333,397 token 通过**（`--vram-reserve-mib 512 --kv-resident 32768`，decode ~30 tok/s）。**1M 没验证到**（跑到 506K 掉到 50 tok/s 中止）→ 见 §27 |
+| 上下文 | `--max-context` 可设 **1,048,576**；默认配方 6GB 实测 133K 就满显存。加压 `--vram-reserve-mib 512` → 150K；再加 `--kv-resident 32768` → 333K；**1,044,507 token 于 2026-12-20 00:58 端到端通过（HTTP 200，prefill 12,095.7 s = 86.4 tok/s，3h21m）** → §27 |
 | 28 题（thinking-on） | **28/28**（genTps 86–92） |
 | 89 题混编（MMLU-Pro/CMMLU/GSM8K/HumanEval/IFEval） | **66/89 = 74.2%**（与 UP 的 IQ4_XS 成绩一致） |
 | GSM8K-20（thinking-on） | **19/20** |
@@ -58,7 +58,7 @@
 - 默认配方：提示 **133,378 token 通过**（prefill 836 tok/s）；**133,450 → HTTP 400 `no VRAM for a prompt's buffers (2 MiB more)`**。
 - 把 `--vram-reserve-mib` 从 256 提到 **512**：150,057 token 通过（833.7 tok/s）；再大（~333K）→ `no VRAM for the attention cache`。
 - 再加 **`--kv-resident 32768`**（KV 放主机内存，只驻留 32768 格）：**333,397 token 通过**（prefill 701.8 tok/s，decode 29.6 tok/s）。
-- 1M：加到 `--kv-resident 32768 --vram-reserve-mib 512` 试 1,044,507 token → 读到 506,705 时速度已从 ~615 掉到 **~50 tok/s**（估还要几小时），**主动中止，未验证完**。
+- **1M：`--kv-resident 32768 --vram-reserve-mib 512` → 1,044,507 token 通过（HTTP 200，2026-12-20 00:58）**：prefill 12,095.7 s（**86.4 tok/s 平均**），8 token 421 ms（19.0 tok/s），**总 12,097 s ≈ 3h21m**；前期 ~830 tok/s，450K 后 50–100 tok/s。→ 6GB 上「能跑通但很慢」；日常用 128K 档。
 - **现在可选上下文长度**：面板「预设」下拉新增 `上下文 128K / 256K / 512K / 1M（默认）` 四项（改 `--max-context`）。6GB 上能不能真的走到，看上面 —— 选 1M 只是允许到 1M，不代表 6GB 装得下。
 
 ## 最低启动要求（本套 8083 生产配置，实测）

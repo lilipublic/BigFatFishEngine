@@ -413,9 +413,9 @@ README 原来写「1M 上下文（实测加载 OK）」，但 §13.1 早测出 6
 | `--vram-reserve-mib 512` | 150,057 | **通过**，180.5 s、833.7 tok/s，decode 47.6；专家 1643→1407 |
 | `--vram-reserve-mib 512` | 333,397 | 读到 129,473 时报 400 `no VRAM for the attention cache (2 MiB more)`（176 s） |
 | `--vram-reserve-mib 512 --kv-resident 32768` | 333,397 | **通过**，475.0 s、701.8 tok/s，decode 29.6 tok/s；启动 447 专家进 VRAM、10496 专家全在 pinned RAM |
-| 同上 | 1,044,507 | 读到 506,705（1801 s）时 prefill 从 ~615 掉到 **~50 tok/s**（估还要几小时）→ **主动中止，未验证完** |
+| 同上 | 1,044,507 | **通过（HTTP 200，2026-12-20 00:58）**：prefill 12,095,683 ms = **86.4 tok/s**；8 token 421 ms = 19.0 tok/s（drafts 3/3；expert cache 22.4% hit）；总 12,097 s = **3 小时 21 分**。前 350K 约 830 tok/s，450K 后掉到 50–100 tok/s |
 
-- **结论：1M 在 6GB 默认配方上不成立**（默认 133K 上限）；`--vram-reserve-mib 512` → 150K；再加 `--kv-resident 32768` → 333K 通过。
+- **结论：1M 在 6GB 默认配方上不成立**（默认 133K 上限）；`--vram-reserve-mib 512` → 150K；再加 `--kv-resident 32768` → 333K 通过；**2026-12-20 00:58 用同一配方的 1,044,507 token 请求终于端到端通过（HTTP 200，3h21m，prefill 86.4 tok/s 平均）** —— 6GB 上 1M「能跑通但很慢」。
 - 这些失败报的都是 VRAM（prompt buffers / attention cache）；host 侧也紧（333K 的 kv-resident 跑完 commit 67.8/71.2 GB、RAM avail ~3.7 GB、日志里 host RAM pressure 在 release 引擎 host buffers）——「虚拟内存不足」在 Windows 上是另一个墙，扩页面文件/关别的东西只是缓解，不解决 VRAM。
 - `--kv-resident 32768` 的代价很大（启动只有 447 个专家在 VRAM，333K 下 decode 只有 29.6 tok/s）→ 只当「深上下文模式」用，日常仍是默认配方。
 - 选项：面板「预设」下拉里新增 **上下文 128K / 256K / 512K / 1M（默认）**（改 `--max-context`，见 presets.example.json）。选 1M 只是把上限放开，6GB 装不装得下看上面。

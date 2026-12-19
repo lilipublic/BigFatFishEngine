@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.5.0 — 2026-12-20
+
+### 1M 上下文首次端到端通过（6GB RTX 2060）
+- `--vram-reserve-mib 512 --kv-resident 32768` → **1,044,507 token prompt → HTTP 200**（2026-12-20 00:58）
+  - prefill 12,095.7 s = **86.4 tok/s 平均**；8 token 421 ms = 19.0 tok/s；总 12,097 s ≈ **3 小时 21 分**
+  - drafts 3/3；expert cache 22.4% hit
+- 说明：默认配方 6GB 实测仍只到 133K（133,450 → no VRAM）；1M 是「能跑通但很慢」的长上下文模式。
+- docs/benchmarks.md §27、README 的上下文数字/标题同步更新。
+
 ## v1.4.0 — 2026-12-20
 
 ### 新增（4090 机主合并 + 整理）
