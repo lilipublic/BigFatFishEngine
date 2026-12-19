@@ -1,0 +1,682 @@
+{
+ "port": 8085,
+ "seed": 42,
+ "summary": {
+  "mmlupro": "10/20",
+  "cmmlu": "12/20",
+  "gsm8k": "17/20",
+  "humaneval": "8/10",
+  "ifeval": "18/19"
+ },
+ "total": "65/89",
+ "rows": [
+  {
+   "id": "mp-0",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "I",
+   "sec": 1.0
+  },
+  {
+   "id": "mp-1",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": "I",
+   "sec": 1.4
+  },
+  {
+   "id": "mp-2",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": "B",
+   "sec": 0.8
+  },
+  {
+   "id": "mp-3",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "I",
+   "sec": 0.8
+  },
+  {
+   "id": "mp-4",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": "B",
+   "sec": 1.0
+  },
+  {
+   "id": "mp-5",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "B",
+   "sec": 0.8
+  },
+  {
+   "id": "mp-6",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": "H",
+   "sec": 1.2
+  },
+  {
+   "id": "mp-7",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": "C",
+   "sec": 1.1
+  },
+  {
+   "id": "mp-8",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "B",
+   "sec": 0.7
+  },
+  {
+   "id": "mp-9",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "J",
+   "sec": 0.7
+  },
+  {
+   "id": "mp-10",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "I",
+   "sec": 1.4
+  },
+  {
+   "id": "mp-11",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": null,
+   "sec": 0.9
+  },
+  {
+   "id": "mp-12",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "J",
+   "sec": 0.8
+  },
+  {
+   "id": "mp-13",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": "I",
+   "sec": 1.1
+  },
+  {
+   "id": "mp-14",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": "B",
+   "sec": 0.8
+  },
+  {
+   "id": "mp-15",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "A",
+   "sec": 1.1
+  },
+  {
+   "id": "mp-16",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "J",
+   "sec": 1.4
+  },
+  {
+   "id": "mp-17",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": "I",
+   "sec": 1.1
+  },
+  {
+   "id": "mp-18",
+   "src": "mmlupro",
+   "ok": false,
+   "detail": "J",
+   "sec": 0.7
+  },
+  {
+   "id": "mp-19",
+   "src": "mmlupro",
+   "ok": true,
+   "detail": "E",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-0",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "A",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-1",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "D",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-2",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "C",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-3",
+   "src": "cmmlu",
+   "ok": false,
+   "detail": "D",
+   "sec": 0.7
+  },
+  {
+   "id": "cm-4",
+   "src": "cmmlu",
+   "ok": false,
+   "detail": "A",
+   "sec": 0.5
+  },
+  {
+   "id": "cm-5",
+   "src": "cmmlu",
+   "ok": false,
+   "detail": "A",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-6",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "D",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-7",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "A",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-8",
+   "src": "cmmlu",
+   "ok": false,
+   "detail": "A",
+   "sec": 0.5
+  },
+  {
+   "id": "cm-9",
+   "src": "cmmlu",
+   "ok": false,
+   "detail": null,
+   "sec": 0.7
+  },
+  {
+   "id": "cm-10",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "C",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-11",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "B",
+   "sec": 0.5
+  },
+  {
+   "id": "cm-12",
+   "src": "cmmlu",
+   "ok": false,
+   "detail": "C",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-13",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "D",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-14",
+   "src": "cmmlu",
+   "ok": false,
+   "detail": "B",
+   "sec": 0.7
+  },
+  {
+   "id": "cm-15",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "D",
+   "sec": 0.5
+  },
+  {
+   "id": "cm-16",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "A",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-17",
+   "src": "cmmlu",
+   "ok": false,
+   "detail": null,
+   "sec": 0.8
+  },
+  {
+   "id": "cm-18",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "D",
+   "sec": 0.6
+  },
+  {
+   "id": "cm-19",
+   "src": "cmmlu",
+   "ok": true,
+   "detail": "C",
+   "sec": 0.6
+  },
+  {
+   "id": "gs-0",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 145.0,
+   "sec": 4.7
+  },
+  {
+   "id": "gs-1",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 34.0,
+   "sec": 3.0
+  },
+  {
+   "id": "gs-2",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 38.0,
+   "sec": 1.8
+  },
+  {
+   "id": "gs-3",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 320.0,
+   "sec": 2.3
+  },
+  {
+   "id": "gs-4",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 50.0,
+   "sec": 3.2
+  },
+  {
+   "id": "gs-5",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 50.0,
+   "sec": 2.5
+  },
+  {
+   "id": "gs-6",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 84.0,
+   "sec": 3.1
+  },
+  {
+   "id": "gs-7",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 50.0,
+   "sec": 4.9
+  },
+  {
+   "id": "gs-8",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 8000.0,
+   "sec": 1.6
+  },
+  {
+   "id": "gs-9",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 280.0,
+   "sec": 2.2
+  },
+  {
+   "id": "gs-10",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 30.0,
+   "sec": 1.4
+  },
+  {
+   "id": "gs-11",
+   "src": "gsm8k",
+   "ok": false,
+   "detail": 176.0,
+   "sec": 2.8
+  },
+  {
+   "id": "gs-12",
+   "src": "gsm8k",
+   "ok": false,
+   "detail": 66.0,
+   "sec": 3.5
+  },
+  {
+   "id": "gs-13",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 32.0,
+   "sec": 2.9
+  },
+  {
+   "id": "gs-14",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 25.0,
+   "sec": 3.9
+  },
+  {
+   "id": "gs-15",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 10.0,
+   "sec": 2.6
+  },
+  {
+   "id": "gs-16",
+   "src": "gsm8k",
+   "ok": false,
+   "detail": 56.0,
+   "sec": 3.2
+  },
+  {
+   "id": "gs-17",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 147.0,
+   "sec": 3.7
+  },
+  {
+   "id": "gs-18",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 25.0,
+   "sec": 2.4
+  },
+  {
+   "id": "gs-19",
+   "src": "gsm8k",
+   "ok": true,
+   "detail": 1800.0,
+   "sec": 3.0
+  },
+  {
+   "id": "he-0",
+   "src": "humaneval",
+   "ok": true,
+   "detail": "",
+   "sec": 2.0
+  },
+  {
+   "id": "he-1",
+   "src": "humaneval",
+   "ok": true,
+   "detail": "",
+   "sec": 2.9
+  },
+  {
+   "id": "he-2",
+   "src": "humaneval",
+   "ok": true,
+   "detail": "",
+   "sec": 7.4
+  },
+  {
+   "id": "he-3",
+   "src": "humaneval",
+   "ok": true,
+   "detail": "",
+   "sec": 1.9
+  },
+  {
+   "id": "he-4",
+   "src": "humaneval",
+   "ok": true,
+   "detail": "",
+   "sec": 2.7
+  },
+  {
+   "id": "he-5",
+   "src": "humaneval",
+   "ok": true,
+   "detail": "",
+   "sec": 5.3
+  },
+  {
+   "id": "he-6",
+   "src": "humaneval",
+   "ok": true,
+   "detail": "",
+   "sec": 1.8
+  },
+  {
+   "id": "he-7",
+   "src": "humaneval",
+   "ok": false,
+   "detail": "  File \"C:\\Users\\huoys\\AppData\\Local\\Temp\\tmpfb48x2c7.py\", line 1\r\n    ```python\r\n    ^\r\nSyntaxError: invalid syntax\r\n",
+   "sec": 2.3
+  },
+  {
+   "id": "he-8",
+   "src": "humaneval",
+   "ok": false,
+   "detail": "ine 16, in check\r\n    assert candidate(148, 412) == 16, \"First test error: \" + str(candidate(148, 412))                    \r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: First test error: 6\r\n",
+   "sec": 1.7
+  },
+  {
+   "id": "he-9",
+   "src": "humaneval",
+   "ok": true,
+   "detail": "",
+   "sec": 2.5
+  },
+  {
+   "id": "if-0",
+   "src": "ifeval",
+   "ok": false,
+   "detail": [
+    true,
+    true,
+    false
+   ],
+   "sec": 5.5
+  },
+  {
+   "id": "if-1",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 1.9
+  },
+  {
+   "id": "if-2",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true,
+    true
+   ],
+   "sec": 3.0
+  },
+  {
+   "id": "if-3",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 1.3
+  },
+  {
+   "id": "if-4",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 5.8
+  },
+  {
+   "id": "if-5",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 3.2
+  },
+  {
+   "id": "if-6",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 4.1
+  },
+  {
+   "id": "if-7",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 12.8
+  },
+  {
+   "id": "if-8",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true,
+    true
+   ],
+   "sec": 2.6
+  },
+  {
+   "id": "if-9",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 2.7
+  },
+  {
+   "id": "if-10",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true,
+    true
+   ],
+   "sec": 11.8
+  },
+  {
+   "id": "if-11",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 4.0
+  },
+  {
+   "id": "if-12",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 1.9
+  },
+  {
+   "id": "if-13",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 3.5
+  },
+  {
+   "id": "if-14",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 0.8
+  },
+  {
+   "id": "if-15",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true,
+    true
+   ],
+   "sec": 9.1
+  },
+  {
+   "id": "if-16",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true,
+    true
+   ],
+   "sec": 3.6
+  },
+  {
+   "id": "if-17",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 1.4
+  },
+  {
+   "id": "if-18",
+   "src": "ifeval",
+   "ok": true,
+   "detail": [
+    true
+   ],
+   "sec": 1.6
+  }
+ ]
+}

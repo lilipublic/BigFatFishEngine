@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.6 — 2026-12-20
+
+### 量化对照：UD-IQ4_XS vs UD-Q4_K_XL（docs/QUANT-CONTROL.md）
+- 下载 SC117 abliterated **UD-Q4_K_XL**（36.24 GB，两片 sha 与 HF LFS 一致）→ 8085 同参数跑对照。
+- **bench_v2（thinking off）65/100 vs 64/100**、**28 题 28/28 打平**、**mixed89 65/89 vs 66/89** → 217 道题 ±1，没有测出 IQ4_XS 掉精度。
+- 对照更慢：m400 **66.70 vs 80.79**（−17.4%）；加载 205 s vs 67 s；VRAM 专家 1351 vs 1643（pinned 19.2 vs 15.3 GiB）。
+- 局限：两者都是 4-bit 级（非 BF16 真对照）、样本有限、同一套加速开关（非纯量化对照）。
 ## v1.6.5 — 2026-12-20
 
 ### bench_v2 100 题基线补完（thinking off）
