@@ -382,3 +382,5 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - DETAILS.md 的其它 opt-in（route prior、L3 prefetch 等）都不在 strata-poly 的 exe 里。
 
 **当前还原**：8083 = 生产配置（poly15 + 打过 12-07 MTP 补丁的 IQ4_XS），m400 80–84，preflight 15/15。**没有任何配置改动被采用**（不能拿噪声当提升）。
+
+补：最后又扫了 `--threads` 10 / 14 和 `--defer-rank 4`（irfahlevi 仓库的取值）→ m400 80.46 / 80.02 / 79.48，全都不如现产线（12 / -1）。收工。
