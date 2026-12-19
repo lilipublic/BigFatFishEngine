@@ -12,3 +12,6 @@
 - PolyStrata 完整 MIT 文本：`docs/LICENSE-PolyStrata-MIT.txt`
 - KVMem / 本项目 Apache-2.0 文本：`LICENSE`
 - 本项目的改动（`docs/CHANGES.md`）同样以 Apache-2.0 发布，并保留上述上游版权与许可声明。
+
+- 现役原生模式的引擎：PolyStrata v0.2.20-poly.15（上游原版，MIT）；参数配方来自 B 站 UP 主 **月下雪之奶**（BV1JzUhzoEsU）。
+- 改造者：B 站 **冥河老师145**（uid 498677379 · https://space.bilibili.com/498677379）

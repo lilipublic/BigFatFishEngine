@@ -19,9 +19,16 @@
 > **第一次折腾本地大模型？** 直接看 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**（小白三步走）：从下载引擎、下载模型、改配置到聊天，全流程带截图级说明 + 常见问题。本文是给折腾党看的数据和细节。
 
 **大肥鱼引擎**是 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.15 的**适配配置 + 参数 + 实测集合**（fork 自 KVMem，Apache-2.0），不是又一个推理引擎。它把「6 GB 显存 + 32/48 GB 内存的 Windows 老机器怎么跑 Qwen4-35B-A3B」这件事上所有踩过的坑写成了可复现的配置：
-复现了 B 站 UP 主「6G 显存跑 Qwen4 均速 92」的配方，解决关 KVMem 后速度掉、看门狗误杀加载中引擎、面板重启后一片 `–` 等一堆问题，并给出每一步的实测数据。
+复现了 B 站 UP 主 **月下雪之奶**「6G 显存跑 Qwen4 均速 92」的配方（[BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)），解决关 KVMem 后速度掉、看门狗误杀加载中引擎、面板重启后一片 `–` 等一堆问题，并给出每一步的实测数据。
 
 
+
+> **这个引擎是基于什么改造的？**
+>
+> - **基座（引擎本体）**：[PolyStrata](https://github.com/simplexai-labs/PolyStrata) **v0.2.20-poly.15**（MIT；PolyStrata 项目 fork 自 [KVMem](https://github.com/kvmem/kvmem)）——引擎是上游原版，我们没改上游源码，是用上游源码自编译了多架构 exe。
+> - **参数配方来源**：B 站 UP 主 **月下雪之奶** 的 6G 跑 Qwen4 poly15 配方（[BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)：关 KVMem 走原生 poly.15、`--snap-dtype fp16`、`--draft-cache-boost 2.0` 等）。
+> - **我们改了什么**：6GB 显存 / 48GB 内存的适配配置与启动脚本、看门狗加载宽限、更新前冒烟 + 自动回滚、15 项预检、命名预设、多架构 exe、全部实测（[docs/benchmarks.md](docs/benchmarks.md)）。
+> - **改造者（B 站号）**：**冥河老师145** · uid 498677379 · https://space.bilibili.com/498677379
 
 **[B站视频 · 6G显存跑Qwen4：换引擎+两个开关，从60干到80+](https://www.bilibili.com/video/BV1sEUVzEEA4)**
 
@@ -64,7 +71,7 @@
 ## 我们做了什么
 
 1. **原生 PolyStrata v0.2.20-poly.15 模式**（8083 生产，无 KVMem）：`--window 8 --lookup 3 --prompt-cache 4 --snap-dtype fp16 --draft-cache-boost 2.0 --kv q8_0 --vram-pool --tail-skip 4 --defer-rank -1 --expert-swaps 256 --vram-reserve-mib 256 --prompt-int8 --dense-requant q4_k --cache-bias 0.5 --prefill-cache-bias 0.5 --threads 12 --draft-head-q4 --draft-screen`
-   - 来源：复现 B 站 [BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)（6G 显存跑 Qwen4 均速 92）的配方；我们 stock poly.15 实测 75–84。
+   - 来源：复现 B 站 UP 主 **月下雪之奶** 的 [BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)（6G 显存跑 Qwen4 均速 92）的配方；我们 stock poly.15 实测 75–84。
 2. **KVMem 回退模式**保留（`.engine-mode` 写 `kvmem` 即切回）：会话水合（hydration）、rk4v4 4-bit KV、MMVQ 调优补丁都在那边（见下方“继承自 KVMem”）。
 3. **多架构 exe**：自己编译了内嵌 12 个 CUDA 架构（sm_75/80/86/87/88/89/90/100/103/110/120/121）的 `strata-poly.exe`（1.08 GB），2060 回归通过；其它架构未实测（见 [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md)）。
 4. **避免看门狗误杀**：`watchdog-8083.ps1` 对“启动后 <150 秒”的引擎进程不计失败（加载要 60–90 秒，原来 32 秒就杀）。
@@ -127,3 +134,4 @@
 
 - 问题 / 报错：开 issue → https://github.com/lilipublic/BigFatFishEngine/issues
 - 想自己复现某组数据：看 `docs/benchmarks.md` 里对应小节的命令与脚本（`tools/`）。
+- 改造者 B 站号：**冥河老师145**（https://space.bilibili.com/498677379）
