@@ -194,3 +194,28 @@ needle / 长度校准；`--dry-run` 通过。基线是在真 8083 上跑的，�
 | `docs/PREFILL.md` | 本文（口径、基线、候选旋钮、达标判据） |
 | `docs/benchmarks.md` §13.3 / §29 / §30 | 旧的 prompt-batch / stage 试项 / 质量门记录（本文引用的证据） |
 | `configs/rtx2060-6gb/native-8083.json`、`kvmem/native-8083.log` | 现行生产配方、日志（不改） |
+
+---
+
+## 5. round 2 实测（night-tuner，2026-12-20 04:20–05:15；8085，PB2048 之上）
+
+> 数据：`D:\HarnessWork\kvmem\bench\prefill-sweep.json` 的 `round2` 与 `kvmem\bench\prefill\`；另有总结 `kvmem\bench\prefill\NIGHT-SUMMARY.md`。
+> 口径：1K/4K/16K 档，唯一 nonce 的英文填充 prompt，`max_tokens=1`、thinking off，服务端日志 `prompt N tokens = 0 reused + N read in X ms (Y tok/s)`；每档 2 次取中位（个别注明 1 次）。与 §0 的 prompt 文本不同，**不要跨表逐位比**。
+
+| 变体（都含 `--prompt-batch 2048`） | 1K | 4K | 16K | 结论 |
+|---|---:|---:|---:|---|
+| 基线 PB2048（s00） | 512.6 | 822.4 | 919.3 | — |
+| + `STRATA_SM75_PERF=1`（env） | 516.8 | 825.8 | 923.4 | 噪声（<+1%），无益 |
+| + `--cpu-share 0.25` | 512.6 | 823.9 | 924.0 | 无增益 |
+| + `--stage-next 1`（无 ring） | 516.3 | 799.3 | 896.2 | 更差 |
+| + `--threads 16` | 504.0 | 821.0 | 899.2 | 更差（12 最优） |
+| + `--stage-read-mib 4096` | 486.0 | 786.0 | 891.8 | 更差 + VRAM pressure guard |
+| base exe + `STRATA_QUANT_IQ4XS_X4_V2=1` | – | 814.6 (1) | 914.7 (1) | 无增益 |
+| PR#686 补丁 exe（p01） | 508.6 | 825.3 | 923.0 | 与 base 相同 |
+
+- Round 1（同夜 03:00–03:15，见 NIGHT-SUMMARY）：PB1024 基线 561.2/783.0/885.0；PB2048 501.5/817.1/915.5；PB3072 453/776.8/894；PB4096 –/732.5/866.5；PB2048+ring 894.9(2K)/823.1/918.8；ring+next 776.4/811.2/921.3。**poly15 的 prefill 上限 ~920–924（16K），没到 1000。**
+- 源码/env 核对：poly15 exe 有 `STRATA_SM75_PERF` 及子开关 `STRATA_SM75_IL/Q2_WARP/TC_SM75`；**没有** `STRATA_MTP_ROOM_MIN`、`STRATA_PREFILL_*`、`STRATA_SELECT_SIMT`、`STRATA_PA_V2T`、`STRATA_BF16_TC`（那是 Niko/poly.16 的；poly15 设了没用）。
+- **唯一实测到 ≥1000 的 prefill：Niko Strata 8090**（`STRATA_BF16_TC=1` → 16K 1013；+ SELECT_SIMT/PA_V2T/CPU_SHARE_MAX=6144/NT=32/SM75_EXP=8 → 16K **1107.7**、4K 890.7、1K 894.4；needle 8/8；28 题 28/28；但 decode ~36 tok/s，PolyStrata ~83）。详见 `docs/STRATA-NIKO.md`。
+- **质量门**（PB2048 + `--cache-bias`，28 题）：0.6 → **27/28**（逻辑 3/4）；0.7 → **25/28**；0.8 → **27/28**（逻辑 3/4）；生产 0.5 = 28/28。→ cache-bias 路线对「不掉智力」不成立，停止继续扫描。
+- **PR#686 AVX2 prefetch**：源码打补丁重编 sm_75（82MB，sha F2346E…），同配置 A/B：prefill 与 base 相同；m400 9 次 mean 80.91 / median 81.51 vs base 12 次 mean 83.77 / median 84.64。首组 75.76 后复测 82.86、89.58（噪声大）→ 无 +3% 收益，**否决**；已把 exe 还原为原版 56F4…、源码补丁还原。
+- 最终：生产未改；8083 loaded@05:08:00，preflight 15/15（5.4s）。

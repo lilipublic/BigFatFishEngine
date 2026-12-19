@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.4 — 2026-12-20
+
+### 夜班最终汇总：docs/NIGHT-SUMMARY.md（+ PREFILL.md round 2）
+- 无新的可采纳生产配置：decode 无 ≥+3% 无损增益（80–84 不变）；prefill ≥1000 只在 Niko Strata（16K 1107，但 decode 36）。
+- 否决：PR#686 AVX2 prefetch（编译成功；mean 80.91 vs base 83.77 → 更慢）、STRATA_SM75_PERF=1（噪声）、STRATA_QUANT_IQ4XS_X4_V2=1（+0.4% 噪声）、cpu-share / threads16 / stage-next / stage-read-mib、cache-bias 0.6/0.7/0.8 质量门 27/28、25/28、27/28（都掉题）。
+- PolyStrata prefill 唯一有效的还是 `--prompt-batch 2048`（16K 885→915.5）；同条件确认 919.3–924。
+- 生产恢复原样（8083 loaded=true、preflight 15/15）；源码补丁已还原。
 ## v1.6.3 — 2026-12-20
 
 ### docs/ROOFLINE.md：速度上限（带宽账）
