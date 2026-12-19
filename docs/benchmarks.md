@@ -337,3 +337,10 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 - **精度按 Q4 来**：引擎与量化无关；测试模型始终是 IQ4_XS（Q4）；不用分享包的 QUASAR IQ3_XXS。
 - **dqcache**（engine.cpp `dense_cache_open()` 等）：`--dense-requant q4_k` 时首次加载会做 CPU requant，它把结果缓存到 `<model>.dense-requant-<spec>.L<lo>-<hi>.cache`（magic `STRATA-DQ-CACHE`，按模型指纹+spec+层范围校验），后续加载直接命中、跳过 CPU requant；`STRATA_DENSE_REQUANT_CACHE=0` 可关。→ **只加速加载、不加速解码**；值得在源码编译时带上，暂未并入（我们产线用官方预编译 exe）。
 - **服务层（6-服务层-可选/serve）**：比我们的 terminal/serve（287 文件）新（350 文件）；新增 kvmem 网页/监控（我们关 KVMem 用不上）、generated_history、KaTeX 数学渲染、IME、chatstore、history-export 等，40 个文件有改动。**不整包并**（风险大），可挑的：数学渲染 / IME / generated_history。
+
+## 23. 再看一圈：官方 poly.16 实测 + 四个旋钮复扫（2026-12-19 14:20–15:10）
+
+- 官方新版本 **v0.2.20-poly.16**（2026-12-17）: win64 121,854,879 B, sha256 `0c88edbc…`；BUILD.json: archs 75/80/86/89/120、CUDA 13.0、src 9116f146。下载慢（gh-proxy 断流），改 10 段 range 并行 + 手工对齐（每块前后各有 3+1 字节的 curl -w 混入）拼回，**sha256 与官方一致**。
+- 用同一份 IQ4_XS + 同 8083 参数在 8085 测 poly.16：**m400 中位 81.45**（80.97 / 82.37 / 81.45）≈ poly.15 的 80–84；28 题 **28/28**（genTps 87.99，avgTok 88.8）。→ **单流没提升**；它主打的 DFlash2 批量（c≥2）、8GB WDDM cliff guard、Apple Metal 也跟我们 6GB 单流无关。
+- 四个旋钮复扫（poly.16；每次重启加载后 m400）：threads 8 = **78.68**、threads 16 = **76.92**、lookup 4 = **72.47**、window 7 = **76.76** → 都比现产线（threads 12 / lookup 3 / window 8）差，全部回退。
+- 因此仍用 poly.15 产线配置不动。测试中把 8083 停了以后发现看门狗没把引擎拉回来（watchdog 进程不在了）→ 重新拉起 watchdog-8083.ps1，8083 恢复 loaded=true，preflight **15/15**。
