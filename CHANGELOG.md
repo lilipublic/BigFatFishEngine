@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.2 — 2026-12-20
+
+### Niko1221/Strata 0.1.84 实测（docs/STRATA-NIKO.md）
+- 8090 起官方 Qwen4-35B-A3B UD-IQ4_XS（128K ctx）。默认 prefill 16K 434.6 tok/s、m400 31.63。
+- `STRATA_BF16_TC=1` → 16K prefill 1013.25；再叠 SELECT_SIMT/PA_V2T/PREFILL_CPU_SHARE_MAX=6144/NT=32/SM75_EXP=8 → **16K 1107.65（max 1120.5）**、4K 890.7、1K 894.4；m400 36.5→36.27；28 题 28/28（genTps 35.66）。**prefill 首次过 1000**。非无损（改舍入）。
+- **decode 只有 PolyStrata 的 ~44%** → decode 仍用 PolyStrata；Strata 已停，8083 恢复 loaded + preflight 15/15。
 ## v1.6.1 — 2026-12-20
 
 ### 过夜调研：docs/NIGHT-RESEARCH.md
