@@ -1,5 +1,10 @@
 # 更新日志
 
+## v1.6.3 — 2026-12-20
+
+### docs/ROOFLINE.md：速度上限（带宽账）
+- 从 GGUF tensor 表实数算：每 token 过 **2.66 GB** 权重（GPU 2.2GB dense+VRAM 专家；**CPU 内存 ~449MB/token**）；82 tok/s → CPU **36.8 GB/s** = DDR4-2933 理论 46.9GB/s 的 78%（Flex 有效 39 的 94%）。
+- **理论上限 ~104 tok/s；现实 ~85–90；我们 80–84 已到 90–98%**。算术强度 3.7 FLOP/B → memory-bound。100 要 95–100% 理论带宽 → 不现实；GPU 侧 util 也 91–93%。
 ## v1.6.2 — 2026-12-20
 
 ### Niko1221/Strata 0.1.84 实测（docs/STRATA-NIKO.md）
