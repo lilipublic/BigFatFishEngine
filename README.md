@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.5.4** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.0** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -156,6 +156,8 @@
 |---|---|
 | [docs/QUICKSTART.md](docs/QUICKSTART.md) | **小白三步走**：安装、模型下载、使用、FAQ |
 | [docs/ITERATIONS.md](docs/ITERATIONS.md) | **版本迭代说明**：版本时间线 + 性能迭代 v1–v20 全记录 |
+| [docs/BENCH-V2.md](docs/BENCH-V2.md) | **升级评测 bench_v2（100 题）**：AIME/GPQA-D/MMLU-Pro/CMMLU/HumanEval/IFEval + 自写逻辑 · 基线 · 用法 |
+| [docs/PREFILL.md](docs/PREFILL.md) | **prefill 基准**：1K/4K/16K 的 TTFT / prompt tok/s，已测旋钮与候选 |
 | [docs/OPTIMIZE.md](docs/OPTIMIZE.md) | **⚡ 一键优化**：面板按钮 / `tools/optimize.mjs` / 给 AI 的提示词 / 实测过的旋钮表 |
 | [docs/benchmarks.md](docs/benchmarks.md) | 所有实测数据（速度、质量、预检、更新/回滚、89 题、Q4_K_M 对照） |
 | [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md) | 多架构编译、各显存档建议、12 架构说明 |

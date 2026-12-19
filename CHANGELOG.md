@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.0 — 2026-12-20
+
+### 评测升级 + prefill 基准（bench-v2 子代理交付）
+- **bench_v2（100 题）**：`tools/bench_v2.mjs` + `tools/bench_v2_cases.jsonl`（sha256 4e948fc3…）——数学 20（AIME24/25 + MMLU-Pro math）/ 逻辑 15 / 代码 20（HumanEval 14 + 自写）/ 知识 25（GPQA-D 12 + MMLU-Pro + CMMLU）/ 指令 20（IFEval strict），hard 55。selftest 84/84。
+  - 基线（thinking off，41/100 已被 8083 暂停打断）：answered-only **21/41 = 51.2%**（数学 8/20、逻辑 8/15、代码 5/6），hard 16/35；--resume 可续跑。
+- **prefill_bench**：`tools/prefill_bench.mjs` —— 1K/4K/16K prompt 的 TTFT / prefill tok/s + needle。基线（thinking off）：491.4 / 742.5 / **859.6 tok/s**。
+- 文档 `docs/BENCH-V2.md`、`docs/PREFILL.md` + 基线 JSON。
+- 另：prefill 旋钮扫（night-tuner）：`--prompt-batch 2048` 16K → 915.5 tok/s 最好；3072/4096 更差；stage-ring/next ≈ 918–921 单次。**未达 1000**，下一步 `STRATA_MTP_ROOM_MIN` 等。
 ## v1.5.4 — 2026-12-20
 
 ### README 主页面：版本迭代说明入口
