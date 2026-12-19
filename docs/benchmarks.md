@@ -315,3 +315,13 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
   - sm_120/121 部分**只编译通过**（无 50 系卡实测）
 - 本机无 GitHub token / fork 权限 → 无法直接给 appergb 提 PR；产物与说明放本仓库 ``contrib/qwen4-sm120/``。
 - 测试用的 Heretic / Unlooped / IQ2 残片已删（释放 ~130 GB）；8083 已恢复，preflight 15/15。
+
+## 21. 收到月下雪之奶的 poly15-share 两个包（2026-12-19 13:00）— 清点 + 实测
+
+来源：`C:\Users\huoys\Downloads\poly15-share-源码包.zip`（76.7 MB，13124 条）+ `poly15-share-核心运行包.zip`（645 MB，5564 条），解到 `D:\HarnessWork\_poly15share\`。
+
+- 运行包 `1-引擎-图灵卡直接用/strata-poly.exe`：109.3 MB，**只含 sm_75**（cuobjdump 确认），sha256 `17C01D9E943A6CF3…`（我们生产版为 `56F4BCAD…`，12 架构 1.08 GB）；12 个 DLL + `strata-vision.exe`。
+- 源码包 = **KVMem v0.20.0**（`dca432c8`）+ `backends/polystrata`（PolyStrata `v0.2.20-poly.15`）+ 本地 dqcache（`engine.cpp/hpp` 里有 dqcache 字样）；编译方式 `python scripts/prepare-backends.py --backend polystrata` → `cmake -S backends/polystrata/engine -DSTRATA_KVMEM_SOURCE_DIR=... -DCMAKE_CUDA_ARCHITECTURES=<ARCH>`；`编译.bat` 默认 ARCH=75（说明里写 30/40/50 系改 86/89/120 自己编）。
+- 配置模板 `2-配置/config.template.json` 的关键参数和我们的 8083 产线一致（window 8 / lookup 3 / prompt-cache 4 / snap-dtype fp16 / draft-cache-boost 2.0 / tail-skip 4 / defer-rank -1 / vram-reserve 256 / kv q8_0 / cache-bias 0.5 等），模型是 QUASAR **IQ3_XXS** + 可选 21G Q8 engram 表（`--ple-gguf`），256K 上下文。
+- 实测（同我们 8083 的 IQ4_XS abliterated 模型 + 同参数，仅换他们的 sm_75 exe，8085）：**m400 中位 77.83**（75.56 / 77.83 / 79.21）——**没超过我们自己的 poly.15 多架构版（80–84）**，所以不换引擎。
+- 8083 已恢复，preflight 15/15。
