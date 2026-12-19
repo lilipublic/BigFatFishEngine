@@ -427,3 +427,23 @@ README 原来写「1M 上下文（实测加载 OK）」，但 §13.1 早测出 6
 - 与上游 PolyStrata DETAILS 里 RTX 4060 Laptop 8GB 的实测一致：128K 上下文、`--vram-pool`（加不加 `--vram-physical` 差不多）→ writing **47.8–50.3 tok/s**，prompt read 658–672 tok/s。
 - 所以之前「4060 笔记本会更宽裕/更快」的期待要改：**4060 Laptop 的显存带宽只有 256 GB/s（2060 桌面是 336 GB/s）**，CPU 也不同 → 我们 2060 的 80–84 不被 4060 Laptop 超过，很正常。
 - ThinkBook 的专项配置（`configs/thinkbook-16-g6-plus-4060-8gb/`）没有实机数据，**按 ~50 tok/s 档来预期**，别宣传更快。
+
+## 29. 冲 100 tok/s 的 8 轮迭代（2026-12-20 凌晨，8085 临时，IQ4_XS，1M ctx 配置）
+
+目标：在「稳定兼容 / 不影响智力」的前提下把 m400 从 80–84 拉到 100。每轮只改一组参数，跑 m400（3×400 取中位），完事恢复。
+
+| 迭代 | 相对生产的改动 | m400 中位 | 结论 |
+|---|---:|---:|---|
+| v1 | 基线复测 | 81.94 | — |
+| v2 | `--prompt-batch 2048` | 82.80 | 在噪声内（prefill 有 +4.2%，见 §13.3） |
+| v3 | v2 + `--stage-ring 1` | 81.58 | 无提升 |
+| v4 | v3 + `--stage-next 1` | 80.21 | 无提升 |
+| v5 | v2 + `--lookup 2` | 80.43 | 无提升 |
+| v6 | v2 + `--ple-direct` | 72.03 | 明显更慢（PLE 的 direct 读比 mmap 慢） |
+| v7 | v2 + `--draft-vocab-file …\terminal\data\draft_vocab.bin` | 79.59 | 无提升 |
+| v8 | v2 + `--stochastic-mtp --leviathan`（temp 0.4 下） | 76.20 | 更慢 |
+
+- **8 轮没有一轮超过基线（81.94）。最高 82.80 也在噪声内 → 目标 100 tok/s 未达成。** 生产配置保持原样（默认（视频配方））。
+- 这些全是「不改答案」的选项（stage-ring / prompt-batch / lookup / ple-direct / draft-vocab / leviathan 均为无损投机/调度类）；20 小时前测过的有损开关（tail-skip / cache-bias / dense-requant）本来就在生产里。
+- 踩坑：`--stage-ring` 要带值（`--stage-ring 1`）；只写 `--stage-ring` 会把后面的 `8192` 当值 → `unknown option 8192`（v3 第一次 LOAD_FAIL，修正后重跑）。
+- 实验后 8083 已恢复（preflight 15/15）。
