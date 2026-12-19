@@ -328,6 +328,8 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 
 ## 22. 用 poly15-share 源码编 30/40/50 系 + dqcache / 服务层清点（2026-12-19 13:10–13:35）
 
+> **已按要求删除（2026-12-19）**：解压目录 `_poly15share`、编出的 exe/zip、下载的两个 zip、本仓库 `contrib/poly15-share-86-89-120/` 均已删（结论留档于此）。
+
 - 用分享包源码（KVMem v0.20.0 + `backends/polystrata` PolyStrata v0.2.20-poly.15 + 本地 dqcache）在 CUDA **13.5** 下编出 **sm_86;89;120** 三架构 `strata-poly.exe`：267.4 MB，sha256 `C94561AA5729849EE04D9EA22909759C9D19D6E0D87CB1289D8C593762DE61E7`；cuobjdump 确认 sm_86/89/120 cubin 都在（源码直编，没走 `prepare-backends.py`——分享包缺 `SOURCE-MANIFEST.json`，backend 已是准备好的状态）。
   - 编译需把含中文的目录换成 ASCII 路径（`5-源码与编译` 在 .cmd 里会变 `?`，建 junction `_poly15share\src`）。
   - 打包：zip 154.6 MB（> GitHub 100 MB 上限）→ 拆成 `contrib/poly15-share-86-89-120/part1`（80.0 MB）+ `part2`（74.6 MB），`拼.bat` 合回；README 里写了配 CUDA 13 DLL（cublas64_13 等）。
