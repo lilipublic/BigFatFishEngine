@@ -358,3 +358,27 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
   | + DFlash2（0.74G，`--draft-model D:\HarnessWork\_df2`） | 77.77（74.14/79.75/77.77） |
 - → 新 MTP 没提速（持平，保留：官方更新、修了一些缺陷）；DFlash2 单流更慢（77.77），不采用。速度上限仍是 80–84。
 - 8083 已恢复（poly15 + 打过 MTP 补丁的模型），preflight 15/15。
+
+## 25. 两小时冲刺：全网找方法 + 逐个实测（2026-12-19 16:19–17:10）
+
+**结论先说：没有找到能稳定超过 80–84 tok/s 且不掉智力的新方法。** 以下全部实测过（除注明外均为 poly16 + IQ4_XS + 读/写已有配置，8085 临时实例）：
+
+| 试的 | 结果 | 结论 |
+|---|---:|---|
+| 官方 poly.16 新版本 | 81.45（m400 中位） | 同 poly.15，无提升（之前 §23） |
+| 官方 main 分支（12-19 最新，自编 sm75 exe 80.6 MB，sha `5BB69E04…`） | 82.09 | 无提升 |
+| `--vram-physical`（NVML 物理显存，池 2674→2858 MiB，专家 1643→1756） | 首轮 82.72 / 83.56 / 83.85；**交叉 A/B**：base 87.62、78.72 ↔ phys 83.84、80.06 → 均值 83.2 vs 81.95 | **A/B 看不出稳定收益**，不采用 |
+| `--mtp-window` 4 / 6 / 2 | 80.44 / 83.58 / 82.95 | 都不比默认（8）好 |
+| `--kv-resident 4096` | **62.68** | 明显更慢 |
+| 5 个环境开关（L3_PF、CPU_IQ_ALL_EXACT1、ADAPT_OVERLAP、ADAPT_LAG、HOST_CORE） | 数值与基线在噪声里；**poly16 二进制里根本没有这些字符串**（DETAILS.md 是 main 的文档，领先于发布 exe） | 开关无效（main 源码里才有，但 main 的 exe 也搜不到→它们属于另一个 engine 路径） |
+
+**从 GitHub 看到的、这次没用上的线索**
+- issue #873：有人发布了 SM75 的 packed routed-expert 反量化补丁（`STRATA_POLY_SM75_PACKED_DQ=1`，默认 OFF）——**只加速 prefill（3-7% 延迟下降）、decode −0.6~−1.1%**，且只是 issue、没有附件补丁；不解决 decode。
+- issue #340：Turing 上 prompt 内核比 MMQ 慢 ~17%（prefill）——与 decode 无关。
+- issue #819/#875：6GB hybrid 笔记本的 `--vram-physical`（我们试了，A/B 无稳定收益）。
+- issue #754：12-07 MTP 更新后 DFlash2 接受率下降（closed，非复现）——我们实测 DFlash2 77.77 更慢。
+- B站「wiseaser 8G 80 tok/s」仓库的 `--spec 2` 甜点 → 对应 poly 的 `--mtp-window`，试 2 是 82.95（同默认）。
+- B站「irfahlevi 6GB 77 tok/s」仓库：threads 8 / defer-rank 4（我们 threads 8 已试=78.68 更慢）。
+- DETAILS.md 的其它 opt-in（route prior、L3 prefetch 等）都不在 strata-poly 的 exe 里。
+
+**当前还原**：8083 = 生产配置（poly15 + 打过 12-07 MTP 补丁的 IQ4_XS），m400 80–84，preflight 15/15。**没有任何配置改动被采用**（不能拿噪声当提升）。
