@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.4.0 — 2026-12-20
+
+### 新增（4090 机主合并 + 整理）
+- **RTX 4090 24GB 适配**：`configs/rtx4090-24gb/`（`seppia` v0.7.0 / `strata` 两套配置）、`modules/engines/` 引擎模块、`tools/bfe_engine.py` 一条命令切换（`use seppia` ↔ `use strata`，约 28 s）、`docs/ENGINES.md`、`docs/BENCH-4090.md`
+  - 4090 实测：seppia **379.3 tok/s** / 4K prefill 17,420；strata 调优版 **283.8** / 7,853；1M 上下文
+- README「机型配置」表补上 RTX 4090 24GB 一行
+- `tools/optimize.mjs` 认得 4090 机型档（指向 `configs/rtx4090-24gb` + `bfe_engine.py`）
+
+### 文档更正
+- `benchmarks.md` §28：外部实机 RTX 4060 Laptop（i5-13500HX / 32GB DDR5-4800）≈ **50 tok/s**，与上游 47.8–50.3 一致 → ThinkBook 预期降到 ~50 档
+- README 的版本号行修正（之前还停留在 v1.1.0）
+
 ## v1.3.0 — 2026-12-19
 
 ### 新增
