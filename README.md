@@ -79,6 +79,12 @@
 > 内存低于 32GB、显存低于 6GB、或模型放机械盘 → 不保证能启动 / 速度会很难看（HDD 实测 ~5 tok/s）。
 > 显存 8GB+ / 内存 48GB 会更宽裕；超过 6GB 的卡我们没实测（只看编译通过）。
 
+## 一键优化
+
+- 面板顶栏 **⚡ 一键优化** 按钮：跑 m400 → 按显卡匹配机型档/推荐预设 → 应用 → 复测（变慢 >3% 自动回滚）。
+- 命令行：`node tools/m400.mjs 8083`（测速）、`node tools/optimize.mjs --port 8083`（分析 + 建议）。
+- 想把调优交给 AI：把 [docs/OPTIMIZE.md](docs/OPTIMIZE.md) 里那段提示词发给它就行（里面附了「实测过能调/不能调」的表）。
+
 ## 机型配置
 
 | 机型 | 配置 |
@@ -130,6 +136,7 @@
 | 文档 | 内容 |
 |---|---|
 | [docs/QUICKSTART.md](docs/QUICKSTART.md) | **小白三步走**：安装、模型下载、使用、FAQ |
+| [docs/OPTIMIZE.md](docs/OPTIMIZE.md) | **⚡ 一键优化**：面板按钮 / `tools/optimize.mjs` / 给 AI 的提示词 / 实测过的旋钮表 |
 | [docs/benchmarks.md](docs/benchmarks.md) | 所有实测数据（速度、质量、预检、更新/回滚、89 题、Q4_K_M 对照） |
 | [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md) | 多架构编译、各显存档建议、12 架构说明 |
 | [docs/CHANGES.md](docs/CHANGES.md) | 改动日志（水合、rk4v4、MMVQ 调优、预设、更新脚本…） |
