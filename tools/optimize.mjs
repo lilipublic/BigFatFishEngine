@@ -74,6 +74,7 @@ function gpuInfo() {
 
 function classify(gpu) {
   const n = ((gpu && gpu.name) || '').toLowerCase();
+  if (n.includes('4090')) return 'rtx4090-24gb';
   if (n.includes('4060') && n.includes('laptop')) return 'thinkbook-16-g6-plus-4060-8gb';
   if (n.includes('2060') || (gpu && gpu.vramMiB && gpu.vramMiB <= 6200)) return 'rtx2060-6gb';
   return 'other';
@@ -113,6 +114,10 @@ if (!health) {
   if (profile === 'rtx2060-6gb') {
     result.preset = '默认（视频配方）';
     a.push('检测到 6GB 档：推荐的预设是「默认（视频配方）」（本仓库实测 80–84 tok/s）。');
+  }
+  if (profile === 'rtx4090-24gb') {
+    result.configFile = 'configs/rtx4090-24gb/';
+    a.push('检测到 RTX 4090 24GB：用 configs/rtx4090-24gb/（seppia v0.7.0 或 strata 两条路），一条命令切：python tools/bfe_engine.py use seppia | use strata（docs/ENGINES.md）。');
   }
   if (profile === 'other') {
     a.push('没匹配到本仓库的机型档：先把「默认（视频配方）」或 ThinkBook 档里的参数抄一份，再按 --threads=物理核数 微调。');
