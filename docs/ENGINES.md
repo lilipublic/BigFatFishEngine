@@ -7,6 +7,12 @@
 > **2026-12-20 对齐**：`configs/rtx4090-24gb/seppia.json` 补上 `--kv-host-budget 2gb`（与生产 start.ps1 一致；
 > 不补的话经 `bfe_engine use seppia` 起的引擎会退回 auto → 这台 64GB 机 host KV parking 落空）。
 
+## 引擎取舍原则（2026-12-20 主人定）
+
+- **跨引擎只共享参数经验**（例：`--prefill-chunk 4096` 来自 0.8.1 的默认值）；**内核不混**。
+- 每个引擎的优化只做在本引擎里。引擎之间整包竞争：**输了整个淘汰，赢了整个切过去**。
+- 本仓库的「切换」= `bfe_engine use <engine>` 整引擎切换，不是两家代码缝合；`build/src/seppia-0.7.0-tree` 等只是同一 seppia 引擎内的实验分叉，非产线。
+
 ## 现在有哪三个引擎（RTX 4090 24GB）
 
 | 名字 | 到底是什么 | 上下文 | 本机 decode（chat） | 本机 4K prefill |
