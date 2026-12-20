@@ -53,6 +53,8 @@ KNOBS_TRIED = [
     {"knob": "appergb: --dense-requant q6_k --snap-dtype bf16", "m400": "LOAD_FAIL", "verdict": "我们 exe 不支持 q6_k dense-requant"},
     {"knob": "appergb: --kv-block-cache 4096 --kv-block-stage-above 0", "m400": "79.28", "verdict": "更慢"},
     {"knob": "appergb: --tail-skip 0 --defer-rank off", "m400": "72.27", "verdict": "更慢"},
+    {"knob": "AC 下重扫 --threads 8 / 10 / 14 / 16 / 18（重启后冷态）", "m400": "83.14 / 76.95 / 82.33 / 74.37 / 65.69", "verdict": "仍不如 12"},
+    {"knob": "affinity 0xFFFF（去 2 个 LPE 核）/ 0x3FFFF（全核）切换", "m400": "94–100 噪声内无差别", "verdict": "保留默认全核"},
 ]
 
 MEASURED = {
@@ -67,8 +69,23 @@ MEASURED = {
     "nvml_free_mib": 7855,
     "dxgi_free_mib": 7088,
     "roofline_tok_s": 96.6,
+    "roofline_mtp_amortized_tok_s": 160.0,
+    "m400_median_warm": [95.0, 93.32, 94.8, 94.35, 98.93],
+    "single_peak_tok_s": 107.64,
+    "m400_median_cold_after_restart": 83.74,
+    "gpu_power_w_warm": [74, 77],
+    "temp_c_warm": [74, 78],
 }
 
+
+# Windows 调度层（2026-12-20 下午实测：「连续运行」才是主因，其余当保底）：
+SYSTEM_TWEAKS = [
+    "AC 供电（BatteryStatus=2）",
+    "powercfg -duplicatescheme 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c -> powercfg /setactive <高性能 GUID d17e0c19-31b2-49b4-95f0-f0cc9aa2bb5e>",
+    "strata-poly.exe 与 serve.server 的 python: PriorityClass=High",
+    "重启后先连续跑 ~10 分钟（m400 若干次）再记数：冷态 83.7 -> warm 94–99（单次最高 107.64）",
+    "affinity 0xFFFF（去 LPE 核）vs 262143（全 18 核）：无显著差别，保留默认全核",
+]
 
 def profile() -> dict:
     return {
@@ -78,6 +95,7 @@ def profile() -> dict:
         "args_set": dict(ARGS_SET),
         "args_add": list(ARGS_ADD),
         "measured": dict(MEASURED),
+        "system_tweaks": list(SYSTEM_TWEAKS),
     }
 
 

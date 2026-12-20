@@ -61,3 +61,10 @@
 
 有人用 **RTX 4060 Laptop + 32GB DDR5-4800（16×2）+ i5-13500HX → ~50 tok/s**。这与上游 DETAILS 的 4060 Laptop 8GB 实测（writing 47.8–50.3 tok/s）一致。
 **别期待它比 2060 的 80–84 快**：4060 Laptop 显存带宽 256 GB/s（2060 桌面 336 GB/s）。这份专项配置能做的只是把 8GB 的空闲显存（--vram-physical 等）用起来 —— 实际多少，要等实机 m400。
+
+## 第二轮（2026-12-20 下午）：warm 稳态 94–99 tok/s
+
+- 读 engine-tuning-kit playbook 后，做 Windows 调度层：AC 供电 + 高性能电源方案 + process priority High。
+- **主因是连续运行**：重启后 83.7 冷态 → 连续 m400 ~10 分钟后 94–99（95.0/93.32/94.8/94.35/98.93；单次最高 107.64）。
+- AC 下 `--threads` 重扫：8→83.14、10→76.95、14→82.33、16→74.37、18→65.69 → 仍 12 最优。
+- 详情 docs/benchmarks.md §32 / docs/ROOFLINE.md §7 / modules/tuning/rtx4060.py。

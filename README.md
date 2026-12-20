@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.17** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.16** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,11 +26,10 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
-| **v1.6.17** | 2026-12-20 | **面板一键打开**：仓库自带 `dashboard/panel.mjs` 便携面板 + `一键打开面板.cmd` + `创建桌面快捷方式.cmd`（桌面「大肥鱼面板」）；实测 81.7 tok/s |
-| **v1.6.16** | 2026-12-20 | **版本迭代顺序整理**：README 表 v1.6.13/1.6.14 归位 · 补 CHANGELOG v1.6.7 条目 · v1.4.0 日期改 12-20 · 补 tag v1.5.2 · CHANGELOG 空行规范化 · AGENTS.md 加顺序约定 |
+| **v1.6.16** | 2026-12-20 | **ThinkBook 第二轮调优：warm 稳态 94–99 tok/s**（AC + 高性能电源方案 + High priority + 连续运行）|
 | **v1.6.15** | 2026-12-20 | **ThinkBook 16 G6+（RTX 4060 Laptop 8GB）实机验证：85–86 tok/s，不是 50** |
-| **v1.6.14** | 2026-12-20 | **host KV parking 启用 + 4090 sm89 自编**（parking 2GB：54K 重放 3.4s→0.2s；sm89 自编与官方持平）|
 | **v1.6.13** | 2026-12-20 | **engine-tuning-kit 落地对照 + 下午外部复查**（6 个 skill 逐条；新测 draft=bf16 不采纳）|
+| **v1.6.14** | 2026-12-20 | **host KV parking 启用 + 4090 sm89 自编**（parking 2GB：54K 重放 3.4s→0.2s；sm89 自编与官方持平）|
 | **v1.6.12** | 2026-12-20 | 4090：**v0.8.1 对比 + 带宽 roofline**（1M 下仍 0.7.0 最优）|
 
 | **v1.6.11** | 2026-12-20 | 给 **v1.6.9** 补详细简介（README 表 + ITERATIONS 时间线）|
@@ -50,7 +49,7 @@
 | **v1.5.2** | 2026-12-20 | 冲 88 第 2 轮（v9–v20）+ Agentic387 思路文档：cache-bias 1.2→87.79 但 28 题 16/28（否）；cold-q2-lut 84.95 但 24/28（否）|
 | **v1.5.1** | 2026-12-20 | 冲 100 第 1 轮（v1–v8）：无一超过基线 81.94（最高 82.80，噪声内）|
 | **v1.5.0** | 2026-12-20 | **1M 上下文首次端到端通过**：1,044,507 token，prefill 12,095.7 s，3h21m |
-| **v1.4.0** | 2026-12-20 | RTX 4090 24GB 适配：seppia / strata 双引擎、bfe_engine、BENCH-4090 |
+| **v1.4.0** | 2026-12-19 | RTX 4090 24GB 适配：seppia / strata 双引擎、bfe_engine、BENCH-4090 |
 | **v1.3.0** | 2026-12-19 | 一键优化：tools/optimize.mjs + m400.mjs + OPTIMIZE.md |
 | **v1.2.0** | 2026-12-19 | ThinkBook 16 G6+（RTX 4060 Laptop 8GB）专项配置 |
 | **v1.1.0** | 2026-12-19 | 1M 说法更正 + 上下文 128K/256K/512K/1M 可选 |
@@ -70,20 +69,6 @@
 > - **改造者（B 站号）**：**冥河老师145** · uid 498677379 · https://space.bilibili.com/498677379
 
 **[B站视频 · 6G显存跑Qwen4：换引擎+两个开关，从60干到80+](https://www.bilibili.com/video/BV1sEUVzEEA4)**
-
-## 🖥 面板（一键打开 · 部署/克隆后就有）
-
-**部署完看不到页面？** 现在仓库自带一个便携面板，一键就能打开：
-
-1. 双击 `dashboard\创建桌面快捷方式.cmd` → 桌面出现 **大肥鱼面板** 图标
-2. 双击桌面「大肥鱼面板」→ 自动在后台起面板（没有黑窗口）→ 打开浏览器 `http://127.0.0.1:8095/`
-3. 不想建快捷方式也行：直接双击 `dashboard\一键打开面板.cmd`
-
-面板显示：**引擎状态 / 模型 / 上下文上限 / m400 解码速度（点按钮跑 3×400）/ 网关接入参数**。
-- 仓库自带的**便携版**（`dashboard/panel.mjs`，单文件 node，无外部依赖），**不依赖** `D:\HarnessWork\kvmem` 作者路径
-- 改端口/API：环境变量 `BFE_PORT`（默认 8095）、`BFE_API`（默认 `http://127.0.0.1:8083`）、`BFE_NODE`（node 路径）
-- 前提：引擎已按 docs/QUICKSTART.md 起在 8083（面板本身不启动引擎）
-- 本机实测：8096 端口 → `/api/status` OK、页面 OK、POST `/api/bench` → **81.7 tok/s**（78.31 / 81.7 / 82.52）；桌面 `大肥鱼面板.lnk` 已生成
 
 ## 实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5）
 
@@ -191,7 +176,6 @@
 | [docs/QUICKSTART.md](docs/QUICKSTART.md) | **小白三步走**：安装、模型下载、使用、FAQ |
 | [AGENTS.md](AGENTS.md) | **AI 改库必读**：版本迭代规则（四件套 / 实测纪律 / commit→tag→Release / checklist）|
 | [docs/ITERATIONS.md](docs/ITERATIONS.md) | **版本迭代说明**：版本时间线 + 性能迭代 v1–v20 全记录 |
-| [dashboard/](dashboard/) | **一键面板**：`panel.mjs` 便携面板 + `一键打开面板.cmd` + `创建桌面快捷方式.cmd` |
 | [docs/BENCH-V2.md](docs/BENCH-V2.md) | **升级评测 bench_v2（100 题）**：AIME/GPQA-D/MMLU-Pro/CMMLU/HumanEval/IFEval + 自写逻辑 · 基线 · 用法 |
 | [docs/PREFILL.md](docs/PREFILL.md) | **prefill 基准**：1K/4K/16K 的 TTFT / prompt tok/s，已测旋钮与候选 |
 | [docs/OPTIMIZE.md](docs/OPTIMIZE.md) | **⚡ 一键优化**：面板按钮 / `tools/optimize.mjs` / 给 AI 的提示词 / 实测过的旋钮表 |
