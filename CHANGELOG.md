@@ -1,5 +1,20 @@
 # 更新日志
 
+## v1.6.15 — 2026-12-20
+
+### ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB）实机首次验证 —— 85–86 tok/s，不是 50
+- 在实机（LENOVO 21LE / Core Ultra 5 125H / 31.6GB DDR5-5600 / RTX 4060 Laptop 8GB / Win11 26H2 / 驱动 621.40）跑通 v1.2.0 的 ThinkBook 专项配置：`--max-context 131072 --prompt-batch 2048 --vram-pool --vram-physical --threads 12`、无 `--expert-profile`；官方 poly.15 Windows exe（sm_89）+ pip CUDA 13 运行库 + 源码 zip 的 `terminal`（tokenizer 用 `tools/strata_tokenizer.py --gguf … --out terminal/pack/full` 自己生成）。
+- 模型：`unsloth/Qwen4-35B-A3B-GGUF` UD-IQ4_XS（官方版，ModelScope 下载，sha 9ac1d6d2… / 419b9385… / mmproj db3ccef7…）。**不是 abliterated**（HF 限速 0.18MB/s 换的 ModelScope 同量化）。
+- 启动 **59.9 s**，**3276 / 10496 专家在 VRAM（5.2 GiB）**，VRAM pool 5376 MiB；`--vram-physical`：NVML 空闲 7855 vs DXGI 7088 MiB。
+- **m400：刚启动 79.57 → 稳定后 84.98 / 85.49 / 86.31**（连续 3 次中位）；hit_rate 0.985。
+- `--threads` 8/10/12/14/16/18 = 81.30 / 76.47 / 79.57 / 77.82 / 71.0 / 68.13；交叉 A/B 8 vs 12 打平（78.97 vs 78.90）→ 保留 12。
+- 修正 v1.2.0「未实机验证」与 §28「4060 Laptop ~50」的预期：**实测 85–86，与 2060 的 80–84 同档偏上**。实测数据 → `docs/benchmarks.md` **§31**，roofline 补 ThinkBook 段（理论带宽上限 96.6 tok/s，实测 88–89%）。
+- `tools/preflight.mjs`：max_context 检查改成 `EXPECT_CTX` 环境变量（默认 1048576；ThinkBook 128K 用 `EXPECT_CTX=131072` → **15/15**）。
+- 新 `tools/ms_download.py`：ModelScope 分块下载器（HF 被限速时用）。
+- 另测 appergb/Qwen4-8G-Turbo 的 40 系编译 `qwen4-sm89.exe`（同模型同配置 m400 75.5，wide-MMA 已开）→ 比官方 poly15 的 85–86 慢，不采用（§31.5）。
+- 把 Qwen4-8G-Turbo 的参数逐个缝到官方 poly15（window6 / swaps0 / stage-ring / q6_k+bf16 / block-cache / tail-skip0）→ **全部更慢**（§31.6）。
+- **新增 4060 专属调优模块**：`modules/tuning/rtx4060.py` + `tools/bfe_tune.py`（`show` / `check` / `apply <config.json> [--write]` / `detect`）——参数档 + `KNOBS_TRIED` 黑名单（threads 扫描、draft-cache-boost、appergb 那套）。`python tools/bfe_tune.py show` 看档。
+
 ## v1.6.14 — 2026-12-20
 
 ### host KV parking 落地 + 4090 sm89 源码构建（docs/BENCH-4090.md）

@@ -5,7 +5,7 @@ function rec(name, ok, detail){ out.push({name, ok, detail:String(detail||'')});
 async function j(path, opt){ const r=await fetch(base+path,opt); const t=await r.text(); let j=null; try{j=JSON.parse(t)}catch{} return {status:r.status, json:j, text:t}; }
 // 1. metadata endpoints
 { const h=await j('/health'); rec('health', h.status===200 && h.json?.status==='ok' && h.json?.loaded===true, 'ctx='+h.json?.max_context+' images='+h.json?.images); }
-{ const h=await j('/health'); rec('max_context 1048576', h.json?.max_context===1048576, String(h.json?.max_context)); }
+{ const h=await j('/health'); const EXP=Number(process.env.EXPECT_CTX||1048576); rec('max_context '+EXP, h.json?.max_context===EXP, String(h.json?.max_context)); }
 { const m=await j('/v1/models'); rec('/v1/models', m.status===200 && Array.isArray(m.json?.data) && m.json.data.length>0, m.json?.data?.[0]?.id||('HTTP '+m.status)); }
 { const m=await j('/props'); rec('/props', m.status===200, 'HTTP '+m.status); }
 { const m=await j('/slots'); rec('/slots', m.status===200, 'HTTP '+m.status); }

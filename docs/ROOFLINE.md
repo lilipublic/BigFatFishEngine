@@ -56,3 +56,11 @@
 - 上表字节是「每 token 从头读 dense 一次」的朴素算法。开 MTP 后 400 token 只 ~189 个 forward（211/275 accepted）→ dense 是每 forward 读一次、摊到 token 更低。所以 GPU 侧 180 GB/s 是**上限估计**。
 - 实测 **GPU util 91–93% / CPU 67–73% / VRAM 90%**（2000-word 生成采样，§15）说明 GPU 与 CPU 都在紧区。
 - 结论不变：**天花板 ~85–90 tok/s（现实）/ ~104（理论 100% 带宽），我们已经贴着。**
+
+## 6. ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB）实测后补（2026-12-20）
+
+- GPU: RTX 4060 Laptop 8GB，128-bit GDDR6 @8001 MHz → **256 GB/s**；CPU: Core Ultra 5 125H，DDR5-5600 双通道 → **89.6 GB/s** 理论。
+- 实测配置：128K、`--vram-physical`、`--threads 12` → **3276/10496 专家在 VRAM（5.2GiB）**，/metrics **hit_rate 0.985**。
+- 带宽账：dense 2.114GB + experts 545MB×0.985=537MB → **2.65 GB/token** 都在 VRAM → 2.65/256 = 10.35 ms → **96.6 tok/s**（不摊 MTP）；CPU 只剩 ~8MB/token → 89.6/0.0082 ≈ 10,900 → 不是瓶颈。
+- 实测 **84.98 / 85.49 / 86.31**（m400 中位）→ 96.6 的 **88–89%**。
+- 结论：理论上限（带宽 100%）**96.6 tok/s**；现实 ≈ 85–90。**实测已贴顶**。

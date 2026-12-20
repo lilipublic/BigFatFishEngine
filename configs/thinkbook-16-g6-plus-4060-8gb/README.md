@@ -1,6 +1,7 @@
 # ThinkBook 16 G6+ IMH（21LE）· RTX 4060 Laptop 8GB 专项配置
 
-> ⚠️ **状态**：按这台机器的硬件 + 上游在同型号 8GB 卡上的实测推出，**我们没有在这台笔记本上实跑**（作者手头只有 RTX 2060 6GB 的机器）。第一次跑完请把 m400 结果贴 issue，我们再把它变成实测值。
+> ✅ **状态：已在实机跑通（2026-12-20）**。LENOVO 21LE / Core Ultra 5 125H / 31.6GB DDR5-5600 / RTX 4060 Laptop 8GB / Win11 26H2 / 驱动 621.40；官方 poly.15 Windows exe（sm_89）+ CUDA 13 DLL + 源码 zip 的 terminal；模型 = `unsloth/Qwen4-35B-A3B-GGUF` UD-IQ4_XS（官方版，非 abliterated）。
+> **实测：启动 59.9 s；3276/10496 专家在 VRAM（5.2 GiB）；m400 刚启动 79.57 → 稳定后 84.98 / 85.49 / 86.31；hit_rate 0.985；preflight 15/15（EXPECT_CTX=131072）**。详见 docs/benchmarks.md §31。
 
 ## 这台机器（用户读取的实机配置）
 
@@ -50,7 +51,7 @@
 - 发 3 条 400-token 英文写作请求，取中位（就是 benchmarks 里 m400 的测法）
 - 把结果 + 日志里 `loaded ...; N of 10496 routed experts in VRAM` 那一行贴 issue
 
-## 还没验证的（不吹）
+## 还没验证的（2026-12-20 实机后：以下大部分已不适用）
 
 - 这台笔记本**没实跑**（作者只有 2060 6GB 台式机）。
 - `--vram-physical` 是否生效取决于显示走不走核显。

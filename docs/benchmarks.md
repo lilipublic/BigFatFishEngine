@@ -472,3 +472,65 @@ README 原来写「1M 上下文（实测加载 OK）」，但 §13.1 早测出 6
   cache-bias 是在路由上给 VRAM 专家加分（近似）；加到 1.2 就伤质量了。**88 仍未达成**（没找到既不伤质量、又能上 88 的设置）。
 - 下一步：对 0.6 / 0.7 / 0.8 / 0.9 逐个跑 28 题，找「还 28/28 的最大 cache-bias」（0.6–0.7 可能能保住）。
 - 另：本轮同时把 Freefall 的 MCP 接进了 DSH（`@local/freefall-mcp` bundle，`mcp__freefall__*` 工具；dry-run 的 observe 已验证）。
+
+## 31. ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB）实机首次验证：85–86 tok/s，不是 50（2026-12-20 13:00–13:30）
+
+v1.2.0 的 ThinkBook 专项配置此前「未实机验证」，§28 还按外部数据预期 ~50 tok/s。2026-12-20 在实机上跑通：
+
+- 机器：LENOVO 21LE，Core Ultra 5 125H（14C/18T，18MB L3），31.6GB DDR5-5600 双通道，RTX 4060 Laptop 8GB（sm_89，驱动 621.40 / 32.0.16.2140），Windows 11 26H2。
+- 模型：`unsloth/Qwen4-35B-A3B-GGUF` UD-IQ4_XS（官方版，ModelScope 下载；shard1 sha 9ac1d6d2…、shard2 419b9385…、mmproj db3ccef7…）。**不是 abliterated**（HF 限速 0.18 MB/s，改走 ModelScope 官方同尺寸同量化；shard2 与 abliterated 同哈希）。
+- 引擎：官方 v0.2.20-poly.15 Windows 包（`strata-poly.exe` 287,815,168 B，archs 75/80/86/89/120，CUDA 13.0）+ pip CUDA 13 运行库（cublasLt64_13.dll 等）+ 源码 zip 的 `terminal`；tokenizer 要自己跑 `tools/strata_tokenizer.py --gguf … --out terminal/pack/full`（不然 serve.server 报 `the model's tokenizer is missing`）。
+- 配置：`configs/thinkbook-16-g6-plus-4060-8gb/native-8083.json` 原样（128K、`--prompt-batch 2048`、`--vram-pool` + `--vram-physical`、`--threads 12`、无 `--expert-profile`）。
+
+| 项 | 实测 |
+|---|---:|
+| 启动 | **loaded 59.9 s**；**3276 / 10496 专家在 VRAM（5.2 GiB）**；VRAM pool 5376 MiB |
+| `--vram-physical` | NVML 空闲 7855 MiB vs DXGI 7088 MiB；日志 `Windows would not map 90 MiB of the pool's handles … 90 MiB made again` |
+| m400 刚启动 | 79.57（80.11 / 79.57 / 78.33）|
+| **m400 稳定后** | **84.98（86.1 / 84.98 / 83.18）→ 85.49 → 86.31**（连续 3 次中位）|
+| 单次 400-token | 最好 86.37；个别 97.83 |
+| /metrics | **hit_rate 0.985**，pcie_share 0，ram_blobs 0 |
+
+### 31.1 `--threads` 扫描（每次重启 + m400）
+| `--threads` | 8 | 10 | 12 | 14 | 16 | 18 |
+|---|---:|---:|---:|---:|---:|---:|
+| m400 中位 | 81.30 | 76.47 | **79.57** | 77.82 | 71.0 | 68.13 |
+
+交叉 A/B（8 vs 12，各 2 次）：8 → 78.44 / 79.50（均值 78.97）；12 → 80.31 / 77.48（均值 78.90）→ **打平 → 保留 12**（同 §14 的 2060 结论）。
+
+### 31.2 修正 §28
+- §28 的「RTX 4060 Laptop ≈ 50 tok/s」是外部/上游 3,618-token prompt 口径；本机 m400（32-token prompt）稳定 **85–86**，与 2060 的 80–84 同档偏上。
+- 原因：**hit_rate 0.985**（3276 专家在 VRAM）→ CPU 内存不是瓶颈。见下面 roofline。
+
+### 31.3 ThinkBook 的 roofline（沿用 ROOFLINE.md 的字节口径）
+- dense 2.114 GB + routed experts 545 MB/token（GGUF 实数，见 ROOFLINE.md §2）
+- hit 0.985 → CPU 内存只剩 ~8 MB/token（DDR5-5600 双通道 89.6 GB/s → 不是瓶颈）
+- GPU 侧：2.65 GB/token ÷ **256 GB/s** = 10.35 ms → **96.6 tok/s**（不摊 MTP 的保守带宽上限）；按 MTP ~2 token/forward 摊 → ~1.59 GB/token → 160 tok/s
+- 实测 85–86 = 96.6 口径的 **88–89%**
+- m400 期间采样：GPU util 54–84%、SM 2595 MHz、显存 8001 MHz、power 65–70 W、温度 65–68°C
+- → 这台机器的现实上限 ≈ 85–90 tok/s；85–86 已在上面。
+
+### 31.4 其它
+- `preflight` 原来的写死 `max_context 1048576` 在 128K 配置上会 FAIL → 已改成 `EXPECT_CTX` 环境变量（默认 1048576；ThinkBook 用 `EXPECT_CTX=131072`）→ **15/15**。
+- 新增 `tools/ms_download.py`：ModelScope 分块下载器（HF 被限速时用）。
+
+### 31.5 appergb/Qwen4-8G-Turbo 的 40 系编译（qwen4-sm89.exe）在本机实测：更慢
+- 从 HF `TRIPqing/Qwen4-8G-Turbo-Win64` 下 `lowbit/poly/qwen4-sm89.exe`（70,510,592 B）+ pip 的 CUDA 12 DLL（cublas64_12 / cublasLt64_12 / cudart64_12）。
+- 用它替换我们的 poly15 exe（同模型 UD-IQ4_XS、同 args，去掉它不支持的 `--vision`）→ **loaded 56.1 s**，3276/10496 专家在 VRAM，日志 `STRATA_POLY_WIDE_MMA=1: wide masked-MMA MMVQ active (8-blk cp.async Q8_0 + ncols>8 …)` 已生效。
+- **m400 = 75.5（82.62 / 75.5 / 71.94）** vs 我们的官方 poly15 **85–86** → 更慢，不采用；8083 已恢复（preflight 15/15）。
+- 它宣传的 186.67 tok/s 是 RTX 4070 Laptop 8GB + **Heretic-v3 Q4_K_Pure** 模型 + Q8_0 PLE ngram + 自己 config 的口径；我们没下那套 31GB 包（12-19 已测 Heretic-v3 Q4_K_Pure：59/89，不及格）。40 系编译不是我们模型的加速。
+
+### 31.6 把 Qwen4-8G-Turbo 的参数逐个缝到我们官方 poly15 上：全部更慢
+- 我们的官方 poly15 在 sm_89 上本来就有 WIDE_MMA（日志 `STRATA_POLY_WIDE_MMA=1: wide masked-MMA MMVQ active …`）。按 appergb `qwen_local/lowbit_engine.py` 的取值逐个试（同模型 UD-IQ4_XS、同基线 128K/threads 12）：
+
+| 变体（appergb 的取值） | m400 中位 |
+|---|---:|
+| `--window 6` | 72.61 |
+| `--expert-swaps 0` | 71.22 |
+| `--stage-ahead 512 --stage-ring 1 --stage-next 0` | 79.64 |
+| `--dense-requant q6_k --snap-dtype bf16` | LOAD_FAIL（我们 exe 的 dense-requant 不支持 q6_k） |
+| `--kv-block-cache 4096 --kv-block-stage-above 0` | 79.28 |
+| `--tail-skip 0 --defer-rank off` | 72.27 |
+
+- 全都不如基线（84.98–86.31）。环境变量：我们的 binary 里没有 `STRATA_POLY_HC_NATIVE` / `STRATA_POLY_MOE_SKIP_NULL` 等（appergb 自己 patch 才有）。
+- 结论：能缝的都试了，**没有一项提速**；它的 186.67 tok/s 靠自己的 exe（我们实测用我们的模型/配置 = 75.5）+ Heretic-v3 模型口徑。**不采用，4060 专项仍是我们的 v1.2.0 config**。

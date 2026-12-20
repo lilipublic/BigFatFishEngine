@@ -29,6 +29,7 @@
 | **v1.6.13** | 2026-12-20 | **engine-tuning-kit 落地对照 + 下午外部复查**（6 个 skill 逐条；新测 draft=bf16 不采纳）|
 | **v1.6.14** | 2026-12-20 | **host KV parking 启用 + 4090 sm89 自编**（parking 2GB：54K 重放 3.4s→0.2s；sm89 自编与官方持平）|
 | **v1.6.12** | 2026-12-20 | 4090：**v0.8.1 对比 + 带宽 roofline**（1M 下仍 0.7.0 最优）|
+| **v1.6.15** | 2026-12-20 | **ThinkBook 16 G6+（RTX 4060 Laptop 8GB）实机验证：85–86 tok/s，不是 50** |
 | **v1.6.11** | 2026-12-20 | 给 **v1.6.9** 补详细简介（README 表 + ITERATIONS 时间线）|
 | **v1.6.10** | 2026-12-20 | **给 AI 的版本迭代规则**：[AGENTS.md](AGENTS.md)（AI 改库必读）|
 | **v1.6.9** | 2026-12-20 | **发版自动化**：push `v*` tag → GitHub Actions 用 `CHANGELOG.md` 对应段做 notes 自动建 GitHub Release（`.github/workflows/release.yml`，GITHUB_TOKEN）；`workflow_dispatch` 填 tag 可补建旧版本（如 v1.6.7 v1.6.8）|
@@ -106,16 +107,17 @@
 | 驱动 | NVIDIA 驱动 **580+**（CUDA 运行库随包，不用装 CUDA） | — |
 | 其它 | 启动时可用显存 ≥5.5 GB；关掉浏览器视频/游戏等占显存和 CPU 的程序 | 页面文件 20 GB（系统托管） |
 
-> 注：表里 **32GB 内存 / 4核8线程 / 40GB SSD 是推断，没在这些配置上实测**（我们只有一台 48GB / i7-10700）；实测的是右列那台。
+> 注：表里「32GB 内存」已在 ThinkBook（31.6GB）实机跑通（§31）；4核8线程 / 40GB SSD 仍是推断。
 
 > 也就是说：**6GB 显存 + 32GB 内存 + 40GB 空闲 SSD + AVX2 的 x86-64 CPU + Win10/11** 就能启动这套配置。
 > 内存低于 32GB、显存低于 6GB、或模型放机械盘 → 不保证能启动 / 速度会很难看（HDD 实测 ~5 tok/s）。
-> 显存 8GB+ / 内存 48GB 会更宽裕；超过 6GB 的卡我们没实测（只看编译通过）。
+> 显存 8GB+ / 内存 48GB 会更宽裕；8GB 的 RTX 4060 Laptop 已实测（85–86 tok/s，§31）；其它超过 6GB 的卡没实测（只看编译通过）。
 
 ## 一键优化
 
 - 面板顶栏 **⚡ 一键优化** 按钮：跑 m400 → 按显卡匹配机型档/推荐预设 → 应用 → 复测（变慢 >3% 自动回滚）。
 - 命令行：`node tools/m400.mjs 8083`（测速）、`node tools/optimize.mjs --port 8083`（分析 + 建议）。
+- **4060 专属调优模块**：`python tools/bfe_tune.py show`（看 8GB+32GB 档 + 已测 knob 黑名单）/ `check <config.json>` / `apply <config.json> --write`（参数档在 `modules/tuning/rtx4060.py`）。
 - 想把调优交给 AI：把 [docs/OPTIMIZE.md](docs/OPTIMIZE.md) 里那段提示词发给它就行（里面附了「实测过能调/不能调」的表）。
 
 ## 机型配置
@@ -123,7 +125,7 @@
 | 机型 | 配置 |
 |---|---|
 | RTX 2060 6GB（作者实测） | [configs/rtx2060-6gb/](configs/rtx2060-6gb/README.md) |
-| **联想 ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + Core Ultra 5 125H + 32GB）** | **[configs/thinkbook-16-g6-plus-4060-8gb/](configs/thinkbook-16-g6-plus-4060-8gb/README.md)** — 128K ctx、`--vram-physical`、`--prompt-batch 2048`（**未在实机验证**，按硬件+上游同卡数据推导） |
+| **联想 ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + Core Ultra 5 125H + 32GB）** | **[configs/thinkbook-16-g6-plus-4060-8gb/](configs/thinkbook-16-g6-plus-4060-8gb/README.md)** — 128K ctx、`--vram-physical`、`--prompt-batch 2048`（**已实机验证 2026-12-20：m400 84.98 / 85.49 / 86.31；启动 59.9 s；3276/10496 专家在 VRAM；hit_rate 0.985** → benchmarks §31） |
 | **RTX 4090 24GB**（i9-13900KF / 63.8 GiB RAM / Windows 11，**实测**） | **[configs/rtx4090-24gb/](configs/rtx4090-24gb/README.md)** — 两条路一条命令切：`python tools\bfe_engine.py use seppia` / `use strata`（[docs/ENGINES.md](docs/ENGINES.md)）· seppia v0.7.0 **379.3** tok/s / 4K prefill 17,420 · strata 283.8 / 7,853 · 1M 上下文 · 数据 [docs/BENCH-4090.md](docs/BENCH-4090.md) |
 
 ## 模型下载
