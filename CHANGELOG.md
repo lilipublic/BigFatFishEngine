@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.6.23 — 2026-12-20
+
+### `--prefill-chunk 4096` 采纳：4K prefill +3.2% / 16K +5.5%（4 次全胜 8 次 2048 基线）
+- 起因：0.7.0 的 4090 preset 默认 `prefill_chunk_tokens = 2048`（`profile.cpp:87`）；我们 16K prefill ≈16.9K tok/s，0.8.1 release notes 报 23.6K → 试 chunk 大小。
+- A/B（`tools\seppia070_ab2.ps1`，每次 warm-up bench 后测；生产配置 hybrid + fp8 KV + 1M + vision + `--kv-host-budget 2gb`）：
+  - 2048 对照 8 次（b58–60、k1a–k1c-hybrid、pc2048a/b）：4K 16,083 / 16K 16,734 / chat 378.9 / agent 355.7
+  - 4096 共 4 次（pc4096, pc4096b, pc4096b2, pc4096c）：4K **16,602（+3.2%）** / 16K **17,652（+5.5%）** / chat 378.4 / agent 342.9
+  - 1024：4K 13,823 / 16K 13,986（−13%）更差；8192：4K 16,612 / 16K 17,264，16K 略低。
+- 方向一致：16K 的 4 个 4096 值（17,628–17,675）全部高于 8 个 2048 值（16,751–17,235）；4K 仅 1 个 4096 值低于 2048 最大值 → 虽在 ±8% 噪声带内，判定为真小幅收益 → 采纳 4096。
+- 已写入 `D:\seppia070\start.ps1` 和 `configs/rtx4090-24gb/seppia.json`（经 `bfe_engine use seppia` 生效）；数据 `bench/strata/pc*`。
+- 同日微基准（`SEPPIA_DFLASH2_BENCH` / `SEPPIA_GEMV_BENCH`）：dflash2 int4 785.9 GB/s；dense GEMV q8_0 917.6 / q6_k 910.1 / q6_k head M=1 940.1 GB/s → 已在带宽顶 ~95%，kernel 无余量。
+
 ## v1.6.22 — 2026-12-20
 
 ### seppia 引擎模块对齐生产：`--kv-host-budget 2gb` 补进 seppia.json

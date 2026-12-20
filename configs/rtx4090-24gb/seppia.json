@@ -20,6 +20,7 @@
     "--embed-host", "on",
     "--ctx", "1048576",
     "--kv-host-budget", "2gb",
+    "--prefill-chunk", "4096",
     "--thinking-answer-reserve", "512",
     "--thinking-loop-guard", "on",
     "--host", "0.0.0.0",

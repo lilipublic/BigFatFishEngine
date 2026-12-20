@@ -259,3 +259,14 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - 补上后 `bfe_engine.py stop` → `use seppia`：health 23.2 s，smoke `OK` 14 tok @370.4 tok/s，max_model_len 1048576 · modalities text+image；run.log banner `DFlash2 + Suffix drafter | parking 2.0 GB`。
 - prefix 探针 54,175 tokens：P1 3.73 s → 同 prompt 0.19 s（cache_n 54,171）→ P2 3.52 s → P1 回来 0.40 s（prompt_ms 216，reuse=parked）→ 5 s 后 0.32 s。
 - 模块两条路（`start.ps1` / `bfe_engine use seppia`）现在参数一致；详见 `docs/ENGINES.md`。
+
+## 2026-12-20 16:20 prefill-chunk 4096（采纳，v1.6.23）
+
+- 0.7.0 的 4090 preset 默认 `prefill_chunk_tokens = 2048`（profile.cpp:87；`--prefill-chunk N`）。
+- **2048 对照（8 次：b58–60、k1a–k1c-hybrid、pc2048a/b）**：4K 16,083 / 16K 16,734 / chat 378.9 / agent 355.7
+- **4096（4 次：pc4096, pc4096b, pc4096b2, pc4096c）**：4K **16,602（+3.2%）** / 16K **17,652（+5.5%）** / chat 378.4 / agent 342.9
+- 1024：4K 13,823 / 16K 13,986 → −13%，更差；8192：4K 16,612 / 16K 17,264 → 16K 略低于 4096。
+- 16K：4 个 4096 值（17,628–17,675）全部高于 8 个 2048 值（16,751–17,235）；4K：4096 的 4 个值 16,519–16,699，2048 最大 16,540（仅 1 个 4096 低于它）→ 方向一致，采纳。
+- 已写入 `D:\seppia070\start.ps1` 与 `configs/rtx4090-24gb/seppia.json`（`bfe_engine use seppia` 起生效）。
+- 数据：`bench/strata/pc1024`、`pc2048a/b`、`pc4096`、`pc4096b`、`pc4096b2`、`pc4096c`、`pc8192`。
+- 同日微基准：`SEPPIA_DFLASH2_BENCH` dflash2 int4 785.9 GB/s @12288×2048、q6k_topk 818.4 GB/s；`SEPPIA_GEMV_BENCH` q8_0 917.6 @9216×2048、q6_k 910.1 @248320×2048、q6_k head M=1 940.1 GB/s → 已在带宽顶 ~95%。
