@@ -844,3 +844,27 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **qwen-local-eval（质量门 Q4，非速度）**：2060 2060年12月20日 22:50–22:53 跑，API errors 0：none **3/16**（9 格式不符 / 2 结论错 / 2 无法判定，中位 1.211 s）、low **11/16**（4/1/0，1.790 s）、xhigh **8/16**（8/0/0，2.500 s）；台账 2/3（多轮1「收到。」多句号）；视觉/工具调用三档全过。参考机 3060 sample 3/8/5。数据 `docs/data/qwen-local-eval-2060-results.json` / `-xhigh.json` / `-notes.json`。→ 质量上 low 档最好。
 - 第一次直接跑 bench.py 遇 `UnicodeEncodeError: gbk ... \u2212`（重定向 stdout 的 print）→ 加 `PYTHONUTF8=1 PYTHONIOENCODING=utf-8` 重跑成功（非 API 错误）。
 - 原始基线：`docs/data/acceptance-2060-baseline.json`（20.7 KB；meta/runs/summary 全）。
+
+## §45 §44 基线的瓶颈分析：general 慢在「接受率」不是每步开销（2026-12-20 22:5x）
+
+取 §44 那 8 条实测的引擎日志（`native-8083.log`，`strata serve: prompt … generated 400 in … drafts accepted A of B`）：
+
+| 类别 | 题 | prompt tok | accepted | token/步 | ms/步 | tok/s |
+|---|---|---:|---:|---:|---:|---:|
+| predictable | prime-table | 86 | 280/294 | 3.33 | 31.6 | 104.71 |
+| predictable | countdown-7 | 104 | 261/294 | 2.88 | 27.1 | 106.43 |
+| predictable | recipe-steps | 79 | 207/268 | 2.07 | 24.8 | 83.54 |
+| general | ice-float | 60 | 209/273 | 2.09 | 24.4 | 85.74 |
+| general | email-zh | 93 | 159/228 | 1.66 | 23.2 | 71.51 |
+| complex_code | lru | 107 | 183/227 | 1.84 | 23.4 | 78.92 |
+| complex_code | debug-intervals | 189 | 219/257 | 2.21 | 24.5 | 90.46 |
+| complex_code | dijkstra | 124 | 224/255 | 2.27 | 24.5 | 92.92 |
+
+（token/步 = 400/(400−accepted)；ms/步 = 400-token 耗时/(400−accepted)。）
+
+- **ms/步 各题都在 ~23–25 ms**（predictable 接受多 → 一次验证的 token 多、步略慢到 27–32 ms），差别主要来自**每步接受几个 token**：general 1.66–2.09 vs predictable 2.07–3.33。
+- → 要提 general 只能提接受率。**全局 MTP 旋钮已被扫完没增益**（window 8、mtp-window、CUM_SCALE 0.8–2.0/off、cache-bias、lookup…；m400 和 general 是同一类 prose）。这就是 78.63 的来源。
+- 剩余可试（按优先级）：
+  1. **思考档**：qwen-local-eval 质量门 low 11/16 最好（none 3 / xhigh 8）。在 acceptance 套件上 A/B `reasoning_effort=low`（请求级，已验 API 接受）：看 reasoning token 变少后「完整回答」的体感速度；测速口径不能变（同题/token 上限）。
+  2. **seppia sm75**（DFlash2 draft 3 → 69.2 / draft 2 → 71.9）仍低于 general 78.63；要翻盘得把 slots 从 30 弄到 ≥41，draft 7 的 accept 4.47 才有意义。
+  3. 先跑 `--repeat 3 --max-tokens 1200–2000`（未做）：现在 400 全是 finish=length 的裸 decode；若长回答/完整代码真掉到 30+，真正的优化目标在那。

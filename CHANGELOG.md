@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.39 — 2026-12-20
+
+### 验收基线瓶颈分析：general 78.63 是「接受率」限制（benchmarks §45）
+- §44 的 8 条实测引擎日志：ms/步都在 ~23–25 ms，差别是每步接受 token 数——general 1.66–2.09 vs predictable 2.07–3.33（complex_code 1.84–2.27）。
+- 全局 MTP 旋钮之前已扫完无增益；剩余候选：reasoning_effort=low A/B（质量门 low 最好）、seppia sm75（69–72，仍低于 78.63；需 ≥41 slots）、先跑 `--repeat 3 --max-tokens 1200–2000` 验「复杂代码 30+」。
+- 修 ACCEPTANCE.md 的「格式不符 = 16 − 严格通过 − 结论错误 − 无法判定」（补 无法判定 项，acceptance-spec 的 2 行修正）。
+
 ## v1.6.38 — 2026-12-20
 
 ### 验收标准升级：多类速度套件 + qwen-local-eval 质量门（benchmarks §44）
