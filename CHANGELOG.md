@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.17 — 2026-12-20
+
+### 仓库自带便携面板 + 桌面快捷方式（一键打开）
+- 新增 `dashboard/panel.mjs`：单文件 node、无外部依赖的便携面板 —— 引擎状态 / 模型 / 上下文 / 点按钮跑 m400（3×400，中位）/ 网关接入参数。`BFE_PORT`（默认 8095）、`BFE_API`（默认 http://127.0.0.1:8083）、`BFE_NODE` 可配。**不依赖作者路径** `D:\HarnessWork\kvmem`。
+- `dashboard/一键打开面板.cmd` + `open-dashboard.ps1`：没起面板就先起（隐藏窗口）→ 等 /api/status OK → 打开浏览器。
+- `dashboard/创建桌面快捷方式.cmd` + `create-shortcut.ps1`：桌面建「大肥鱼面板」快捷方式（`%USERPROFILE%\Desktop\大肥鱼面板.lnk`）。
+- README 加「🖥 面板（一键打开）」一节 + 文档索引加 dashboard/ 行；QUICKSTART FAQ 更正（面板现在仓库自带）。
+- 实测：8096 端口起 panel → `/api/status` OK、页面 OK、POST `/api/bench` → **81.7**（78.31 / 81.7 / 82.52）；`create-shortcut.ps1` → `Desktop\大肥鱼面板.lnk` ✓；`open-dashboard.ps1` → exit 0。
+
 ## v1.6.16 — 2026-12-20
 
 ### 版本迭代顺序整理

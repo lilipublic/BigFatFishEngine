@@ -33,6 +33,7 @@
 | **v1.6.14** | 2026-12-20 | host KV parking 启用 + 4090 sm89 自建 | `--kv-host-budget 2gb` 进 start.ps1 默认（b54 噪声带；探针 54K 重放 3.4s→0.2–0.4s）；CUDA 13.0.2 自编 sm89 b56 382.2（−1.4%）、fast b57 385.4 → 与官方持平不替换 | parking 生效（banner 2.0 GB，reuse=parked）；sm89 无 4090 专属分支 |
 | **v1.6.15** | 2026-12-20 | **ThinkBook 16 G6+（RTX 4060 Laptop 8GB）实机验证：85–86 tok/s** | `configs/thinkbook-16-g6-plus-4060-8gb/` 实测；benchmarks §31（含 §31.5/31.6 appergb 两测）；GPU-SUPPORT 已验证 + ROOFLINE 补 ThinkBook；preflight EXPECT_CTX；tools/ms_download.py；**4060 调优模块 modules/tuning/rtx4060.py + tools/bfe_tune.py** | 实机 m400 84.98 / 85.49 / 86.31；启动 59.9 s；3276 专家在 VRAM；hit_rate 0.985；threads 扫描/交叉 A/B → 12 保留 |
 | **v1.6.16** | 2026-12-20 | 版本迭代顺序整理 | README 表 v1.6.13/1.6.14 归位（倒序）；补 CHANGELOG v1.6.7；v1.4.0 日期 12-19→12-20；补 tag v1.5.2（8f6c84d）；CHANGELOG 标题前空行规范化（12 处）；AGENTS.md 加「版本顺序约定」| — |
+| **v1.6.17** | 2026-12-20 | **仓库自带便携面板 + 桌面快捷方式** | `dashboard/panel.mjs`（便携面板：状态/模型/上下文/m400 按钮/网关参数）；`一键打开面板.cmd` + `open-dashboard.ps1`；`创建桌面快捷方式.cmd` → 桌面「大肥鱼面板」；README「🖥 面板（一键打开）」节 | 8096 端口：/api/status OK、页面 OK、POST /api/bench 81.7 tok/s；桌面 lnk 已建 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 
