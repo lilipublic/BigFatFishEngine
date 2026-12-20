@@ -790,3 +790,21 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 更激进 `--draft-tokens 7`（Q4 tree）：`accept=4.47`、`tok_s=165.1`，但 `max_active=41 > 16` → `rejected 17136` → 引擎自己警告 `MoE overcommit overflow ... output for this request is invalid`，**不算数**。
 - 下一步：让 slots ≥ 41（现在 16）。每 slot 65 MiB。可试压 `k_spec_reserve_bytes`（现 768 MiB，DFlash2 实测 heap 358.8 + commit 46 + scratch 46 + draft_ws 2.3 ≈ 453 MiB）→ 最多 +11 slots，仍不够 41；还得从 dense/PLE 再省。
 - 配置（有效那次）：`--drafter hybrid --drafter-path <DFlash2> --quant kv=seal2 --quant draft=int8 --embed-host on --vram-budget 6gb --ctx 524288 --kv-grow on --kv-vram-tokens 8192 --kv-host-budget 5gb --draft-tokens 1` + env（host 34816/pin 26624, expert profile, SEPPIA_Q4_TREE* , SEPPIA_MOE_DRAFT_OVERCOMMIT=1）。测完已恢复 8083。
+
+## §42 sm75 seppia + DFlash2：压 VRAM reserve 换到 30 slots；draft-tokens 3 → 69.2 tok/s（有效）
+
+- §41 的 16 slots 下只能 `--draft-tokens 1`（53.8 tok/s）。
+- 改常量重编译 sm75：`src/engine/options.h` `k_vram_margin_bytes` 512→128 MiB；`src/models/qwen4/placement.h` `k_runtime_reserve_bytes` 768→512、`k_spec_reserve_bytes` 768→512。
+  → **moe-cache 30/256 slots × 40 层（1.95 GiB VRAM）**；`cuda free 0/6144 MiB`。
+  - 副作用：`pruned_unembed_oom(x1: insufficient free VRAM for pruned unembed index)` → 初始化时 free VRAM 不够建剪枝索引 → 退回普通 unembed 路径（代码是 return，正确、可能慢些）。
+- 扫 draft-tokens（同配置：`--drafter hybrid --drafter-path <DFlash2> --quant kv=seal2 --quant draft=int8 --embed-host on --vram-budget 6gb --ctx 524288 --kv-vram-tokens 8192 --kv-host-budget 5gb` + env + `SEPPIA_MOE_DRAFT_OVERCOMMIT=1`）：
+
+| draft-tokens | max_active | rejected | accept | decode 400tok | tok/s | 有效? |
+|---:|---:|---:|---:|---:|---:|---|
+| 1 | 16 | 0 | 0.62 | 7.411 s | 53.8 | ✅（§41，16 slots 时）|
+| **3** | **29** | **0** | **1.28** | **5.762 s** | **69.2** | ✅ |
+| 4 | 33 | 26 | 1.25 | 6.588 s | 60.6 | ❌ invalid |
+| 7 | 41 | 688 | 1.28 | 6.933 s | 57.5 | ❌ invalid |
+
+- 结论：30 slots 下 **draft-tokens 3** 是有效上限：accept 1.28、**69.2 tok/s**（无 drafter 49.6 → +40%）。draft 4/7 都是 rejected>0 的 invalid 数字。
+- 下一步：想让 draft 更大 → 要更多 slots（每 slot 65 MiB）或先给 pruned_unembed 留出空间（cuda free 0）。测完恢复 8083。

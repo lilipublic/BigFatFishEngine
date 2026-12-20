@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.35 — 2026-12-20
+
+### sm75 seppia + DFlash2：压 VRAM reserve → 30 slots；draft-tokens 3 → 69.2 tok/s 有效（benchmarks §42）
+- 改 `k_vram_margin_bytes` 512→128、`k_runtime_reserve_bytes` 768→512、`k_spec_reserve_bytes` 768→512 → moe-cache 16→**30 slots**（cuda free 0，触发 pruned_unembed_oom → 退回普通 unembed，正确）。
+- draft-tokens 3：max_active 29、rejected 0、accept 1.28、400 tok/5.762s → **69.2 tok/s**（无 drafter 49.6，+40%；§41 的 draft1 53.8）。
+- draft 4（33 active, 26 rejected）→ invalid；draft 7（41 active, 688 rejected）→ invalid（57.5）。30 slots 下 draft 3 是有效上限。测完已恢复 8083。
+
 ## v1.6.34 — 2026-12-20
 
 ### 2060 sm75 seppia + DFlash2：16 slots + draft-tokens 1 → 有效输出 53.8 tok/s（benchmarks §41）
