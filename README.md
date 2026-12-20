@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.35** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.36** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.36** | 2026-12-20 | **「上80」真伪**：PolyStrata 81–85 真的 80+；sm75 seppia 最高有效 71.9（draft 2），没到 80 |
 | **v1.6.35** | 2026-12-20 | **sm75 seppia 30 slots**（压 VRAM reserve）：draft-tokens 3 有效 **69.2 tok/s**（accept 1.28）；draft 4/7 invalid |
 | **v1.6.34** | 2026-12-20 | **sm75 seppia + DFlash2**：embed-host on + kv=seal2 → 16 slots；draft-tokens 1 有效输出 **53.8 tok/s**（accept 0.62）|
 | **v1.6.33** | 2026-12-20 | **sm75 seppia run40 首次跑通**：2060 6GB 加载成功、无 drafter 49.6 tok/s；MTP drafter 撞 slots overcommit |

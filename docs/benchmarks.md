@@ -808,3 +808,18 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 
 - 结论：30 slots 下 **draft-tokens 3** 是有效上限：accept 1.28、**69.2 tok/s**（无 drafter 49.6 → +40%）。draft 4/7 都是 rejected>0 的 invalid 数字。
 - 下一步：想让 draft 更大 → 要更多 slots（每 slot 65 MiB）或先给 pruned_unembed 留出空间（cuda free 0）。测完恢复 8083。
+
+## §43 「上 80」是真还是假：2060 PolyStrata 80+ 是真的；sm75 seppia 最高有效 71.9 没到 80
+
+- **PolyStrata 8083**（刚重启，warm 前）：m400 ×3 中位 **81.35 / 82.85 / 84.91** → 80+ 复现，真。
+- **sm75 seppia**（30 slots / DFlash2 hybrid / kv=seal2 / embed-host on / draft-tokens 3，§42 配置）复测 **71.3 tok/s, accept 1.42**（之前 69.2；同配置噪声 ±3%）。
+- 再扫（每次重启 + sea prompt 400 tok）：
+  | 试验 | tok/s | accept | max_active | 有效 |
+  |---|---:|---:|---:|---|
+  | base（draft 3, int8, 默认 tree 参数）| 71.3 | 1.42 | 29 | ✅ |
+  | draft quant int4 | 62.8 | 1.10 | 29 | ✅ |
+  | 激进的 tree cost（base 8.0 / node 0.5）| 67.1 | 1.22 | 31 | ❌ 1 rejected |
+  | draft-tokens 2 | **71.9** | 1.15 | 24 | ✅ |
+  | Q4_TREE_WIDTH 6 | 54.6 | 1.11 | 29 | ✅ |
+- 结论：**sm75 seppia 目前最高有效 71.9 tok/s（draft 2）—— 没到 80**；能打出 165 的是 rejected>0 的 invalid（§41）。PolyStrata 的 82–88 仍是 2060 上的第一。
+- 测完恢复 8083。

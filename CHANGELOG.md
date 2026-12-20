@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.36 — 2026-12-20
+
+### 「上80」真伪测试（benchmarks §43）
+- PolyStrata 8083 复测 m400 ×3：中位 81.35 / 82.85 / 84.91 → **80+ 是真的**。
+- sm75 seppia（§42 配置）复测 71.3（accept 1.42）；扫 draft quant int4 62.8 / 激进 tree cost 67.1(1 rejected, invalid) / draft-tokens 2 **71.9** / width6 54.6。
+- 结论：sm75 seppia 最高有效 **71.9 tok/s**，没到 80；165 那个是 invalid。测完已恢复 8083。
+
 ## v1.6.35 — 2026-12-20
 
 ### sm75 seppia + DFlash2：压 VRAM reserve → 30 slots；draft-tokens 3 → 69.2 tok/s 有效（benchmarks §42）

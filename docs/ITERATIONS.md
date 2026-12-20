@@ -53,6 +53,7 @@
 | **v1.6.33** | 2026-12-20 | **sm75 seppia run40 首次跑通** | run40 source.patch + sm75 兼容层 → 编译通过；2060 6GB 6G 档加载成功、生成连贯；无 drafter **49.6 tok/s**（80 tok/1.591s）；MTP drafter → slots overcommit 500 | benchmarks §40 |
 | **v1.6.34** | 2026-12-20 | **sm75 seppia + DFlash2 drafter** | 装 DFlash2（790MB）；embed-host on + kv=seal2 → 16 slots；draft-tokens 1 → rejected=0 有效输出 **53.8 tok/s**（accept 0.62）；draft 7 → 165 tok/s 但 max_active 41>16 invalid | benchmarks §41 |
 | **v1.6.35** | 2026-12-20 | **sm75 seppia 30 slots + draft 3** | 压 margin/reserve → 30 slots；draft-tokens 3 rejected=0 → **69.2 tok/s**（accept 1.28，+40% vs 49.6）；draft 4/7 invalid | benchmarks §42 |
+| **v1.6.36** | 2026-12-20 | **「上80」真伪测试** | PolyStrata 81.35/82.85/84.91 真的 80+；sm75 seppia 复测 71.3（accept1.42），扫 int4 62.8 / aggro invalid / dt2 **71.9** / width6 54.6 → 最高有效 71.9 没到 80 | benchmarks §43 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 
