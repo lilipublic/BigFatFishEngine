@@ -707,3 +707,22 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   不能把这里的差值外推到其它温度、长输出、MTP 以外的 drafter、视觉或 1M 配置。
 - 原始数据：`docs/3080-seppia-moe-sweep-2.json`；本机原始日志：
   `D:\ai\seppia\logs\sweep-mtp*.err.log`（仅留存本机，不提交日志）。
+
+## §37 ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + 32GB）**1M 上下文实跑通过**
+
+2026-12-20 16:04–16:37。配置在 128K 产线上改三处：`--max-context 1048576`、`--vram-reserve-mib 512`、`--kv-resident 32768`（＝§27 的 2060 深上下文配方）。
+
+- 启动：loaded 43.6 s；VRAM pool 3430 MiB（128K 时 5376）；**2093 / 10496 experts in VRAM（3.3 GiB）**（128K 时 3276 / 5.2 GiB）；`/health` max_context=1048576；preflight（EXPECT_CTX=1048576）**15/15**。
+- needle 测试（`kvmem/bench/needle.mjs`，needle 在 50% 深度、temperature 0；内容 `7Q4-棒槌-9157`）：
+
+| prompt tokens | prefill | prefill tok/s | 结果 |
+|---:|---:|---:|---|
+| 5,344 | 13.9 s | 383 | hit |
+| 126,451 | 144.0 s | 878.2 | hit（log：decode 17.2 tok/s）|
+| 329,183 | 350.7 s | 938.5 | hit（log：decode 16.1 tok/s）|
+| **1,013,805** | **1361.1 s** | **744.8** | **hit**（57 completion tokens；total 1365.1 s）|
+
+- 1M 时 free phys 4.3–5.4 GB，pagefile 8.6 GB 基本没用（peak ~148 MB），没出 OOM。
+- 代价：专家槽 3276→2093（`--kv-resident 32768` 占 VRAM），长上下文 decode 掉到 ~16–17 tok/s。
+- 结论：**8GB + 32GB 的 ThinkBook 可以 1M**（约 23 分钟 prefill）。日常 128K warm 94–99 仍是产线；`native-8083.json` 现在 = 1M 配置，128K 备份 `native-8083-128k.json`。
+- `tools/bfe_tune.py` / `modules/tuning/rtx4060.py`：4060 档同步成 1M 配方（check 通过）。

@@ -1,5 +1,22 @@
 # 更新日志
 
+## v1.6.26 — 2026-12-20
+
+### ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + 32GB）**1M 上下文实跑通过**：1,013,805 token，prefill 744.8 tok/s，needle 命中
+- 配置：`--max-context 1048576` + `--vram-reserve-mib 512` + `--kv-resident 32768`（其余同 128K 产线）。
+  loaded 43.6 s，VRAM pool 3430 MiB，**2093 / 10496 experts in VRAM (3.3 GiB)**（128K 时 3276/5.2 GiB），`/health` max_context=1048576。
+- 逐级 needle（needle 在 50% 深度，temperature 0，内容 `7Q4-棒槌-9157`）：
+  | prompt tokens | prefill | 速度 | 结果 |
+  |---:|---:|---:|---|
+  | 5,344 | 13.9 s | 383 tok/s | hit |
+  | 126,451 | 144 s | 878.2 tok/s | hit（log decode 17.2 tok/s）|
+  | 329,183 | 350.7 s | 938.5 tok/s | hit（decode 16.1）|
+  | **1,013,805** | **1361.1 s** | **744.8 tok/s** | **hit**（57 completion；总 1365.1 s）|
+- 1M 时 free phys 4.3–5.4 GB，pagefile 8.6GB 基本没用（peak ~148MB）→ 没 OOM。
+- 代价：VRAM 专家槽 3276→2093，长上下文 decode 仅 ~16–17 tok/s。
+- `native-8083.json` 现在 = 1M 配置（128K 的备份 `native-8083-128k.json`）；`tools/bfe_tune.py` / `modules/tuning/rtx4060.py` 也同步成 1M 配方。preflight（EXPECT_CTX=1048576）**15/15**。
+- 详见 docs/benchmarks.md §37。
+
 ## v1.6.25 — 2026-12-20
 
 ### 更正 v1.6.23 的 A/B：`--prefill-chunk 4096` 只在 16K 有 +3.5%，4K 无增益

@@ -68,3 +68,10 @@
 - **主因是连续运行**：重启后 83.7 冷态 → 连续 m400 ~10 分钟后 94–99（95.0/93.32/94.8/94.35/98.93；单次最高 107.64）。
 - AC 下 `--threads` 重扫：8→83.14、10→76.95、14→82.33、16→74.37、18→65.69 → 仍 12 最优。
 - 详情 docs/benchmarks.md §32 / docs/ROOFLINE.md §7 / modules/tuning/rtx4060.py。
+
+## 1M 上下文（2026-12-20 下午，实跑通过）
+
+- 在 128K 产线上改三处：`--max-context 1048576`、`--vram-reserve-mib 512`、`--kv-resident 32768`（§27 的 2060 深上下文配方）。
+- loaded 43.6 s；VRAM pool 3430 MiB；**2093/10496 专家 in VRAM（3.3 GiB）**；preflight（EXPECT_CTX=1048576）15/15。
+- needle：126,451 tok → 878.2 tok/s prefill；329,183 → 938.5；**1,013,805 → 1361.1 s / 744.8 tok/s，hit**（decode ~16–17 tok/s）。
+- 本仓库 `native-8083.json` 现为 1M 配方；128K 备份在 kvmem `native-8083-128k.json`。详见 docs/benchmarks.md §37。

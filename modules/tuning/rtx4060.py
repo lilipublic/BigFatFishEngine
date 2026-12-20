@@ -21,13 +21,14 @@ PROFILE_NAME = "RTX 4060 Laptop 8GB + 32GB DDR5 (ThinkBook 16 G6+ IMH)"
 
 # 相对「本仓库通用配方」要改成 / 加上的参数（值取字符串，和 config JSON 的 args 对齐）。
 ARGS_SET = {
-    "--max-context": "131072",
+    "--max-context": "1048576",
     "--prompt-batch": "2048",
     "--threads": "12",
     "--window": "8",
     "--lookup": "3",
     "--expert-swaps": "256",
-    "--vram-reserve-mib": "256",
+    "--vram-reserve-mib": "512",
+    "--kv-resident": "32768",
     "--tail-skip": "4",
     "--defer-rank": "-1",
     "--cache-bias": "0.5",
@@ -77,6 +78,13 @@ MEASURED = {
     "m400_median_cold_after_restart": 83.74,
     "gpu_power_w_warm": [74, 77],
     "temp_c_warm": [74, 78],
+    "ctx1m_prompt_tokens": 1013805,
+    "ctx1m_prefill_s": 1361.1,
+    "ctx1m_prefill_tok_s": 744.8,
+    "ctx1m_experts_in_vram": 2093,
+    "ctx1m_vram_pool_mib": 3430,
+    "ctx1m_decode_tok_s": 16.1,
+    "ctx_1m": {"max_context": 1048576, "load_s": 43.6, "needle_hit": True, "prompt_tokens_tested": 1013805},
 }
 
 

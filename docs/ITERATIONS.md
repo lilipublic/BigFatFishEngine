@@ -42,6 +42,7 @@
 | **v1.6.21** | 2026-12-20 | **2060 warm 稳态复测** | 按 §32 连续跑 16 次 m400：中位的中位 **85.87**（最高 88.02，单次 92.35）vs 冷态 80–82 → +5–8%；§33 seppia(3080) 不适用 sm75；v1.6.17 面板可用 | benchmarks §35 |
 | **v1.6.24** | 2026-12-20 | **Seppia v0.6.4 续扫：draft-tokens / min-confidence 无可采纳增益（负结果）** | benchmarks §36 + `docs/3080-seppia-moe-sweep-2.json`；不新增配置、不改默认；保留 `--draft-tokens 3`、不设 min-confidence | K1–K7 单轮均值 129.3/133.1/132.7/126.7/132.0/124.1/125.3；K2/K3 各 3 轮中位组合 133.1/132.3；K2 上 min-confidence 0/0.2/0.4/0.6/0.8 均值 127.5/132.3/128.9/129.0/131.7 vs 默认 133.1 |
 | **v1.6.25** | 2026-12-20 | **更正 v1.6.23 的 A/B** | 干净对照（都带 --kv-host-budget 2gb）：4096 vs 2048 → 16K **+3.5%**、4K +0.8% 无增益；撤回「4K +3.2%」；kv=int8 被 0.7.0 静默忽略 | b61-base-a/b、b61-final-a/b（n=2 交错）；k1a–c n=3 |
+| **v1.6.26** | 2026-12-20 | **ThinkBook 1M 上下文实跑通过** | max-context 1048576 + vram-reserve 512 + kv-resident 32768；benchmarks §37 | 1,013,805 token，prefill 1361 s / 744.8 tok/s，needle 命中；2093 专家（3.3 GiB）|
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.25** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.26** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.26** | 2026-12-20 | **ThinkBook 1M 上下文实跑通过**：1,013,805 token，prefill 744.8 tok/s，needle 命中 |
 | **v1.6.24** | 2026-12-20 | **Seppia v0.6.4 续扫负结果：`--draft-tokens 2/3` 差异仅 0.6%，`--min-confidence` 无优于默认 → 保留原默认（K=3、不设 min-confidence）** |
 | **v1.6.25** | 2026-12-20 | **更正 A/B**：`--prefill-chunk 4096` 仅 16K prefill +3.5%（4K 无增益）；v1.6.23 的 4K +3.2% 混入了 parking 状态差 |
 | **v1.6.22** | 2026-12-20 | **seppia 引擎模块对齐生产**：seppia.json 补 `--kv-host-budget 2gb`（经模块 parking 2.0 GB 生效）；kernel-iteration 全否决 |
