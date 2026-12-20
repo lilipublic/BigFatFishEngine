@@ -1,5 +1,9 @@
 # 更新日志
 
+## v1.6.11 — 2026-12-20
+
+### 给 v1.6.9 补详细简介
+- README「📋 版本迭代说明」表 + `docs/ITERATIONS.md` 时间线的 **v1.6.9** 行写全：push `v*` tag → GitHub Actions 用 `CHANGELOG.md` 段做 notes 自动建 GitHub Release；`workflow_dispatch` 可填 tag 补建旧版本。
 ## v1.6.10 — 2026-12-20
 
 ### 给 AI 的版本迭代规则：AGENTS.md

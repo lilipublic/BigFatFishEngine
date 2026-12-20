@@ -25,8 +25,9 @@
 | **v1.6.6** | 2026-12-20 | 量化对照 UD-Q4_K_XL | `docs/QUANT-CONTROL.md` + 结果 JSON | Q4_K_XL：bench_v2 65/100、28 题 28/28、mixed89 65/89 → **±1 题**；m400 66.70 vs 80.79（更慢）→ 没测出 IQ4_XS 掉精度 |
 | **v1.6.7** | 2026-12-20 | 4090 retune check + 1M full-load pass（协作者）| `docs/BENCH-4090.md`、`docs/CHANGES.md` | 1M 全载：973,562 prompt → 3,551 prefill tok/s、decode 86.8 tok/s；4090 draft-tokens / min-confidence 再调无增益 |
 | **v1.6.8** | 2026-12-20 | 版本迭代说明补更新 | README 表补 1.6.0–1.6.6 行；ITERATIONS 加 v1.5.4→v1.6.6 时间线 +「夜班第 3 轮」表 | — |
-| **v1.6.9** | 2026-12-20 | tag → GitHub Release 自动化 | `.github/workflows/release.yml`（CHANGELOG 段落做 notes；workflow_dispatch 可补旧 tag）| 推 v1.6.9 tag 后自动生成 Release（releases feed 确认）|
+| **v1.6.9** | 2026-12-20 | **发版自动化：tag → GitHub Release** | 新增 `.github/workflows/release.yml`：push `v*` tag 时从 `CHANGELOG.md` 取该版本段落做 notes，用 `gh release create` 建 GitHub Release（GITHUB_TOKEN，contents: write）；`workflow_dispatch` 填 tag（空格分隔可多个）可补建旧版本（如 `v1.6.7 v1.6.8`）；docs 发版约定加第 5 步 | 推 v1.6.9 tag 后 Releases 页自动出现 v1.6.9（releases feed 确认，notes 576 字符）|
 | **v1.6.10** | 2026-12-20 | **给 AI 的版本迭代规则** | 根目录 `AGENTS.md`（四件套 / 实测纪律 / commit→tag→Release / checklist）；README 加「AI 更新规则」链接 | — |
+| **v1.6.11** | 2026-12-20 | v1.6.9 简介补齐 | README 表 / ITERATIONS 时间线的 v1.6.9 行写全（发版自动化的做法、用法、验证）| — |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

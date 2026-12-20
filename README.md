@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.10** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.11** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,8 +26,9 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.11** | 2026-12-20 | 给 **v1.6.9** 补详细简介（README 表 + ITERATIONS 时间线）|
 | **v1.6.10** | 2026-12-20 | **给 AI 的版本迭代规则**：[AGENTS.md](AGENTS.md)（AI 改库必读）|
-| **v1.6.9** | 2026-12-20 | tag → GitHub Release 自动化（`.github/workflows/release.yml`）|
+| **v1.6.9** | 2026-12-20 | **发版自动化**：push `v*` tag → GitHub Actions 用 `CHANGELOG.md` 对应段做 notes 自动建 GitHub Release（`.github/workflows/release.yml`，GITHUB_TOKEN）；`workflow_dispatch` 填 tag 可补建旧版本（如 v1.6.7 v1.6.8）|
 | **v1.6.8** | 2026-12-20 | 版本迭代说明补更新（ITERATIONS/README 补到 v1.6.6）|
 | **v1.6.7** | 2026-12-20 | 4090 retune check + 1M full-load pass（协作者：973,562 prompt → 3,551 prefill / 86.8 decode）|
 | **v1.6.6** | 2026-12-20 | 量化对照 **UD-Q4_K_XL**：bench_v2 65/100 vs 64/100、28 题 28/28、mixed89 65 vs 66 → ±1 题；m400 66.70 vs 80.79 → 没测出 IQ4_XS 掉精度，对照还更慢 |
