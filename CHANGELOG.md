@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.31 — 2026-12-20
+
+### 2060 复现单次最高 92.35 tok/s（benchmarks §39）
+- §35 的 92.35 = m400 第 1 个 prompt（「Write 400 words about the sea.」，32 tokens），引擎记 92.7 tok/s，accepted 202/253 → 2.02 token/步。
+- 复跑 26×m400（78 条）：max 91.96 → 没到；改为只发 sea prompt（新增 `tools/sea400.mjs`）：**第 10 条 = 92.58 tok/s**（accepted 198/247 → 1.98 token/步）。
+- 结论：分布尾部（warm + 短 prompt + 采样接受率高），不是新稳态；复现方法 ≈ 跑几轮后只重复 sea prompt，约 10 次里能碰上一次 ≥92。
+
 ## v1.6.30 — 2026-12-20
 
 ### seppia_run40 prefill 调优：隐藏 env `SEPPIA_PREFILL_CHUNK=8192` → 4K +6.6% / 16K +9.9%

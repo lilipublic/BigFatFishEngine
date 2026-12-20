@@ -757,3 +757,14 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 未做质量门、长上下文、视觉或其它 seeds；只覆盖这两个 prompt。测试期间未运行 PolyStrata，测试后停 Seppia、恢复 8086。
 - 该 run40 包自带 `MANIFEST` 的 `start_run40.ps1` 期望哈希 `63A7…FAC7` 与本机解出的 `03B0…4B86` 不一致；binary、patch、expert-profile 三项哈希匹配。脚本已全文读过，只做本机启动配置，无下载/修改系统代码。
 - 原始数据：`docs/data/3080-seppia-run40-16g.json`；本机日志 `D:\ai\seppia\logs\run40-*.err.log`（只留本机）。
+
+## §39 2060 复现「单次最高 92.35 tok/s」（2026-12-20 21:10–21:30）
+
+§35 的 16 次 m400（48 条请求）里出现过一次 **92.35 tok/s**（客户端口径）。这次按那一条的**同一个 prompt** 去复现：
+
+- 对照（引擎日志，§35 那次）：92.35 那条是 m400 的第 1 个 prompt「Write 400 words about the sea.」（32 prompt tokens），引擎记 **92.7 tok/s / 400 generated in 4315 ms / drafts accepted 202 of 253** → 198 步 → 2.02 token/步、21.8 ms/步。
+- 先复跑 26 次 m400（78 条请求）：mean 84.93 / median 84.9 / **max 91.96** —— 没到 92.35。
+- 然后只发这个 sea prompt（`tools/sea400.mjs`，与 m400 同参数：max_tokens 400 / temperature 0.4 / stream）：**第 10 条 = 92.58 tok/s（wall 4.38 s）** → 复现成功。
+  - 引擎日志：92.6 tok/s / 4322 ms / accepted 198 of 247 → 202 步 → 1.98 token/步、21.4 ms/步。
+  - 头 10 条里还有 91.43 / 91.75 / 91.26 → 不是孤例。
+- 结论：**92.35 是「warm 态 + sea 这个短 prompt + 某次采样接受率高（~2.0 token/步）」的分布尾部，不是新稳态**。复现方法 = 连续跑几轮后，只重复这个 prompt；大约 10 次里能碰上一次 ≥92。中位仍是 ~85。
