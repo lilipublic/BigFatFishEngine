@@ -270,3 +270,12 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - 已写入 `D:\seppia070\start.ps1` 与 `configs/rtx4090-24gb/seppia.json`（`bfe_engine use seppia` 起生效）。
 - 数据：`bench/strata/pc1024`、`pc2048a/b`、`pc4096`、`pc4096b`、`pc4096b2`、`pc4096c`、`pc8192`。
 - 同日微基准：`SEPPIA_DFLASH2_BENCH` dflash2 int4 785.9 GB/s @12288×2048、q6k_topk 818.4 GB/s；`SEPPIA_GEMV_BENCH` q8_0 917.6 @9216×2048、q6_k 910.1 @248320×2048、q6_k head M=1 940.1 GB/s → 已在带宽顶 ~95%。
+
+## 2026-12-20 16:40 **更正**（v1.6.25）：prefill-chunk 4096 只有 16K 有 +3.5%（4K 无增益）
+
+- v1.6.23 的「2048 基线 8 次」混了 parking 状态：b58–60 / k1a–k1c 带 `--kv-host-budget 2gb`，pc2048a/b 与 pc4096 系列用 ab2 `-Extra "--prefill-chunk 4096"` 时**没有带** `--kv-host-budget 2gb`（ab2 的 base args 不含它）→ 4K +3.2% 是 parking 状态差。
+- 干净对照（都带 `--kv-host-budget 2gb`）：2048 n=5（k1a–c + b61-base-a/b）chat 382.7 / 4K 15851 / 16K 16890 / agent 362.7；4096 n=2（b61-final-a/b）chat 378.9 / 4K 15975 / 16K 17475 / agent 355.1 → **16K +3.5%**，4K +0.8%（无），chat/agent 噪声。
+- 无 parking 组同向：pc2048a/b 4K 16525 / 16K 17029 vs pc4096×4 16602 / 17652 → 16K +3.7%，4K +0.5%。
+- 结论：4096 保留（16K 一致）；撤回 4K 增益说法。
+- `--quant kv=int8` 0.7.0 静默忽略（banner 仍 kv fp8）→ Qwen4 没有 int8 KV 档（b50/b51/kvint8）。
+- 数据：bench/strata/b61-base-a, b61-final-a, b61-base-b, b61-final-b, kvint8。

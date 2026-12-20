@@ -1,5 +1,16 @@
 # 更新日志
 
+## v1.6.25 — 2026-12-20
+
+### 更正 v1.6.23 的 A/B：`--prefill-chunk 4096` 只在 16K 有 +3.5%，4K 无增益
+- 复查发现 v1.6.23 的「2048 基线 8 次」混了两种 parking 状态：b58–60 / k1a–k1c 带 `--kv-host-budget 2gb`，pc2048a/b 没带（ab2 base args 里没有这个 flag），pc4096 系列也没带 → 原「4K +3.2%」把 parking 差异算进去了。
+- 干净对照（都带 `--kv-host-budget 2gb`）：2048 n=5（k1a–c + b61-base-a/b）chat 382.7 / 4K 15,851 / 16K 16,890 / agent 362.7；4096 n=2（b61-final-a/b）chat 378.9 / 4K 15,975 / 16K 17,475 / agent 355.1 → **16K +3.5%**，4K +0.8%（无），chat/agent 噪声。
+- 无 parking 的一组同向：2048 pc2048a/b → 4K 16,525 / 16K 17,029；4096 pc4096×4 → 16,602 / 17,652（16K +3.7%，4K +0.5%）。
+- 结论：**4096 保留**（16K 一致小增益，其余不伤），撤回「4K +3.2%」的说法。
+- `--quant kv=int8` 在 0.7.0 被静默忽略（log/banner 仍 kv fp8，b50/b51 也如此）→ 0.7.0 Qwen4 没有 int8 KV 这一档。
+- 数据：`bench/strata/b61-base-a`、`b61-final-a`、`b61-base-b`、`b61-final-b`、`kvint8`。
+- （原拟作 v1.6.24，与 3080 续扫的 v1.6.24 撞号 → 改号 v1.6.25。）
+
 ## v1.6.24 — 2026-12-20
 
 ### RTX 3080 Laptop 16GB · Seppia v0.6.4 续调：draft-tokens / min-confidence 扫描（负结果）
@@ -19,6 +30,8 @@
 - 方向一致：16K 的 4 个 4096 值（17,628–17,675）全部高于 8 个 2048 值（16,751–17,235）；4K 仅 1 个 4096 值低于 2048 最大值 → 虽在 ±8% 噪声带内，判定为真小幅收益 → 采纳 4096。
 - 已写入 `D:\seppia070\start.ps1` 和 `configs/rtx4090-24gb/seppia.json`（经 `bfe_engine use seppia` 生效）；数据 `bench/strata/pc*`。
 - 同日微基准（`SEPPIA_DFLASH2_BENCH` / `SEPPIA_GEMV_BENCH`）：dflash2 int4 785.9 GB/s；dense GEMV q8_0 917.6 / q6_k 910.1 / q6_k head M=1 940.1 GB/s → 已在带宽顶 ~95%，kernel 无余量。
+
+- 注（v1.6.25）：本节 4K/16K 增益已更正 —— 4K 无增益，16K 只有 +3.5%（原基线混入 parking 状态差）。
 
 ## v1.6.22 — 2026-12-20
 
