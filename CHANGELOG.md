@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.14 — 2026-12-20
+
+### host KV parking 落地 + 4090 sm89 源码构建（docs/BENCH-4090.md）
+- `--kv-host-budget 2gb` 写进 `D:\seppia070\start.ps1` 默认参数：b54 与 b40 持平（±8% 噪声带）；prefix 探针 54,175 tokens：同 prompt 0.016 s、换 prompt 回来 0.215 s（reuse=parked，~16×）；banner `parking 2.0 GB`。生产重启后复测生效（P1 3.75 s → P1-after-P2 0.40 s）。
+- `--kv-disk`（b55）没跨重启命中、4K/16K 偏低未确认 → 不启用。
+- CUDA 13.0.2 + MSVC 19.40 自编 sm89（134,622,208 B）：b56 chat 382.2（−1.4%）全噪声；fast-math 版 b57 385.4（+0.8%）噪声 → 不替换官方二进制。
+
 ## v1.6.13 — 2026-12-20
 
 ### engine-tuning-kit 技术落地对照 + 下午外部复查（docs/KIT-APPLIED-4090.md）

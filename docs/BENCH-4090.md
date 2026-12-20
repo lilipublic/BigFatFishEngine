@@ -219,3 +219,25 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - `--quant draft=bf16`（其余同生产）：chat 369.2（−4.7%）/ 4K 16,932 / 16K 17,645 / agent 337.9 → 噪声偏负，**不采纳**；恢复 int8 生产（health 10s）。
 - 数据：bench/strata/b53-070-draftbf16 的 results.json（对照 b40）；日志确认 format=bf16。
 - kit 六 skill 落地对照见 docs/KIT-APPLIED-4090.md。
+
+
+## 2026-12-20 下午二：host KV parking 启用 + 4090 sm89 源码构建（CUDA 13.0.2）
+
+### host KV parking（`--kv-host-budget 2gb`）— 采纳到生产默认
+
+- 背景：0.7.0 默认 `--kv-host-budget auto` 在 24GB 卡上 `cudaHostRegister(4135.8 MiB) failed: cudaErrorMemoryAllocation` → 日志「auto host KV parking disabled」，parking 实际没开。
+- **b54**（`--kv-host-budget 2gb`，其余同 b40）：chat 372.1 / 4K 15,802 / 16K 17,104 / agent 364.8（对 b40 387.5 / 16,999 / 17,617 / 355.6）→ 全在 ±8% 噪声带（短对话吞吐不变）；banner `parking 2.0 GB`。
+- prefix 探针（54,175 tokens，`tools/_prefix_probe.py`）：P1 首次 3.418 s → 同 prompt 0.016 s（checkpoint，cache_n 54,171）→ P2 首次 3.209 s → P1 再来 0.215 s（**reuse=parked**，约 16× 快）→ 5 s 后 0.033 s。
+- 已把 `--kv-host-budget 2gb` 写进 `D:\seppia070\start.ps1` 默认参数（`-KvHostBudget`，默认 `2gb`；`off` 可关）。重启后 health 10 s、ready 22.6 s、banner parking 2.0 GB；生产探针复测：P1 3.75 s → P1-after-P2 0.40 s（prompt_ms 217.9）→ 生效。
+- 磁盘 tier 未采纳：**b55**（`--kv-disk D:\seppia070\kvdisk --kv-disk-budget 8gb`）banner `parking 2.0 GB + disk`，但 4K 12,814.7 / 16K 15,017.3 偏低（未再确认）；重启后同一 prompt `reuse=none` → 没跨重启命中。不启用，`--kv-disk` 保持 off。
+- 对 bench 的短对话吞吐没提升；收益只在多轮长上下文：第二轮起重放 54K token 从 ~3.4 s → ~0.2–0.4 s。
+
+### RTX 4090 专属 sm89 源码构建（CUDA 13.0.2 + MSVC 19.40）— 与官方持平，不替换
+
+- 工具链：CUDA 13.0.2 local installer（2,467,827,288 B）解包合并 → `downloads\cuda1302\_toolkit`，nvcc 13.0.88；VS2022 MSVC 14.40.33807；CMake 4.4.3 + Ninja。
+- `cmake --preset sm89` → `build\sm89\seppia.exe` 134,622,208 B（官方多架构 402,541,056 B）→ `D:\seppia070\bin\seppia-sm89.exe`。
+- **b56**（sm89 构建）vs b40（官方）：chat 382.2（−1.4%）/ 4K 16,891.9（−0.6%）/ 16K 17,927.5（+1.8%）/ agent 369.0（+3.8%）→ 全在噪声带 → 官方多架构 = 自编 sm89，不换。
+- **b57**（sm89 + `-O3 --use_fast_math --extra-device-vectorization`）vs b56：chat 385.4（+0.8%）/ 4K 17,255.6（+2.2%）/ 16K 18,125.8（+1.1%）/ agent 368.1（−0.3%）→ 噪声 → 不采纳。
+- 结论：源码里没有 4090 专属开关（sm_89 无额外 kernel 分支，只有注释提到 100KB SMEM），编译选项也榨不出可测增益。官方二进制继续做生产。
+
+数据：`bench/strata/b54-kvhost2gb`、`b55-kvdisk`、`b56-070-sm89`、`b57-070-sm89fast`。

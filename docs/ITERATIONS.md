@@ -30,6 +30,7 @@
 | **v1.6.11** | 2026-12-20 | v1.6.9 简介补齐 | README 表 / ITERATIONS 时间线的 v1.6.9 行写全（发版自动化的做法、用法、验证）| — |
 | **v1.6.12** | 2026-12-20 | 4090 v0.8.1 对比 + 带宽 roofline | docs/BENCH-4090.md 新增：0.8.1 五配置（b43–b47）、0.7.0 四杠杆（b49/b51/b52/b41-42）、roofline 表 | 1M：0.7.0 387.5 vs 0.8.1 313.9；accept 2.09 → 388 tok/s；roofline 上限 1,275（accept=7）/ 同 accept 492 → 79% |
 | **v1.6.13** | 2026-12-20 | engine-tuning-kit 技术落地对照 + 外部复查 | 新增 docs/KIT-APPLIED-4090.md：6 个 skill 逐条状态、12-20 下午 GitHub/B站搜索、draft=bf16 b53 | draft=bf16 chat 369.2（−4.7%）不采纳；seppia 0.8.1 后无新 decode 提交 |
+| **v1.6.14** | 2026-12-20 | host KV parking 启用 + 4090 sm89 自建 | `--kv-host-budget 2gb` 进 start.ps1 默认（b54 噪声带；探针 54K 重放 3.4s→0.2–0.4s）；CUDA 13.0.2 自编 sm89 b56 382.2（−1.4%）、fast b57 385.4 → 与官方持平不替换 | parking 生效（banner 2.0 GB，reuse=parked）；sm89 无 4090 专属分支 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 
