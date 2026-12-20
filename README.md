@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.14** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.15** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,10 +26,11 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.15** | 2026-12-20 | **ThinkBook 16 G6+（RTX 4060 Laptop 8GB）实机验证：85–86 tok/s，不是 50** |
 | **v1.6.13** | 2026-12-20 | **engine-tuning-kit 落地对照 + 下午外部复查**（6 个 skill 逐条；新测 draft=bf16 不采纳）|
 | **v1.6.14** | 2026-12-20 | **host KV parking 启用 + 4090 sm89 自编**（parking 2GB：54K 重放 3.4s→0.2s；sm89 自编与官方持平）|
 | **v1.6.12** | 2026-12-20 | 4090：**v0.8.1 对比 + 带宽 roofline**（1M 下仍 0.7.0 最优）|
-| **v1.6.15** | 2026-12-20 | **ThinkBook 16 G6+（RTX 4060 Laptop 8GB）实机验证：85–86 tok/s，不是 50** |
+
 | **v1.6.11** | 2026-12-20 | 给 **v1.6.9** 补详细简介（README 表 + ITERATIONS 时间线）|
 | **v1.6.10** | 2026-12-20 | **给 AI 的版本迭代规则**：[AGENTS.md](AGENTS.md)（AI 改库必读）|
 | **v1.6.9** | 2026-12-20 | **发版自动化**：push `v*` tag → GitHub Actions 用 `CHANGELOG.md` 对应段做 notes 自动建 GitHub Release（`.github/workflows/release.yml`，GITHUB_TOKEN）；`workflow_dispatch` 填 tag 可补建旧版本（如 v1.6.7 v1.6.8）|
