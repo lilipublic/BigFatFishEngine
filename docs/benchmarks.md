@@ -132,7 +132,7 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 
 参照 B 站 UP 月下雪之奶（BV1nEkSzaEqr）的口径：MMLU-Pro / CMMLU / GSM8K / HumanEval / IFEval 抽样，固定种子 42、零样本、关思考、temperature 0。
 组成：MMLU-Pro 20 + CMMLU 20 + GSM8K 20 + HumanEval 10 + IFEval 19 = **89**。
-脚本 `tools/mixed89_eval.py`，结果 `docs/mixed89-result-20261218.json`。
+脚本 `tools/mixed89_eval.py`，结果 `docs/data/mixed89-result-20261218.json`。
 
 | 数据集 | 得分 | 判分方式 |
 |---|---:|---|
@@ -177,7 +177,7 @@ python D:\HarnessWork\kvmem\tools\hydration_followup.py --port 8083 --prompt-fil
 结论：**low 保持 28/28，生成 token 少 35%，总耗时少 23%**；28 题外还没充分验证（需要更大 max_tokens 的 89 题/工具调用测试）。`off` 会掉到 23/28，不适合难题。
 - 备注（未计入成绩）：89 题混编用 thinking 开 + low 跑时，多选/选择题 max_tokens=8/6 全被思考吃掉 → MMLU-Pro 0/20、CMMLU 1/20，**该次 42/89 不算数**（测试脚本 max_tokens 不适配），89 题基准仍以“关思考 66/89”为准。
 - 测后复检：preflight 15/15，m400 中位 **80.98**（80.95 / 80.98 / 82.49）。
-- 脚本：`tools/bench28_effort.mjs --port 8083 --effort low`；结果 `docs/effort-low-28q-20261218.json`。
+- 脚本：`tools/bench28_effort.mjs --port 8083 --effort low`；结果 `docs/data/effort-low-28q-20261218.json`。
 
 ## 13. 双槽并发 / 深上下文 / 预填充扫描（2026-12-18 深夜，8083 原生 IQ4_XS）
 
@@ -566,7 +566,7 @@ v1.2.0 的 ThinkBook 专项配置此前「未实机验证」，§28 还按外部
 
 这是 **Seppia 路线**的实测，不是 PolyStrata 8083 的替代。配置与可复用的权重/启动脚本见
 [`configs/rtx3080-laptop-16gb/`](../configs/rtx3080-laptop-16gb/README.md)；结构化数据见
-[`docs/3080-seppia-moe-bench.json`](3080-seppia-moe-bench.json)。
+[`docs/data/3080-seppia-moe-bench.json`](data/3080-seppia-moe-bench.json)。
 
 ### 33.1 环境与口径
 
@@ -705,7 +705,7 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 本轮没有可采纳的性能增益；**不修改 v1.6.19 的启动脚本、引擎、权重、槽位或默认参数**。
 - 只覆盖 fdm/code 两题、480 token、temp 0.8；没有质量门，也没有扫描其它种子/长上下文/其它 GPU。
   不能把这里的差值外推到其它温度、长输出、MTP 以外的 drafter、视觉或 1M 配置。
-- 原始数据：`docs/3080-seppia-moe-sweep-2.json`；本机原始日志：
+- 原始数据：`docs/data/3080-seppia-moe-sweep-2.json`；本机原始日志：
   `D:\ai\seppia\logs\sweep-mtp*.err.log`（仅留存本机，不提交日志）。
 
 ## §37 ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + 32GB）**1M 上下文实跑通过**
@@ -724,8 +724,9 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 
 - 1M 时 free phys 4.3–5.4 GB，pagefile 8.6 GB 基本没用（peak ~148 MB），没出 OOM。
 - 代价：专家槽 3276→2093（`--kv-resident 32768` 占 VRAM），长上下文 decode 掉到 ~16–17 tok/s。
-- 结论：**8GB + 32GB 的 ThinkBook 可以 1M**（约 23 分钟 prefill）。日常 128K warm 94–99 仍是产线；`native-8083.json` 现在 = 1M 配置，128K 备份 `native-8083-128k.json`。
-- `tools/bfe_tune.py` / `modules/tuning/rtx4060.py`：4060 档同步成 1M 配方（check 通过）。
+- 结论：**8GB + 32GB 的 ThinkBook 可以 1M**（约 23 分钟 prefill）。日常 128K warm 94–99 仍是产线。
+- **v1.6.28 审核回退**：`native-8083.json` 恢复 128K 产线默认（131072 / vram-reserve 256，无 kv-resident）；1M 配方原样另存 `native-8083-1m.json`。v1.6.26 曾把默认切成 1M → 专家槽 3276→2093（5.2→3.3 GiB）、长上下文 decode 16–17 tok/s（负向默认）。
+- `tools/bfe_tune.py` / `modules/tuning/rtx4060.py`：ARGS_SET 同步回 128K 产线（1M 数据保留在 MEASURED.ctx1m*）。
 
 ---
 
@@ -755,4 +756,4 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 
 - 未做质量门、长上下文、视觉或其它 seeds；只覆盖这两个 prompt。测试期间未运行 PolyStrata，测试后停 Seppia、恢复 8086。
 - 该 run40 包自带 `MANIFEST` 的 `start_run40.ps1` 期望哈希 `63A7…FAC7` 与本机解出的 `03B0…4B86` 不一致；binary、patch、expert-profile 三项哈希匹配。脚本已全文读过，只做本机启动配置，无下载/修改系统代码。
-- 原始数据：`docs/3080-seppia-run40-16g.json`；本机日志 `D:\ai\seppia\logs\run40-*.err.log`（只留本机）。
+- 原始数据：`docs/data/3080-seppia-run40-16g.json`；本机日志 `D:\ai\seppia\logs\run40-*.err.log`（只留本机）。

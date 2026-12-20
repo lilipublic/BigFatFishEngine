@@ -218,7 +218,7 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 
 - `--quant draft=bf16`（其余同生产）：chat 369.2（−4.7%）/ 4K 16,932 / 16K 17,645 / agent 337.9 → 噪声偏负，**不采纳**；恢复 int8 生产（health 10s）。
 - 数据：bench/strata/b53-070-draftbf16 的 results.json（对照 b40）；日志确认 format=bf16。
-- kit 六 skill 落地对照见 docs/KIT-APPLIED-4090.md。
+- kit 六 skill 落地对照见 docs/research/KIT-APPLIED-4090.md。
 
 
 ## 2026-12-20 下午二：host KV parking 启用 + 4090 sm89 源码构建（CUDA 13.0.2）

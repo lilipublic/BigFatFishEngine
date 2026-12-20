@@ -35,7 +35,7 @@
 | bench_v2 genTps | 92.24 | 83.25 | |
 | bench_v2 截断题 | 7 | 4 | |
 
-数据文件：`docs/bench-v2-q4kxl-off.json`、`docs/q4kxl-28q.json`、`docs/mixed89-q4kxl-8085.json`。
+数据文件：`docs/data/bench-v2-q4kxl-off.json`、`docs/data/q4kxl-28q.json`、`docs/data/mixed89-q4kxl-8085.json`。
 
 ## 结论
 

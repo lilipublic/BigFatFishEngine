@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.27** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.28** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,11 +26,12 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.28** | 2026-12-20 | **审核修正**：ThinkBook 默认配置回退 128K 产线（1M 另存 `native-8083-1m.json`）；v1.6.23 旧数字标注已更正；ITERATIONS 顺序归位；docs 分 data/ research/ + 索引 |
 | **v1.6.27** | 2026-12-20 | **RTX 3080 Laptop 16GB · Seppia v0.6.4 run40 便携包（DFlash2）：16G 均匀档 208.36 tok/s（+62.2% vs v1.6.19 的 128.45）；旧非均匀套用变慢、12G 档 204.81** |
-| **v1.6.26** | 2026-12-20 | **ThinkBook 1M 上下文实跑通过**：1,013,805 token，prefill 744.8 tok/s，needle 命中 |
+| **v1.6.26** | 2026-12-20 | **ThinkBook 1M 上下文实跑通过**（1M 是可选配方，v1.6.28 默认回退 128K 产线，1M 存 `native-8083-1m.json`）：1,013,805 token，prefill 744.8 tok/s，needle 命中 |
 | **v1.6.25** | 2026-12-20 | **更正 A/B**：`--prefill-chunk 4096` 仅 16K prefill +3.5%（4K 无增益）；v1.6.23 的 4K +3.2% 混入了 parking 状态差 |
 | **v1.6.24** | 2026-12-20 | **Seppia v0.6.4 续扫负结果：`--draft-tokens 2/3` 差异仅 0.6%，`--min-confidence` 无优于默认 → 保留原默认（K=3、不设 min-confidence）** |
-| **v1.6.23** | 2026-12-20 | **`--prefill-chunk 4096`**：4K prefill +3.2% / 16K +5.5%（4/4 全高于 8 次 2048 基线）；chat/agent 不变 |
+| **v1.6.23** | 2026-12-20 | **`--prefill-chunk 4096`**：16K prefill +3.5%（**v1.6.25 更正：4K 无增益，原 4K +3.2% 撤回**）；chat/agent 不变 |
 | **v1.6.22** | 2026-12-20 | **seppia 引擎模块对齐生产**：seppia.json 补 `--kv-host-budget 2gb`（经模块 parking 2.0 GB 生效）；kernel-iteration 全否决 |
 | **v1.6.21** | 2026-12-20 | **2060 warm 稳态复测**：连续 16 次 m400 → 中位 85.87（冷态 80–82，+5–8%）；§33 seppia 3080 不适用 sm75 |
 | **v1.6.20** | 2026-12-20 | **ThinkBook 第三轮：poly.16/env 旋钮无增益**（warm 仍是 94–99）；GitHub/B站复查 |
@@ -49,10 +50,10 @@
 | **v1.6.7** | 2026-12-20 | 4090 retune check + 1M full-load pass（协作者：973,562 prompt → 3,551 prefill / 86.8 decode）|
 | **v1.6.6** | 2026-12-20 | 量化对照 **UD-Q4_K_XL**：bench_v2 65/100 vs 64/100、28 题 28/28、mixed89 65 vs 66 → ±1 题；m400 66.70 vs 80.79 → 没测出 IQ4_XS 掉精度，对照还更慢 |
 | **v1.6.5** | 2026-12-20 | **bench_v2 全量基线 64/100**（macro 63.5%，hard 27/55）；修 IFEval NLTK 判分 bug |
-| **v1.6.4** | 2026-12-20 | 夜班总结 `docs/NIGHT-SUMMARY.md` + prefill round 2 |
+| **v1.6.4** | 2026-12-20 | 夜班总结 `docs/research/NIGHT-SUMMARY.md` + prefill round 2 |
 | **v1.6.3** | 2026-12-20 | **`docs/ROOFLINE.md`**：带宽上限（理论 104 / 现实 85–90 tok/s） |
 | **v1.6.2** | 2026-12-20 | **Niko1221/Strata 实测**（16K prefill 1107.65，decode 36.27）|
-| **v1.6.1** | 2026-12-20 | `docs/NIGHT-RESEARCH.md`：GitHub/B站/外网调研 |
+| **v1.6.1** | 2026-12-20 | `docs/research/NIGHT-RESEARCH.md`：GitHub/B站/外网调研 |
 | **v1.6.0** | 2026-12-20 | **bench_v2 100 题** + `prefill_bench.mjs` + BENCH-V2.md / PREFILL.md |
 | **v1.5.4** | 2026-12-20 | README 主页面加「版本迭代说明」入口 + 版本时间线摘要 |
 | **v1.5.3** | 2026-12-20 | 新增 docs/ITERATIONS.md：版本时间线 + 性能迭代 v1–v20 全记录 |
@@ -208,7 +209,7 @@
 | [docs/benchmarks.md](docs/benchmarks.md) | 所有实测数据（速度、质量、预检、更新/回滚、89 题、Q4_K_M 对照） |
 | [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md) | 多架构编译、各显存档建议、12 架构说明 |
 | [docs/CHANGES.md](docs/CHANGES.md) | 改动日志（水合、rk4v4、MMVQ 调优、预设、更新脚本…） |
-| [docs/FEATURES-FROM-PLINTH.md](docs/FEATURES-FROM-PLINTH.md) | 从 Plinth 抄的功能（下载器、跑分、引擎切换、估算） |
+| [docs/research/FEATURES-FROM-PLINTH.md](docs/research/FEATURES-FROM-PLINTH.md) | 从 Plinth 抄的功能（下载器、跑分、引擎切换、估算） |
 | [docs/ENGINES.md](docs/ENGINES.md) | **引擎模块**：`seppia` ↔ `strata` 一条命令切换（`tools/bfe_engine.py`）|
 | [docs/BENCH-4090.md](docs/BENCH-4090.md) | RTX 4090 公开数据汇总 + 本机实测（seppia 0.7.0 / PolyStrata 调优）|
 | [configs/rtx4090-24gb/](configs/rtx4090-24gb/README.md) | 4090 引擎配置（seppia.json / strata.json）|

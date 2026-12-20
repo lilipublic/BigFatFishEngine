@@ -82,11 +82,11 @@ $node = 'C:\Users\huoys\AppData\Local\Programs\DeepSeek Harness\resources\runtim
 
 # 和 mixed89 同口径的快跑（thinking off）；本次中断的基线就是这个口径
 & $node D:\HarnessWork\dafeiyu-engine\tools\bench_v2.mjs --port 8083 --thinking off `
-  --label baseline-8083-off --out D:\HarnessWork\dafeiyu-engine\docs\bench-v2-baseline-8083-off.json
+  --label baseline-8083-off --out D:\HarnessWork\dafeiyu-engine\docs\docs/data/bench-v2-baseline-8083-off.json
 
 # 被打断后续跑：只重跑 error 行，已答（对/错都算）跳过；结果文件原地更新
 & $node ...\tools\bench_v2.mjs --port 8083 --thinking off `
-  --label baseline-8083-off --out ...\docs\bench-v2-baseline-8083-off.json --resume
+  --label baseline-8083-off --out ...\docs\docs/data/bench-v2-baseline-8083-off.json --resume
 
 # 冒烟/检查（不发请求）
 & $node ...\tools\bench_v2.mjs --dry-run
@@ -170,7 +170,7 @@ $env:PYTHONPATH = 'D:\HarnessWork\_pyarrow'
 - **28 题**继续做快检：每题短、max_tokens=400、基线 28/28 已无区分度；它仍是「任何引擎/配置
   不能明显掉 IQ」的第一道门（尤其 cache-bias 这类有损路由）。v2 的 `--selftest` 和 `preflight`
   不应影响 28 的口径。
-- **89 题**是旧记录（`docs/mixed89-result-20261218.json`：MMLU-Pro 9/20、CMMLU 14/20、GSM8K 17/20、
+- **89 题**是旧记录（`docs/data/mixed89-result-20261218.json`：MMLU-Pro 9/20、CMMLU 14/20、GSM8K 17/20、
   HumanEval 9/10、IFEval 17/19 = 66/89 = 74.2%）的连续基线；它 thinking off、IFEval loose、
   含 20 道 GSM8K。v2 同样 thinking off 时更硬，分数大概率明显低于 74.2%，这是设计目的；两者都保留。
 - 建议质量门顺序：**28 题冒烟（~1 分钟）→ bench_v2（100 题）→ 89 题（需要与旧线对齐时）**。
@@ -184,7 +184,7 @@ $env:PYTHONPATH = 'D:\HarnessWork\_pyarrow'
 
 **8083 口径**：native PolyStrata v0.2.20-poly.15 IQ4_XS、`--thinking off`（不是默认；为了
 和 mixed89 同口径）、每题默认 max_tokens、`temperature 0`、非流式。
-`docs/bench-v2-baseline-8083-off.json` 现在是 **100/100 完整结果：`meta.complete=true`、
+`docs/data/bench-v2-baseline-8083-off.json` 现在是 **100/100 完整结果：`meta.complete=true`、
 `summary.errors=0`**。
 
 **过程**：03:27 开始；03:32:13 night-tuner 为 Strata 测试暂停 8083（写 `.paused`，不是 crash），
@@ -235,5 +235,5 @@ v2-if-11 仍 FAIL（101），v2-if-14 PASS（11）。下面的 64/100 是修正�
 | `tools/bench_v2_prepare.py` | 从 evaldata + `bench_v2_sources` 重新生成并断言的脚本 |
 | `tools/bench_v2_ifeval_check.py` | IFEval strict 单条判分 helper（stdin JSON → stdout JSON） |
 | `tools/bench_v2_sources/*` | AIME24/25、GPQA Diamond MC 小文件 + 来源/hash 的 README |
-| `docs/bench-v2-baseline-8083-off.json` | 2026-12-20 thinking-off 完整基线（100 题，meta.complete=true；曾中断，已 --resume 补齐） |
+| `docs/data/bench-v2-baseline-8083-off.json` | 2026-12-20 thinking-off 完整基线（100 题，meta.complete=true；曾中断，已 --resume 补齐） |
 | `docs/BENCH-V2.md` | 本文 |

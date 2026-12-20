@@ -1,12 +1,20 @@
 # 更新日志
 
+## v1.6.28 — 2026-12-20
+
+### 版本提升审核 + 目录整理：回退 ThinkBook 1M 默认（负向），v1.6.23 旧数字标注，docs 分类
+- **回退负向默认（v1.6.26）**：`configs/thinkbook-16-g6-plus-4060-8gb/native-8083.json` 恢复 128K 产线（`--max-context 131072`、`--vram-reserve-mib 256`，去掉 `--kv-resident 32768`）。v1.6.26 把默认切到 1M 后专家槽 3276→2093（5.2→3.3 GiB）、decode 仅 16–17 tok/s；1M 配方原样另存 `native-8083-1m.json`；`modules/tuning/rtx4060.py` 的 ARGS_SET 同步回 128K。
+- README 版本表 / ITERATIONS 的 v1.6.23 行标注「v1.6.25 已更正：16K +3.5%，4K 无增益」；ITERATIONS 的 v1.6.21 行挪回 v1.6.20 之后（正序）。
+- docs 整理：10 个 JSON → `docs/data/`；8 篇 research 笔记 → `docs/research/`；新增 `docs/README.md` 索引 + `docs/AUDIT-20261220.md` 审核记录（引用全量同步）。
+- 审计：37 个版本在 CHANGELOG / README / ITERATIONS / tag 数量一致、无漏；历史遗留：tag v1.6.7 的 VERSION 仍是 1.6.6（v1.6.16 已补文档，不改历史 tag）。其余 5 个 GitHub 仓库是 fork，不在范围。
+
 ## v1.6.27 — 2026-12-20
 
 ### RTX 3080 Laptop 16GB · Seppia v0.6.4 run40 便携包（DFlash2）实测：16G 均匀档 208.36 tok/s，较 v1.6.19 的 128.45 提升 62.2%
 - 输入 `seppia-run40-portable-3080测速160.zip`（sha256 `605ff786…84c2fec9`，152,452,077 B）内的 `seppia_run40.scr`（257,263,616 B，`32615c15…0a49`）。按包内 `启动-16G档.cmd` 使用 `--vram-budget 11gb --ctx 524288 --quant kv=fp8 --kv-vram-tokens 131072 --kv-host-budget 5gb --drafter dflash2 --drafter-path <DFlash2> --draft-tokens 7`；uniform 112/256×40=4480 槽、MoE cache 7.19 GiB。DFlash2 权重 790,326,352 B（RadixArk/Qwen4-35B-A3B-DFlash2，ModelScope 下载）。
 - 同 fdm/code 两题×480 token、temp 0.8/top_p 0.95/thinking off：16G 均匀两轮 8 点均值 **208.36**（fdm 159.38 / code 257.35；轮均 201.00、215.73），较 v1.6.19 旧非均匀档 128.45 **+62.2%**（非控制变量：ctx/kv/drafter 不同，仅作纵向参考），较旧非均匀权重套进 run40 的 183.54 +13.5%；12G 均匀档 204.81（fdm 155.20 / code 254.43），低 1.7% 且显存更少（10555 vs 11732 MiB）。
 - **不采纳**把旧非均匀权重套到 run40 16G 档：均值 183.54、fdm 117.68；日志警告 `clamping draft tokens 7 -> 6`（MoE slot pool allows at most 7 decode tokens per forward），fdm2 还出现 65.6 单点离群。新本机推荐 `D:\ai\seppia\run40\启动-16G档.cmd`，旧 `D:\ai\seppia\start-seppia-optimized.cmd` 作回退。
-- 边界：仅 fdm/code 两题、480 token、两轮，无质量门、无长上下文/视觉；测试后已停 Seppia 并恢复 PolyStrata 8086；395 gateway 的 `qwen4-3080` 节点仍指向 8086（不是 run40:8003）。数据 `docs/3080-seppia-run40-16g.json` 与 benchmarks §38。
+- 边界：仅 fdm/code 两题、480 token、两轮，无质量门、无长上下文/视觉；测试后已停 Seppia 并恢复 PolyStrata 8086；395 gateway 的 `qwen4-3080` 节点仍指向 8086（不是 run40:8003）。数据 `docs/data/3080-seppia-run40-16g.json` 与 benchmarks §38。
 - 顺带把 README 的版本表按版本号严格降序归位。
 
 ## v1.6.26 — 2026-12-20
@@ -23,7 +31,8 @@
   | **1,013,805** | **1361.1 s** | **744.8 tok/s** | **hit**（57 completion；总 1365.1 s）|
 - 1M 时 free phys 4.3–5.4 GB，pagefile 8.6GB 基本没用（peak ~148MB）→ 没 OOM。
 - 代价：VRAM 专家槽 3276→2093，长上下文 decode 仅 ~16–17 tok/s。
-- `native-8083.json` 现在 = 1M 配置（128K 的备份 `native-8083-128k.json`）；`tools/bfe_tune.py` / `modules/tuning/rtx4060.py` 也同步成 1M 配方。preflight（EXPECT_CTX=1048576）**15/15**。
+- `native-8083.json` 当时改成 1M 配置（128K 的备份 `native-8083-128k.json`）；`tools/bfe_tune.py` / `modules/tuning/rtx4060.py` 也同步成 1M 配方。preflight（EXPECT_CTX=1048576）**15/15**。
+- **v1.6.28 审核回退**：默认配置改回 128K 产线（`native-8083.json`），1M 配方原样另存 `native-8083-1m.json`，ARGS_SET 同步回 128K。理由：1M 默认让专家槽 3276→2093、decode 掉到 16–17 tok/s。
 - 详见 docs/benchmarks.md §37。
 
 ## v1.6.25 — 2026-12-20
@@ -43,7 +52,7 @@
 - 在 v1.6.19 的非均匀缓存配置上，同机实测 `--draft-tokens 1..7`（单轮四项均值 129.3 / 133.1 / 132.7 / 126.7 / 132.0 / 124.1 / 125.3 tok/s）。
   K2 与 K3 各复测至 3 轮后，各用例中位的四项均值 K2 133.1 vs K3 132.3（+0.6%），但 fdm2 K2 低约 5%、code1 高约 8%，方向相反 → **不采纳 K2，保留 `--draft-tokens 3`**。
 - K2 上再扫 `--min-confidence 0/0.2/0.4/0.6/0.8`：四项均值 127.5 / 132.3 / 128.9 / 129.0 / 131.7，均不高于不设置（133.1）→ **不设置 min-confidence**；`min-confidence=0` 明确更差。`0.8` 首次 wait_ready 超时，重跑一次成功。
-- 只测 fdm/code 两题 × 480 token、temp 0.8、无质量门；原始数据 `docs/3080-seppia-moe-sweep-2.json` 与 benchmarks §36。本轮无配置、引擎或权重改动。
+- 只测 fdm/code 两题 × 480 token、temp 0.8、无质量门；原始数据 `docs/data/3080-seppia-moe-sweep-2.json` 与 benchmarks §36。本轮无配置、引擎或权重改动。
 
 ## v1.6.23 — 2026-12-20
 
@@ -102,7 +111,7 @@
   不是单改权重的净效应；只有 2 题×2 次、未做质量门，code run1 基线偏低。
 - 40 层探针（uniform 172/166）拟合 `m(s)=m172*r^(s-172)`（夹到 0.85..0.995）后按边际收益分槽；
   日志确认 `per-layer 90..228 slots (avg 172.0, total 6880, logical 172)`、11.00 GiB VRAM / 16.70 GiB pinned host。
-- `docs/benchmarks.md` 新增 §33 + 原始数字 JSON `docs/3080-seppia-moe-bench.json`；GPU-SUPPORT 记录 sm_86
+- `docs/benchmarks.md` 新增 §33 + 原始数字 JSON `docs/data/3080-seppia-moe-bench.json`；GPU-SUPPORT 记录 sm_86
   （Seppia 路线，不是 PolyStrata 多架构 exe）；README 机型表/文档索引/版本表、ITERATIONS 同步。
 - 边界：131072 ctx / seal2 / MTP / 纯文本；没有 DFlash2 权重。8003 测完已停，8086 的 PolyStrata 已恢复。
 
@@ -162,7 +171,7 @@
 
 ## v1.6.13 — 2026-12-20
 
-### engine-tuning-kit 技术落地对照 + 下午外部复查（docs/KIT-APPLIED-4090.md）
+### engine-tuning-kit 技术落地对照 + 下午外部复查（docs/research/KIT-APPLIED-4090.md）
 - 六个 skill 逐条对照：总纲 / 投机解码 / host tier 已用；kernel-iteration、rk4v4 KV 量化、session-hydration 没做（要改源码、本机无 nvcc；seppia 等价物是 prefix parking，未启用）。
 - 外部复查（GitHub + B站）：seppia 0.8.1 之后无新 decode 提交；kit 无更新；新视频/新项目（RBA 调 NInfer、Tide、Strata 0.2.31）都不适用 seppia。
 - 新测 `--quant draft=bf16`（b53）：chat 369.2（−4.7%）→ 不采纳，恢复 int8 生产（health 10s）。
@@ -223,7 +232,7 @@
 
 ## v1.6.4 — 2026-12-20
 
-### 夜班最终汇总：docs/NIGHT-SUMMARY.md（+ PREFILL.md round 2）
+### 夜班最终汇总：docs/research/NIGHT-SUMMARY.md（+ PREFILL.md round 2）
 - 无新的可采纳生产配置：decode 无 ≥+3% 无损增益（80–84 不变）；prefill ≥1000 只在 Niko Strata（16K 1107，但 decode 36）。
 - 否决：PR#686 AVX2 prefetch（编译成功；mean 80.91 vs base 83.77 → 更慢）、STRATA_SM75_PERF=1（噪声）、STRATA_QUANT_IQ4XS_X4_V2=1（+0.4% 噪声）、cpu-share / threads16 / stage-next / stage-read-mib、cache-bias 0.6/0.7/0.8 质量门 27/28、25/28、27/28（都掉题）。
 - PolyStrata prefill 唯一有效的还是 `--prompt-batch 2048`（16K 885→915.5）；同条件确认 919.3–924。
@@ -237,14 +246,14 @@
 
 ## v1.6.2 — 2026-12-20
 
-### Niko1221/Strata 0.1.84 实测（docs/STRATA-NIKO.md）
+### Niko1221/Strata 0.1.84 实测（docs/research/STRATA-NIKO.md）
 - 8090 起官方 Qwen4-35B-A3B UD-IQ4_XS（128K ctx）。默认 prefill 16K 434.6 tok/s、m400 31.63。
 - `STRATA_BF16_TC=1` → 16K prefill 1013.25；再叠 SELECT_SIMT/PA_V2T/PREFILL_CPU_SHARE_MAX=6144/NT=32/SM75_EXP=8 → **16K 1107.65（max 1120.5）**、4K 890.7、1K 894.4；m400 36.5→36.27；28 题 28/28（genTps 35.66）。**prefill 首次过 1000**。非无损（改舍入）。
 - **decode 只有 PolyStrata 的 ~44%** → decode 仍用 PolyStrata；Strata 已停，8083 恢复 loaded + preflight 15/15。
 
 ## v1.6.1 — 2026-12-20
 
-### 过夜调研：docs/NIGHT-RESEARCH.md
+### 过夜调研：docs/research/NIGHT-RESEARCH.md
 - GitHub（PolyStrata 上游 / Niko1221 Strata）、B站、lcz、Reddit、外网论文的一晚调研（47KB）。
 - 最优先未试杠杆：**`STRATA_SM75_PERF=1`**（PolyStrata Turing 系列内核，源码说 bitwise 等价；公开 sm_75 机器 +1.5–23%，也有人测无变化）；其次 poly.16 + `STRATA_READ_AHEAD=0`（只 prefill）；Niko 0.1.84 的 sm_75 env（`STRATA_BF16_TC=1` 等，会改舍入）；CPU 专家 AVX2 prefetch 补丁（PR #686/#687）。
 - 明确纠正：`STRATA_BF16_TC`/`SELECT_SIMT`/`PA_V2T`/`SM75_EXP` 是 Niko 引擎的，poly15 exe 没有。
@@ -273,7 +282,7 @@
 ## v1.5.2 — 2026-12-20
 
 ### 第二轮迭代（目标 88）+ Agentic387 思路文档
-- 新文档 `docs/AGENTIC387-IDEAS.md`（Agentic387 的后训练 / 量化 / 推理思路逐条判定：哪些可用、不可用、待试）
+- 新文档 `docs/research/AGENTIC387-IDEAS.md`（Agentic387 的后训练 / 量化 / 推理思路逐条判定：哪些可用、不可用、待试）
 - 本轮实测（benchmarks §30）：`--cold-lut` 75–79（更慢）；`--cold-q2-lut` 84.95 中位但 **28 题 24/28**（从 28/28 掉）→ 不采纳。
 - 再扫 12 个变体（v9–v20）：`--cache-bias` 0.6→84.64、0.7→85.66、0.9→86.46、**1.2→87.79**（逼近 88），
   但 1.2 的 28 题 **16/28** → 质量崩，不采纳；88 未达成。

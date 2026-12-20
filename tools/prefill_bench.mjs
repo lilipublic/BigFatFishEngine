@@ -11,7 +11,7 @@
 // 用法：
 //   node tools/prefill_bench.mjs --port 8083 --label baseline --repeat 2 \
 //        --tiers 1024,4096,16384 --log D:\HarnessWork\kvmem\native-8083.log \
-//        --out docs/prefill-baseline-8083.json
+//        --out docs/data/prefill-baseline-8083.json
 //   node tools/prefill_bench.mjs --base http://127.0.0.1:8090 --no-preflight --no-needle
 //   node tools/prefill_bench.mjs --dry-run
 //

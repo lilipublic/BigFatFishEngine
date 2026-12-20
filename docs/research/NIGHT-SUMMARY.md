@@ -1,7 +1,7 @@
 # 过夜 GPU 调优 — night-tuner 总结（2026-12-20 03:00–05:15）
 
 > 目标：prefill ≥1000 tok/s、decode 冲 90（退而求 85），尽量不伤质量。硬件 RTX 2060 6GB / i7-10700 8C16T / 48GB，PolyStrata v0.2.20-poly.15（sm_75）+ Qwen4-35B-A3B abl UD-IQ4_XS，`--threads 12`。
-> 相关文档：`dafeiyu-engine/docs/PREFILL.md`（追加 §5 round 2）、`docs/STRATA-NIKO.md`、`_strata_niko/RESULT.md`；数据 `kvmem/bench/prefill-sweep.json`、`kvmem/bench/prefill/`。
+> 相关文档：`dafeiyu-engine/docs/PREFILL.md`（追加 §5 round 2）、`docs/research/STRATA-NIKO.md`、`_strata_niko/RESULT.md`；数据 `kvmem/bench/prefill-sweep.json`、`kvmem/bench/prefill/`。
 
 ## 最终状态（05:15）
 
@@ -77,7 +77,7 @@
 
 → 0.6 已经掉题，**cache-bias 路线对「不影响智力」不成立，停止继续扫**（lead 指示）。genTps 94.7–96.0（比 base 高，速度有，但质量掉）。
 
-## 4) Niko Strata 引擎（8090）— 详见 `docs/STRATA-NIKO.md` / `_strata_niko/RESULT.md`
+## 4) Niko Strata 引擎（8090）— 详见 `docs/research/STRATA-NIKO.md` / `_strata_niko/RESULT.md`
 
 - 默认：prefill 16K 434.6，m400 31.63 tok/s。
 - `STRATA_BF16_TC=1`：16K **1013.25**，m400 36.5。

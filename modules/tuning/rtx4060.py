@@ -20,15 +20,16 @@ PROFILE_ID = "rtx4060-laptop-8gb-32gb"
 PROFILE_NAME = "RTX 4060 Laptop 8GB + 32GB DDR5 (ThinkBook 16 G6+ IMH)"
 
 # 相对「本仓库通用配方」要改成 / 加上的参数（值取字符串，和 config JSON 的 args 对齐）。
+# v1.6.28 审核回退：默认档回到 128K 产线（v1.6.26 曾把默认切 1M → 专家 3276→2093，decode 16–17 tok/s）。
+# 1M 深上下文用 configs/thinkbook-16-g6-plus-4060-8gb/native-8083-1m.json。
 ARGS_SET = {
-    "--max-context": "1048576",
+    "--max-context": "131072",
     "--prompt-batch": "2048",
     "--threads": "12",
     "--window": "8",
     "--lookup": "3",
     "--expert-swaps": "256",
-    "--vram-reserve-mib": "512",
-    "--kv-resident": "32768",
+    "--vram-reserve-mib": "256",
     "--tail-skip": "4",
     "--defer-rank": "-1",
     "--cache-bias": "0.5",

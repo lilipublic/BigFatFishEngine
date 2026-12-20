@@ -74,4 +74,5 @@
 - 在 128K 产线上改三处：`--max-context 1048576`、`--vram-reserve-mib 512`、`--kv-resident 32768`（§27 的 2060 深上下文配方）。
 - loaded 43.6 s；VRAM pool 3430 MiB；**2093/10496 专家 in VRAM（3.3 GiB）**；preflight（EXPECT_CTX=1048576）15/15。
 - needle：126,451 tok → 878.2 tok/s prefill；329,183 → 938.5；**1,013,805 → 1361.1 s / 744.8 tok/s，hit**（decode ~16–17 tok/s）。
-- 本仓库 `native-8083.json` 现为 1M 配方；128K 备份在 kvmem `native-8083-128k.json`。详见 docs/benchmarks.md §37。
+- **v1.6.28 审核回退**：本仓库 `native-8083.json` 已恢复 **128K 产线默认**（`--max-context 131072`、`--vram-reserve-mib 256`，无 `--kv-resident`）；1M 配方原样另存 **`native-8083-1m.json`**（`--max-context 1048576`、`--vram-reserve-mib 512`、`--kv-resident 32768`）。
+- 为什么：v1.6.26 把默认切成 1M 后专家槽 3276→2093（5.2→3.3 GiB），长上下文 decode 只有 16–17 tok/s；日常仍是 128K warm 94–99。详见 docs/benchmarks.md §37。

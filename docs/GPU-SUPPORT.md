@@ -3,7 +3,7 @@
 ## 已验证
 - **RTX 2060 6GB（sm_75）**：本仓库所有实测数字都来自这张卡（见 `docs/benchmarks.md`）。
 - **RTX 4060 Laptop 8GB（sm_89）**：ThinkBook 16 G6+ IMH 实机 2026-12-20 验证（benchmarks §31）：m400 **84.98 / 85.49 / 86.31**，启动 59.9 s，3276/10496 专家在 VRAM（5.2 GiB），hit_rate 0.985 → 用 `configs/thinkbook-16-g6-plus-4060-8gb/`。
-- **RTX 3080 Laptop 16GB（sm_86）**：**Seppia v0.6.4 nonuniform** 路线实机验证（2026-12-20，benchmarks §33 + `docs/3080-seppia-moe-bench.json`）：原版 UD-IQ4_XS、131072 ctx、seal2、MTP、纯文本；非均匀 90–228 槽/层（总 6880），fdm/code 四项 decode 均值 99.4→128.45 tok/s（+29.2%，uniform 基线对照，非单独权重效应）→ 用 `configs/rtx3080-laptop-16gb/`。这是 **Seppia 路线**，不等于下面 PolyStrata 多架构 exe 的 sm_86 验证。
+- **RTX 3080 Laptop 16GB（sm_86）**：**Seppia v0.6.4 nonuniform** 路线实机验证（2026-12-20，benchmarks §33 + `docs/data/3080-seppia-moe-bench.json`）：原版 UD-IQ4_XS、131072 ctx、seal2、MTP、纯文本；非均匀 90–228 槽/层（总 6880），fdm/code 四项 decode 均值 99.4→128.45 tok/s（+29.2%，uniform 基线对照，非单独权重效应）→ 用 `configs/rtx3080-laptop-16gb/`。这是 **Seppia 路线**，不等于下面 PolyStrata 多架构 exe 的 sm_86 验证。
 
 ## CUDA 多架构构建（同一份 exe 覆盖 20/30/40/50 系）
 `CUDA 13.5` 的 `nvcc --list-gpu-arch` 支持：`75, 80, 86, 87, 88, 89, 90, 100, 103, 110, 120, 121`。

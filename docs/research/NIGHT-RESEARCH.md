@@ -2,7 +2,7 @@
 
 > 只读调研：读了 PolyStrata / Niko Strata 的 GitHub release、commits、issues/PR、docs、本地源码与二进制字符串、B站、lcz.me、Hugging Face 帖子、几篇 2026 论文。
 > **没有启动/重启任何 GPU 进程，没有改生产配置，没有杀进程，没有 git commit。**
-> 下面写的“实测数字”都是**别人公开的**（或我们仓库已有的），不是这次跑的；本机结论以 [benchmarks.md](benchmarks.md) 为准。
+> 下面写的“实测数字”都是**别人公开的**（或我们仓库已有的），不是这次跑的；本机结论以 [benchmarks.md](../benchmarks.md) 为准。
 > 时间点：2026-12-20 02:56–04:00（Asia/Shanghai）。此时 8083 暂停、8085 被 a387-test 占着——**下面的实验都要等 8085 空出来再做；8083 不动。**
 
 ## TL;DR：先看这四件，按“先试哪个”排序
@@ -243,7 +243,7 @@ node tools/prefill_bench.mjs --port 8085 --label sm75-perf --repeat 2 `
 
 ---
 
-## 3. 已证实无效，勿重试（本机数据，详见 [benchmarks.md](benchmarks.md) §13–§30）
+## 3. 已证实无效，勿重试（本机数据，详见 [benchmarks.md](../benchmarks.md) §13–§30）
 
 > 全部是 8085 临时实例、IQ4_XS、m400（3×400 中位）。基线在 80–84 间波动（§29 基线 81.94，§30 基线 ~81.13，§30 的 v20 全带 `--prompt-batch 2048`）。**未见任何“不掉智力”的配置稳定超过 ~84／有损强推值不算。**
 
@@ -378,7 +378,7 @@ node tools/prefill_bench.mjs --port 8085 --label sm75-perf --repeat 2 `
 - #819 / #875：6GB 混合本 `--vram-physical`（我们试过无稳定收益）：https://github.com/simplexai-labs/PolyStrata/issues/819 、 https://github.com/simplexai-labs/PolyStrata/issues/875
 - #869 V100 / pre-SM80 `--mtp-window` 回归的另一半：https://github.com/simplexai-labs/PolyStrata/issues/869
 - #785 3060 Laptop 6GB；#863 3050 6GB Laptop；#905 4050 6GB：https://github.com/simplexai-labs/PolyStrata/issues/785 、 https://github.com/simplexai-labs/PolyStrata/issues/863 、 https://github.com/simplexai-labs/PolyStrata/issues/905
-- 本机旧数据：[benchmarks.md](benchmarks.md) §13–§30；[ITERATIONS.md](ITERATIONS.md)；[OPTIMIZE.md](OPTIMIZE.md)；[AGENTIC387-IDEAS.md](AGENTIC387-IDEAS.md)
+- 本机旧数据：[benchmarks.md](../benchmarks.md) §13–§30；[ITERATIONS.md](../ITERATIONS.md)；[OPTIMIZE.md](../OPTIMIZE.md)；[AGENTIC387-IDEAS.md](AGENTIC387-IDEAS.md)
 - 本地源码行号（poly.15）：`engine/include/strata/core/sm75_series.hpp:24-44`（`STRATA_SM75_PERF` 的定义：默认关）；`engine/src/poly/engine.cpp:600-613`（read_ahead）；`terminal/serve/server.py:6356`（cfg env 进子进程）
 - 本地源码行号（poly.16）：`engine/src/poly/engine.cpp:20827-20868`（`win_run_ahead`）、`:24129-24175`（`win_layer_ahead`）
 

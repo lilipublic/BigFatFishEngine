@@ -73,9 +73,9 @@ git push origin vX.Y.Z
 | prefill 基准 | `docs/PREFILL.md` + `tools/prefill_bench.mjs` |
 | 带宽/上限分析 | `docs/ROOFLINE.md` |
 | 量化对照 | `docs/QUANT-CONTROL.md` |
-| 过夜调研 | `docs/NIGHT-RESEARCH.md` · `docs/NIGHT-SUMMARY.md` |
-| 其它引擎实测 | `docs/STRATA-NIKO.md` · `docs/BENCH-4090.md` · `docs/ENGINES.md` |
-| 模型思路分析 | `docs/AGENTIC387-IDEAS.md` |
+| 过夜调研 | `docs/research/NIGHT-RESEARCH.md` · `docs/research/NIGHT-SUMMARY.md` |
+| 其它引擎实测 | `docs/research/STRATA-NIKO.md` · `docs/BENCH-4090.md` · `docs/ENGINES.md` |
+| 模型思路分析 | `docs/research/AGENTIC387-IDEAS.md` |
 
 - 文件名 / 章节编号沿用现有风格（中文、`§数字`、表格）；
 - 引用文件用**相对链接**（README 表格里的 `[docs/…](docs/…)`），别写本机绝对路径（除非是操作说明里的示例）。
