@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.18** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.19** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.19** | 2026-12-20 | **RTX 3080 Laptop 16GB · Seppia v0.6.4 非均匀 MoE 缓存：四项 decode 均值 99.4→128.45（+29.2%），fdm/code 热 121.6 / 142.4 tok/s** |
 | **v1.6.18** | 2026-12-20 | **ThinkBook 第二轮调优：warm 稳态 94–99 tok/s**（AC + 高性能电源方案 + High priority + 连续运行）|
 | **v1.6.17** | 2026-12-20 | **面板一键打开**：仓库自带 `dashboard/panel.mjs` 便携面板 + `一键打开面板.cmd` + `创建桌面快捷方式.cmd`（桌面「大肥鱼面板」）；实测 81.7 tok/s |
 | **v1.6.16** | 2026-12-20 | **版本迭代顺序整理**：README 表 v1.6.13/1.6.14 归位 · 补 CHANGELOG v1.6.7 条目 · v1.4.0 日期改 12-20 · 补 tag v1.5.2 · CHANGELOG 空行规范化 · AGENTS.md 加顺序约定 |
@@ -145,6 +146,7 @@
 | RTX 2060 6GB（作者实测） | [configs/rtx2060-6gb/](configs/rtx2060-6gb/README.md) |
 | **联想 ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + Core Ultra 5 125H + 32GB）** | **[configs/thinkbook-16-g6-plus-4060-8gb/](configs/thinkbook-16-g6-plus-4060-8gb/README.md)** — 128K ctx、`--vram-physical`、`--prompt-batch 2048`（**已实机验证 2026-12-20：m400 84.98 / 85.49 / 86.31；启动 59.9 s；3276/10496 专家在 VRAM；hit_rate 0.985** → benchmarks §31） |
 | **RTX 4090 24GB**（i9-13900KF / 63.8 GiB RAM / Windows 11，**实测**） | **[configs/rtx4090-24gb/](configs/rtx4090-24gb/README.md)** — 两条路一条命令切：`python tools\bfe_engine.py use seppia` / `use strata`（[docs/ENGINES.md](docs/ENGINES.md)）· seppia v0.7.0 **379.3** tok/s / 4K prefill 17,420 · strata 283.8 / 7,853 · 1M 上下文 · 数据 [docs/BENCH-4090.md](docs/BENCH-4090.md) |
+| **RTX 3080 Laptop 16GB**（i7-12700H / 64GB RAM / Windows，**实测**） | **[configs/rtx3080-laptop-16gb/](configs/rtx3080-laptop-16gb/README.md)** — Seppia v0.6.4 nonuniform（不是 PolyStrata）：40 层非均匀 90–228 槽/层、总槽 6880；ctx 131072 / kv seal2 / MTP / 纯文本；fdm 116.8→121.6、code 133.0→142.4 tok/s，四项均值 99.4→128.45（**+29.2%**，口径见 benchmarks §33）|
 
 ## 模型下载
 
@@ -203,6 +205,7 @@
 | [docs/ENGINES.md](docs/ENGINES.md) | **引擎模块**：`seppia` ↔ `strata` 一条命令切换（`tools/bfe_engine.py`）|
 | [docs/BENCH-4090.md](docs/BENCH-4090.md) | RTX 4090 公开数据汇总 + 本机实测（seppia 0.7.0 / PolyStrata 调优）|
 | [configs/rtx4090-24gb/](configs/rtx4090-24gb/README.md) | 4090 引擎配置（seppia.json / strata.json）|
+| [configs/rtx3080-laptop-16gb/](configs/rtx3080-laptop-16gb/README.md) | **3080 Laptop 16GB**：Seppia v0.6.4 非均匀 MoE 缓存权重 + profile + 启动脚本（benchmarks §33）|
 | [configs/rtx2060-6gb/](configs/rtx2060-6gb/README.md) | 生产配置与启动脚本 |
 | [patches/README.md](patches/README.md) | 补丁说明 |
 | [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) | 第三方许可（PolyStrata MIT / KVMem Apache-2.0 / llama.cpp MIT） |

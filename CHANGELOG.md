@@ -1,5 +1,21 @@
 # 更新日志
 
+## v1.6.19 — 2026-12-20
+
+### RTX 3080 Laptop 16GB · Seppia v0.6.4 非均匀 MoE 缓存
+- 新增 `configs/rtx3080-laptop-16gb/`：真实测得的 40 层权重（90–228 槽/层，总槽仍 6880）、
+  `expert-profile-40x256.bin`、可复用启动脚本 `start-seppia-optimized.cmd` 与 README。
+- 实测（RTX 3080 Laptop 16GB / i7-12700H / 64GB，Qwen4-35B-A3B **原版 Unsloth UD-IQ4_XS**，
+  Seppia v0.6.4 nonuniform 包，ctx 131072 / kv seal2 / MTP / vision off）：`fdm`、`code` 各 2 次；
+  decode 104.5→116.6 / **116.8→121.6**，49.1→127.4 / **133.0→142.4** tok/s；四项均值 **99.4→128.45（+29.2%）**，
+  热缓存 fdm +4.3%、code +11.8%。基线是 uniform 172 包默认，优化档是权重+profile+mmap 等整包 env，
+  不是单改权重的净效应；只有 2 题×2 次、未做质量门，code run1 基线偏低。
+- 40 层探针（uniform 172/166）拟合 `m(s)=m172*r^(s-172)`（夹到 0.85..0.995）后按边际收益分槽；
+  日志确认 `per-layer 90..228 slots (avg 172.0, total 6880, logical 172)`、11.00 GiB VRAM / 16.70 GiB pinned host。
+- `docs/benchmarks.md` 新增 §33 + 原始数字 JSON `docs/3080-seppia-moe-bench.json`；GPU-SUPPORT 记录 sm_86
+  （Seppia 路线，不是 PolyStrata 多架构 exe）；README 机型表/文档索引/版本表、ITERATIONS 同步。
+- 边界：131072 ctx / seal2 / MTP / 纯文本；没有 DFlash2 权重。8003 测完已停，8086 的 PolyStrata 已恢复。
+
 ## v1.6.18 — 2026-12-20
 
 ### ThinkBook 第二轮调优（2 小时）：warm 稳态 94–99 tok/s（+12–15%）· 读 engine-tuning-kit

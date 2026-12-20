@@ -63,3 +63,7 @@ node tools/preflight.mjs            # 15 项健康检查
 8GB 4060 参考上游测试用 128K。→ 想更稳，用预设「上下文 128K / 256K」。
 
 **8GB RTX 4060 Laptop**：用 `configs/thinkbook-16-g6-plus-4060-8gb/native-8083.json`（128K、`--vram-physical`、`--prompt-batch 2048`、`--threads 12`、无 `--expert-profile`）。
+
+**16GB RTX 3080 Laptop**：2026-12-20 另验证了 **Seppia v0.6.4 nonuniform** 路线（不是 PolyStrata 8083 / 上表旋钮）：
+`configs/rtx3080-laptop-16gb/`（非均匀 90–228 槽/层，总槽 6880；131K / seal2 / MTP / 纯文本）实测 fdm/code 四项
+decode 均值 99.4→128.45 tok/s（+29.2%；uniform 对照，非权重净效应）→ `docs/benchmarks.md §33`。

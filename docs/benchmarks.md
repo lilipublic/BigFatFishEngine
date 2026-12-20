@@ -559,3 +559,57 @@ v1.2.0 的 ThinkBook 专项配置此前「未实机验证」，§28 还按外部
 - §31.3 的 **96.6 tok/s 是「不摊 MTP」的保守带宽上限**（2.65 GB/token ÷ 256 GB/s）。实测 warm 94–99 已越过它 → 该口径过保守。
 - 用 §31.3 同段算过的 **MTP 摊薄口径（~2 token/forward → ~160 tok/s）**：94–99 = 59–62%。还有空间但已接近现实效率的顶部。
 - §31 的 85–86 是「频繁重启、没热透」的读数。以后测速：**重启后先连续跑 ~10 分钟再记数**，否则会低估 10–15%。
+
+## §33 RTX 3080 Laptop 16GB · Seppia v0.6.4 非均匀 MoE 缓存（2026-12-20 15:00–15:15）
+
+**结论：在 RTX 3080 Laptop 16GB 上，把 Seppia v0.6.4 的 40 层 MoE 缓存从均匀 172 槽/层（共 6880 槽）改成 90–228 槽/层（总槽不变），两题各 2 次的四项 decode 均值 99.4 → 128.45 tok/s（+29.2%），fdm/code 的 MoE 命中率均上升。**
+
+这是 **Seppia 路线**的实测，不是 PolyStrata 8083 的替代。配置与可复用的权重/启动脚本见
+[`configs/rtx3080-laptop-16gb/`](../configs/rtx3080-laptop-16gb/README.md)；结构化数据见
+[`docs/3080-seppia-moe-bench.json`](3080-seppia-moe-bench.json)。
+
+### 33.1 环境与口径
+
+- GPU：NVIDIA GeForce RTX 3080 Laptop GPU，16384 MiB，sm_86，驱动 621.47；i7-12700H；64GB RAM；Windows。
+- 引擎：`seppia v0.6.4` 的 nonuniform 包（`seppia-moe-nonuniform-20261219`；exe sha256
+  `3E7086B6725A9E7439C35BD6D13F1B591219EAD66CD0E656ED8F2D8D095432EC`），不是官方 0.8.x 二进制。
+- 模型：Qwen4-35B-A3B 原版 Unsloth **UD-IQ4_XS**，GGUF split.count=2（20,516,282,464 + 11,520,258,240 B；
+  第二片源文件是 `UD-Q4_K_XL-00002-of-00002.gguf`，按 `split.no=1` 改名/硬链接为 `UD-IQ4_XS-00002-of-00002.gguf`）；另有
+  `mmproj-BF16.gguf`，本次 `--vision off`。
+- 服务：`--ctx 131072 --vram-budget auto --quant kv=seal2 --drafter mtp --embed-host on --draft-tokens 3`；
+  本机无 DFlash2 权重，因此不是 4090 的 Hybrid DFlash2 路线。Seppia 测完即停，8086 已恢复为 PolyStrata 生产服务。
+- 测试：`fdm`、`code` 两题，各请求 2 次（run1 冷提示、run2 同提示热缓存）；max_tokens=480、temperature=0.8、
+  top_p=0.95、seed=42、thinking off。tok/s 取日志 `[seppia:perf] decode=...`（480 token ÷ decode_s）。
+
+### 33.2 怎么分槽
+
+1. 用 `SEPPIA_MOE_CACHE_PERLAYER_STATS=1` 记录每层 `slots=... hits=... misses=...`。uniform 172 槽和（只改总槽的）
+   uniform 166 槽两次探针，按层拟合 `m(s)=m172 * r^(s-172)`，`r=(m172/m166)^(1/6)`，夹到 0.85..0.995。
+2. 总槽仍为 6880（平均 172/层，VRAM 11.00 GiB、pinned host 16.70 GiB），按逐层边际收益迁移得到 90..228 槽。
+   40 个权重（层 0→39）：
+   `210,192,213,178,188,185,168,160,186,183,90,183,176,192,228,137,172,185,198,130,168,179,193,191,134,167,178,157,167,162,175,169,154,153,154,167,163,116,178,201`
+   （`configs/rtx3080-laptop-16gb/moe-layer-weights.txt`，sha256 `37E1D249…AC5380`）。
+3. 日志确认 `moe-cache 172/256 slots x 40 layers (11.00 GiB VRAM), 16.70 GiB pinned host` 和
+   `moe-cache nonuniform profile: per-layer 90..228 slots (avg 172.0, total 6880, logical 172)`；无 warn/error。
+   由探针模型外推的总 miss 6214.8→4505.0（−27.5%）不是实测总量，以 §33.3 真实请求为准。
+
+### 33.3 实测（同二进制、同模型、同参数）
+
+| 用例 | uniform 172 基线 | 非均匀 172（opt1） |
+|---|---:|---:|
+| fdm run1（冷） | 104.5 tok/s，hit 97.8% | **116.8 tok/s，hit 99.5%** |
+| fdm run2（热） | 116.6 tok/s，hit 99.4% | **121.6 tok/s，hit 99.9%** |
+| code run1（冷） | 49.1 tok/s，hit 96.7% | **133.0 tok/s，hit 98.4%** |
+| code run2（热） | 127.4 tok/s，hit 97.7% | **142.4 tok/s，hit 99.0%** |
+
+- 四项均值 **99.4→128.45（+29.2%）**；热缓存两项 fdm +4.3%、code +11.8%。
+- **口径提醒**：基线是包内 uniform 默认（未启 nonuniform profile/mmap），优化档是整包 env 的合计效果
+  （`SEPPIA_MOE_LAYER_WEIGHTS` + `SEPPIA_EXPERT_PROFILE` + `SEPPIA_MOE_BALANCED=1` + `SEPPIA_ROUTE_PRIOR=0.75` +
+  `SEPPIA_PLE_IO=mmap` + `SEPPIA_PLE_PREFAULT=0` + `SEPPIA_HOST_RAM_MB=20480` + `SEPPIA_HOST_PIN_LIMIT_MB=18432`），
+  **不是单独改权重的净效应**。只做了 2 题×2 次、没有做质量门；temperature=0.8 使输出长度不同
+  （chars：fdm 766 → 741/777；code 1012/1065 → 1029/1018），且 code run1 基线偏低把四项均值影响较大。
+  这是可复现的第一批实测，不是等强度 ABBA 结论。
+- 峰值：日志 `cuda free 905/16384 MiB`；nvidia-smi after opt used 15417 / free 759 MiB，58.25°C，13.79 W。
+- 复测：保存的启动 cmd（`configs/rtx3080-laptop-16gb/start-seppia-optimized.cmd`）在 15:13 启动 ready 13.9 s；
+  无 key→401，带 key `/v1/models` 返回 `qwen4-35b-a3b` / `max_model_len 131072`；thinking off 的 chat 返回 `OK`
+  （usage 28+2）。测完已停 8003，恢复 8086 PolyStrata；不要把 131072 的结论外推到 1M 或其它 GPU。
