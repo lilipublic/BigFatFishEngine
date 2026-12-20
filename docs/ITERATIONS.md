@@ -61,6 +61,7 @@
 | **v1.6.41** | 2026-12-21 | **正式多类基线 repeat3@1200 + low A/B** | predictable 101.65 / general 81.72 / complex_code 88.40（worst general 81.72，valid 24/24）；「复杂代码 30+」没复现；low 档 110.99/71.77/84.36 → 不提速 | benchmarks §47 |
 | **v1.6.42** | 2026-12-21 | **双路并发复测** | 16K ctx + --batch 2 --batch-mtp on：single 70.95；dual 80.11/92.13 tok/s（+13–30%）；默认单槽并发被序列化（85.8≈单路） | benchmarks §48 |
 | **v1.6.43** | 2026-12-21 | **02:00：expert-swaps 384 非法 + vram-physical 无增益 + MFlashKV 复核** | swaps 上限 256；vram-physical 87.65 vs 基线 87.73（无增益）；MFlashKV 要 Linux+sm80+ 内核模块+独占 NVMe、PureLRU Hopper → 2060/Windows 不可用；剩硬件加内存 | benchmarks §49、research/MINIMAX-MFLASHKV.md |
+| **v1.6.44** | 2026-12-21 | **400 达成（4090 / UD-IQ4_XS）** | run40 env `SEPPIA_Q4_TREE_TEMP=1.5` + `SEPPIA_Q4_TREE_DECAY=0.98` | chat_quick 4/4 401.6–405.8（基线 385）；全量 b72 chat 411.3 / 4K 11,928 / 16K 13,212 / agent 404.4 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

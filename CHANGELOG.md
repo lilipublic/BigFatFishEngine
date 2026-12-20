@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.6.44 — 2026-12-21
+
+### 400 达成：4090 run40 Q4_TREE_TEMP=1.5 + Q4_TREE_DECAY=0.98 → chat 411.3 tok/s（UD-IQ4_XS）
+
+- `configs/rtx4090-24gb/seppia-run40.json` env 加 `SEPPIA_Q4_TREE_TEMP=1.5`、`SEPPIA_Q4_TREE_DECAY=0.98`（chunk 8192 不变）。
+- chat_quick 15 次中位数：基线 385（4 次 387.3/384.0/388.1/380.7）；候选 **404.5 → 405.8 → 405.8 → 401.6**（4 次，穿插基线 381.7 / 388.1 / 380.7）→ +5.6%。
+- 全量 strata bench **b72-run40-d98**：chat **411.3** / 4K 11,928 / 16K 13,212 / agent 404.4。
+- 未采纳：TEMP 1.5 单独 392；DECAY .97 399(×2)；WIDTH 8 398–400(×2)；1.5+.97+w8 393.7；1.5+.98+w8 385；1.5+d99 394.9；1.8+d97 395.4；1.8+w8 392.1；1.65 387；SELECTOR_K 32 340.8(−12%)。
+- 详见 `docs/BENCH-4090.md`「22:40 Q4_TREE 温度/衰减」节。
+
 ## v1.6.43 — 2026-12-21
 
 ### 02:00 结果：expert-swaps 384 非法（上限 256）+ vram-physical 复测无增益；MFlashKV 复核（benchmarks §49）

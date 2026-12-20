@@ -314,3 +314,17 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - roofline：满带宽 959.6 GB/s + accept 2.1 → ~494 tok/s；实测 386.5 ≈ 78%。
 
 **结论**：Qwen4-35B-A3B UD-IQ4_XS 在 4090 的实测上限 385–387 tok/s；400 未达。下一步换量化路线（GSQ-RCO IQ3_XXS）。
+
+
+## 2026-12-20 22:40–23:00：Q4_TREE 温度 1.5 + decay 0.98 → chat 411.3（400 达成）
+
+- 前置（22:00 Round 10，run40 env 扫，chat_quick 15 次中位数）：基线 385（4 次）｜TEMP 1.5 → 392｜TEMP 1.8 → 393.7｜TEMP 1.65 → 387｜DFLASH_TEMP_SCALE 1.0 → 386.2｜Q4_TREE_WIDTH 6 → 384.1｜SELECTOR_K 32 → 340.8（−12%）。
+- 22:40 组合扫（同法）：
+  - TEMP 1.5 + DECAY 0.97 → 399.0 / 399.6；TEMP 1.5 + WIDTH 8 → 398.1 / 400.5；TEMP 1.5 + DECAY 0.99 → 394.9
+  - TEMP 1.8 + DECAY 0.97 → 395.4；TEMP 1.8 + WIDTH 8 → 392.1；TEMP 1.5 + WIDTH 7 → 397.9
+  - **TEMP 1.5 + DECAY 0.98 → 404.5 → 405.8 → 405.8 → 401.6（4/4 复现）**
+  - TEMP 1.5 + DECAY 0.98 + WIDTH 8 → 385.0（差）；TEMP 1.5 + DECAY 0.97 + WIDTH 8 → 393.7
+- 穿插基线：388.1 / 380.7 / 381.7 /（早前）387.3 / 384.0 → 均值 ~385。
+- **全量 strata bench b72-run40-d98**：chat **411.3**，4K **11,928**（ttft 0.333），16K **13,212**（ttft 1.198），agent **404.4**（n=15）。
+- 采纳：`configs/rtx4090-24gb/seppia-run40.json` env 加 `"SEPPIA_Q4_TREE_TEMP":"1.5"`、`"SEPPIA_Q4_TREE_DECAY":"0.98"` → v1.6.44。
+- 备注：run40 里 `SEPPIA_Q4_TREE_TEMP` 默认 1.25 / `SEPPIA_Q4_TREE_DECAY` 默认 0.95。

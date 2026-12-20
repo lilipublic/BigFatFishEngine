@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.43** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.44** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.44** | 2026-12-21 | **400 达成**：run40 env `SEPPIA_Q4_TREE_TEMP=1.5` + `SEPPIA_Q4_TREE_DECAY=0.98` → chat 411.3（b72）；4K 11,928 / 16K 13,212 / agent 404.4 |
 | **v1.6.43** | 2026-12-21 | **02:00**：expert-swaps 384 非法（上限 256）；vram-physical 无增益；MFlashKV 复核→2060/Windows 不兼容 | benchmarks §49 |
 | **v1.6.42** | 2026-12-21 | **双路并发复测**：16K + --batch 2 --batch-mtp on → 双路合计 80–92 vs 单路 71（+13–30%）；默认单槽并发会被序列化 | benchmarks §48 |
 | **v1.6.41** | 2026-12-21 | **正式多类基线 repeat3@1200**：predictable 101.65 / general 81.72 / complex_code 88.40（worst 81.72）；「复杂代码 30+」没复现；low 不是提速项 | benchmarks §47 |

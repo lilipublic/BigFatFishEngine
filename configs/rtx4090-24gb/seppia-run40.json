@@ -9,7 +9,7 @@
   "ready_timeout_s": 300,
   "context": 524288,
   "vision": false,
-  "notes": "用户选定（2026-12-20 17:10 我要这个）：b62-run40-20gb = chat 381.9 / 4K 11,145 / 16K 12,031 / agent 400.4。对比 seppia 0.7.0：chat 持平、agent +10.4%、prefill -30%。参数来自 tools/run40_test_20gb.cmd。",
+  "notes": "用户选定（2026-12-20 17:10 我要这个）：b62-run40-20gb = chat 381.9 / 4K 11,145 / 16K 12,031 / agent 400.4。对比 seppia 0.7.0：chat 持平、agent +10.4%、prefill -30%。参数来自 tools/run40_test_20gb.cmd。 2026-12-20 22:50: Q4_TREE_TEMP=1.5 + Q4_TREE_DECAY=0.98 (chunk 8192) -> chat_quick 4/4 404.5/405.8/405.8/401.6, full bench b72 chat 411.3 / 4K 11928 / 16K 13212 / agent 404.4.",
   "prepend_path": [
     "D:\\dsh_work\\solo\\comfyui_researcher\\downloads\\seppia-moe-nonuniform\\runtime"
   ],
@@ -27,7 +27,9 @@
     "SEPPIA_Q4_TREE_BASE_COST": "10.8",
     "SEPPIA_Q4_TREE_NODE_COST": "0.66",
     "SEPPIA_Q4_TREE_ADAPT_MAX_CTX": "131072",
-    "SEPPIA_PREFILL_CHUNK": "8192"
+    "SEPPIA_PREFILL_CHUNK": "8192",
+    "SEPPIA_Q4_TREE_TEMP": "1.5",
+    "SEPPIA_Q4_TREE_DECAY": "0.98"
   },
   "args": [
     "serve",
