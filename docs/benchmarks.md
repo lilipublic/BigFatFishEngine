@@ -613,3 +613,20 @@ v1.2.0 的 ThinkBook 专项配置此前「未实机验证」，§28 还按外部
 - 复测：保存的启动 cmd（`configs/rtx3080-laptop-16gb/start-seppia-optimized.cmd`）在 15:13 启动 ready 13.9 s；
   无 key→401，带 key `/v1/models` 返回 `qwen4-35b-a3b` / `max_model_len 131072`；thinking off 的 chat 返回 `OK`
   （usage 28+2）。测完已停 8003，恢复 8086 PolyStrata；不要把 131072 的结论外推到 1M 或其它 GPU。
+
+## §34 ThinkBook 第三轮（16:00 之后）：重新拉 poly.16 / 新 env 旋钮 / GitHub·B站复查 —— 还是 warm 的 poly.15 最好
+
+- **重新下载官方 PolyStrata v0.2.20-poly.16** Windows zip（121,854,879 B，sha256 `0c88edbc…`；gh-proxy 8 段 range，2 段失败后补传）。
+  解出 `strata-poly.exe` 290,558,464 B（BUILD: polystrata v0.2.20-poly.16 / src 9116f146），CUDA13 DLL 用 poly15 的一套。
+- 同模型 UD-IQ4_XS、同 8083 args 换 poly16 exe（临时目录 `D:\HarnessWork\poly16\x`）：
+  - loaded 42.9 s；3276/10496 experts in VRAM（5.2 GiB）；`STRATA_POLY_WIDE_MMA=1 … active`。
+  - 冷态 m400 **81.02 / 90.61** → warm **92.29 / 95.87 / 94.24 / 90.17** → **≈ poly.15 的 94–99，无增益** → 回退 poly15。
+- 新 env（poly15）：`STRATA_POLY_WARM_SWAP_HALF=512` + `STRATA_PLE_THREADS=8`（日志确认 PLE gather pool: 8 threads）
+  → 冷 84.04 / 89.73 → warm 94.66 / 88.61 / 91.86 / 87.71 / 99.35 / 92.7 / 88.43 / 91.53（均 ~91.5）→ **不如默认** → 回退默认 env。
+  （PolyStrata qwen4 文档提到我们 binary 里有的 `STRATA_POLY_WARM_SWAP_HALF / TRADES / WARM_PIN_MIB`、`STRATA_PLE_THREADS`。）
+- GitHub / B站 外部复查（12-20 下午）：
+  - `desku24/strata-qwen4-8gb-vram`：**RTX 4060 Laptop 8GB + 64GB DDR4，Linux，Strata v0.2.34 (engine 0.1.84)**：UD-IQ4_XS 日均 ~93 tok/s，ISTA IQ3_XXS ~103；用 DFlash2 + `--kv int8 --kv-resident 20480 --spec 2 --pool-workers 6 --ple-io direct --prefill 4096`。→ 与我们 warm 94–99 同量级（不同引擎/OS）。
+  - `Sisyphbaous-DT-Project/qwen4-35b-a3b-8gb-vram-512k-146toks`：RTX 4070 Laptop 8GB+32GB，512K 主档 51.0 tok/s / 峰值 146.4（K8V4 + 全专家池 + DFlash2）→ 长上下文方向，不是短上下文 decode。
+  - `913688905/Qwen4-8G-32G-Six-Modes`：RTX 5060 Laptop（sm_120）六模式 189.3 t/s → 不同架构。
+  - B站搜索 API 返回 412（限流），改用 web 搜索做复查。
+- 结论不变：**ThinkBook 最优 = poly15 + 128K 配置；AC + 高性能电源方案 + High priority + 连续运行 → warm 94–99**。测试完已回退到该配置（preflight 15/15）。

@@ -36,6 +36,7 @@
 | **v1.6.17** | 2026-12-20 | **仓库自带便携面板 + 桌面快捷方式** | `dashboard/panel.mjs`（便携面板：状态/模型/上下文/m400 按钮/网关参数）；`一键打开面板.cmd` + `open-dashboard.ps1`；`创建桌面快捷方式.cmd` → 桌面「大肥鱼面板」；README「🖥 面板（一键打开）」节 | 8096 端口：/api/status OK、页面 OK、POST /api/bench 81.7 tok/s；桌面 lnk 已建 |
 | **v1.6.18** | 2026-12-20 | **ThinkBook 第二轮调优：warm 94–99 tok/s** | 读 engine-tuning-kit；AC + 高性能电源方案 + High priority + 连续运行 5–10 min 不重启；benchmarks §32、ROOFLINE §7；modules/tuning/rtx4060.py 更新 | m400 warm 95.0 / 93.32 / 94.8 / 94.35 / 98.93（单次 107.64）；重启后冷态 83.7 → 热后 94–99 |
 | **v1.6.19** | 2026-12-20 | **RTX 3080 Laptop 16GB · Seppia v0.6.4 非均匀 MoE 缓存：+29.2%** | 新增 `configs/rtx3080-laptop-16gb/`（40 层权重 90–228 槽、profile、start-seppia-optimized.cmd）；benchmarks §33 + `docs/3080-seppia-moe-bench.json`；GPU-SUPPORT 记录 sm_86 Seppia 验证；README 机型表/文档索引 | 同二进制 fdm/code 各 2 次：104.5→116.6、49.1→127.4 基线 → 116.8→121.6、133.0→142.4 tok/s；四项均值 99.4→128.45（+29.2%）；hit 97.8/96.7→99.5/98.4 首轮 |
+| **v1.6.20** | 2026-12-20 | **ThinkBook 第三轮：poly.16 / env 无增益** | 重下 poly16（121,854,879 B）实测≈poly15；`WARM_SWAP_HALF=512`+`PLE_THREADS=8` 更差；GitHub/B站复查；benchmarks §34 | poly16 warm 92.29/95.87/94.24/90.17 vs poly15 94–99；env ~91.5 → 均回退 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

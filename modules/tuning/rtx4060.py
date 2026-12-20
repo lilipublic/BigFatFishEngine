@@ -55,6 +55,8 @@ KNOBS_TRIED = [
     {"knob": "appergb: --tail-skip 0 --defer-rank off", "m400": "72.27", "verdict": "更慢"},
     {"knob": "AC 下重扫 --threads 8 / 10 / 14 / 16 / 18（重启后冷态）", "m400": "83.14 / 76.95 / 82.33 / 74.37 / 65.69", "verdict": "仍不如 12"},
     {"knob": "affinity 0xFFFF（去 2 个 LPE 核）/ 0x3FFFF（全核）切换", "m400": "94–100 噪声内无差别", "verdict": "保留默认全核"},
+    {"knob": "poly.16（同模型同配置）", "m400": "warm 92.29/95.87/94.24/90.17；冷 81.02/90.61", "verdict": "≈ poly.15 的 94–99，无增益 → 回退"},
+    {"knob": "STRATA_POLY_WARM_SWAP_HALF=512 + STRATA_PLE_THREADS=8（poly15）", "m400": "warm ~91.5（94.66/88.61/91.86/87.71/99.35/92.7/88.43/91.53）", "verdict": "不如默认 → 回退"},
 ]
 
 MEASURED = {

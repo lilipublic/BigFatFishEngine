@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.20 — 2026-12-20
+
+### ThinkBook 第三轮：重新拉 poly.16 / 新 env 旋钮 / GitHub·B站复查 —— 还是 warm 的 poly.15 最好
+- 重新下载官方 PolyStrata **v0.2.20-poly.16** Windows zip（121,854,879 B，sha256 `0c88edbc…`，8 段 range 补传）；解出 `strata-poly.exe` 290,558,464 B（BUILD `polystrata: v0.2.20-poly.16`, src 9116f146）。
+- 同模型 UD-IQ4_XS、同 8083 args 换 poly16 exe：loaded 42.9 s，3276/10496 专家（5.2 GiB），WIDE_MMA active。冷态 m400 81.02 / 90.61 → warm 92.29 / 95.87 / 94.24 / 90.17 → **≈ poly.15 的 94–99，无增益** → 回退。
+- 新 env（poly15）：`STRATA_POLY_WARM_SWAP_HALF=512` + `STRATA_PLE_THREADS=8` → 日志确认 PLE pool 8 threads；冷 84.04 / 89.73 → warm 94.66 / 88.61 / 91.86 / 87.71 / 99.35 / 92.7 / 88.43 / 91.53（~91.5）→ **不如默认** → 回退到默认 env。preflight 15/15。
+- GitHub / B站 复查：`desku24/strata-qwen4-8gb-vram`（RTX 4060 Laptop 8GB + 64GB，Linux Strata v0.2.34：UD-IQ4_XS 日均 ~93 tok/s、ISTA IQ3_XXS ~103、DFlash2 + `--kv int8 --kv-resident 20480 --spec 2 --pool-workers 6`）→ 与我们 warm 94–99 同量级；`Sisyphbaous-DT-Project/...146toks`（4070 Laptop 512K K8V4，146.4 峰值，更长上下文）；`913688905/Qwen4-8G-32G-Six-Modes`（5060 sm_120，189.3 峰值）。都不是我们的卡/引擎直搬。B站搜索 API 412 限流，用 web 搜索。
+- 详情 docs/benchmarks.md §34；`modules/tuning/rtx4060.py` KNOBS_TRIED 补两条。
+
 ## v1.6.19 — 2026-12-20
 
 ### RTX 3080 Laptop 16GB · Seppia v0.6.4 非均匀 MoE 缓存
