@@ -1,5 +1,12 @@
 # 大肥鱼引擎相对上游的改动（变更清单）
 
+## 10. 2026-12-20 晚：v0.8.1 对比 + RTX 4090 带宽上限
+
+- `docs/BENCH-4090.md` 新增「v0.8.1 对比 + roofline」：0.8.1 在 1M+vision 下慢 12–19%（b43–b47），0.7.0 仍是 1M 最优。
+- v0.7.0 再试 4 个杠杆全在噪声带：dense=int8 (b52)、kv=int8 (b51)、suffix-corpus (b49)、dflash2/mtp drafter (b41,b42)。
+- 4090 roofline：w=8 每轮 5,744 MiB @ 959.6 GB/s → 6.28 ms → 理论 1,275 tok/s（accept=7）；实测 accept 2.09 → 388 tok/s，是同 accept 上限 492 的 79%（带宽效率 79%）。
+
+
 基线：
 - KVMem `kvmem/kvmem` v0.20（HEAD `2ee4d16`，Apache-2.0）
 - PolyStrata `simplexai-labs/PolyStrata` v0.2.20-poly.11（子模块 HEAD `7cef952`，MIT）

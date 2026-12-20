@@ -28,6 +28,7 @@
 | **v1.6.9** | 2026-12-20 | **发版自动化：tag → GitHub Release** | 新增 `.github/workflows/release.yml`：push `v*` tag 时从 `CHANGELOG.md` 取该版本段落做 notes，用 `gh release create` 建 GitHub Release（GITHUB_TOKEN，contents: write）；`workflow_dispatch` 填 tag（空格分隔可多个）可补建旧版本（如 `v1.6.7 v1.6.8`）；docs 发版约定加第 5 步 | 推 v1.6.9 tag 后 Releases 页自动出现 v1.6.9（releases feed 确认，notes 576 字符）|
 | **v1.6.10** | 2026-12-20 | **给 AI 的版本迭代规则** | 根目录 `AGENTS.md`（四件套 / 实测纪律 / commit→tag→Release / checklist）；README 加「AI 更新规则」链接 | — |
 | **v1.6.11** | 2026-12-20 | v1.6.9 简介补齐 | README 表 / ITERATIONS 时间线的 v1.6.9 行写全（发版自动化的做法、用法、验证）| — |
+| **v1.6.12** | 2026-12-20 | 4090 v0.8.1 对比 + 带宽 roofline | docs/BENCH-4090.md 新增：0.8.1 五配置（b43–b47）、0.7.0 四杠杆（b49/b51/b52/b41-42）、roofline 表 | 1M：0.7.0 387.5 vs 0.8.1 313.9；accept 2.09 → 388 tok/s；roofline 上限 1,275（accept=7）/ 同 accept 492 → 79% |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

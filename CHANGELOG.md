@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.12 — 2026-12-20
+
+### 4090：v0.8.1 对比 + 带宽 roofline（docs/BENCH-4090.md）
+- v0.8.1 五种配置在 1M+vision 下比 0.7.0 慢 12–19%（b43–b47）；只有 120K 关 vision 的 quickstart 配置 chat +1.5% / agent +8.7% / 16K prefill +14.8%（4K prefill −16.9%）。1M 仍是 0.7.0 hybrid/fp8 最优（chat 387.5 / agent 355.6）。
+- 0.7.0 其余杠杆全在 ±8% 噪声带：dense=int8（b52）、kv=int8（b51）、suffix-corpus（b49）、dflash2 / mtp drafter（b41/b42）→ 不改默认。
+- roofline：w=8 每轮 5,744 MiB → 6.28 ms → 理论 1,275 tok/s（accept=7）；实测 accept 2.09 → 388 tok/s = 同 accept 上限 492 的 79%（带宽效率 79%）。
+
 ## v1.6.11 — 2026-12-20
 
 ### 给 v1.6.9 补详细简介
