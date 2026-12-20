@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.26** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.27** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,11 +26,12 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.27** | 2026-12-20 | **RTX 3080 Laptop 16GB · Seppia v0.6.4 run40 便携包（DFlash2）：16G 均匀档 208.36 tok/s（+62.2% vs v1.6.19 的 128.45）；旧非均匀套用变慢、12G 档 204.81** |
 | **v1.6.26** | 2026-12-20 | **ThinkBook 1M 上下文实跑通过**：1,013,805 token，prefill 744.8 tok/s，needle 命中 |
-| **v1.6.24** | 2026-12-20 | **Seppia v0.6.4 续扫负结果：`--draft-tokens 2/3` 差异仅 0.6%，`--min-confidence` 无优于默认 → 保留原默认（K=3、不设 min-confidence）** |
 | **v1.6.25** | 2026-12-20 | **更正 A/B**：`--prefill-chunk 4096` 仅 16K prefill +3.5%（4K 无增益）；v1.6.23 的 4K +3.2% 混入了 parking 状态差 |
-| **v1.6.22** | 2026-12-20 | **seppia 引擎模块对齐生产**：seppia.json 补 `--kv-host-budget 2gb`（经模块 parking 2.0 GB 生效）；kernel-iteration 全否决 |
+| **v1.6.24** | 2026-12-20 | **Seppia v0.6.4 续扫负结果：`--draft-tokens 2/3` 差异仅 0.6%，`--min-confidence` 无优于默认 → 保留原默认（K=3、不设 min-confidence）** |
 | **v1.6.23** | 2026-12-20 | **`--prefill-chunk 4096`**：4K prefill +3.2% / 16K +5.5%（4/4 全高于 8 次 2048 基线）；chat/agent 不变 |
+| **v1.6.22** | 2026-12-20 | **seppia 引擎模块对齐生产**：seppia.json 补 `--kv-host-budget 2gb`（经模块 parking 2.0 GB 生效）；kernel-iteration 全否决 |
 | **v1.6.21** | 2026-12-20 | **2060 warm 稳态复测**：连续 16 次 m400 → 中位 85.87（冷态 80–82，+5–8%）；§33 seppia 3080 不适用 sm75 |
 | **v1.6.20** | 2026-12-20 | **ThinkBook 第三轮：poly.16/env 旋钮无增益**（warm 仍是 94–99）；GitHub/B站复查 |
 | **v1.6.19** | 2026-12-20 | **RTX 3080 Laptop 16GB · Seppia v0.6.4 非均匀 MoE 缓存：四项 decode 均值 99.4→128.45（+29.2%），fdm/code 热 121.6 / 142.4 tok/s** |
@@ -41,7 +42,6 @@
 | **v1.6.14** | 2026-12-20 | **host KV parking 启用 + 4090 sm89 自编**（parking 2GB：54K 重放 3.4s→0.2s；sm89 自编与官方持平）|
 | **v1.6.13** | 2026-12-20 | **engine-tuning-kit 落地对照 + 下午外部复查**（6 个 skill 逐条；新测 draft=bf16 不采纳）|
 | **v1.6.12** | 2026-12-20 | 4090：**v0.8.1 对比 + 带宽 roofline**（1M 下仍 0.7.0 最优）|
-
 | **v1.6.11** | 2026-12-20 | 给 **v1.6.9** 补详细简介（README 表 + ITERATIONS 时间线）|
 | **v1.6.10** | 2026-12-20 | **给 AI 的版本迭代规则**：[AGENTS.md](AGENTS.md)（AI 改库必读）|
 | **v1.6.9** | 2026-12-20 | **发版自动化**：push `v*` tag → GitHub Actions 用 `CHANGELOG.md` 对应段做 notes 自动建 GitHub Release（`.github/workflows/release.yml`，GITHUB_TOKEN）；`workflow_dispatch` 填 tag 可补建旧版本（如 v1.6.7 v1.6.8）|

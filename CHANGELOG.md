@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.27 — 2026-12-20
+
+### RTX 3080 Laptop 16GB · Seppia v0.6.4 run40 便携包（DFlash2）实测：16G 均匀档 208.36 tok/s，较 v1.6.19 的 128.45 提升 62.2%
+- 输入 `seppia-run40-portable-3080测速160.zip`（sha256 `605ff786…84c2fec9`，152,452,077 B）内的 `seppia_run40.scr`（257,263,616 B，`32615c15…0a49`）。按包内 `启动-16G档.cmd` 使用 `--vram-budget 11gb --ctx 524288 --quant kv=fp8 --kv-vram-tokens 131072 --kv-host-budget 5gb --drafter dflash2 --drafter-path <DFlash2> --draft-tokens 7`；uniform 112/256×40=4480 槽、MoE cache 7.19 GiB。DFlash2 权重 790,326,352 B（RadixArk/Qwen4-35B-A3B-DFlash2，ModelScope 下载）。
+- 同 fdm/code 两题×480 token、temp 0.8/top_p 0.95/thinking off：16G 均匀两轮 8 点均值 **208.36**（fdm 159.38 / code 257.35；轮均 201.00、215.73），较 v1.6.19 旧非均匀档 128.45 **+62.2%**（非控制变量：ctx/kv/drafter 不同，仅作纵向参考），较旧非均匀权重套进 run40 的 183.54 +13.5%；12G 均匀档 204.81（fdm 155.20 / code 254.43），低 1.7% 且显存更少（10555 vs 11732 MiB）。
+- **不采纳**把旧非均匀权重套到 run40 16G 档：均值 183.54、fdm 117.68；日志警告 `clamping draft tokens 7 -> 6`（MoE slot pool allows at most 7 decode tokens per forward），fdm2 还出现 65.6 单点离群。新本机推荐 `D:\ai\seppia\run40\启动-16G档.cmd`，旧 `D:\ai\seppia\start-seppia-optimized.cmd` 作回退。
+- 边界：仅 fdm/code 两题、480 token、两轮，无质量门、无长上下文/视觉；测试后已停 Seppia 并恢复 PolyStrata 8086；395 gateway 的 `qwen4-3080` 节点仍指向 8086（不是 run40:8003）。数据 `docs/3080-seppia-run40-16g.json` 与 benchmarks §38。
+- 顺带把 README 的版本表按版本号严格降序归位。
+
 ## v1.6.26 — 2026-12-20
 
 ### ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + 32GB）**1M 上下文实跑通过**：1,013,805 token，prefill 744.8 tok/s，needle 命中

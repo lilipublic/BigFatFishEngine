@@ -726,3 +726,33 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 代价：专家槽 3276→2093（`--kv-resident 32768` 占 VRAM），长上下文 decode 掉到 ~16–17 tok/s。
 - 结论：**8GB + 32GB 的 ThinkBook 可以 1M**（约 23 分钟 prefill）。日常 128K warm 94–99 仍是产线；`native-8083.json` 现在 = 1M 配置，128K 备份 `native-8083-128k.json`。
 - `tools/bfe_tune.py` / `modules/tuning/rtx4060.py`：4060 档同步成 1M 配方（check 通过）。
+
+---
+
+## §38 RTX 3080 Laptop 16GB · Seppia v0.6.4 run40 便携包（DFlash2，2026-12-20）
+
+用户提供的 `seppia-run40-portable-3080测速160.zip`（sha256 `605FF786…C2FEC9`，152,452,077 B）内含 `seppia_run40.scr`（257,263,616 B，sha256 `32615C15…F0A49`）、DFlash2 启动脚本和 expert-profile。本机解包到 `D:\ai\seppia\run40`，补齐模型硬链接、CUDA12 DLL，并从 ModelScope 取 `RadixArk/Qwen4-35B-A3B-DFlash2` 的 config + 790,326,352 B 权重。模型仍是原来的 Qwen4-35B-A3B UD-IQ4_XS。
+
+### 37.1 三组的差异
+
+- **16G 均匀**：`启动-16G档.cmd`，`--vram-budget 11gb --ctx 524288 --quant kv=fp8 --kv-vram-tokens 131072 --kv-host-budget 5gb --drafter dflash2 --draft-tokens 7`。uniform 112/256×40=4480 槽、MoE cache 7.19 GiB；DFlash2 5 层、8-token ring 2048 int8。启动约 23 s、GPU 用量约 11.7 GiB（空闲 4.4 GiB）。
+- **12G 均匀**：同 run40 启动器切 12G 档；uniform 96/256×40=3840 槽，GPU 约 10.6 GiB（空闲 5.6 GiB）。
+- **16G 旧权重对照**：同 16G，但设置 v1.6.19 的 `SEPPIA_MOE_LAYER_WEIGHTS`；日志出现 `weighted MoE cache slots active` 和 `clamping draft tokens 7 -> 6`（pool 只允许最多 7 decode tokens）。权重 90–228/172 平均、总 4480 槽。
+
+### 37.2 结果
+
+同 fdm/code 两题、480 token（临时 0.8/top_p 0.95、thinking off）、按 decode 秒数计 tok/s；每档 2 轮、每轮 4 次请求。
+
+| 档 | fdm1 / fdm2 / code1 / code2（第1轮） | 第2轮 | 8 点均值 | fdm 均值 | code 均值 |
+|---|---|---|---:|---:|---:|
+| **16G 均匀** | 151.1 / 163.1 / 228.8 / 261.0 | 150.0 / 173.3 / 261.7 / 277.9 | **208.36** | 159.38 | 257.35 |
+| 16G + v1.6.19 旧非均匀权重 | 133.5 / 154.7 / 236.6 / 254.4 | 116.9 / 65.6 / 239.0 / 267.6 | 183.54 | 117.68 | 249.40 |
+| 12G 均匀 | 138.4 / 179.0 / 254.0 / 251.3 | 147.7 / 155.7 / 257.2 / 255.2 | 204.81 | 155.20 | 254.43 |
+
+16G 均匀相比 v1.6.19 的旧 128.45 基准高 **62.2%**；不过两者 ctx/kv/drafter 配置不同，**不是控制变量**，只作纵向参考。同 run40 下，16G 均匀比旧权重快 13.5%、比 12G 均匀快 1.7%；旧权重出现 65.6 单点离群（已保留在原始数据），其 fdm 明显退化 → **不采纳旧权重，推荐 16G 均匀档，12G 作为省显存档**。
+
+### 37.3 边界与完整性
+
+- 未做质量门、长上下文、视觉或其它 seeds；只覆盖这两个 prompt。测试期间未运行 PolyStrata，测试后停 Seppia、恢复 8086。
+- 该 run40 包自带 `MANIFEST` 的 `start_run40.ps1` 期望哈希 `63A7…FAC7` 与本机解出的 `03B0…4B86` 不一致；binary、patch、expert-profile 三项哈希匹配。脚本已全文读过，只做本机启动配置，无下载/修改系统代码。
+- 原始数据：`docs/3080-seppia-run40-16g.json`；本机日志 `D:\ai\seppia\logs\run40-*.err.log`（只留本机）。
