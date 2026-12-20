@@ -10,7 +10,7 @@
 | **v1.1.0** | 2026-12-19 | 更正 1M 说法 + 上下文长度可选 | README/QUICKSTART 改正「1M 上下文」；面板预设新增 上下文 128K / 256K / 512K / 1M；新增 `docs/VERIFICATION.md`、`docs/benchmarks.md` §27 | 6GB 默认 133K 上限；`--vram-reserve-mib 512` → 150K；+`--kv-resident 32768` → 333K |
 | **v1.2.0** | 2026-12-19 | ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB）专项配置 | `configs/thinkbook-16-g6-plus-4060-8gb/`（128K、`--vram-physical`、`--prompt-batch 2048`、`--threads 12`、无 `--expert-profile`）；README「机型配置」表 | **未实机验证**；外部实机 4060 Laptop ≈ 50 tok/s（§28）|
 | **v1.3.0** | 2026-12-19 | 一键优化 | `tools/optimize.mjs`、`tools/m400.mjs`、`docs/OPTIMIZE.md`（含给 AI 的提示词）；面板「⚡ 一键优化」+ `/api/optimize` | 分析/建议跑通；应用→复测→回滚流程见 OPTIMIZE.md |
-| **v1.4.0** | 2026-12-19 | RTX 4090 24GB 适配 | `configs/rtx4090-24gb/`、`modules/engines/`、`tools/bfe_engine.py`（seppia ↔ strata 命令切换）、`docs/ENGINES.md`、`docs/BENCH-4090.md`；README 机型配置补 4090；optimize.mjs 认 4090 | 4090：seppia v0.7.0 379.3 tok/s（prefill 17,420）/ strata 283.8（7,853）|
+| **v1.4.0** | 2026-12-20 | RTX 4090 24GB 适配 | `configs/rtx4090-24gb/`、`modules/engines/`、`tools/bfe_engine.py`（seppia ↔ strata 命令切换）、`docs/ENGINES.md`、`docs/BENCH-4090.md`；README 机型配置补 4090；optimize.mjs 认 4090 | 4090：seppia v0.7.0 379.3 tok/s（prefill 17,420）/ strata 283.8（7,853）|
 | **v1.5.0** | 2026-12-20 | **1M 上下文首次端到端通过** | README/benchmarks §27 更新 | 1,044,507 token HTTP 200：prefill 12,095.7 s（86.4 tok/s 平均），8 token 421 ms（19.0 tok/s），总 12,097 s = 3h21m（`--vram-reserve-mib 512 --kv-resident 32768`）|
 | **v1.5.1** | 2026-12-20 | 冲 100 第 1 轮（v1–v8） | benchmarks §29 | 8 个变体没有一个超过基线 81.94；最高 82.80 在噪声内 → 目标 100 未达成 |
 | **v1.5.2** | 2026-12-20 | 冲 88 第 2 轮（v9–v20）+ Agentic387 思路 | `docs/AGENTIC387-IDEAS.md`、benchmarks §30 | `--cache-bias 1.2` → 87.79 但 28 题 16/28（否）；`--cold-q2-lut` 84.95 但 24/28（否）；cold-lut 更慢 → 88 未达成 |
@@ -32,7 +32,9 @@
 | **v1.6.13** | 2026-12-20 | engine-tuning-kit 技术落地对照 + 外部复查 | 新增 docs/KIT-APPLIED-4090.md：6 个 skill 逐条状态、12-20 下午 GitHub/B站搜索、draft=bf16 b53 | draft=bf16 chat 369.2（−4.7%）不采纳；seppia 0.8.1 后无新 decode 提交 |
 | **v1.6.14** | 2026-12-20 | host KV parking 启用 + 4090 sm89 自建 | `--kv-host-budget 2gb` 进 start.ps1 默认（b54 噪声带；探针 54K 重放 3.4s→0.2–0.4s）；CUDA 13.0.2 自编 sm89 b56 382.2（−1.4%）、fast b57 385.4 → 与官方持平不替换 | parking 生效（banner 2.0 GB，reuse=parked）；sm89 无 4090 专属分支 |
 | **v1.6.15** | 2026-12-20 | **ThinkBook 16 G6+（RTX 4060 Laptop 8GB）实机验证：85–86 tok/s** | `configs/thinkbook-16-g6-plus-4060-8gb/` 实测；benchmarks §31（含 §31.5/31.6 appergb 两测）；GPU-SUPPORT 已验证 + ROOFLINE 补 ThinkBook；preflight EXPECT_CTX；tools/ms_download.py；**4060 调优模块 modules/tuning/rtx4060.py + tools/bfe_tune.py** | 实机 m400 84.98 / 85.49 / 86.31；启动 59.9 s；3276 专家在 VRAM；hit_rate 0.985；threads 扫描/交叉 A/B → 12 保留 |
-| **v1.6.16** | 2026-12-20 | **ThinkBook 第二轮调优：warm 94–99 tok/s** | 读 engine-tuning-kit；AC + 高性能电源方案 + High priority + 连续运行 5–10 min 不重启；benchmarks §32、ROOFLINE §7；modules/tuning/rtx4060.py 更新 | m400 warm 95.0 / 93.32 / 94.8 / 94.35 / 98.93（单次 107.64）；重启后冷态 83.7 → 热后 94–99 |
+| **v1.6.16** | 2026-12-20 | 版本迭代顺序整理 | README 表 v1.6.13/1.6.14 归位（倒序）；补 CHANGELOG v1.6.7；v1.4.0 日期 12-19→12-20；补 tag v1.5.2（8f6c84d）；CHANGELOG 标题前空行规范化（12 处）；AGENTS.md 加「版本顺序约定」| — |
+| **v1.6.17** | 2026-12-20 | **仓库自带便携面板 + 桌面快捷方式** | `dashboard/panel.mjs`（便携面板：状态/模型/上下文/m400 按钮/网关参数）；`一键打开面板.cmd` + `open-dashboard.ps1`；`创建桌面快捷方式.cmd` → 桌面「大肥鱼面板」；README「🖥 面板（一键打开）」节 | 8096 端口：/api/status OK、页面 OK、POST /api/bench 81.7 tok/s；桌面 lnk 已建 |
+| **v1.6.18** | 2026-12-20 | **ThinkBook 第二轮调优：warm 94–99 tok/s** | 读 engine-tuning-kit；AC + 高性能电源方案 + High priority + 连续运行 5–10 min 不重启；benchmarks §32、ROOFLINE §7；modules/tuning/rtx4060.py 更新 | m400 warm 95.0 / 93.32 / 94.8 / 94.35 / 98.93（单次 107.64）；重启后冷态 83.7 → 热后 94–99 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 
