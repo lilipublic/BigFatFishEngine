@@ -27,6 +27,15 @@
 **日期**：用 Asia/Shanghai 当天 `YYYY-MM-DD`（和 `date +%F` / `Get-Date -Format yyyy-MM-dd` 一致）。
 **commit message**：以 `vX.Y.Z: ` 开头，一句话说改动。
 
+## 2.1 版本顺序约定（别弄乱）
+
+- **README「📋 版本迭代说明」表：倒序**（最新在最上面）
+- **CHANGELOG.md：倒序**（最新一节在 `# 更新日志` 下面）
+- **docs/ITERATIONS.md 版本时间线：正序**（从旧到新，新行加在表**末**）
+- **tag 集合必须与 CHANGELOG 的版本一致**：每个 `## vX.Y.Z` 都要有一个 `vX.Y.Z` tag（缺了补：`git tag -a vX.Y.Z <commit> -m "…" && git push origin vX.Y.Z`）
+- 日期统一用 tag 提交的本地日期（Asia/Shanghai，YYYY-MM-DD）；三个文件里同一个版本的日期要相同
+- 加完自己核一下：README 表是否严格降序、ITERATIONS 是否严格升序、有没有漏版本
+
 ## 3. 实测数字的纪律
 
 - **只写自己在本机测到的数字**（口径写清：m400 = 3×400 token 取中位；prefill = `tools/prefill_bench.mjs` 1K/4K/16K 的 log_read 口径；28 题 = `kvmem/bench/bench2-8083-effort.mjs`；bench_v2 = `tools/bench_v2.mjs --thinking off`；mixed89 = `tools/mixed89_eval.py`）。

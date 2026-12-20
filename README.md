@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.15** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.16** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,9 +26,10 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.16** | 2026-12-20 | **版本迭代顺序整理**：README 表 v1.6.13/1.6.14 归位 · 补 CHANGELOG v1.6.7 条目 · v1.4.0 日期改 12-20 · 补 tag v1.5.2 · CHANGELOG 空行规范化 · AGENTS.md 加顺序约定 |
 | **v1.6.15** | 2026-12-20 | **ThinkBook 16 G6+（RTX 4060 Laptop 8GB）实机验证：85–86 tok/s，不是 50** |
-| **v1.6.13** | 2026-12-20 | **engine-tuning-kit 落地对照 + 下午外部复查**（6 个 skill 逐条；新测 draft=bf16 不采纳）|
 | **v1.6.14** | 2026-12-20 | **host KV parking 启用 + 4090 sm89 自编**（parking 2GB：54K 重放 3.4s→0.2s；sm89 自编与官方持平）|
+| **v1.6.13** | 2026-12-20 | **engine-tuning-kit 落地对照 + 下午外部复查**（6 个 skill 逐条；新测 draft=bf16 不采纳）|
 | **v1.6.12** | 2026-12-20 | 4090：**v0.8.1 对比 + 带宽 roofline**（1M 下仍 0.7.0 最优）|
 
 | **v1.6.11** | 2026-12-20 | 给 **v1.6.9** 补详细简介（README 表 + ITERATIONS 时间线）|
@@ -48,7 +49,7 @@
 | **v1.5.2** | 2026-12-20 | 冲 88 第 2 轮（v9–v20）+ Agentic387 思路文档：cache-bias 1.2→87.79 但 28 题 16/28（否）；cold-q2-lut 84.95 但 24/28（否）|
 | **v1.5.1** | 2026-12-20 | 冲 100 第 1 轮（v1–v8）：无一超过基线 81.94（最高 82.80，噪声内）|
 | **v1.5.0** | 2026-12-20 | **1M 上下文首次端到端通过**：1,044,507 token，prefill 12,095.7 s，3h21m |
-| **v1.4.0** | 2026-12-19 | RTX 4090 24GB 适配：seppia / strata 双引擎、bfe_engine、BENCH-4090 |
+| **v1.4.0** | 2026-12-20 | RTX 4090 24GB 适配：seppia / strata 双引擎、bfe_engine、BENCH-4090 |
 | **v1.3.0** | 2026-12-19 | 一键优化：tools/optimize.mjs + m400.mjs + OPTIMIZE.md |
 | **v1.2.0** | 2026-12-19 | ThinkBook 16 G6+（RTX 4060 Laptop 8GB）专项配置 |
 | **v1.1.0** | 2026-12-19 | 1M 说法更正 + 上下文 128K/256K/512K/1M 可选 |

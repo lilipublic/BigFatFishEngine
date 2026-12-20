@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.6.16 — 2026-12-20
+
+### 版本迭代顺序整理
+- README「📋 版本迭代说明」表：v1.6.13 / v1.6.14 两行顺序对调回来（**倒序：新 → 旧**）。
+- 补 CHANGELOG 缺失的 **v1.6.7** 条目（4090 retune 复核 + 1M 满载压测）。
+- 修 v1.4.0 日期：README/ITERATIONS 的 2026-12-19 → **2026-12-20**（tag 提交时间 00:31）。
+- 补缺失的 tag **v1.5.2**（→ `8f6c84d`）。
+- CHANGELOG 所有 `## v…` 标题前统一加空行（12 处贴在一起的段落）。
+- `AGENTS.md` 加「版本顺序约定」：README 表 / CHANGELOG 倒序（新→旧）、ITERATIONS 时间线正序（旧→新）、tag 集合必须与 CHANGELOG 一致。
+
 ## v1.6.15 — 2026-12-20
 
 ### ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB）实机首次验证 —— 85–86 tok/s，不是 50
@@ -40,11 +50,13 @@
 
 ### 给 v1.6.9 补详细简介
 - README「📋 版本迭代说明」表 + `docs/ITERATIONS.md` 时间线的 **v1.6.9** 行写全：push `v*` tag → GitHub Actions 用 `CHANGELOG.md` 段做 notes 自动建 GitHub Release；`workflow_dispatch` 可填 tag 补建旧版本。
+
 ## v1.6.10 — 2026-12-20
 
 ### 给 AI 的版本迭代规则：AGENTS.md
 - 新增根目录 **`AGENTS.md`**（AI 必读）：开工必读顺序、四件套同步（VERSION/CHANGELOG/README/ITERATIONS）、实测数字纪律（口径、数据文件、负结果）、commit → push main → tag → GitHub Release 流程、冲突处理、文件放置表、checklist。
 - README 顶部导航加「**AI 更新规则**」链接 + 文档索引加 AGENTS.md 行；ITERATIONS 时间线补齐 v1.6.7–v1.6.10。
+
 ## v1.6.9 — 2026-12-20
 
 ### 发版自动化：tag → GitHub Release
@@ -57,6 +69,15 @@
 ### 同步版本迭代说明（补更新）
 - `docs/ITERATIONS.md` 补 v1.5.4 → v1.6.6 的版本时间线行 + 新增「夜班第 3 轮（v1.6.x）全部否决」表（SM75_PERF、PR686、cache-bias 质量门、cold-lut、Niko Strata、Agentic387…）。
 - README「📋 版本迭代说明」表的顶部补 v1.6.0–v1.6.6 条目（之前停在 v1.5.4）。
+
+## v1.6.7 — 2026-12-20
+
+### 4090 retune 复核 + 1M 满载压测（协作者提交）
+- 4090：`--draft-tokens` 4–7 / `--min-confidence` 微调都在 ±8% 噪声带内，无增益。**测前必须 warm-up**（冷机 GPU 起频要 ~9 s：首把 339，连跑回到 370–385）。
+- 4090 1M 满载：**973,562 prompt → 3,551 prefill tok/s、decode 86.8 tok/s**。
+- 详见 `docs/BENCH-4090.md`、`docs/CHANGES.md`。
+- （此条为事后补写：原提交只改了 docs，漏了 CHANGELOG。）
+
 ## v1.6.6 — 2026-12-20
 
 ### 量化对照：UD-IQ4_XS vs UD-Q4_K_XL（docs/QUANT-CONTROL.md）
@@ -64,12 +85,14 @@
 - **bench_v2（thinking off）65/100 vs 64/100**、**28 题 28/28 打平**、**mixed89 65/89 vs 66/89** → 217 道题 ±1，没有测出 IQ4_XS 掉精度。
 - 对照更慢：m400 **66.70 vs 80.79**（−17.4%）；加载 205 s vs 67 s；VRAM 专家 1351 vs 1643（pinned 19.2 vs 15.3 GiB）。
 - 局限：两者都是 4-bit 级（非 BF16 真对照）、样本有限、同一套加速开关（非纯量化对照）。
+
 ## v1.6.5 — 2026-12-20
 
 ### bench_v2 100 题基线补完（thinking off）
 - **64/100 = 64.0%**（macro 63.5%），hard 27/55 = 49.1%；数学 8/20、逻辑 8/15、**代码 18/20**、知识 16/25、指令 14/20；7 题 finish=length（按错计）；avg 384 tok/题、genTps 均值 92.24；elapsed 465.7s。
 - 修复 IFEval `number_sentences` 的 NLTK punkt_tab LookupError（判分 bug，不是模型错；2 题重答后 64/100）；runner 默认设 NLTK_DATA。
 - 未测：默认 thinking on + effort high 的全量（留作以后的质量门口径）。
+
 ## v1.6.4 — 2026-12-20
 
 ### 夜班最终汇总：docs/NIGHT-SUMMARY.md（+ PREFILL.md round 2）
@@ -77,23 +100,27 @@
 - 否决：PR#686 AVX2 prefetch（编译成功；mean 80.91 vs base 83.77 → 更慢）、STRATA_SM75_PERF=1（噪声）、STRATA_QUANT_IQ4XS_X4_V2=1（+0.4% 噪声）、cpu-share / threads16 / stage-next / stage-read-mib、cache-bias 0.6/0.7/0.8 质量门 27/28、25/28、27/28（都掉题）。
 - PolyStrata prefill 唯一有效的还是 `--prompt-batch 2048`（16K 885→915.5）；同条件确认 919.3–924。
 - 生产恢复原样（8083 loaded=true、preflight 15/15）；源码补丁已还原。
+
 ## v1.6.3 — 2026-12-20
 
 ### docs/ROOFLINE.md：速度上限（带宽账）
 - 从 GGUF tensor 表实数算：每 token 过 **2.66 GB** 权重（GPU 2.2GB dense+VRAM 专家；**CPU 内存 ~449MB/token**）；82 tok/s → CPU **36.8 GB/s** = DDR4-2933 理论 46.9GB/s 的 78%（Flex 有效 39 的 94%）。
 - **理论上限 ~104 tok/s；现实 ~85–90；我们 80–84 已到 90–98%**。算术强度 3.7 FLOP/B → memory-bound。100 要 95–100% 理论带宽 → 不现实；GPU 侧 util 也 91–93%。
+
 ## v1.6.2 — 2026-12-20
 
 ### Niko1221/Strata 0.1.84 实测（docs/STRATA-NIKO.md）
 - 8090 起官方 Qwen4-35B-A3B UD-IQ4_XS（128K ctx）。默认 prefill 16K 434.6 tok/s、m400 31.63。
 - `STRATA_BF16_TC=1` → 16K prefill 1013.25；再叠 SELECT_SIMT/PA_V2T/PREFILL_CPU_SHARE_MAX=6144/NT=32/SM75_EXP=8 → **16K 1107.65（max 1120.5）**、4K 890.7、1K 894.4；m400 36.5→36.27；28 题 28/28（genTps 35.66）。**prefill 首次过 1000**。非无损（改舍入）。
 - **decode 只有 PolyStrata 的 ~44%** → decode 仍用 PolyStrata；Strata 已停，8083 恢复 loaded + preflight 15/15。
+
 ## v1.6.1 — 2026-12-20
 
 ### 过夜调研：docs/NIGHT-RESEARCH.md
 - GitHub（PolyStrata 上游 / Niko1221 Strata）、B站、lcz、Reddit、外网论文的一晚调研（47KB）。
 - 最优先未试杠杆：**`STRATA_SM75_PERF=1`**（PolyStrata Turing 系列内核，源码说 bitwise 等价；公开 sm_75 机器 +1.5–23%，也有人测无变化）；其次 poly.16 + `STRATA_READ_AHEAD=0`（只 prefill）；Niko 0.1.84 的 sm_75 env（`STRATA_BF16_TC=1` 等，会改舍入）；CPU 专家 AVX2 prefetch 补丁（PR #686/#687）。
 - 明确纠正：`STRATA_BF16_TC`/`SELECT_SIMT`/`PA_V2T`/`SM75_EXP` 是 Niko 引擎的，poly15 exe 没有。
+
 ## v1.6.0 — 2026-12-20
 
 ### 评测升级 + prefill 基准（bench-v2 子代理交付）
@@ -102,6 +129,7 @@
 - **prefill_bench**：`tools/prefill_bench.mjs` —— 1K/4K/16K prompt 的 TTFT / prefill tok/s + needle。基线（thinking off）：491.4 / 742.5 / **859.6 tok/s**。
 - 文档 `docs/BENCH-V2.md`、`docs/PREFILL.md` + 基线 JSON。
 - 另：prefill 旋钮扫（night-tuner）：`--prompt-batch 2048` 16K → 915.5 tok/s 最好；3072/4096 更差；stage-ring/next ≈ 918–921 单次。**未达 1000**，下一步 `STRATA_MTP_ROOM_MIN` 等。
+
 ## v1.5.4 — 2026-12-20
 
 ### README 主页面：版本迭代说明入口
@@ -113,6 +141,7 @@
 ### 文档
 - 新增 `docs/ITERATIONS.md`「版本迭代说明」：版本时间线（v1.1.0 → v1.5.2）+ 性能迭代 v1–v20 全记录（m400 中位、质量门）。
 - README 文档索引加一行。
+
 ## v1.5.2 — 2026-12-20
 
 ### 第二轮迭代（目标 88）+ Agentic387 思路文档
@@ -122,6 +151,7 @@
   但 1.2 的 28 题 **16/28** → 质量崩，不采纳；88 未达成。
 - DSH 接 Freefall MCP：本机装了 Freefall 0.3.0（venv）+ `@local/freefall-mcp` 配置型 bundle → `mcp__freefall__*` 工具，
   `freefall_observe` 已返回屏幕帧（dry-run，Listening）。bundle 在 `D:\HarnessWork\dsh-freefall-mcp`（不入仓库）。
+
 ## v1.5.1 — 2026-12-20
 
 ### 8 轮「冲 100 tok/s」迭代（未达成，记录在案）
