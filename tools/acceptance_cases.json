@@ -1,0 +1,42 @@
+[
+  {
+    "id": "predictable-prime-table",
+    "category": "predictable",
+    "prompt": "Create a Markdown table with exactly 40 data rows, one for each integer N from 1 to 40, in increasing order. The columns are: N, prime (yes or no), and number of positive divisors. Output only the table, with no introduction, no conclusion and no code fences."
+  },
+  {
+    "id": "predictable-countdown-7",
+    "category": "predictable",
+    "prompt": "Count down from 700 to 1 in steps of 7, starting like this: 700, 693, 686, ... Keep going until the next number would be less than 1. Put every number on its own line, then add a final line COUNT=<how many numbers you wrote>. Output only those numbers and the COUNT line, nothing else."
+  },
+  {
+    "id": "predictable-recipe-steps",
+    "category": "predictable",
+    "prompt": "Write exactly 12 numbered steps for making pour-over coffee at home, from boiling the water through cleaning up. Start each line with its number and a period, and write one or two sentences per step. Output only the numbered steps: no title, introduction, or closing remarks."
+  },
+  {
+    "id": "general-ice-float",
+    "category": "general",
+    "prompt": "Explain why ice floats on water, in about 300 words. Write for a curious 12-year-old, in plain prose paragraphs with no headings and no bullet lists."
+  },
+  {
+    "id": "general-email-zh",
+    "category": "general",
+    "prompt": "请帮我写一封发给房东的邮件，约 300 字。背景：出租屋的热水器已经坏了三天，我报修了两次都没有人来处理。语气要礼貌但明确：要求你在本周五之前安排维修，并说明如果继续拖延，我会按合同处理。请包含主题行，只输出邮件正文。"
+  },
+  {
+    "id": "complex-code-lru",
+    "category": "complex_code",
+    "prompt": "Implement a thread-safe LRU cache in Python using only the standard library (do not use functools.lru_cache). It needs O(1) get(key) and put(key, value), a positive capacity fixed at construction, and get returns -1 when the key is missing. First explain which data structures you use and how the lock protects them, then give the complete class with docstrings, then a short usage example."
+  },
+  {
+    "id": "complex-code-debug-intervals",
+    "category": "complex_code",
+    "prompt": "This Python function is supposed to merge all overlapping closed intervals and return them sorted by start:\n\n```python\ndef merge_intervals(intervals):\n    intervals.sort()\n    merged = []\n    for start, end in intervals:\n        if merged and start <= merged[-1][0]:\n            merged[-1] = (merged[-1][0], max(merged[-1][1], end))\n        else:\n            merged.append((start, end))\n    return merged\n```\n\nIt fails on some inputs. (a) Identify the exact bug. (b) Give a concrete failing input and show what the function returns versus what it should return. (c) Give the corrected function. (d) State its time complexity and explain in a few sentences why the corrected greedy scan is correct."
+  },
+  {
+    "id": "complex-code-dijkstra",
+    "category": "complex_code",
+    "prompt": "Implement Dijkstra's algorithm in Python from scratch, including your own binary min-heap (do not import heapq or networkx). The function shortest_paths(adj, source) receives adj as a dict mapping each node to a list of (neighbor, weight) pairs with non-negative weights, and returns (dist, parent) where dist maps each node to its shortest distance and parent can be followed to reconstruct a path. Then explain why the algorithm is correct and give its time complexity in terms of V and E."
+  }
+]

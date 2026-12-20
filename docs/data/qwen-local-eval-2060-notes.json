@@ -1,0 +1,450 @@
+{
+  "benchmark": "qwen-local-eval (public 16-question local eval, three reasoning_effort modes + 3-round ledger)",
+  "date": "2026-12-20 (Asia/Shanghai)",
+  "suite": {
+    "name": "qwen-local-eval-public.zip (README says 16 self-written questions, three reasoning settings, 3-round ledger)",
+    "original_zip": "C:\\Users\\huoys\\Downloads\\qwen-local-eval-public.zip",
+    "original_extracted_dir": "D:\\HarnessWork\\_qwen_local_eval\\qwen-local-eval",
+    "work_copy_dir": "D:\\HarnessWork\\_qwen_local_eval\\run2060",
+    "original_untouched": true,
+    "copy_changes": "bench.py line 6 only: base='http://127.0.0.1:8111' -> base='http://127.0.0.1:8083'",
+    "sha256_original_bench_py": "58c66b7fab78d7290287eff8709ce60ed5a889626ed5d82d199d895afa03f218",
+    "sha256_workcopy_bench_py": "e5fe78c37d574af4e8fdcf5d10751752fd8f8e728c55a007d0277c95cd38d4b8",
+    "sha256_original_verify_py": "9a09a571bc4a218d5553c90c2ee1d0cc0c1894fac7484a4edf2f8ff899fac13e",
+    "sha256_original_xhigh_py": "bc4c4946fa7bf24a0d2b17c77f07656afa1fadb069d5a9a822e391c29d827d66",
+    "sha256_results_json": "cd69de812e4daf16db6304dd0661c977179e1158d178ada36c8ddaded78d8873",
+    "sha256_xhigh_json": "489897dd210dc8e1cab97b98733a6a257746a1b1f5eed16a9019a4796a70dc53"
+  },
+  "machine": {
+    "gpu": "NVIDIA GeForce RTX 2060 6GB (desktop)",
+    "engine": "production PolyStrata poly.15 on 8083 (strata-poly.exe, --serve, args from D:\\HarnessWork\\kvmem\\native-8083.json)",
+    "service_from_health": "strata",
+    "model": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+    "weights_note": "our weights are the abliterated UD-IQ4_XS model (model id qwen4-35b-a3b-abliterated-ud-iq4_xs); the upstream sample used a qwen4-35b-a3b-ud-iq4_xs alias and a different machine (RTX 3060 Laptop 6GB, i7-10870H, 64GB RAM)"
+  },
+  "health_after_run": {
+    "status": "ok",
+    "max_context": 1048576,
+    "model": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+    "images": true,
+    "api_key": false,
+    "image_generation": false,
+    "api_monitor": false,
+    "cvec": {
+      "loaded": false,
+      "enabled": false
+    },
+    "loaded": true,
+    "service": "strata"
+  },
+  "models_after_run": {
+    "object": "list",
+    "data": [
+      {
+        "id": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+        "object": "model",
+        "status": {
+          "value": "loaded"
+        },
+        "max_model_len": 1048576,
+        "context_length": 1048576,
+        "max_context_length": 1048576,
+        "meta": {
+          "n_ctx": 1048576
+        },
+        "architecture": {
+          "input_modalities": [
+            "text",
+            "image"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        },
+        "supported_reasoning_efforts": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      }
+    ]
+  },
+  "python": "3.12.14 (C:\\Users\\huoys\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe), Pillow 12.3.0",
+  "verify": {
+    "command": "python verify.py",
+    "exit": 0,
+    "stdout": "Reference checks passed."
+  },
+  "commands": {
+    "bench": "PYTHONUTF8=1 PYTHONIOENCODING=utf-8 python -u bench.py  (cwd = work_copy_dir; 35 requests: 16 none + 16 low + 3 ledger rounds)",
+    "xhigh": "PYTHONUTF8=1 PYTHONIOENCODING=utf-8 python -u xhigh.py  (cwd = work_copy_dir; 16 requests, mode xhigh; writes xhigh.json, does not replace results.json)",
+    "viewer": "not run (Tk not needed)",
+    "note": "the suite was run unmodified except the base URL; the two PYTHON* env vars are stdio-encoding only"
+  },
+  "runs": {
+    "attempt1_aborted": {
+      "meta": "BENCH_EXIT=1 ELAPSED_S=10.39 START=2026-12-20T22:50:26.6711974+08:00 END=2026-12-20T22:50:37.0650685+08:00",
+      "exit": 1,
+      "requests_sent": 6,
+      "cause": "UnicodeEncodeError: 'gbk' codec can't encode character '\\u2212' in print(msg) on Windows redirected stdout after row 6 was saved",
+      "partial_files_in_work_dir": [
+        "results.attempt1-partial.json",
+        "live.attempt1-partial.json",
+        "bench-run.attempt1-encoding-crash.log"
+      ],
+      "used_for_results": false
+    },
+    "bench": {
+      "meta": "BENCH_EXIT=0 ELAPSED_S=108.78 START=2026-12-20T22:50:46.3817460+08:00 END=2026-12-20T22:52:35.1583322+08:00",
+      "exit": 0,
+      "wall_s": 108.78,
+      "requests": 35,
+      "start_local": "2026-12-20T22:50:46.3817460+08:00",
+      "end_local": "2026-12-20T22:52:35.1583322+08:00"
+    },
+    "xhigh": {
+      "meta": "XHIGH_EXIT=0 ELAPSED_S=63.55 START=2026-12-20T22:52:39.0812961+08:00 END=2026-12-20T22:53:42.6326120+08:00",
+      "exit": 0,
+      "wall_s": 63.55,
+      "requests": 16,
+      "start_local": "2026-12-20T22:52:39.0812961+08:00",
+      "end_local": "2026-12-20T22:53:42.6326120+08:00"
+    },
+    "total_wall_bench_then_xhigh_s": 176.25,
+    "sum_script_wall_s": 172.33,
+    "total_requests_used": 51,
+    "total_requests_including_aborted_attempt": 57,
+    "sleep_between_rows_s": 0.8
+  },
+  "summary": {
+    "per_mode": {
+      "none": {
+        "n": 16,
+        "strict_pass": 3,
+        "strict_pass_names": [
+          "信息不足",
+          "视觉",
+          "工具调用"
+        ],
+        "strict_fail_names": [
+          "中文判断",
+          "中文提取",
+          "代码追踪",
+          "代码阅读",
+          "折扣",
+          "指令遵循",
+          "排序推理",
+          "最小公倍数",
+          "概率",
+          "算法",
+          "约束规划",
+          "结构化",
+          "计数"
+        ],
+        "format_only": 9,
+        "format_only_names": [
+          "中文提取",
+          "中文判断",
+          "指令遵循",
+          "结构化",
+          "折扣",
+          "最小公倍数",
+          "概率",
+          "排序推理",
+          "约束规划"
+        ],
+        "wrong_conclusion": 2,
+        "wrong_conclusion_names": [
+          "算法",
+          "代码追踪"
+        ],
+        "undetermined_600char_cap": 2,
+        "undetermined_names": [
+          "计数",
+          "代码阅读"
+        ],
+        "api_errors": 0,
+        "finish_reasons": {
+          "stop": 15,
+          "tool_calls": 1
+        },
+        "seconds_sum": 35.185,
+        "seconds_median": 1.211,
+        "seconds_min": 0.484,
+        "seconds_max": 6.14,
+        "seconds_mean": 2.199,
+        "first_answer_median_s": 0.492,
+        "row_seconds": {
+          "中文提取": 0.656,
+          "中文判断": 1.344,
+          "信息不足": 0.484,
+          "指令遵循": 1.75,
+          "结构化": 0.718,
+          "折扣": 0.984,
+          "最小公倍数": 1.234,
+          "概率": 0.547,
+          "计数": 5.093,
+          "排序推理": 0.547,
+          "代码阅读": 6.14,
+          "算法": 0.735,
+          "代码追踪": 3.328,
+          "约束规划": 5.093,
+          "视觉": 5.344,
+          "工具调用": 1.188
+        }
+      },
+      "low": {
+        "n": 16,
+        "strict_pass": 11,
+        "strict_pass_names": [
+          "中文提取",
+          "中文判断",
+          "信息不足",
+          "指令遵循",
+          "折扣",
+          "最小公倍数",
+          "概率",
+          "排序推理",
+          "算法",
+          "视觉",
+          "工具调用"
+        ],
+        "strict_fail_names": [
+          "代码追踪",
+          "代码阅读",
+          "约束规划",
+          "结构化",
+          "计数"
+        ],
+        "format_only": 4,
+        "format_only_names": [
+          "结构化",
+          "计数",
+          "代码阅读",
+          "约束规划"
+        ],
+        "wrong_conclusion": 1,
+        "wrong_conclusion_names": [
+          "代码追踪"
+        ],
+        "undetermined_600char_cap": 0,
+        "undetermined_names": [],
+        "api_errors": 0,
+        "finish_reasons": {
+          "stop": 15,
+          "tool_calls": 1
+        },
+        "seconds_sum": 38.031,
+        "seconds_median": 1.79,
+        "seconds_min": 0.703,
+        "seconds_max": 5.297,
+        "seconds_mean": 2.377,
+        "first_answer_median_s": 1.664,
+        "row_seconds": {
+          "中文提取": 1.985,
+          "中文判断": 0.984,
+          "信息不足": 2.015,
+          "指令遵循": 1.25,
+          "结构化": 1.187,
+          "折扣": 1.282,
+          "最小公倍数": 1.157,
+          "概率": 0.703,
+          "计数": 5.297,
+          "排序推理": 3.484,
+          "代码阅读": 3.89,
+          "算法": 4.859,
+          "代码追踪": 1.594,
+          "约束规划": 4.719,
+          "视觉": 1.5,
+          "工具调用": 2.125
+        }
+      },
+      "xhigh": {
+        "n": 16,
+        "strict_pass": 8,
+        "strict_pass_names": [
+          "中文提取",
+          "信息不足",
+          "指令遵循",
+          "折扣",
+          "概率",
+          "排序推理",
+          "视觉",
+          "工具调用"
+        ],
+        "strict_fail_names": [
+          "中文判断",
+          "代码追踪",
+          "代码阅读",
+          "最小公倍数",
+          "算法",
+          "约束规划",
+          "结构化",
+          "计数"
+        ],
+        "format_only": 8,
+        "format_only_names": [
+          "中文判断",
+          "结构化",
+          "最小公倍数",
+          "计数",
+          "代码阅读",
+          "算法",
+          "代码追踪",
+          "约束规划"
+        ],
+        "wrong_conclusion": 0,
+        "wrong_conclusion_names": [],
+        "undetermined_600char_cap": 0,
+        "undetermined_names": [],
+        "api_errors": 0,
+        "finish_reasons": {
+          "stop": 15,
+          "tool_calls": 1
+        },
+        "seconds_sum": 50.499,
+        "seconds_median": 2.5,
+        "seconds_min": 1.297,
+        "seconds_max": 7.031,
+        "seconds_mean": 3.156,
+        "first_answer_median_s": 2.468,
+        "row_seconds": {
+          "中文提取": 5.109,
+          "中文判断": 1.297,
+          "信息不足": 1.953,
+          "指令遵循": 1.75,
+          "结构化": 1.5,
+          "折扣": 1.422,
+          "最小公倍数": 3.234,
+          "概率": 1.344,
+          "计数": 4.078,
+          "排序推理": 2.547,
+          "代码阅读": 5.25,
+          "算法": 3.735,
+          "代码追踪": 7.031,
+          "约束规划": 6.14,
+          "视觉": 2.453,
+          "工具调用": 1.656
+        }
+      }
+    },
+    "all_api_errors": [],
+    "ledger_none": {
+      "rows": [
+        {
+          "name": "多轮1",
+          "result": "bad",
+          "seconds": 6.516,
+          "finish": "stop",
+          "answer": "收到。"
+        },
+        {
+          "name": "多轮2",
+          "result": "ok",
+          "seconds": 0.281,
+          "finish": "stop",
+          "answer": "525"
+        },
+        {
+          "name": "多轮3",
+          "result": "ok",
+          "seconds": 0.281,
+          "finish": "stop",
+          "answer": "222"
+        }
+      ],
+      "strict_pass": 2,
+      "n": 3,
+      "note": "多轮1 回答「收到。」(多一个句号) = 格式不符; 多轮2 525 = 通过; 多轮3 222 = 通过"
+    },
+    "special_token_markers_in_saved_answer": [],
+    "answers_capped_at_600": [
+      [
+        "none",
+        "计数"
+      ],
+      [
+        "none",
+        "代码阅读"
+      ],
+      [
+        "none",
+        "约束规划"
+      ]
+    ],
+    "max_saved_answer_len": 600,
+    "request_count": {
+      "bench_rows": 35,
+      "xhigh_rows": 16,
+      "total": 51
+    }
+  },
+  "comparison_to_upstream_sample": {
+    "caveat": "upstream sample is one run on another machine/weights alias; not a controlled comparison",
+    "upstream_sample_table": {
+      "none": "3/16 strict, 9 format, 4 wrong, median 0.86 s",
+      "low": "8/16 strict, 7 format, 1 wrong, median 1.77 s",
+      "xhigh": "5/16 strict, 11 format, 0 wrong, median 2.34 s"
+    },
+    "our_run": {
+      "none": "3/16 strict, 9 format, 2 wrong, 2 undetermined, median 1.211 s",
+      "low": "11/16 strict, 4 format, 1 wrong, median 1.790 s",
+      "xhigh": "8/16 strict, 8 format, 0 wrong, median 2.500 s"
+    },
+    "ledger": "2/3 strict both (多轮1 「收到。」 format-only; 多轮2=525, 多轮3=222 correct)"
+  },
+  "classification_method": {
+    "strict_pass": "bench.py grade(): answer.strip() == text key, JSON parsed-content equality, or one tool call lookup_stock with matching arguments (no generated code/tool executed)",
+    "format_only": "manual review of the final conclusion in the saved answer: correct final value but extra explanation/spacing/Markdown/LaTeX/code fence (README rule: 接受额外说明、间隔、公式或 Markdown; 只评价最终结果)",
+    "wrong_conclusion": "manual review: final conclusion differs from the key",
+    "undetermined": "saved answer is capped at 600 chars and the final conclusion is beyond the cap -> not visible, not guessed",
+    "undetermined_rows": [
+      "none / 计数",
+      "none / 代码阅读"
+    ],
+    "note": "none / 约束规划 also hit the 600-char cap but its bold final “最大值为 18” is visible, so it was classified format_only. All answer reviews are mine (acceptance-bench), not part of the suite auto-grader."
+  },
+  "rules_and_constraints_for_notes": {
+    "sampling": "temperature=0, seed=42, reasoning_effort=none|low|xhigh, max_tokens=2048, stream=true",
+    "max_tokens_hit": "no: in each mode 15 finish=stop + 1 finish=tool_calls",
+    "vision": "supported and passed in all three modes (视觉 3, none/low/xhigh)",
+    "tool_calling": "supported and passed in all three modes (工具调用 3, one lookup_stock call each, finish=tool_calls)",
+    "api_errors": 0,
+    "http_requests": "all to http://127.0.0.1:8083/v1/chat/completions via urllib with proxy disabled; no engine restart/config change"
+  },
+  "anomalies": [
+    "Attempt 1 of bench.py aborted after 6 rows: Windows redirected stdout used GBK and print() hit U+2212 minus in a row-6 answer -> UnicodeEncodeError. Not a model/API error. Rerun with PYTHONUTF8=1/PYTHONIOENCODING=utf-8 completed. Attempt-1 partial files are not part of results.",
+    "Outputs are not deterministic even with temperature=0/seed=42: in attempt 1 none-mode 信息不足 answered “**信息不足**” plus explanation (bad); in the final attempt the same row was exactly “信息不足” (strict pass). README itself says the fixed seed does not guarantee identical results.",
+    "results.json saves only the first 600 chars of each answer, so none-mode 计数 and 代码阅读 cannot be manually classified as format-only vs wrong (strict fail either way).",
+    "Attempt-1 partial row 2 (none 中文判断) contained leaked special-token text <|begin_of_sentence||>…<|end_of_sentence||> in content; the final attempt had no <| markers in any saved answer. Observed once, not reproduced in the saved final results.",
+    "none mode sometimes emits Markdown/explanations/self-corrections despite “仅输出/只写” instructions (e.g. 指令遵循 prints a wrong first line, then self-corrects to 14|12). Manual classification uses the final conclusion.",
+    "Our weights are the abliterated variant; upstream sample is a different machine (RTX 3060 Laptop) and a single run. Do not treat the differences as an engine or weight win."
+  ],
+  "engine_log_scan": {
+    "path": "D:\\HarnessWork\\kvmem\\native-8083.log",
+    "scope": "all lines since the last “ready for requests” in the engine log (covers my acceptance run too)",
+    "serve_lines": 75,
+    "my_requests_accounted": 73,
+    "my_requests_accounted_breakdown": "16 acceptance + 6 aborted attempt + 35 bench + 16 xhigh = 73",
+    "extra_non_benchmark_probe_lines": 2,
+    "extra_note": "the remaining serve line(s) are not from these runs (small probes seen around the runs, e.g. one 25-prompt-token/10-generated line before the eval started)",
+    "suspicious_pattern_matches": [],
+    "suspicious_pattern": "(?i)rejected\\s*[=:]?\\s*[1-9]|\\binvalid\\b|overcommit|\\bremap\\b|\\boom\\b|out of memory|pruned_unembed_oom|\\berror\\b|\\bfatal\\b|\\bwarn(ing)?\\b|fallback|falling back",
+    "other_lines": "5 VRAM pressure guard lines, 1 strata-vision tower load, a few cache resize lines; no rejected/invalid/overmap/OOM/error/warn/fallback matches"
+  },
+  "artifacts_in_repo": {
+    "results": "docs/data/qwen-local-eval-2060-results.json",
+    "xhigh": "docs/data/qwen-local-eval-2060-xhigh.json",
+    "notes": "docs/data/qwen-local-eval-2060-notes.json",
+    "work_dir_logs": [
+      "bench-run.log",
+      "xhigh-run.log",
+      "bench-meta.txt",
+      "xhigh-meta.txt",
+      "summary.json"
+    ]
+  },
+  "git_baseline_commit": "8b78271f4573f98edda3a85e78dd69b618306814 (main, dirty working tree: uncommitted acceptance files/docs etc.)"
+}

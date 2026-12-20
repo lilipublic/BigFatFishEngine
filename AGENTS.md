@@ -60,6 +60,18 @@
 6. 旧配置被超过 → 旧 README 顶部标「已被 §xx 取代」；不能当推荐。
 7. 别人照搬出问题 → 先补警告/补脚本，不能只怪对方机器不同。
 
+## 3.2 验收标准（2026-12-20 升级版）
+
+> 全文：[docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。**m400 只是引擎稳态校准，不是验收全部。**
+
+- **必须用多类套件验收**：`tools/acceptance.mjs` + `tools/acceptance_cases.json`，至少 `predictable` / `general` / `complex_code` 三类（`long_context` 可选）；每类 ≥2 prompt、每 prompt ≥1 次（建议 `--repeat 3` 取中位）、先整轮 warm 丢弃、单流串行、固定 max_tokens/采样；客户端 tok/s 沿用 m400 的 `(n-1)/(tLast-tFirst)`。
+- **必须 per-category 报 median 和 min**（最差）；**对外 headline 只能用最慢一类的数字（或分场景表）**，不能只拿 m400「sea」的中位说「82–88 / 80+」。
+- **m400 单独不能当验收证据**（只作 warm 稳态校准/回归参考）。
+- **硬门槛**：质量门 28 题 28/28 + bench_v2 不明显掉分（同口径 micro 掉 ≤1 题且 macro 掉 ≤1.0 pt）；每个必测类 median 与 min 相对上版同类基线慢不超过 3%；任何 `rejected>0` / invalid / fallback 警告的样本不得计入，出现即整轮不通过；缺类、样本不足或未重测/incomplete → **不能称「推荐配置」**。
+- **能力/格式质量门**：必须跑公开小测 `qwen-local-eval`（`python verify.py` → `python bench.py`（35 请求）+ `python xhigh.py`（16 请求），none/low/xhigh 三档）；每档报严格通过/格式不符/结论错误 + 单题耗时中位数，API errors=0；相对上版本机同档严格通过不降、结论错误不升（首次=建立基线）。它测质量/格式/工具调用/视觉，**不测速度**，不能代替上面的多类测速（详见 docs/ACCEPTANCE.md §4.1）。
+- **「80+ tok/s」必须带类别**，且用最慢类 median；最慢类 <80 不得说 80+；`complex_code` <30 tok/s 时不得宣称「通用 80+」。
+- 实测数字仍按 §3 / §3.1 落盘（命令、端口、配置、机器、题面版本、原始 JSON）。
+
 ## 4. 提交流程（照做）
 
 ```powershell

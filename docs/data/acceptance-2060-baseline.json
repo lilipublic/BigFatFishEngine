@@ -1,0 +1,839 @@
+{
+  "meta": {
+    "benchmark": "acceptance",
+    "schema": 1,
+    "label": "acceptance-2060-baseline",
+    "started_at": "2026-12-20T14:47:56.691Z",
+    "ended_at": "2026-12-20T14:49:23.360Z",
+    "at": "2026-12-20T14:49:23.360Z",
+    "timezone_offset_min": -480,
+    "timezone": "Asia/Shanghai",
+    "total_runtime_s": 86.67,
+    "argv": [
+      "--out",
+      "docs/data/acceptance-2060-baseline.json",
+      "--engine-log",
+      "D:\\HarnessWork\\kvmem\\native-8083.log"
+    ],
+    "command": "node tools/acceptance.mjs --out docs/data/acceptance-2060-baseline.json --engine-log D:\\HarnessWork\\kvmem\\native-8083.log",
+    "node": "v24.22.3",
+    "platform": "win32",
+    "host": "127.0.0.1",
+    "port": 8083,
+    "base": "http://127.0.0.1:8083",
+    "endpoint": "/v1/chat/completions",
+    "url": "http://127.0.0.1:8083/v1/chat/completions",
+    "model": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+    "health": {
+      "status": "ok",
+      "max_context": 1048576,
+      "model": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+      "images": true,
+      "api_key": false,
+      "image_generation": false,
+      "api_monitor": false,
+      "cvec": {
+        "loaded": false,
+        "enabled": false
+      },
+      "loaded": true,
+      "service": "strata"
+    },
+    "health_check": {
+      "ok": true,
+      "status": 200,
+      "ms": 34,
+      "error": null
+    },
+    "cases_file": "D:\\HarnessWork\\dafeiyu-engine\\tools\\acceptance_cases.json",
+    "cases_file_rel": "tools/acceptance_cases.json",
+    "cases_count": 8,
+    "categories": [
+      "predictable",
+      "general",
+      "complex_code"
+    ],
+    "category_counts": {
+      "predictable": 3,
+      "general": 2,
+      "complex_code": 3
+    },
+    "repeat": 1,
+    "max_tokens": 400,
+    "temperature": 0.4,
+    "timeout_ms": 180000,
+    "stream": true,
+    "request_body_fields": [
+      "messages",
+      "max_tokens",
+      "temperature",
+      "stream"
+    ],
+    "model_field_sent": false,
+    "concurrency": 1,
+    "order": "for rep in 1..repeat: for case in cases file order; one request fully consumed before the next starts",
+    "warming": "one unrecorded full pass over all case prompts happens before runs[] unless --warmup-rounds 0; meta.warmup.runs holds it",
+    "token_count": "one count per non-empty SSE delta chunk, piece = delta.content || delta.reasoning_content (tools/m400.mjs convention); includes reasoning tokens; chunk count, not server tokenizer count",
+    "tok_s_formula": "(tokens - 1) / (t_last_token - t_first_token) seconds; tokens == 1 falls back to tokens / wall_s (rate_method \"wall-fallback\"); tokens == 0 -> null",
+    "wall_s_definition": "request start -> response stream fully consumed (includes prefill/TTFT)",
+    "ttft_s_definition": "request start -> first non-empty token delta",
+    "decode_s_definition": "first token delta -> last token delta",
+    "units": {
+      "median": "tok/s",
+      "min": "tok/s",
+      "max": "tok/s",
+      "mean": "tok/s",
+      "median_wall_s": "s",
+      "median_tokens": "tokens",
+      "total_wall_s": "s",
+      "ttft_s": "s",
+      "decode_s": "s"
+    },
+    "median_rule": "median of per-run tok_s over valid runs (even count: mean of the two middle values)",
+    "warmup": {
+      "enabled": true,
+      "recorded": false,
+      "rounds": 1,
+      "kind": "full pass over all case prompts (same max_tokens/temperature), discarded from runs[]",
+      "max_tokens": 400,
+      "prompt_source": "same case prompts, file order",
+      "n": 8,
+      "ok": 8,
+      "errors": 0,
+      "total_wall_s": 41.849,
+      "median": 85.9,
+      "runs": [
+        {
+          "round": 1,
+          "id": "predictable-prime-table",
+          "category": "predictable",
+          "tokens": 400,
+          "tok_s": 104.26,
+          "wall_s": 4.594,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "predictable-countdown-7",
+          "category": "predictable",
+          "tokens": 400,
+          "tok_s": 99.9,
+          "wall_s": 4.577,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "predictable-recipe-steps",
+          "category": "predictable",
+          "tokens": 393,
+          "tok_s": 80.71,
+          "wall_s": 5.404,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "general-ice-float",
+          "category": "general",
+          "tokens": 400,
+          "tok_s": 81.33,
+          "wall_s": 5.432,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "general-email-zh",
+          "category": "general",
+          "tokens": 400,
+          "tok_s": 75.27,
+          "wall_s": 5.928,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "complex-code-lru",
+          "category": "complex_code",
+          "tokens": 400,
+          "tok_s": 78.17,
+          "wall_s": 5.736,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "complex-code-debug-intervals",
+          "category": "complex_code",
+          "tokens": 400,
+          "tok_s": 90.99,
+          "wall_s": 5.124,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "complex-code-dijkstra",
+          "category": "complex_code",
+          "tokens": 400,
+          "tok_s": 90.46,
+          "wall_s": 5.054,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "engine_log": {
+      "path": "D:\\HarnessWork\\kvmem\\native-8083.log",
+      "available": true,
+      "start_offset": 434590,
+      "warmup_drained_bytes": 1519,
+      "scan_offset": 437391,
+      "scanned_bytes": 1282,
+      "scanned_lines": 9,
+      "serve_report_lines": 8,
+      "suspicious_lines": 0,
+      "settle_ms": 300,
+      "patterns": [
+        "rejected>0",
+        "invalid",
+        "overcommit",
+        "remap",
+        "oom",
+        "error",
+        "warning",
+        "fallback"
+      ],
+      "error": null
+    },
+    "validity": {
+      "scope": "client-side + engine-log text scan",
+      "client_side": "ok = HTTP 2xx, stream consumed without error, tokens >= 1; valid = ok and no invalid_reasons; finish_reason \"length\" is a normal capped sample",
+      "excluded": "runs with ok=false or valid=false are listed in summary.excluded_runs and are excluded from all median/min/max/mean stats",
+      "engine_log_scan": {
+        "path": "D:\\HarnessWork\\kvmem\\native-8083.log",
+        "window": "bytes appended after the warm-up drain; scanned after each timed run",
+        "settle_ms": 300,
+        "patterns": [
+          {
+            "name": "rejected>0",
+            "regex": "\\brejected\\b\\s*[=:]?\\s*[1-9]\\d*"
+          },
+          {
+            "name": "invalid",
+            "regex": "\\binvalid\\b"
+          },
+          {
+            "name": "overcommit",
+            "regex": "overcommit"
+          },
+          {
+            "name": "remap",
+            "regex": "\\bremap\\b"
+          },
+          {
+            "name": "oom",
+            "regex": "\\boom\\b|out of memory|pruned_unembed_oom"
+          },
+          {
+            "name": "error",
+            "regex": "\\berror\\b|\\bfatal\\b"
+          },
+          {
+            "name": "warning",
+            "regex": "\\bwarn(?:ing)?\\b"
+          },
+          {
+            "name": "fallback",
+            "regex": "\\bfallback\\b|\\bfalling back\\b"
+          }
+        ]
+      },
+      "note": "The runner never reads engine-side rejected counters except via the optional --engine-log text scan; without it, engine rejections are not detected."
+    },
+    "git": {
+      "commit": "8b78271f4573f98edda3a85e78dd69b618306814",
+      "branch": "main",
+      "dirty": true
+    },
+    "git_commit": "8b78271f4573f98edda3a85e78dd69b618306814",
+    "git_branch": "main",
+    "git_dirty": true
+  },
+  "runs": [
+    {
+      "id": "predictable-prime-table",
+      "category": "predictable",
+      "repeat": 1,
+      "at": "2026-12-20T14:48:39.090Z",
+      "prompt_chars": 259,
+      "tokens": 397,
+      "tok_s": 104.71,
+      "rate_method": "inter-token",
+      "wall_s": 4.372,
+      "ttft_s": 0.59,
+      "decode_s": 3.782,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": true,
+      "has_reasoning": true,
+      "content_chunks": 21,
+      "reasoning_chunks": 376,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 86,
+        "completion_tokens": 400,
+        "total_tokens": 486,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "predictable-countdown-7",
+      "category": "predictable",
+      "repeat": 1,
+      "at": "2026-12-20T14:48:43.861Z",
+      "prompt_chars": 285,
+      "tokens": 400,
+      "tok_s": 106.43,
+      "rate_method": "inter-token",
+      "wall_s": 4.317,
+      "ttft_s": 0.568,
+      "decode_s": 3.749,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 104,
+        "completion_tokens": 400,
+        "total_tokens": 504,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "predictable-recipe-steps",
+      "category": "predictable",
+      "repeat": 1,
+      "at": "2026-12-20T14:48:48.564Z",
+      "prompt_chars": 275,
+      "tokens": 399,
+      "tok_s": 83.54,
+      "rate_method": "inter-token",
+      "wall_s": 5.314,
+      "ttft_s": 0.55,
+      "decode_s": 4.764,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": true,
+      "has_reasoning": true,
+      "content_chunks": 6,
+      "reasoning_chunks": 393,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 79,
+        "completion_tokens": 400,
+        "total_tokens": 479,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "general-ice-float",
+      "category": "general",
+      "repeat": 1,
+      "at": "2026-12-20T14:48:54.259Z",
+      "prompt_chars": 149,
+      "tokens": 399,
+      "tok_s": 85.74,
+      "rate_method": "inter-token",
+      "wall_s": 5.142,
+      "ttft_s": 0.5,
+      "decode_s": 4.642,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": true,
+      "has_reasoning": true,
+      "content_chunks": 34,
+      "reasoning_chunks": 365,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 60,
+        "completion_tokens": 400,
+        "total_tokens": 460,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "general-email-zh",
+      "category": "general",
+      "repeat": 1,
+      "at": "2026-12-20T14:48:59.775Z",
+      "prompt_chars": 109,
+      "tokens": 400,
+      "tok_s": 71.51,
+      "rate_method": "inter-token",
+      "wall_s": 6.187,
+      "ttft_s": 0.607,
+      "decode_s": 5.58,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 93,
+        "completion_tokens": 400,
+        "total_tokens": 493,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "complex-code-lru",
+      "category": "complex_code",
+      "repeat": 1,
+      "at": "2026-12-20T14:49:06.336Z",
+      "prompt_chars": 390,
+      "tokens": 400,
+      "tok_s": 78.92,
+      "rate_method": "inter-token",
+      "wall_s": 5.677,
+      "ttft_s": 0.62,
+      "decode_s": 5.056,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 107,
+        "completion_tokens": 400,
+        "total_tokens": 507,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "complex-code-debug-intervals",
+      "category": "complex_code",
+      "repeat": 1,
+      "at": "2026-12-20T14:49:12.400Z",
+      "prompt_chars": 697,
+      "tokens": 400,
+      "tok_s": 90.46,
+      "rate_method": "inter-token",
+      "wall_s": 5.171,
+      "ttft_s": 0.76,
+      "decode_s": 4.411,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 189,
+        "completion_tokens": 400,
+        "total_tokens": 589,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "complex-code-dijkstra",
+      "category": "complex_code",
+      "repeat": 1,
+      "at": "2026-12-20T14:49:17.955Z",
+      "prompt_chars": 491,
+      "tokens": 400,
+      "tok_s": 92.92,
+      "rate_method": "inter-token",
+      "wall_s": 4.951,
+      "ttft_s": 0.657,
+      "decode_s": 4.294,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 124,
+        "completion_tokens": 400,
+        "total_tokens": 524,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  ],
+  "summary": {
+    "n": 8,
+    "ok": 8,
+    "errors": 0,
+    "invalid": 0,
+    "used": 8,
+    "valid": true,
+    "median": 88.1,
+    "min": 71.51,
+    "max": 106.43,
+    "mean": 89.28,
+    "per_category": {
+      "predictable": {
+        "n": 3,
+        "ok": 3,
+        "errors": 0,
+        "invalid": 0,
+        "used": 3,
+        "median": 104.71,
+        "min": 83.54,
+        "max": 106.43,
+        "mean": 98.23,
+        "tok_per_s": [
+          104.71,
+          106.43,
+          83.54
+        ],
+        "median_wall_s": 4.372,
+        "median_tokens": 399,
+        "total_wall_s": 14.003,
+        "finish_reasons": {
+          "length": 3
+        }
+      },
+      "general": {
+        "n": 2,
+        "ok": 2,
+        "errors": 0,
+        "invalid": 0,
+        "used": 2,
+        "median": 78.63,
+        "min": 71.51,
+        "max": 85.74,
+        "mean": 78.63,
+        "tok_per_s": [
+          85.74,
+          71.51
+        ],
+        "median_wall_s": 5.665,
+        "median_tokens": 399.5,
+        "total_wall_s": 11.329,
+        "finish_reasons": {
+          "length": 2
+        }
+      },
+      "complex_code": {
+        "n": 3,
+        "ok": 3,
+        "errors": 0,
+        "invalid": 0,
+        "used": 3,
+        "median": 90.46,
+        "min": 78.92,
+        "max": 92.92,
+        "mean": 87.43,
+        "tok_per_s": [
+          78.92,
+          90.46,
+          92.92
+        ],
+        "median_wall_s": 5.171,
+        "median_tokens": 400,
+        "total_wall_s": 15.799,
+        "finish_reasons": {
+          "length": 3
+        }
+      }
+    },
+    "per_case": {
+      "predictable-prime-table": {
+        "category": "predictable",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 104.71,
+        "min": 104.71,
+        "max": 104.71,
+        "mean": 104.71,
+        "tokens": [
+          397
+        ],
+        "tok_s": [
+          104.71
+        ],
+        "wall_s": [
+          4.372
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "predictable-countdown-7": {
+        "category": "predictable",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 106.43,
+        "min": 106.43,
+        "max": 106.43,
+        "mean": 106.43,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          106.43
+        ],
+        "wall_s": [
+          4.317
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "predictable-recipe-steps": {
+        "category": "predictable",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 83.54,
+        "min": 83.54,
+        "max": 83.54,
+        "mean": 83.54,
+        "tokens": [
+          399
+        ],
+        "tok_s": [
+          83.54
+        ],
+        "wall_s": [
+          5.314
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "general-ice-float": {
+        "category": "general",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 85.74,
+        "min": 85.74,
+        "max": 85.74,
+        "mean": 85.74,
+        "tokens": [
+          399
+        ],
+        "tok_s": [
+          85.74
+        ],
+        "wall_s": [
+          5.142
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "general-email-zh": {
+        "category": "general",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 71.51,
+        "min": 71.51,
+        "max": 71.51,
+        "mean": 71.51,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          71.51
+        ],
+        "wall_s": [
+          6.187
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "complex-code-lru": {
+        "category": "complex_code",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 78.92,
+        "min": 78.92,
+        "max": 78.92,
+        "mean": 78.92,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          78.92
+        ],
+        "wall_s": [
+          5.677
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "complex-code-debug-intervals": {
+        "category": "complex_code",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 90.46,
+        "min": 90.46,
+        "max": 90.46,
+        "mean": 90.46,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          90.46
+        ],
+        "wall_s": [
+          5.171
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "complex-code-dijkstra": {
+        "category": "complex_code",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 92.92,
+        "min": 92.92,
+        "max": 92.92,
+        "mean": 92.92,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          92.92
+        ],
+        "wall_s": [
+          4.951
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      }
+    },
+    "overall": {
+      "n": 8,
+      "ok": 8,
+      "errors": 0,
+      "invalid": 0,
+      "used": 8,
+      "median": 88.1,
+      "min": 71.51,
+      "max": 106.43,
+      "mean": 89.28,
+      "median_wall_s": 5.157,
+      "median_tokens": 400,
+      "total_wall_s": 41.131,
+      "finish_reasons": {
+        "length": 8
+      }
+    },
+    "worst_category": "general",
+    "fastest_category": "predictable",
+    "spread": {
+      "fastest_median": 104.71,
+      "slowest_median": 78.63,
+      "ratio": 1.33,
+      "delta_tok_s": 26.08
+    },
+    "excluded_runs": [],
+    "invalid_reasons": []
+  }
+}

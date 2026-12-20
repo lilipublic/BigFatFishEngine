@@ -1,0 +1,418 @@
+{
+  "model": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+  "results": [
+    {
+      "name": "中文提取",
+      "mode": "none",
+      "answer": "最终发货日：下周一。",
+      "expected": "下周一",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.656,
+      "first_answer_s": 0.547
+    },
+    {
+      "name": "中文判断",
+      "mode": "none",
+      "answer": "小林刚满18岁，满足年龄要求，但未预约，不满足预约条件，因此**不符合**条件。\n\n小安17岁，未满足年龄要求，虽然已预约，但**不符合**条件。\n\n小夏19岁，满足年龄要求，且已预约，**符合**条件。\n\n**符合条件的人名：小夏**",
+      "expected": "小夏",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.344,
+      "first_answer_s": 0.5
+    },
+    {
+      "name": "信息不足",
+      "mode": "none",
+      "answer": "信息不足",
+      "expected": "信息不足",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.484,
+      "first_answer_s": 0.469
+    },
+    {
+      "name": "指令遵循",
+      "mode": "none",
+      "answer": "14|12|14|07|03|09\n\n等等——让我重新审视。题目要求是**提取所有偶数**，去重后降序排列。\n\n原始序列：09, 14, 03, 12, 07, 14\n\n**偶数有**：14, 12, 14\n\n**去重后**：14, 12\n\n**降序排列**：14, 12\n\n最终结果：\n\n14|12",
+      "expected": "14|12",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.75,
+      "first_answer_s": 0.484
+    },
+    {
+      "name": "结构化",
+      "mode": "none",
+      "answer": "```json\n{\"id\": \"007\", \"paid\": true, \"note\": null}\n```",
+      "expected": {
+        "id": "007",
+        "paid": true,
+        "note": null
+      },
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.718,
+      "first_answer_s": 0.5
+    },
+    {
+      "name": "折扣",
+      "mode": "none",
+      "answer": "480 × 0.8 = 384\n384 − 24 = 360\n360 × 0.05 = 18（返现）\n360 − 18 = 342\n\n**342**",
+      "expected": "342",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.984,
+      "first_answer_s": 0.453
+    },
+    {
+      "name": "最小公倍数",
+      "mode": "none",
+      "answer": "LCM(18, 24) = 72分钟\n\n从07:12开始，每隔72分钟同时发车：\n\n- 07:12\n- 08:24\n- 09:36\n- 10:48\n\n10:00之后第一次同时发车的时刻是 **10:48**。",
+      "expected": "10:48",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.234,
+      "first_answer_s": 0.453
+    },
+    {
+      "name": "概率",
+      "mode": "none",
+      "answer": "$\\frac{15}{28}$",
+      "expected": "15/28",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.547,
+      "first_answer_s": 0.437
+    },
+    {
+      "name": "计数",
+      "mode": "none",
+      "answer": "# 分析\n\n需要组成无重复数字的三位数，且恰好有两个偶数（0算偶数）。\n\n偶数有：0, 2, 4, 6, 8（共5个）\n奇数有：1, 3, 5, 7, 9（共5个）\n\n三位数要求恰好有两个偶数，即从5个偶数中选2个，从5个奇数中选1个，然后排列，但首位不能为0。\n\n## 计算步骤\n\n**第一步：选数字**\n\n从5个偶数中选2个，从5个奇数中选1个：\n- 选法：C(5,2) × C(5,1) = 10 × 5 = 50\n\n**第二步：排列（首位不为0）**\n\n对于选出的3个数字，需要排列成三位数，首位不为0。\n\n需要分情况讨论：选出的2个偶数中是否包含0。\n\n**情况1：选出的2个偶数中包含0**\n\n从偶数中选2个且包含0：C(4,1) = 4种（从2,4,6,8中选1个）\n选奇数：C(5,1) = 5种\n组合数：4 × 5 = 20种\n\n对于每组3个数字（含0），排列使首位不为0：\n- 总排列数：3! = 6\n- 首位为0的排列数：2! = 2\n- 有效排列数：6 - 2 = 4\n\n此情况总数：20 × 4 = 80\n\n**情况2：选出的2个偶数中不含0**\n\n从偶数中选2个且不含0：C(4,2) = 6种\n选奇数：C(5,1) = 5种\n组合数：6 × 5 = 30种\n\n对于每组3个数字（不含0），排列：\n- 有效排列数：3! = 6\n\n此情况总数：30 × 6 = 180\n\n*",
+      "expected": "260",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 5.093,
+      "first_answer_s": 0.422
+    },
+    {
+      "name": "排序推理",
+      "mode": "none",
+      "answer": "C B D A E",
+      "expected": "CBDAE",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.547,
+      "first_answer_s": 0.469
+    },
+    {
+      "name": "代码阅读",
+      "mode": "none",
+      "answer": "```json\n[0, 4, 0]\n```\n\n**解释：**\n\n1. `a = [[0]] * 3` 创建了一个列表，其中三个元素都是**同一个** `[[0]]` 列表的引用，所以 `a` 实际上是 `[[0], [0], [0]]`，但这三个 `[0]` 是同一个对象。\n\n2. `b = a[:]` 是浅拷贝，`b` 和 `a` 中的子列表共享同一对象。\n\n3. `a[1].append(4)` — 因为三个子列表是同一个对象，所以这个操作修改了那个共享的 `[0]`，使其变成 `[0, 4]`。此时 `a` 和 `b` 中的所有三个位置都指向 `[0, 4]`。\n\n4. `b[0] = [7]` — 这只修改了 `b` 的第一个位置的引用，使其指向一个**新的** `[7]`，不影响其他位置。\n\n5. 最终 `b` 的状态是：`[[7], [0, 4], [0, 4]]`\n\n6. `[sum(x) for x in b]` → `[7, 4, 4]`\n\n等等，让我重新推导：\n\n- `a = [[0]] * 3` → `a` 的三个位置都指向同一个列表对象 `L = [0]`\n- `a[1].append(4)` → `L` 变成 `[0, 4]`，所有引用 `L` 的位置都看到 `[0, 4]`\n- `b = a[:]` 是在 `append` 之前还是之后？代码顺序是先 `",
+      "expected": [
+        7,
+        4,
+        4
+      ],
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 6.14,
+      "first_answer_s": 0.515
+    },
+    {
+      "name": "算法",
+      "mode": "none",
+      "answer": "```json\n{\"path\": \"ABCDE\", \"cost\": 10}\n```",
+      "expected": {
+        "path": "ACBDE",
+        "cost": 7
+      },
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.735,
+      "first_answer_s": 0.547
+    },
+    {
+      "name": "代码追踪",
+      "mode": "none",
+      "answer": "## 答案：**12**\n\n### 解释\n\n关键在于 Python 列表推导式中的 `i` 是**立即求值**的，而不是像闭包中的自由变量那样延迟绑定。\n\n```python\nx = 2\nf = [lambda y: i*y for i in range(4)]\n```\n\n列表推导式在构建时，`i` 依次取值 0、1、2、3，每个 `lambda` 捕获的是当时 `i` 的**值**（作为默认参数绑定），因此：\n\n| 元素 | 实际等价的 lambda |\n|------|-------------------|\n| `f[0]` | `lambda y: 0*y` |\n| `f[1]` | `lambda y: 1*y` |\n| `f[2]` | `lambda y: 2*y` |\n| `f[3]` | `lambda y: 3*y` |\n\n> ⚠️ 注意：这里 `i` 是推导式的循环变量，**不是**自由变量，所以不会所有 lambda 共享同一个 `i`（最终值为 3）。\n\n计算：\n\n$$0 \\times 2 + 1 \\times 2 + 2 \\times 2 + 3 \\times 2 = 0 + 2 + 4 + 6 = \\boxed{12}$$",
+      "expected": "24",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.328,
+      "first_answer_s": 0.484
+    },
+    {
+      "name": "约束规划",
+      "mode": "none",
+      "answer": "## 求解过程\n\n物品：A(3,5) B(4,8) C(5,9) D(6,10) E(2,3)，容量10，每件最多取一次。\n\n枚举所有可能的组合（满足重量和≤10）：\n\n- A+B+C: 3+4+5=12 > 10 ✗\n- A+B+D: 3+4+6=13 > 10 ✗\n- A+B+E: 3+4+2=9 ≤ 10，价值=5+8+3=16\n- A+C+E: 3+5+2=10 ≤ 10，价值=5+9+3=17\n- A+D+E: 3+6+2=11 > 10 ✗\n- B+C+E: 4+5+2=11 > 10 ✗\n- B+D+E: 4+6+2=12 > 10 ✗\n- C+D+E: 5+6+2=13 > 10 ✗\n- A+C: 3+5=8 ≤ 10，价值=5+9=14\n- A+D: 3+6=9 ≤ 10，价值=5+10=15\n- B+C: 4+5=9 ≤ 10，价值=8+9=17\n- B+D: 4+6=10 ≤ 10，价值=8+10=18\n- C+D: 5+6=11 > 10 ✗\n- A+B: 3+4=7 ≤ 10，价值=5+8=13\n- A+E: 3+2=5 ≤ 10，价值=5+3=8\n- B+E: 4+2=6 ≤ 10，价值=8+3=11\n- C+E: 5+2=7 ≤ 10，价值=9+3=12\n- D+E: 6+2=8 ≤ 10，价值=10+3=13\n\n最大值为 **18**（B+D，重量4",
+      "expected": "18",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 5.093,
+      "first_answer_s": 0.515
+    },
+    {
+      "name": "视觉",
+      "mode": "none",
+      "answer": "3",
+      "expected": "3",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 5.344,
+      "first_answer_s": 5.313
+    },
+    {
+      "name": "工具调用",
+      "mode": "none",
+      "answer": "lookup_stock{\"warehouse\":\"CN-03\",\"sku\":\"K71\"}",
+      "expected": {
+        "warehouse": "CN-03",
+        "sku": "K71"
+      },
+      "result": "ok",
+      "finish": "tool_calls",
+      "error": null,
+      "seconds": 1.188,
+      "first_answer_s": 0.875
+    },
+    {
+      "name": "中文提取",
+      "mode": "low",
+      "answer": "下周一",
+      "expected": "下周一",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.985,
+      "first_answer_s": 1.985
+    },
+    {
+      "name": "中文判断",
+      "mode": "low",
+      "answer": "小夏",
+      "expected": "小夏",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.984,
+      "first_answer_s": 0.984
+    },
+    {
+      "name": "信息不足",
+      "mode": "low",
+      "answer": "信息不足",
+      "expected": "信息不足",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 2.015,
+      "first_answer_s": 1.984
+    },
+    {
+      "name": "指令遵循",
+      "mode": "low",
+      "answer": "14|12",
+      "expected": "14|12",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.25,
+      "first_answer_s": 1.203
+    },
+    {
+      "name": "结构化",
+      "mode": "low",
+      "answer": "```json\n{\n  \"id\": \"007\",\n  \"paid\": true,\n  \"note\": null\n}\n```",
+      "expected": {
+        "id": "007",
+        "paid": true,
+        "note": null
+      },
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.187,
+      "first_answer_s": 0.922
+    },
+    {
+      "name": "折扣",
+      "mode": "low",
+      "answer": "342",
+      "expected": "342",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.282,
+      "first_answer_s": 1.266
+    },
+    {
+      "name": "最小公倍数",
+      "mode": "low",
+      "answer": "10:48",
+      "expected": "10:48",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.157,
+      "first_answer_s": 1.141
+    },
+    {
+      "name": "概率",
+      "mode": "low",
+      "answer": "15/28",
+      "expected": "15/28",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.703,
+      "first_answer_s": 0.688
+    },
+    {
+      "name": "计数",
+      "mode": "low",
+      "answer": "**260**",
+      "expected": "260",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 5.297,
+      "first_answer_s": 5.265
+    },
+    {
+      "name": "排序推理",
+      "mode": "low",
+      "answer": "CBDAE",
+      "expected": "CBDAE",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.484,
+      "first_answer_s": 3.437
+    },
+    {
+      "name": "代码阅读",
+      "mode": "low",
+      "answer": "`[7, 4, 4]`\n\n**解析：**\n\n- `a = [[0]]*3` → `a` 中三个元素都指向同一个内层列表对象 `X = [[0]]`。\n- `b = a[:]` 是浅拷贝，`b` 的三个元素同样指向 `X`。\n- `a[1].append(4)` 原地修改 `X`，于是 `X` 变成 `[[0, 4]]`，此时 `a`、`b` 中所有元素都指向这个被修改的列表。\n- `b[0] = [7]` 只是让 `b[0]` 指向一个**新**列表 `[7]`，不影响 `X`。\n\n所以 `b == [[7], [[0, 4]], [[0, 4]]]`，各元素之和为 `7, 4, 4`。",
+      "expected": [
+        7,
+        4,
+        4
+      ],
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.89,
+      "first_answer_s": 1.906
+    },
+    {
+      "name": "算法",
+      "mode": "low",
+      "answer": "{\"path\": \"ACBDE\", \"cost\": 7}",
+      "expected": {
+        "path": "ACBDE",
+        "cost": 7
+      },
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 4.859,
+      "first_answer_s": 4.719
+    },
+    {
+      "name": "代码追踪",
+      "mode": "low",
+      "answer": "12",
+      "expected": "24",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.594,
+      "first_answer_s": 1.563
+    },
+    {
+      "name": "约束规划",
+      "mode": "low",
+      "answer": "**18**",
+      "expected": "18",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 4.719,
+      "first_answer_s": 4.687
+    },
+    {
+      "name": "视觉",
+      "mode": "low",
+      "answer": "3",
+      "expected": "3",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.5,
+      "first_answer_s": 1.5
+    },
+    {
+      "name": "工具调用",
+      "mode": "low",
+      "answer": "lookup_stock{\"warehouse\":\"CN-03\",\"sku\":\"K71\"}",
+      "expected": {
+        "warehouse": "CN-03",
+        "sku": "K71"
+      },
+      "result": "ok",
+      "finish": "tool_calls",
+      "error": null,
+      "seconds": 2.125,
+      "first_answer_s": 1.766
+    },
+    {
+      "name": "多轮1",
+      "mode": "none",
+      "answer": "收到。",
+      "expected": "收到",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 6.516,
+      "first_answer_s": 6.485
+    },
+    {
+      "name": "多轮2",
+      "mode": "none",
+      "answer": "525",
+      "expected": "525",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.281,
+      "first_answer_s": 0.25
+    },
+    {
+      "name": "多轮3",
+      "mode": "none",
+      "answer": "222",
+      "expected": "222",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.281,
+      "first_answer_s": 0.25
+    }
+  ]
+}

@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.38 — 2026-12-20
+
+### 验收标准升级：多类速度套件 + qwen-local-eval 质量门（benchmarks §44）
+- 新增 `docs/ACCEPTANCE.md` + `AGENTS.md §3.2`：多类负载（predictable/general/complex_code 必测）、per-category median/min、**headline 只能用最慢一类**、质量门、invalid/rejected 不得计入。
+- 新工具 `tools/acceptance.mjs` + `tools/acceptance_cases.json`（8 题）；`--engine-log` 扫 invalid/rejected/warn/fallback。
+- 2060 基线（repeat1, max_tokens 400, warm 1 轮, 8/8 valid）：predictable **104.71**（min 83.54）、general **78.63**（min 71.51）、complex_code **90.46**（min 78.92），overall 88.10 → **最慢类 78.63，不能再对外说 80+**。8 条全 finish=length（裸 decode 含 reasoning，未写完）；「复杂代码 30+」需 --repeat 3 + max-tokens 1200–2000 再验。
+- qwen-local-eval（质量门 Q4，22:50–22:53，API errors 0）：none **3/16**、low **11/16**、xhigh **8/16** 严格通过（格式不符 9/4/8，结论错 2/1/0），台账 2/3；视觉/工具调用全过。数据 docs/data/qwen-local-eval-2060-*.json。
+
 ## v1.6.37 — 2026-12-20
 
 ### 上库可复现性规则（AGENTS 3.1）+ 3080 配置纠偏

@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.37** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.38** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.38** | 2026-12-20 | **验收标准升级**：多类速度套件（worst=general 78.63，不能说 80+）+ qwen-local-eval 质量门（low 11/16 最好）| docs/ACCEPTANCE.md / benchmarks §44 |
 | **v1.6.37** | 2026-12-20 | **上库可复现性规则（AGENTS 3.1）**：3080 配置非「3080 通用」，32GB RAM 照搬→内存满 ~95 tok/s；run40 208.36 无库内脚本→不可复现；3080 README 加警告 |
 | **v1.6.36** | 2026-12-20 | **「上80」真伪**：PolyStrata 81–85 真的 80+；sm75 seppia 最高有效 71.9（draft 2），没到 80 |
 | **v1.6.35** | 2026-12-20 | **sm75 seppia 30 slots**（压 VRAM reserve）：draft-tokens 3 有效 **69.2 tok/s**（accept 1.28）；draft 4/7 invalid |

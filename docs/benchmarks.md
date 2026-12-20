@@ -825,3 +825,22 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   | Q4_TREE_WIDTH 6 | 54.6 | 1.11 | 29 | ✅ |
 - 结论：**sm75 seppia 目前最高有效 71.9 tok/s（draft 2）—— 没到 80**；能打出 165 的是 rejected>0 的 invalid（§41）。PolyStrata 的 82–88 仍是 2060 上的第一。
 - 测完恢复 8083。
+
+## §44 验收标准升级（v1.6.38）：多类速度套件 + qwen-local-eval 质量门
+
+起因：用户转述 3080 反馈——「可预测性任务跑满 80+、复杂代码只有 30+、Strata 120+」，旧 headline（m400 sea 中位 82–88）只覆盖最轻的一类 prompt。新标准见 `docs/ACCEPTANCE.md` + `AGENTS.md §3.2`。
+
+- 新工具：`tools/acceptance.mjs`（Node 流式，按类别统计；`--engine-log` 扫 rejected>0/invalid/overcommit/remap/OOM/error/warn/fallback，命中则该 run invalid 且整轮 FAIL）+ `tools/acceptance_cases.json`（8 题：predictable×3 / general×2 / complex_code×3）。
+- **2060 多类基线**（repeat 1、max_tokens 400、temperature 0.4、warm 1 整轮、`--engine-log D:\HarnessWork\kvmem\native-8083.log`、8/8 valid）：
+
+  | 类别 | n | median tok/s | min | max |
+  |---|---:|---:|---:|---:|
+  | predictable | 3 | 104.71 | 83.54 | 106.43 |
+  | general | 2 | 78.63 | 71.51 | 85.74 |
+  | complex_code | 3 | 90.46 | 78.92 | 92.92 |
+
+  overall 88.10（min 71.51）；**worst_category = general 78.63 → 按新规 headline 只能用这个，不能再对外说「80+」**。
+  注意：8 条全部 `finish_reason=length`（400 token 没写完，多条只有 reasoning、content=0）→ 这份是「裸 decode 含 reasoning」口径，不是完整回答速度；要验「复杂代码 30+」需 `--repeat 3` 与 `--max-tokens 1200–2000`（尚未跑）。
+- **qwen-local-eval（质量门 Q4，非速度）**：2060 2060年12月20日 22:50–22:53 跑，API errors 0：none **3/16**（9 格式不符 / 2 结论错 / 2 无法判定，中位 1.211 s）、low **11/16**（4/1/0，1.790 s）、xhigh **8/16**（8/0/0，2.500 s）；台账 2/3（多轮1「收到。」多句号）；视觉/工具调用三档全过。参考机 3060 sample 3/8/5。数据 `docs/data/qwen-local-eval-2060-results.json` / `-xhigh.json` / `-notes.json`。→ 质量上 low 档最好。
+- 第一次直接跑 bench.py 遇 `UnicodeEncodeError: gbk ... \u2212`（重定向 stdout 的 print）→ 加 `PYTHONUTF8=1 PYTHONIOENCODING=utf-8` 重跑成功（非 API 错误）。
+- 原始基线：`docs/data/acceptance-2060-baseline.json`（20.7 KB；meta/runs/summary 全）。
