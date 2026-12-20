@@ -1,0 +1,58 @@
+﻿name: Release on tag
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag(s) to publish a release for, space separated (e.g. v1.6.7 v1.6.8)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build release notes from CHANGELOG
+        env:
+          TAGS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          tags = os.environ['TAGS'].split()
+          lines = open('CHANGELOG.md', encoding='utf-8').read().splitlines()
+          for tag in tags:
+              out, on = [], False
+              for ln in lines:
+                  if ln.startswith('## '):
+                      if on:
+                          break
+                      if ln.split()[1].strip() == tag:
+                          on = True
+                          continue
+                  if on:
+                      out.append(ln)
+              notes = '\n'.join(out).strip() or f'版本 {tag}。详见 CHANGELOG.md。'
+              open(f'release_notes_{tag}.md', 'w', encoding='utf-8').write(notes + '\n')
+              print(f'{tag}: {len(notes)} chars of notes')
+          PY
+
+      - name: Create GitHub release(s)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAGS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+        run: |
+          for TAG in $TAGS; do
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              echo "Release $TAG already exists — skipping"
+            else
+              gh release create "$TAG" --title "$TAG" --notes-file "release_notes_${TAG}.md" --verify-tag
+            fi
+          done

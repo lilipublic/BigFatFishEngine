@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.9 — 2026-12-20
+
+### 发版自动化：tag → GitHub Release
+- 新增 `.github/workflows/release.yml`：push `v*` tag 时从 `CHANGELOG.md` 取对应段做 notes，用 `gh release create` 建 GitHub Release（GITHUB_TOKEN，`contents: write`）。
+- `workflow_dispatch` 输入 tag（空格分隔可多个）可补建旧 tag 的 Release（例如 `v1.6.7 v1.6.8`）。
+- `docs/ITERATIONS.md` 发版约定加第 5 步。
+
 ## v1.6.8 — 2026-12-20
 
 ### 同步版本迭代说明（补更新）

@@ -84,3 +84,4 @@
 2. README 顶部 `> **版本：v1.5.3**` 同步。
 3. `git commit` → `git push origin main` → `git tag -a v1.5.3 -m …` → `git push origin v1.5.3`。
 4. 实测数据写 `docs/benchmarks.md`（新 §），不要只写在 commit message 里。
+5. 推 tag 后 GitHub Actions（`.github/workflows/release.yml`）会自动用 `CHANGELOG.md` 的对应段做 notes 建 **GitHub Release**（`GITHUB_TOKEN`，`contents: write`）。要补建旧 tag：Actions → **Release on tag** → Run workflow → 填 `v1.6.7 v1.6.8`（可空格分隔多个）。
