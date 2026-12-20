@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.29** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.30** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.30** | 2026-12-20 | **seppia_run40 prefill 调优**：env `SEPPIA_PREFILL_CHUNK=8192` → 4K 11,947 / 16K 13,036（+6.6% / +9.9%） |
 | **v1.6.29** | 2026-12-20 | **用户选定：seppia-run40 20GB 档 → 新引擎模块 `seppia_run40`**（chat 381.9 / 4K 11,145 / 16K 12,031 / agent 400.4；复测 386.0 / 11,216 / 11,776 / 417.5；ctx 524,288，无 vision） |
 | **v1.6.28** | 2026-12-20 | **审核修正**：ThinkBook 默认配置回退 128K 产线（1M 另存 `native-8083-1m.json`）；v1.6.23 旧数字标注已更正；ITERATIONS 顺序归位；docs 分 data/ research/ + 索引 |
 | **v1.6.27** | 2026-12-20 | **RTX 3080 Laptop 16GB · Seppia v0.6.4 run40 便携包（DFlash2）：16G 均匀档 208.36 tok/s（+62.2% vs v1.6.19 的 128.45）；旧非均匀套用变慢、12G 档 204.81** |

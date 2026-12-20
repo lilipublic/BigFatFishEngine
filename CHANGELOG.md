@@ -1,5 +1,20 @@
 # 更新日志
 
+## v1.6.30 — 2026-12-20
+
+### seppia_run40 prefill 调优：隐藏 env `SEPPIA_PREFILL_CHUNK=8192` → 4K +6.6% / 16K +9.9%
+
+- `seppia_run40.scr` 的 help 没列、但二进制里有 `SEPPIA_PREFILL_CHUNK`（也有 `--prefill-chunk`）。在 `configs/rtx4090-24gb/seppia-run40.json` 的 env 加 `"SEPPIA_PREFILL_CHUNK": "8192"`：
+  - 基线 b62/b63：4K 11,145 / 11,216 · 16K 12,031 / 11,776（chat 381.9 / 386.0）
+  - b67 4096：4K 11,803.5 / 16K 12,686.7（chat 377.5 / agent 400.2）
+  - b69 8192：4K 11,947.0 / 16K 13,036.0（chat 381.3 / agent 407.3）
+  - b70 8192 复测：4K 11,968.2 / 16K 13,099.4（chat 372.3 / agent 394.0）
+  - b71 16384：4K 11,900.6 / 16K 13,048.4 → 不再涨。**采纳 8192**。
+- 无收益：`--quant dense=fp8`（b65 单次 408.6 → b68 373，复测噪声）；`--embed-host on`（b66 373.1，无）。
+- `SEPPIA_Q4_TREE_ADAPT=0`（b64）：chat 352.8 / agent 400.2 → 自适应树是有效益的，别关。
+- 与 seppia 0.7.0（1M + vision：4K 15,851 / 16K 16,890）仍差：0.7.0 的 prefill 来自一大串内核 PR（#194/#196/#199/#206/#221/#229）——参数补不出来。
+- 数据 `bench/strata/b64–b71`；记录 `work/4090-playbook/01-ab-log.md` 第 4 轮。
+
 ## v1.6.29 — 2026-12-20
 
 ### 用户选定 4090 新配置：seppia-run40 20GB 档 → 新引擎模块 `seppia_run40`

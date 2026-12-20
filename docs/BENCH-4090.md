@@ -288,3 +288,16 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - 启动日志：moe-cache 253/256 slots × 40 层（16.17 GiB VRAM）、16.38 GiB pinned host；PLE io=ram；kv-grow 16384/524288；DFlash2 draft int8；ready 17.8 s。
 - 对比 seppia 0.7.0（1M + vision，k1 n=5）：chat 382.7 / 4K 15,851 / 16K 16,890 / agent 362.7 → chat 持平、agent +10.4%、prefill −30%。
 - 选择人：用户（17:10「我要这个」）。数据：bench/strata/b62-run40-20gb、b63-run40-20gb-prod。
+
+
+## 2026-12-20 17:30：seppia_run40 prefill 调优 —— SEPPIA_PREFILL_CHUNK=8192（v1.6.30）
+
+- `seppia_run40.scr` 隐藏 env `SEPPIA_PREFILL_CHUNK`（help 不列；同源有 `--prefill-chunk`）。
+- b62/b63 基线：4K 11,145 / 11,216 · 16K 12,031 / 11,776 · chat 381.9 / 386.0 · agent 400.4 / 417.5
+- b67 4096：4K 11,803.5 · 16K 12,686.7 · chat 377.5 · agent 400.2
+- b69 8192：4K 11,947.0 · 16K 13,036.0 · chat 381.3 · agent 407.3
+- b70 8192 复测：4K 11,968.2 · 16K 13,099.4 · chat 372.3 · agent 394.0
+- b71 16384：4K 11,900.6 · 16K 13,048.4（不再涨）→ 采纳 8192
+- b64 `SEPPIA_Q4_TREE_ADAPT=0`：chat 352.8 / 4K 11,171.4 / 16K 11,829.2 / agent 400.2（自适应树有效）
+- b65 `--quant dense=fp8`：chat 408.6 单次 → b68 复测 373.1（噪声，不采纳）；b66 `--embed-host on`：373.1（无）
+- 对照 seppia 0.7.0：4K 15,851 · 16K 16,890（差距 = 0.7.0 的内核 PR，参数补不出）

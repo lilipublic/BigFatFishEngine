@@ -115,3 +115,9 @@ seppia 另有 `exe`、`cwd`、`log`、`args`（`{port}` 会替换）；strata �
 - 启动日志：`moe-cache 253/256 slots x 40 layers (16.17 GiB VRAM), 16.38 GiB pinned host`；`kv-vram-tokens 131072 -> KV 131072 VRAM + 393216 host-pinned`；`kv-grow 16384/524288`；`dflash2 format=int8 ... max_tokens=7`；ready 17.8 s。
 - b63 复测（`bench/strata/b63-run40-20gb-prod`）：chat 386.0 / 4K 11,216 / 16K 11,776 / agent 417.5 → 与 b62 一致。
 - `seppia.py` 改了两处：`cfg.env` 覆盖环境变量、`cfg.prepend_path` 前置 PATH（seppia_run40 靠它找 CUDA 12 DLL）。
+
+
+## 2026-12-20 17:30：seppia_run40 的隐藏 prefill 调参（v1.6.30）
+
+- `configs/rtx4090-24gb/seppia-run40.json` 的 `env` 增加 `SEPPIA_PREFILL_CHUNK: "8192"`。
+- 实测 4K 11,216→11,947、16K 11,776→13,036（两次复测一致）；16384 不再涨；dense=fp8 / embed-host on 无收益。
