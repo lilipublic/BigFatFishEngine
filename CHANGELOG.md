@@ -1,5 +1,10 @@
 # 更新日志
 
+## v1.6.8 — 2026-12-20
+
+### 同步版本迭代说明（补更新）
+- `docs/ITERATIONS.md` 补 v1.5.4 → v1.6.6 的版本时间线行 + 新增「夜班第 3 轮（v1.6.x）全部否决」表（SM75_PERF、PR686、cache-bias 质量门、cold-lut、Niko Strata、Agentic387…）。
+- README「📋 版本迭代说明」表的顶部补 v1.6.0–v1.6.6 条目（之前停在 v1.5.4）。
 ## v1.6.6 — 2026-12-20
 
 ### 量化对照：UD-IQ4_XS vs UD-Q4_K_XL（docs/QUANT-CONTROL.md）

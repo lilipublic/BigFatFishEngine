@@ -15,6 +15,14 @@
 | **v1.5.1** | 2026-12-20 | 冲 100 第 1 轮（v1–v8） | benchmarks §29 | 8 个变体没有一个超过基线 81.94；最高 82.80 在噪声内 → 目标 100 未达成 |
 | **v1.5.2** | 2026-12-20 | 冲 88 第 2 轮（v9–v20）+ Agentic387 思路 | `docs/AGENTIC387-IDEAS.md`、benchmarks §30 | `--cache-bias 1.2` → 87.79 但 28 题 16/28（否）；`--cold-q2-lut` 84.95 但 24/28（否）；cold-lut 更慢 → 88 未达成 |
 | **v1.5.3** | 2026-12-20 | 版本迭代说明（本文件） | `docs/ITERATIONS.md` + README 索引 | — |
+| **v1.5.4** | 2026-12-20 | README 主页面「版本迭代说明」入口 | README 顶部导航加「版本迭代」链接 + 「📋 版本迭代说明」区块（版本时间线表）| — |
+| **v1.6.0** | 2026-12-20 | 评测升级 + prefill 基准 | `tools/bench_v2.mjs`（100 题）、`bench_v2_cases.jsonl`、`prefill_bench.mjs`、`docs/BENCH-V2.md`、`docs/PREFILL.md` | bench_v2（thinking off）基线 64/100；prefill 1K 491 / 4K 742 / 16K 860 tok/s |
+| **v1.6.1** | 2026-12-20 | 过夜调研 | `docs/NIGHT-RESEARCH.md`（GitHub/B站/外网，47KB）| 最优先未试项：STRATA_SM75_PERF=1、Niko sm75 env、AVX2 prefetch PR#686 |
+| **v1.6.2** | 2026-12-20 | Niko1221/Strata 实测 | `docs/STRATA-NIKO.md` | 官方 UD-IQ4_XS 8090：16K prefill **1107.65**（全 env）；decode 仅 36.27；28 题 28/28 |
+| **v1.6.3** | 2026-12-20 | 带宽 roofline | `docs/ROOFLINE.md` | 2.66 GB/token；CPU 36.8 GB/s = 46.9 理论 78%；**理论上限 104 / 现实 85–90** → 80–84 已贴顶 |
+| **v1.6.4** | 2026-12-20 | 夜班总结 + prefill round 2 | `docs/NIGHT-SUMMARY.md`、`docs/PREFILL.md` §5 | 夜班全否：PR686 更慢、SM75_PERF 噪声、cache-bias 0.6–0.8 质量门 27/25/27 → 掉题 |
+| **v1.6.5** | 2026-12-20 | bench_v2 全量基线 | `docs/bench-v2-baseline-8083-off.json`（complete）| **64/100**（macro 63.5%，hard 27/55）；修 IFEval NLTK 判分 bug |
+| **v1.6.6** | 2026-12-20 | 量化对照 UD-Q4_K_XL | `docs/QUANT-CONTROL.md` + 结果 JSON | Q4_K_XL：bench_v2 65/100、28 题 28/28、mixed89 65/89 → **±1 题**；m400 66.70 vs 80.79（更慢）→ 没测出 IQ4_XS 掉精度 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 
@@ -51,7 +59,24 @@
 另（§30 同轮）：`--cold-lut`（同档 T-MAC）77.17（更慢，否）；`--cold-q2-lut` 三批中位 84.65/84.95/87.79 → **28 题 24/28 → 否**（基线 28/28）。
 
 **至今为止：还没有一个「不掉智力」的配置超过 ~84。** 生产保持「默认（视频配方）」，不采纳任何这些实验值。
-（`--cache-bias 0.6–0.9` 的 28 题质量还没跑，是下一步。）
+（夜班补测了质量门：`--cache-bias 0.6`→**27/28**、`0.7`→25/28、`0.8`→27/28 → 都掉题，这条路关闭。）
+
+### 夜班第 3 轮（v1.6.x，2026-12-20 03:00–06:30）：全部否决
+
+| 项 | 结果 | 结论 |
+|---|---|---:|
+| PolyStrata prefill 最好 `--prompt-batch 2048` | 16K 885 → **915.5**（同条件 919–924）；4K 783→817；1K 561→502 | 唯一有效（prefill，本次采纳到「建议」）|
+| `STRATA_SM75_PERF=1` | 16K 923.4 vs 919.3；m400 82.62 vs 82.16–82.68 | 噪声，否 |
+| `STRATA_QUANT_IQ4XS_X4_V2=1` | m400 84.13 vs 83.77（+0.4%）| 噪声，否 |
+| `--cpu-share 0.25` / `--threads 16` / `--stage-next 1` / `--stage-read-mib 4096` | 无变化 / 更差 | 否 |
+| **PR#686 AVX2 prefetch**（自编 sm75 成功）| mean 80.91 vs base 83.77 → **更慢** | 否 |
+| cache-bias 0.6 / 0.7 / 0.8 质量门 | 28 题 **27 / 25 / 27**（基线 28/28）→ 掉题 | 否 |
+| `--cold-lut` / `--cold-q2-lut`（§30 补测）| 77.17 / 84.95；q2 28 题 24/28 | 否 |
+| Niko1221/Strata（8090，官方 UD-IQ4_XS）| 16K prefill **1107.65**（全 env）/ 1013（BF16_TC）；decode 31.6→36.27；28 题 28/28 | 只赢 prefill；decode 太慢，否 |
+| Agentic387 模型（同架构后训练）| m400 79.57；28 题 27/28（要改 GGUF 头才能加载）| 不如现模型，否 |
+
+- **decode 仍是 80–84（没有 ≥+3% 的无损增益）；prefill ≥1000 只在 Niko Strata 上达成。**
+- 带宽账（`ROOFLINE.md`）：每 token 2.66 GB（CPU 内存 ~449 MB）→ 36.8 GB/s ≈ DDR4-2933 理论 78%（Flex 有效 94%）。**理论上限 104 / 现实 85–90** → 80–84 已到 90–98%。要 90–100 得动硬件（第 4 条内存 / 24GB 显卡）。
 
 ## 发版怎么做（本仓库约定）
 

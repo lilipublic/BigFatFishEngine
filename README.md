@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.6** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.8** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,13 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.6** | 2026-12-20 | 量化对照 **UD-Q4_K_XL**：bench_v2 65/100 vs 64/100、28 题 28/28、mixed89 65 vs 66 → ±1 题；m400 66.70 vs 80.79 → 没测出 IQ4_XS 掉精度，对照还更慢 |
+| **v1.6.5** | 2026-12-20 | **bench_v2 全量基线 64/100**（macro 63.5%，hard 27/55）；修 IFEval NLTK 判分 bug |
+| **v1.6.4** | 2026-12-20 | 夜班总结 `docs/NIGHT-SUMMARY.md` + prefill round 2 |
+| **v1.6.3** | 2026-12-20 | **`docs/ROOFLINE.md`**：带宽上限（理论 104 / 现实 85–90 tok/s） |
+| **v1.6.2** | 2026-12-20 | **Niko1221/Strata 实测**（16K prefill 1107.65，decode 36.27）|
+| **v1.6.1** | 2026-12-20 | `docs/NIGHT-RESEARCH.md`：GitHub/B站/外网调研 |
+| **v1.6.0** | 2026-12-20 | **bench_v2 100 题** + `prefill_bench.mjs` + BENCH-V2.md / PREFILL.md |
 | **v1.5.4** | 2026-12-20 | README 主页面加「版本迭代说明」入口 + 版本时间线摘要 |
 | **v1.5.3** | 2026-12-20 | 新增 docs/ITERATIONS.md：版本时间线 + 性能迭代 v1–v20 全记录 |
 | **v1.5.2** | 2026-12-20 | 冲 88 第 2 轮（v9–v20）+ Agentic387 思路文档：cache-bias 1.2→87.79 但 28 题 16/28（否）；cold-q2-lut 84.95 但 24/28（否）|
