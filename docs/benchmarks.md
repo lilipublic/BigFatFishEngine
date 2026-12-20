@@ -768,3 +768,14 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   - 引擎日志：92.6 tok/s / 4322 ms / accepted 198 of 247 → 202 步 → 1.98 token/步、21.4 ms/步。
   - 头 10 条里还有 91.43 / 91.75 / 91.26 → 不是孤例。
 - 结论：**92.35 是「warm 态 + sea 这个短 prompt + 某次采样接受率高（~2.0 token/步）」的分布尾部，不是新稳态**。复现方法 = 连续跑几轮后，只重复这个 prompt；大约 10 次里能碰上一次 ≥92。中位仍是 ~85。
+
+## §40 sm75 seppia run40 首次编译成功并在 2060 上跑通（2026-12-20 21:00–22:05）
+
+- 输入：`seppia-run40-portable-3080测速160.zip`（run40 便携包，**sm86** 二进制；base 48f951d + `source.patch`，30 文件）。
+- 做法：干净 48f951d + `source.patch`（run40）→ 再叠 sm75 兼容层（`sm75_compat.cuh`：软件 bf16 转换/bf16x2 算术、m16n8k16→2×m16n8k8、m16n8k32 s8→dp4a+shuffle、m16n8k256 b1 xor→shuffle+popc、cp.async→同步、cvta 修正；源码在 `D:\HarnessWork\_seppia\src\seppia-run40-clean\seppia-48f951d…\`）→ `cmake -DCMAKE_CUDA_ARCHITECTURES=75` → **编译通过** `build-sm75\seppia.exe`（181.5 MB，21:49）。
+- 运行（RTX 2060 6GB，abliterated UD-IQ4_XS）：`--vram-budget 6gb --ctx 524288 --kv-vram-tokens 32768 --kv-host-budget 5gb --kv-grow on --quant kv=fp8 --embed-host off --vision off --drafter none` + env（host 34816 / pin 26624、expert profile）→ **加载成功**，`moe-cache 21/256 slots x 40 layers`、`cuda free 743/6144 MiB`。
+- 生成正确：中文问题 50 tokens 回了连贯的 reasoning_content。**--drafter none：80 tokens / decode 1.591 s → 49.6 tok/s**。
+- 需要 CUDA 13.5 的 `cublasLt64_13.dll`（PATH 加 `D:\HarnessWork\kvmem\poly11\tools\cuda-13.5\bin\x64`），否则 0xC0000135。
+- 带 `--drafter mtp`（draft-tokens 7 或 3）→ 第一次生成就 500：`moe::cache::remap: active set may exceed slots`（21 slots/层不够，投机验证会同时激活多 token 的专家）→ 下一步：提高 vram budget / 降 kv-vram-tokens 换 slots，或装 DFlash2 权重（0.74 GiB）。
+- 仍待验证：emulated sm75 内核的数值正确性（没有对照）；MTP 修好后速度。
+- 测完已停 8004、恢复 8083（loaded，High priority）。

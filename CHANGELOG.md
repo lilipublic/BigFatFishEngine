@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.33 — 2026-12-20
+
+### sm75 seppia run40 首次编译成功并在 2060 上跑通（benchmarks §40）
+- run40 `source.patch`（base 48f951d）+ sm75 兼容层 → cmake sm75 编译通过：`build-sm75\seppia.exe`（181.5MB）。
+- 2060 6GB 6G 档（--vram-budget 6gb / kv-vram-tokens 32768 / ctx 524288 / drafter none）加载成功（21 slots×40 layers），生成连贯；**80 tokens / 1.591 s = 49.6 tok/s**。
+- `--drafter mtp` → 首次生成 500：moe::cache::remap active set may exceed slots（21 slots 不够）；下一步调 slots / 装 DFlash2。
+- 需 CUDA 13.5 的 cublasLt64_13.dll 在 PATH（否则 0xC0000135）。测完已恢复 8083。
+
 ## v1.6.32 — 2026-12-20
 
 ### 400 tok/s 目标三轮尝试：全部噪声内 / 更差 → 封顶 385–387
