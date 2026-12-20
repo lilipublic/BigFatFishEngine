@@ -906,3 +906,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - ⚠️ 这是「两个人同时用」的总吞吐；单路绝对 70.95 低于默认 128K 单槽产线（82–88）——因为双槽要 16K ctx + 更少专家（1441 vs 1643）。不是单路提速。
 - 先试过在默认单槽 8083 上直接发两个并发：**被序列化**（r2 一个 4.66 s 完成、另一个 9.22 s 完成；aggregate 85.76 ≈ 单路）→ 单槽下并发没收益；要并发得配置 `--batch 2 --batch-mtp on`。
 - 数据 `docs/data/dual-concurrency-2060-20261220.json`。测完 8083 已恢复（131072 loaded）。
+
+## §49 02:00 两项：`--expert-swaps 384` 非法（上限 256）+ `--vram-physical` 复测无增益
+
+- **`--expert-swaps 384`**：8085 没起来，engine exit 1；日志 `0 to 256 experts can be on their way into the cache at a time (-1: the default)` → **上限 256**，生产已是 256 → 不能加。
+- **`--vram-physical` 复测**（8085，其他同产线）：loaded，expert_slots **1747**（基线 1643）、vram_free 336；6 次 m400 中位 **85.76 / 87.17 / 90.68 / 87.98 / 87.27 / 87.04**（mean 87.65） vs 恢复 8083 后基线 4 次 **86.53 / 87.23 / 87.31 / 89.84**（mean 87.73）→ **无稳定增益**（同早先 A/B 结论）→ 不采用。
+- 结论：又两个旋钮排除；软件侧基本到顶（roofline 现实 85–90 tok/s）。剩余建议只有硬件：**加第 4 条 16GB 内存**（现 ChannelA-DIMM1 一条 + ChannelB-DIMM0/1 两条 = flex mode）→ 64GB 全双通道。
+- 数据 `docs/data/0200-vramphys-m400-2060.json`；MFlashKV 复核见 `docs/research/MINIMAX-MFLASHKV.md`（2060/Windows 不兼容）。
+- 测完 8083 已恢复（loaded、max_context 131072）。

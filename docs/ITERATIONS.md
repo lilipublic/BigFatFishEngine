@@ -60,6 +60,7 @@
 | **v1.6.40** | 2026-12-20 | **修 1M 陷阱：生产 8083 max-context 1048576→131072** | DSH 按 /v1/models 1M 把会话堆到 487,919 token → no VRAM for a prompt's buffers (2 MiB more)。改 watchdog/start 脚本/template/native-8083.json 默认 Ctx=131072 → /health /v1/models 都报 131072 | benchmarks §46 |
 | **v1.6.41** | 2026-12-21 | **正式多类基线 repeat3@1200 + low A/B** | predictable 101.65 / general 81.72 / complex_code 88.40（worst general 81.72，valid 24/24）；「复杂代码 30+」没复现；low 档 110.99/71.77/84.36 → 不提速 | benchmarks §47 |
 | **v1.6.42** | 2026-12-21 | **双路并发复测** | 16K ctx + --batch 2 --batch-mtp on：single 70.95；dual 80.11/92.13 tok/s（+13–30%）；默认单槽并发被序列化（85.8≈单路） | benchmarks §48 |
+| **v1.6.43** | 2026-12-21 | **02:00：expert-swaps 384 非法 + vram-physical 无增益 + MFlashKV 复核** | swaps 上限 256；vram-physical 87.65 vs 基线 87.73（无增益）；MFlashKV 要 Linux+sm80+ 内核模块+独占 NVMe、PureLRU Hopper → 2060/Windows 不可用；剩硬件加内存 | benchmarks §49、research/MINIMAX-MFLASHKV.md |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

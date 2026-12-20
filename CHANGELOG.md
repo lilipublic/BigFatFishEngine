@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.43 — 2026-12-21
+
+### 02:00 结果：expert-swaps 384 非法（上限 256）+ vram-physical 复测无增益；MFlashKV 复核（benchmarks §49）
+- `--expert-swaps 384` → engine exit 1，日志「0 to 256 experts ...」→ 上限 256，生产已 256。
+- `--vram-physical` 8085 复测：expert_slots 1747（vs 1643）；m400 6 次中位 85.76–90.68（mean 87.65） vs 8083 基线 86.53–89.84（mean 87.73）→ 无稳定增益，不采用。
+- 新增 `docs/research/MINIMAX-MFLASHKV.md`：MFlashKV/PureLRU 需 Linux x86-64 + 内核模块独占 NVMe + Ampere(sm80+)（PureLRU 要 Hopper）→ 2060 sm75 + Windows 不兼容；且我们 KV 已 spill pinned host RAM，瓶颈是 CPU 内存带宽，SSD 只会更慢。
+- 结论：软件旋钮基本到顶（roofline 实用 85–90）；剩硬件建议「加第 4 条 16GB 内存 → 全双通道」。8083 已恢复。
+
 ## v1.6.42 — 2026-12-21
 
 ### 双路并发复测（benchmarks §48）
