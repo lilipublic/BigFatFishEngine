@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.41 — 2026-12-21
+
+### 正式多类基线 repeat3@1200 + reasoning_effort=low A/B（benchmarks §47）
+- `tools/acceptance.mjs` 加 `--reasoning-effort <v>`（可选，不传则同以前）。
+- repeat3 @ max_tokens 1200：valid、invalid 0、errors 0，24 runs → predictable **101.65**（min 78.60）/ general **81.72**（min 78.97）/ complex_code **88.40**（min 81.03）；worst general 81.72。**「复杂代码 30+」在 2060 没复现**；complex_code 9 条仍 finish=length（1200 未写完）但都出了 content。
+- low 思考档 A/B（repeat1 @400）：predictable 110.99、general 71.77、complex_code 84.36 → 比 baseline 慢（+6.28/−6.86/−6.10）→ **low 不提速**（质量门里 low 11/16 最好，只能当质量档）。
+- 数据 docs/data/acceptance-2060-repeat3-max1200.json、acceptance-2060-effort-low.json；ACCEPTANCE.md §4.2.1/4.2.2。
+
 ## v1.6.40 — 2026-12-20
 
 ### 生产 8083 max-context：1048576 → 131072（修 1M 陷阱，benchmarks §46）

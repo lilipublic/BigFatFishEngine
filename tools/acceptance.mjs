@@ -19,7 +19,7 @@
 //   node tools/acceptance.mjs [--port 8083] [--out file.json] [--repeat 1]
 //        [--max-tokens 400] [--cases path] [--host 127.0.0.1]
 //        [--temperature 0.4] [--timeout-ms 180000] [--warmup-rounds 1]
-//        [--engine-log path] [--label name]
+//        [--reasoning-effort low] [--engine-log path] [--label name]
 //
 // Warm-up: by default one full unrecorded pass over all case prompts runs
 // first; those requests are NOT in runs[] (only summarized in meta.warmup).
@@ -51,7 +51,7 @@ const LOG_SETTLE_MS = 300; // wait for the engine to finish writing its per-requ
 
 const KNOWN_FLAGS = new Set([
   'port', 'host', 'out', 'repeat', 'max-tokens', 'cases', 'temperature', 'timeout-ms',
-  'warmup-rounds', 'warmup', 'engine-log', 'label', 'help',
+  'warmup-rounds', 'warmup', 'reasoning-effort', 'engine-log', 'label', 'help',
 ]);
 
 function helpText() {
@@ -70,6 +70,7 @@ function helpText() {
     '  --repeat <n>          timed passes over the whole case list (default 1)',
     '  --max-tokens <n>      max_tokens per request (default 400)',
     '  --temperature <x>     sampling temperature (default 0.4)',
+    '  --reasoning-effort <v> add reasoning_effort=<v> to every request body (default: omit the field)',
     '  --timeout-ms <n>      per-request timeout, recorded as error (default 180000)',
     '  --warmup-rounds <n>   full unrecorded warm-up passes over all cases (default 1; 0 disables)',
     '  --warmup <n>          alias for --warmup-rounds',
@@ -151,6 +152,8 @@ const REPEAT = intArg('repeat', 1, 1);
 const MAX_TOKENS = intArg('max-tokens', 400, 1);
 const TEMPERATURE = numArg('temperature', 0.4);
 if (TEMPERATURE < 0) die('--temperature must be >= 0');
+const REASONING_EFFORT = A['reasoning-effort'] !== undefined ? String(A['reasoning-effort']).trim() : null;
+if (A['reasoning-effort'] !== undefined && !REASONING_EFFORT) die('--reasoning-effort needs a non-empty value');
 const TIMEOUT_MS = intArg('timeout-ms', 180000, 100);
 let WARMUP_ROUNDS;
 if (A['warmup-rounds'] !== undefined) WARMUP_ROUNDS = intArg('warmup-rounds', 1, 0);
@@ -308,7 +311,7 @@ async function healthCheck() {
 }
 
 // One request, fully consumed. Never throws: every failure becomes `error`.
-async function streamOnce(prompt, { maxTokens, temperature, timeoutMs }) {
+async function streamOnce(prompt, { maxTokens, temperature, timeoutMs, reasoningEffort }) {
   const t0 = Date.now();
   const ac = new AbortController();
   let timedOut = false;
@@ -321,11 +324,12 @@ async function streamOnce(prompt, { maxTokens, temperature, timeoutMs }) {
     const res = await fetch(URL_, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      // Exactly m400's request fields: no model, no stream_options.
+      // m400's request fields (no model, no stream_options), plus reasoning_effort only when requested.
       body: JSON.stringify({
         messages: [{ role: 'user', content: prompt }],
         max_tokens: maxTokens,
         temperature,
+        ...(reasoningEffort != null ? { reasoning_effort: reasoningEffort } : {}),
         stream: true,
       }),
       signal: ac.signal,
@@ -430,7 +434,7 @@ async function streamOnce(prompt, { maxTokens, temperature, timeoutMs }) {
 // ---------------------------------------------------------------------------
 const T_START = Date.now();
 const STARTED_AT = new Date(T_START).toISOString();
-console.log(`acceptance benchmark: ${cases.length} cases × repeat ${REPEAT}, max_tokens ${MAX_TOKENS}, temperature ${TEMPERATURE}, sequential`);
+console.log(`acceptance benchmark: ${cases.length} cases × repeat ${REPEAT}, max_tokens ${MAX_TOKENS}, temperature ${TEMPERATURE}${REASONING_EFFORT != null ? ', reasoning_effort ' + REASONING_EFFORT : ''}, sequential`);
 console.log(`target: ${URL_}  label: ${LABEL}`);
 
 const hc = await healthCheck();
@@ -452,7 +456,7 @@ if (WARMUP_ROUNDS > 0) {
   console.log(`warmup: ${WARMUP_ROUNDS} full unrecorded round(s) × ${cases.length} case prompts (same max_tokens/temperature)`);
   for (let w = 1; w <= WARMUP_ROUNDS; w++) {
     for (const c of cases) {
-      const r = await streamOnce(c.prompt, { maxTokens: MAX_TOKENS, temperature: TEMPERATURE, timeoutMs: TIMEOUT_MS });
+      const r = await streamOnce(c.prompt, { maxTokens: MAX_TOKENS, temperature: TEMPERATURE, timeoutMs: TIMEOUT_MS, reasoningEffort: REASONING_EFFORT });
       warmupRuns.push({ round: w, id: c.id, category: c.category, tokens: r.tokens, tok_s: r.tok_s, wall_s: r.wall_s, finish_reason: r.finish_reason, ok: r.ok, error: r.error });
       console.log(`  warmup ${w}/${WARMUP_ROUNDS} ${c.id.padEnd(32)} tokens=${String(r.tokens).padStart(3)} tok/s=${r.tok_s == null ? 'n/a' : r.tok_s.toFixed(2)} wall=${r.wall_s.toFixed(3)}s${r.error ? '  ERROR: ' + String(r.error).slice(0, 160) : ''}`);
     }
@@ -473,7 +477,7 @@ let idx = 0;
 for (let rep = 1; rep <= REPEAT; rep++) {
   for (const c of cases) {
     idx++;
-    const r = await streamOnce(c.prompt, { maxTokens: MAX_TOKENS, temperature: TEMPERATURE, timeoutMs: TIMEOUT_MS });
+    const r = await streamOnce(c.prompt, { maxTokens: MAX_TOKENS, temperature: TEMPERATURE, timeoutMs: TIMEOUT_MS, reasoningEffort: REASONING_EFFORT });
     let suspicious = [];
     if (scanner && scanner.state.available) {
       await sleep(LOG_SETTLE_MS);
@@ -642,9 +646,11 @@ const meta = {
   repeat: REPEAT,
   max_tokens: MAX_TOKENS,
   temperature: TEMPERATURE,
+  reasoning_effort: REASONING_EFFORT,
+  reasoning_effort_sent: REASONING_EFFORT !== null,
   timeout_ms: TIMEOUT_MS,
   stream: true,
-  request_body_fields: ['messages', 'max_tokens', 'temperature', 'stream'],
+  request_body_fields: ['messages', 'max_tokens', 'temperature', ...(REASONING_EFFORT !== null ? ['reasoning_effort'] : []), 'stream'],
   model_field_sent: false,
   concurrency: 1,
   order: 'for rep in 1..repeat: for case in cases file order; one request fully consumed before the next starts',
@@ -665,6 +671,7 @@ const meta = {
     rounds: WARMUP_ROUNDS,
     kind: 'full pass over all case prompts (same max_tokens/temperature), discarded from runs[]',
     max_tokens: MAX_TOKENS,
+    reasoning_effort: REASONING_EFFORT,
     prompt_source: 'same case prompts, file order',
     n: warmupRuns.length,
     ok: warmOk,

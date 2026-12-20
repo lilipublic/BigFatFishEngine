@@ -289,6 +289,33 @@
 - 后续验收证据建议 `--repeat 3`；要测完整答案，另跑 `--max-tokens 1200–2000` 一组并单列，
   不与 400 基线混比；不要改写这份 400 基线。
 
+#### 4.2.1 正式多类基线：repeat 3 @ max_tokens 1200（2026-12-20 23:03）
+
+`docs/data/acceptance-2060-repeat3-max1200.json`：valid=true、invalid=0、errors=0、warm 1 整轮、24 runs、runtime 367.3 s、`--engine-log` 带。
+
+| 类别 | n | median tok/s | min | max |
+|---|---:|---:|---:|---:|
+| predictable | 9 | 101.65 | 78.60 | 112.19 |
+| general | 6 | 81.72 | 78.97 | 87.23 |
+| complex_code | 9 | 88.40 | 81.03 | 97.55 |
+
+- worst_category = **general 81.72**（overall 85.69）→ headline 只能报 81.72。
+- finish：stop 15 / length 9；**complex_code 9 条仍全是 `length`**（1200 token 还没写完），但 24 条都输出了 content（不是 400 那次的纯 reasoning）。
+- **「复杂代码 30+」在 2060 上没复现**：complex_code median 88.40。
+- （可选）max_tokens 2000 repeat1 未跑（被打断）。
+
+#### 4.2.2 reasoning_effort=low 的 A/B（repeat 1 @ max_tokens 400，2026-12-20 23:05）
+
+`docs/data/acceptance-2060-effort-low.json`（`reasoning_effort_sent: true`，其余同 4.2 基线）：
+
+| 类别 | baseline（不传字段）| low | Δ |
+|---|---:|---:|---:|
+| predictable | 104.71 | 110.99 | +6.28 |
+| general | 78.63 | 71.77 | −6.86 |
+| complex_code | 90.46 | 84.36 | −6.10 |
+
+worst = general 71.77（vs 78.63）→ **low 思考档不提速，反而更慢**；8 条只有 2 条出了 content（同基线 3/8，没缩短 reasoning）。质量门里 low 最好（11/16）→ **质量用 low，但不能拿它当提速项**。
+
 ## 5. 与 AGENTS.md §3 / §3.1 的关系
 
 - **§3 实测数字纪律继续有效**：只写本机实测、写清命令/端口/配置/数据路径、失败也写、未验证的

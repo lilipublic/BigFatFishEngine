@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.40** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.41** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.41** | 2026-12-21 | **正式多类基线 repeat3@1200**：predictable 101.65 / general 81.72 / complex_code 88.40（worst 81.72）；「复杂代码 30+」没复现；low 不是提速项 | benchmarks §47 |
 | **v1.6.40** | 2026-12-20 | **生产 8083 max-context 1048576→131072**：修 `/v1/models` 报 1M 让 DSH 堆到 487,919 token 爆显存（`no VRAM for a prompt's buffers (2 MiB more)`）；`/health` `/v1/models` 现报 131072 | benchmarks §46 |
 | **v1.6.39** | 2026-12-20 | **基线瓶颈**：general 78.63 慢在每步接受 token 少（1.66–2.09 vs predictable 2.07–3.33）；ms/步 ~23–25ms 都一样 → 下一步 low 档 A/B、seppia sm75 | benchmarks §45 |
 | **v1.6.38** | 2026-12-20 | **验收标准升级**：多类速度套件（worst=general 78.63，不能说 80+）+ qwen-local-eval 质量门（low 11/16 最好）| docs/ACCEPTANCE.md / benchmarks §44 |

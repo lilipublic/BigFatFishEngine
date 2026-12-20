@@ -876,3 +876,18 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **修**：Ctx 1048576 → **131072**：`kvmem\watchdog-8083.ps1`（2 处 `-Ctx`）、`start-8083.ps1`、`start-native-8083.ps1` 默认、`_upstream\poly15\strata-native-8083.json` 模板、`kvmem\native-8083.json`；备份 `*.bak-ctx131072-20261220`。重启 watchdog（新脚本）+ 引擎。
 - **验证**：`/health` max_context=**131072**（status ok, loaded=true，重启 42s）；`/v1/models` max_model_len=**131072** / context_length=131072。
 - 客户端建议：DSH 的 `contextWindow` ≤131072；还报 OOM 就 65536。1M 仍是特殊配方（§27），不是生产默认。
+
+## §47 正式多类基线（repeat3 @ max_tokens 1200）+ reasoning_effort=low A/B
+
+- 新工具参数：`tools/acceptance.mjs --reasoning-effort <v>`（默认不传字段；meta 记 `reasoning_effort_sent`）。
+- `docs/data/acceptance-2060-repeat3-max1200.json`：valid=true / invalid=0 / errors=0，warm 1 轮，24 runs，367.3 s，`--engine-log` 带（0 suspicious）。
+
+  | 类别 | n | median | min | max |
+  |---|---:|---:|---:|---:|
+  | predictable | 9 | 101.65 | 78.60 | 112.19 |
+  | general | 6 | 81.72 | 78.97 | 87.23 |
+  | complex_code | 9 | 88.40 | 81.03 | 97.55 |
+
+  worst=general **81.72**（overall 85.69）；finish stop 15 / length 9（complex_code 9 条仍 length，但 24 条都出了 content）→ **「复杂代码 30+」在 2060 上没复现**（88.40）。
+- `docs/data/acceptance-2060-effort-low.json`（repeat1 @400，reasoning_effort=low）：predictable 110.99 / general 71.77 / complex_code 84.36 vs baseline 104.71 / 78.63 / 90.46 → **low 档不提速**（+6.28 / −6.86 / −6.10）；worst 71.77。质量门 low 最好（qwen-local-eval 11/16）≠ 速度好。
+- 未跑：max_tokens 2000 repeat1（被打断，无文件）。
