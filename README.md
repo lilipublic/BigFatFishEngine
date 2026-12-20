@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.23** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.24** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.24** | 2026-12-20 | **Seppia v0.6.4 续扫负结果：`--draft-tokens 2/3` 差异仅 0.6%，`--min-confidence` 无优于默认 → 保留原默认（K=3、不设 min-confidence）** |
 | **v1.6.22** | 2026-12-20 | **seppia 引擎模块对齐生产**：seppia.json 补 `--kv-host-budget 2gb`（经模块 parking 2.0 GB 生效）；kernel-iteration 全否决 |
 | **v1.6.23** | 2026-12-20 | **`--prefill-chunk 4096`**：4K prefill +3.2% / 16K +5.5%（4/4 全高于 8 次 2048 基线）；chat/agent 不变 |
 | **v1.6.21** | 2026-12-20 | **2060 warm 稳态复测**：连续 16 次 m400 → 中位 85.87（冷态 80–82，+5–8%）；§33 seppia 3080 不适用 sm75 |

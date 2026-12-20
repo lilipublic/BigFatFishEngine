@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-20",
+  "machine": "RTX 3080 Laptop 16GB / i7-12700H / 64GB / Windows",
+  "engine": "Seppia v0.6.4 (nonuniform MoE package)",
+  "model": "Qwen4-35B-A3B Unsloth UD-IQ4_XS (original)",
+  "config_basis": "configs/rtx3080-laptop-16gb/start-seppia-optimized.cmd (v1.6.19 nonuniform 6880 slots)",
+  "context_window": 131072,
+  "kv": "seal2",
+  "drafter": "mtp",
+  "vision": false,
+  "probes": ["fdm", "code"],
+  "max_tokens": 480,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "enable_thinking": false,
+  "units": "tok/s; generated / decode_seconds from [seppia:perf] log (not max_tokens/elapsed)",
+  "k_sweep_single_round": [
+    {"draft_tokens": 1, "fdm1": 120.5, "fdm2": 126.5, "code1": 134.2, "code2": 135.8, "mean": 129.3},
+    {"draft_tokens": 2, "fdm1": 118.3, "fdm2": 118.8, "code1": 151.1, "code2": 144.0, "mean": 133.1},
+    {"draft_tokens": 3, "fdm1": 118.3, "fdm2": 125.2, "code1": 139.8, "code2": 147.4, "mean": 132.7},
+    {"draft_tokens": 4, "fdm1": 118.1, "fdm2": 119.5, "code1": 128.2, "code2": 140.9, "mean": 126.7},
+    {"draft_tokens": 5, "fdm1": 112.6, "fdm2": 119.4, "code1": 142.8, "code2": 153.1, "mean": 132.0},
+    {"draft_tokens": 6, "fdm1": 114.7, "fdm2": 113.0, "code1": 129.6, "code2": 139.3, "mean": 124.1},
+    {"draft_tokens": 7, "fdm1": 114.9, "fdm2": 119.6, "code1": 127.9, "code2": 139.0, "mean": 125.3}
+  ],
+  "k2_k3_repeats": [
+    {"draft_tokens": 2, "round": 1, "fdm1": 118.3, "fdm2": 118.8, "code1": 151.1, "code2": 144.0, "mean": 133.1},
+    {"draft_tokens": 2, "round": 2, "fdm1": 118.4, "fdm2": 119.0, "code1": 151.1, "code2": 145.4, "mean": 133.5},
+    {"draft_tokens": 2, "round": 3, "fdm1": 116.8, "fdm2": 118.0, "code1": 147.8, "code2": 139.6, "mean": 130.6},
+    {"draft_tokens": 3, "round": 1, "fdm1": 118.3, "fdm2": 125.2, "code1": 139.8, "code2": 147.4, "mean": 132.7},
+    {"draft_tokens": 3, "round": 2, "fdm1": 116.8, "fdm2": 125.3, "code1": 140.4, "code2": 52.2, "mean": 108.7, "outlier": "code2 wall 9.21s; kept in raw data"},
+    {"draft_tokens": 3, "round": 3, "fdm1": 116.9, "fdm2": 125.2, "code1": 139.5, "code2": 147.1, "mean": 132.2}
+  ],
+  "k2_k3_medians": [
+    {"draft_tokens": 2, "fdm1": 118.3, "fdm2": 118.8, "code1": 151.1, "code2": 144.0, "mean_of_case_medians": 133.1},
+    {"draft_tokens": 3, "fdm1": 116.9, "fdm2": 125.2, "code1": 139.8, "code2": 147.1, "mean_of_case_medians": 132.3}
+  ],
+  "min_confidence_k2_single_round": [
+    {"min_confidence": null, "fdm1": 118.3, "fdm2": 118.8, "code1": 151.1, "code2": 144.0, "mean": 133.1},
+    {"min_confidence": 0, "fdm1": 113.8, "fdm2": 119.8, "code1": 131.7, "code2": 144.6, "mean": 127.5},
+    {"min_confidence": 0.2, "fdm1": 119.0, "fdm2": 125.2, "code1": 137.0, "code2": 147.9, "mean": 132.3},
+    {"min_confidence": 0.4, "fdm1": 113.4, "fdm2": 120.9, "code1": 134.5, "code2": 146.8, "mean": 128.9},
+    {"min_confidence": 0.6, "fdm1": 114.9, "fdm2": 127.1, "code1": 137.8, "code2": 136.3, "mean": 129.0},
+    {"min_confidence": 0.8, "fdm1": 117.6, "fdm2": 120.0, "code1": 139.5, "code2": 149.6, "mean": 131.7, "note": "first wait_ready timed out; this is the retry"}
+  ],
+  "decision": "No change. Keep --draft-tokens 3 and leave min-confidence unset; no engine/weight/config change.",
+  "limits": "Two probes only, 480 tokens, temperature 0.8, one seed family; no quality gate; do not extrapolate to other GPUs/context/drafters/vision/1M."
+}

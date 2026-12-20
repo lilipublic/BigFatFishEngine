@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.24 — 2026-12-20
+
+### RTX 3080 Laptop 16GB · Seppia v0.6.4 续调：draft-tokens / min-confidence 扫描（负结果）
+- 在 v1.6.19 的非均匀缓存配置上，同机实测 `--draft-tokens 1..7`（单轮四项均值 129.3 / 133.1 / 132.7 / 126.7 / 132.0 / 124.1 / 125.3 tok/s）。
+  K2 与 K3 各复测至 3 轮后，各用例中位的四项均值 K2 133.1 vs K3 132.3（+0.6%），但 fdm2 K2 低约 5%、code1 高约 8%，方向相反 → **不采纳 K2，保留 `--draft-tokens 3`**。
+- K2 上再扫 `--min-confidence 0/0.2/0.4/0.6/0.8`：四项均值 127.5 / 132.3 / 128.9 / 129.0 / 131.7，均不高于不设置（133.1）→ **不设置 min-confidence**；`min-confidence=0` 明确更差。`0.8` 首次 wait_ready 超时，重跑一次成功。
+- 只测 fdm/code 两题 × 480 token、temp 0.8、无质量门；原始数据 `docs/3080-seppia-moe-sweep-2.json` 与 benchmarks §36。本轮无配置、引擎或权重改动。
+
 ## v1.6.23 — 2026-12-20
 
 ### `--prefill-chunk 4096` 采纳：4K prefill +3.2% / 16K +5.5%（4 次全胜 8 次 2048 基线）
