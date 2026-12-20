@@ -1,0 +1,84 @@
+﻿# AGENTS.md — 大肥鱼引擎 · 版本迭代规则（AI 必读）
+
+> **如果你是一个 AI 代理，改这个仓库之前先读完本文件。**
+> 每次对仓库的改动 = 一次版本迭代：`VERSION`、`CHANGELOG.md`、`README.md`、`docs/ITERATIONS.md`
+> 四处必须同步，再 commit → push → 打 tag（tag 会自动生成 GitHub Release）。
+> 本文件是流程规则；实测数据在 `docs/benchmarks.md`，版本时间线在 `docs/ITERATIONS.md`。
+
+## 1. 开工前先读（顺序）
+
+1. `VERSION`  ← 当前版本号
+2. `git log -5 --oneline`  ← **看最近提交**：别人可能刚推了同名版本（并行 AI 会抢版本号），先 `git fetch origin && git pull --rebase`
+3. `CHANGELOG.md` 顶部  ← 最近几版改了什么（格式照抄）
+4. `docs/ITERATIONS.md`  ← 版本时间线 + 性能迭代全记录
+5. `README.md` 顶部  ← 当前实测数字 + 版本行
+6. 与你改动相关的 `docs/*.md`（benchmarks / BENCH-V2 / PREFILL / ROOFLINE / QUANT-CONTROL …）
+
+## 2. 每次改动的四件套（必须）
+
+| 文件 | 改什么 | 格式要点 |
+|---|---|---|
+| `VERSION` | 新版本号，一行，如 `1.6.10` | 纯数字，和 tag 的 `v` 前缀对应 |
+| `CHANGELOG.md` | **顶部**紧接 `# 更新日志` 加一节 | `## vX.Y.Z — YYYY-MM-DD`（**这行的结构是 release workflow 解析 notes 的锚点：`## ` 开头、第二个 token 必须正好是 `vX.Y.Z`**）|
+| `README.md` | 顶部版本行 `> **版本：vX.Y.Z**`；+「📋 版本迭代说明」表**顶部**加一行 | 行格式照抄表里已有的 |
+| `docs/ITERATIONS.md` | 「版本时间线」表末尾加一行（版本 / 日期 / 一句话 / 主要内容 / 实测依据） | 有性能实验才算「实测依据」，没有就写 — |
+
+**版本号**：默认在 `VERSION` 的基础上 +1（patch）。功能/接口级改动才升 minor。不要重复用已有版本号；若 rebase 后撞号，继续 +1。
+**日期**：用 Asia/Shanghai 当天 `YYYY-MM-DD`（和 `date +%F` / `Get-Date -Format yyyy-MM-dd` 一致）。
+**commit message**：以 `vX.Y.Z: ` 开头，一句话说改动。
+
+## 3. 实测数字的纪律
+
+- **只写自己在本机测到的数字**（口径写清：m400 = 3×400 token 取中位；prefill = `tools/prefill_bench.mjs` 1K/4K/16K 的 log_read 口径；28 题 = `kvmem/bench/bench2-8083-effort.mjs`；bench_v2 = `tools/bench_v2.mjs --thinking off`；mixed89 = `tools/mixed89_eval.py`）。
+- **写清命令/端口/配置 + 数据文件路径**（JSON 放在 `docs/` 或 `kvmem/bench/…`）。
+- **失败也写**（「否 / 不采纳 / 更慢」）——负结果和正结果一样重要，别只记成功。
+- **数字写进 `docs/benchmarks.md` 新 §（或对应文档）**，不要只写在 commit message / 聊天里。
+- **没验证过的说法别写成事实**：别人的自报数字要写「外部数据/自报」。
+- **生产默认配置（8083 / 「默认（视频配方）」）不因实验随便改**：要换配置必须过质量门（28 题 28/28、bench_v2 不明显掉分）。实验用 8085 临时实例，测完恢复 8083 + `preflight.mjs` 15/15。
+
+## 4. 提交流程（照做）
+
+```powershell
+# 0) 改文件（四件套 + 实测文档）
+Set-Location D:\HarnessWork\dafeiyu-engine
+git status
+git add -A
+git commit -m "vX.Y.Z: 一句话"
+git push origin main
+git tag -a vX.Y.Z -m "vX.Y.Z — 一句话"
+git push origin vX.Y.Z
+```
+
+- **先 push main，再 push tag**：tag 的 push 会触发 `.github/workflows/release.yml`（用 `CHANGELOG.md` 里 `## vX.Y.Z` 那一节做 Release notes）→ 自动生成 GitHub Release。
+- 想补建旧 tag 的 Release：Actions → **Release on tag** → **Run workflow** → 填 `v1.6.7 v1.6.8`（可空格分隔多个）。
+- **并行冲突**：`git push` 被拒（fast-forward）→ `git fetch origin && git rebase origin/main`，若版本号已被占用则改 `VERSION`/CHANGELOG/README/ITERATIONS 为下一个号再 push（参考 v1.6.7→v1.6.8 那次）；**不要 force push main**。
+- 不要重写已经推送的 tag（除了你刚推错且没人用时：`git push origin :refs/tags/vX.Y.Z` 后再推正确的）。
+
+## 5. 新经验写哪里（别乱放）
+
+| 内容 | 文件 |
+|---|---|
+| 所有实测数据 | `docs/benchmarks.md`（新 §；编号递增）|
+| 版本时间线 / 迭代全记录 | `docs/ITERATIONS.md` |
+| 升级评测（100 题）| `docs/BENCH-V2.md` + `tools/bench_v2.mjs` |
+| prefill 基准 | `docs/PREFILL.md` + `tools/prefill_bench.mjs` |
+| 带宽/上限分析 | `docs/ROOFLINE.md` |
+| 量化对照 | `docs/QUANT-CONTROL.md` |
+| 过夜调研 | `docs/NIGHT-RESEARCH.md` · `docs/NIGHT-SUMMARY.md` |
+| 其它引擎实测 | `docs/STRATA-NIKO.md` · `docs/BENCH-4090.md` · `docs/ENGINES.md` |
+| 模型思路分析 | `docs/AGENTIC387-IDEAS.md` |
+
+- 文件名 / 章节编号沿用现有风格（中文、`§数字`、表格）；
+- 引用文件用**相对链接**（README 表格里的 `[docs/…](docs/…)`），别写本机绝对路径（除非是操作说明里的示例）。
+- 不要提交 secret / token / 个人数据。
+
+## 6. 一句话 checklist
+
+- [ ] `git log -5 --oneline` 看过，pull/rebase 过，没撞别人的版本号
+- [ ] `VERSION` → `X.Y.Z`
+- [ ] `CHANGELOG.md` 顶部 `## vX.Y.Z — YYYY-MM-DD`（格式没变）
+- [ ] `README.md` 版本行 + 「📋 版本迭代说明」表加了行
+- [ ] `docs/ITERATIONS.md` 时间线表加了行（有实测就写依据）
+- [ ] 实测数字（含负结果）进 `docs/…`，口径/数据文件写清
+- [ ] `git commit -m "vX.Y.Z: …"` → push main → `git tag -a vX.Y.Z` → push tag → 看 Actions 的 Release
+- [ ] 生产 8083 复位：loaded + `preflight.mjs` 15/15

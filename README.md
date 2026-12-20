@@ -9,11 +9,11 @@
 ![GPU](https://img.shields.io/badge/GPU-RTX%202060%206GB%20tested-0f766e)
 ![Speed](https://img.shields.io/badge/m400-75--84%20tok%2Fs-2563eb)
 
-[小白三步走](docs/QUICKSTART.md) · [实测数据](docs/benchmarks.md) · [**版本迭代**](docs/ITERATIONS.md) · [GPU 支持](docs/GPU-SUPPORT.md) · [模型下载](#模型下载)
+[小白三步走](docs/QUICKSTART.md) · [实测数据](docs/benchmarks.md) · [**版本迭代**](docs/ITERATIONS.md) · [**AI 更新规则**](AGENTS.md) · [GPU 支持](docs/GPU-SUPPORT.md) · [模型下载](#模型下载)
 
 </div>
 
-> **版本：v1.6.9** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.10** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,10 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.10** | 2026-12-20 | **给 AI 的版本迭代规则**：[AGENTS.md](AGENTS.md)（AI 改库必读）|
+| **v1.6.9** | 2026-12-20 | tag → GitHub Release 自动化（`.github/workflows/release.yml`）|
+| **v1.6.8** | 2026-12-20 | 版本迭代说明补更新（ITERATIONS/README 补到 v1.6.6）|
+| **v1.6.7** | 2026-12-20 | 4090 retune check + 1M full-load pass（协作者：973,562 prompt → 3,551 prefill / 86.8 decode）|
 | **v1.6.6** | 2026-12-20 | 量化对照 **UD-Q4_K_XL**：bench_v2 65/100 vs 64/100、28 题 28/28、mixed89 65 vs 66 → ±1 题；m400 66.70 vs 80.79 → 没测出 IQ4_XS 掉精度，对照还更慢 |
 | **v1.6.5** | 2026-12-20 | **bench_v2 全量基线 64/100**（macro 63.5%，hard 27/55）；修 IFEval NLTK 判分 bug |
 | **v1.6.4** | 2026-12-20 | 夜班总结 `docs/NIGHT-SUMMARY.md` + prefill round 2 |
@@ -162,6 +166,7 @@
 | 文档 | 内容 |
 |---|---|
 | [docs/QUICKSTART.md](docs/QUICKSTART.md) | **小白三步走**：安装、模型下载、使用、FAQ |
+| [AGENTS.md](AGENTS.md) | **AI 改库必读**：版本迭代规则（四件套 / 实测纪律 / commit→tag→Release / checklist）|
 | [docs/ITERATIONS.md](docs/ITERATIONS.md) | **版本迭代说明**：版本时间线 + 性能迭代 v1–v20 全记录 |
 | [docs/BENCH-V2.md](docs/BENCH-V2.md) | **升级评测 bench_v2（100 题）**：AIME/GPQA-D/MMLU-Pro/CMMLU/HumanEval/IFEval + 自写逻辑 · 基线 · 用法 |
 | [docs/PREFILL.md](docs/PREFILL.md) | **prefill 基准**：1K/4K/16K 的 TTFT / prompt tok/s，已测旋钮与候选 |

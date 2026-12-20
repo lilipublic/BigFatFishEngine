@@ -23,6 +23,10 @@
 | **v1.6.4** | 2026-12-20 | 夜班总结 + prefill round 2 | `docs/NIGHT-SUMMARY.md`、`docs/PREFILL.md` §5 | 夜班全否：PR686 更慢、SM75_PERF 噪声、cache-bias 0.6–0.8 质量门 27/25/27 → 掉题 |
 | **v1.6.5** | 2026-12-20 | bench_v2 全量基线 | `docs/bench-v2-baseline-8083-off.json`（complete）| **64/100**（macro 63.5%，hard 27/55）；修 IFEval NLTK 判分 bug |
 | **v1.6.6** | 2026-12-20 | 量化对照 UD-Q4_K_XL | `docs/QUANT-CONTROL.md` + 结果 JSON | Q4_K_XL：bench_v2 65/100、28 题 28/28、mixed89 65/89 → **±1 题**；m400 66.70 vs 80.79（更慢）→ 没测出 IQ4_XS 掉精度 |
+| **v1.6.7** | 2026-12-20 | 4090 retune check + 1M full-load pass（协作者）| `docs/BENCH-4090.md`、`docs/CHANGES.md` | 1M 全载：973,562 prompt → 3,551 prefill tok/s、decode 86.8 tok/s；4090 draft-tokens / min-confidence 再调无增益 |
+| **v1.6.8** | 2026-12-20 | 版本迭代说明补更新 | README 表补 1.6.0–1.6.6 行；ITERATIONS 加 v1.5.4→v1.6.6 时间线 +「夜班第 3 轮」表 | — |
+| **v1.6.9** | 2026-12-20 | tag → GitHub Release 自动化 | `.github/workflows/release.yml`（CHANGELOG 段落做 notes；workflow_dispatch 可补旧 tag）| 推 v1.6.9 tag 后自动生成 Release（releases feed 确认）|
+| **v1.6.10** | 2026-12-20 | **给 AI 的版本迭代规则** | 根目录 `AGENTS.md`（四件套 / 实测纪律 / commit→tag→Release / checklist）；README 加「AI 更新规则」链接 | — |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

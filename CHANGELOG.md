@@ -1,5 +1,10 @@
 # 更新日志
 
+## v1.6.10 — 2026-12-20
+
+### 给 AI 的版本迭代规则：AGENTS.md
+- 新增根目录 **`AGENTS.md`**（AI 必读）：开工必读顺序、四件套同步（VERSION/CHANGELOG/README/ITERATIONS）、实测数字纪律（口径、数据文件、负结果）、commit → push main → tag → GitHub Release 流程、冲突处理、文件放置表、checklist。
+- README 顶部导航加「**AI 更新规则**」链接 + 文档索引加 AGENTS.md 行；ITERATIONS 时间线补齐 v1.6.7–v1.6.10。
 ## v1.6.9 — 2026-12-20
 
 ### 发版自动化：tag → GitHub Release
