@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.12** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.13** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.13** | 2026-12-20 | **engine-tuning-kit 落地对照 + 下午外部复查**（6 个 skill 逐条；新测 draft=bf16 不采纳）|
 | **v1.6.12** | 2026-12-20 | 4090：**v0.8.1 对比 + 带宽 roofline**（1M 下仍 0.7.0 最优）|
 | **v1.6.11** | 2026-12-20 | 给 **v1.6.9** 补详细简介（README 表 + ITERATIONS 时间线）|
 | **v1.6.10** | 2026-12-20 | **给 AI 的版本迭代规则**：[AGENTS.md](AGENTS.md)（AI 改库必读）|

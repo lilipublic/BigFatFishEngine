@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.13 — 2026-12-20
+
+### engine-tuning-kit 技术落地对照 + 下午外部复查（docs/KIT-APPLIED-4090.md）
+- 六个 skill 逐条对照：总纲 / 投机解码 / host tier 已用；kernel-iteration、rk4v4 KV 量化、session-hydration 没做（要改源码、本机无 nvcc；seppia 等价物是 prefix parking，未启用）。
+- 外部复查（GitHub + B站）：seppia 0.8.1 之后无新 decode 提交；kit 无更新；新视频/新项目（RBA 调 NInfer、Tide、Strata 0.2.31）都不适用 seppia。
+- 新测 `--quant draft=bf16`（b53）：chat 369.2（−4.7%）→ 不采纳，恢复 int8 生产（health 10s）。
+
 ## v1.6.12 — 2026-12-20
 
 ### 4090：v0.8.1 对比 + 带宽 roofline（docs/BENCH-4090.md）

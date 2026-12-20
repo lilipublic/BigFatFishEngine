@@ -213,3 +213,9 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 
 ### 数据
 `bench/strata/b40-base-confirm`（0.7.0 基线）、b41–b52（本轮全部变体）。
+
+## 2026-12-20 下午：draft 精度 bf16（b53）
+
+- `--quant draft=bf16`（其余同生产）：chat 369.2（−4.7%）/ 4K 16,932 / 16K 17,645 / agent 337.9 → 噪声偏负，**不采纳**；恢复 int8 生产（health 10s）。
+- 数据：bench/strata/b53-070-draftbf16 的 results.json（对照 b40）；日志确认 format=bf16。
+- kit 六 skill 落地对照见 docs/KIT-APPLIED-4090.md。
