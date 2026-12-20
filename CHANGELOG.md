@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.34 — 2026-12-20
+
+### 2060 sm75 seppia + DFlash2：16 slots + draft-tokens 1 → 有效输出 53.8 tok/s（benchmarks §41）
+- 下载 RadixArk/Qwen4-35B-A3B-Dflash2（790MB）；`--drafter hybrid` 加载成功，但 spec reserve → moe-cache 只剩 9 slots → 500 active set may exceed slot pool。
+- `--embed-host on` → 14 slots；`--quant kv=seal2` → 16 slots；`--draft-tokens 1` + `SEPPIA_MOE_DRAFT_OVERCOMMIT=1` → rejected=0、输出有效：accept=0.62，400 tok / 7.411s → **53.8 tok/s**（无 drafter 49.6，+8%）。
+- draft-tokens 7：accept 4.47 / 165.1 tok/s 但 max_active=41>16 → rejected 17136 → 引擎标 invalid，不算数。
+- 下一步：slots 要 ≥41（现在 16）——考虑压 k_spec_reserve（768MiB）等。测完已恢复 8083。
+
 ## v1.6.33 — 2026-12-20
 
 ### sm75 seppia run40 首次编译成功并在 2060 上跑通（benchmarks §40）

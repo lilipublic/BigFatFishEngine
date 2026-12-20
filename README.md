@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.33** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.34** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.34** | 2026-12-20 | **sm75 seppia + DFlash2**：embed-host on + kv=seal2 → 16 slots；draft-tokens 1 有效输出 **53.8 tok/s**（accept 0.62）|
 | **v1.6.33** | 2026-12-20 | **sm75 seppia run40 首次跑通**：2060 6GB 加载成功、无 drafter 49.6 tok/s；MTP drafter 撞 slots overcommit |
 | **v1.6.32** | 2026-12-20 | **400 冲刺三轮负结果**：0.7.0-tree 385.3、0.8.1 强制树宽 384.7/384.8、embed-host off 276.4 → 封顶 385–387；换 GSQ-RCO 3-bit 路线 |
 | **v1.6.31** | 2026-12-20 | **2060 复现单次 92.35**：只发 sea prompt → 第 10 条 92.58 tok/s（1.98 token/步）；warm 分布尾部，中位仍 ~85 |

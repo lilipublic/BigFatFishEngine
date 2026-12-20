@@ -779,3 +779,14 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 带 `--drafter mtp`（draft-tokens 7 或 3）→ 第一次生成就 500：`moe::cache::remap: active set may exceed slots`（21 slots/层不够，投机验证会同时激活多 token 的专家）→ 下一步：提高 vram budget / 降 kv-vram-tokens 换 slots，或装 DFlash2 权重（0.74 GiB）。
 - 仍待验证：emulated sm75 内核的数值正确性（没有对照）；MTP 修好后速度。
 - 测完已停 8004、恢复 8083（loaded，High priority）。
+
+## §41 2060 sm75 seppia + DFlash2 drafter：16 slots / draft-tokens 1 → 有效输出 53.8 tok/s
+
+- 下载 `RadixArk/Qwen4-35B-A3B-Dflash2`（config.json 2KB + model.safetensors 790,326,352 B）→ `D:\HarnessWork\_seppia\models\Qwen4-35B-A3B-DFlash2`。
+- `--drafter hybrid --drafter-path <draft>`（同 run40 参数）→ `dflash2: loaded 5 layers, block=8, ring=2048, format=int8 ... heap=358.8 MiB`；但 **moe-cache 只有 9/256 slots**（spec reserve 768MiB → slots 从 21 掉到 9）→ 首次生成 500 `moe::cache::remap: active set may exceed slot pool`。
+- 试过 **无效** 的旋钮：`--vram-budget 6500mb / 7gb`（effective_vram_budget 被 free_vram-margin 截住）、`--kv-vram-tokens 8192`、`--ctx 131072`、`--quant dense=int8` → 都还是 9 slots。
+- **有效**的两步：`--embed-host on` → **14 slots**；再 `--quant kv=seal2` → **16 slots**。
+- `--draft-tokens 1`（+ `SEPPIA_MOE_DRAFT_OVERCOMMIT=1`）→ `max_active=16` 恰好装下、`rejected=0` → **输出有效**：`accept=0.62/rnd`，400 tokens / decode 7.411 s → **53.8 tok/s**（无 drafter 49.6 → +8%）。
+- 更激进 `--draft-tokens 7`（Q4 tree）：`accept=4.47`、`tok_s=165.1`，但 `max_active=41 > 16` → `rejected 17136` → 引擎自己警告 `MoE overcommit overflow ... output for this request is invalid`，**不算数**。
+- 下一步：让 slots ≥ 41（现在 16）。每 slot 65 MiB。可试压 `k_spec_reserve_bytes`（现 768 MiB，DFlash2 实测 heap 358.8 + commit 46 + scratch 46 + draft_ws 2.3 ≈ 453 MiB）→ 最多 +11 slots，仍不够 41；还得从 dense/PLE 再省。
+- 配置（有效那次）：`--drafter hybrid --drafter-path <DFlash2> --quant kv=seal2 --quant draft=int8 --embed-host on --vram-budget 6gb --ctx 524288 --kv-grow on --kv-vram-tokens 8192 --kv-host-budget 5gb --draft-tokens 1` + env（host 34816/pin 26624, expert profile, SEPPIA_Q4_TREE* , SEPPIA_MOE_DRAFT_OVERCOMMIT=1）。测完已恢复 8083。
