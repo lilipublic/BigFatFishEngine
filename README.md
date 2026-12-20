@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.36** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.37** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.37** | 2026-12-20 | **上库可复现性规则（AGENTS 3.1）**：3080 配置非「3080 通用」，32GB RAM 照搬→内存满 ~95 tok/s；run40 208.36 无库内脚本→不可复现；3080 README 加警告 |
 | **v1.6.36** | 2026-12-20 | **「上80」真伪**：PolyStrata 81–85 真的 80+；sm75 seppia 最高有效 71.9（draft 2），没到 80 |
 | **v1.6.35** | 2026-12-20 | **sm75 seppia 30 slots**（压 VRAM reserve）：draft-tokens 3 有效 **69.2 tok/s**（accept 1.28）；draft 4/7 invalid |
 | **v1.6.34** | 2026-12-20 | **sm75 seppia + DFlash2**：embed-host on + kv=seal2 → 16 slots；draft-tokens 1 有效输出 **53.8 tok/s**（accept 0.62）|
@@ -162,7 +163,7 @@
 | RTX 2060 6GB（作者实测） | [configs/rtx2060-6gb/](configs/rtx2060-6gb/README.md) |
 | **联想 ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + Core Ultra 5 125H + 32GB）** | **[configs/thinkbook-16-g6-plus-4060-8gb/](configs/thinkbook-16-g6-plus-4060-8gb/README.md)** — 128K ctx、`--vram-physical`、`--prompt-batch 2048`（**已实机验证 2026-12-20：m400 84.98 / 85.49 / 86.31；启动 59.9 s；3276/10496 专家在 VRAM；hit_rate 0.985** → benchmarks §31） |
 | **RTX 4090 24GB**（i9-13900KF / 63.8 GiB RAM / Windows 11，**实测**） | **[configs/rtx4090-24gb/](configs/rtx4090-24gb/README.md)** — 两条路一条命令切：`python tools\bfe_engine.py use seppia` / `use strata`（[docs/ENGINES.md](docs/ENGINES.md)）· seppia v0.7.0 **379.3** tok/s / 4K prefill 17,420 · strata 283.8 / 7,853 · 1M 上下文 · 数据 [docs/BENCH-4090.md](docs/BENCH-4090.md) |
-| **RTX 3080 Laptop 16GB**（i7-12700H / 64GB RAM / Windows，**实测**） | **[configs/rtx3080-laptop-16gb/](configs/rtx3080-laptop-16gb/README.md)** — Seppia v0.6.4 nonuniform（不是 PolyStrata）：40 层非均匀 90–228 槽/层、总槽 6880；ctx 131072 / kv seal2 / MTP / 纯文本；fdm 116.8→121.6、code 133.0→142.4 tok/s，四项均值 99.4→128.45（**+29.2%**，口径见 benchmarks §33）|
+| **RTX 3080 Laptop 16GB**（i7-12700H / 64GB RAM / Windows，**实测**） | **[configs/rtx3080-laptop-16gb/](configs/rtx3080-laptop-16gb/README.md)** — Seppia v0.6.4 nonuniform（不是 PolyStrata）：40 层非均匀 90–228 槽/层、总槽 6880；ctx 131072 / kv seal2 / MTP / 纯文本；fdm 116.8→121.6、code 133.0→142.4 tok/s，四项均值 99.4→128.45（**+29.2%**，口径见 benchmarks §33） ⚠️**只限 64GB RAM**（32GB 会内存满→~95 tok/s）；run40 208.36 无库内脚本不可复现 |
 
 ## 模型下载
 

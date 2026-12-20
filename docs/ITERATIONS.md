@@ -54,6 +54,7 @@
 | **v1.6.34** | 2026-12-20 | **sm75 seppia + DFlash2 drafter** | 装 DFlash2（790MB）；embed-host on + kv=seal2 → 16 slots；draft-tokens 1 → rejected=0 有效输出 **53.8 tok/s**（accept 0.62）；draft 7 → 165 tok/s 但 max_active 41>16 invalid | benchmarks §41 |
 | **v1.6.35** | 2026-12-20 | **sm75 seppia 30 slots + draft 3** | 压 margin/reserve → 30 slots；draft-tokens 3 rejected=0 → **69.2 tok/s**（accept 1.28，+40% vs 49.6）；draft 4/7 invalid | benchmarks §42 |
 | **v1.6.36** | 2026-12-20 | **「上80」真伪测试** | PolyStrata 81.35/82.85/84.91 真的 80+；sm75 seppia 复测 71.3（accept1.42），扫 int4 62.8 / aggro invalid / dt2 **71.9** / width6 54.6 → 最高有效 71.9 没到 80 | benchmarks §43 |
+| **v1.6.37** | 2026-12-20 | **上库可复现性规则 + 3080 配置纠偏** | AGENTS §3.1；3080 配置标死 Laptop 16GB+64GB RAM（32GB 照搬内存满→~95 tok/s）；run40 208.36 无库内脚本=不可复现；README/benchmarks §38 同步 | — |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

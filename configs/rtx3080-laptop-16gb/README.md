@@ -1,5 +1,11 @@
 # RTX 3080 Laptop 16GB · Seppia v0.6.4 非均匀 MoE 缓存
 
+> ⚠️ **只适用于 RTX 3080 Laptop 16GB + i7-12700H + 64GB RAM（sm_86）；不是「3080 通用配置」**
+> - 需要 `SEPPIA_HOST_RAM_MB=20480` + pin 18432 ⇒ ~20GB 主机内存。**32GB RAM 的 3080 照搬 → 内存跑满、掉到 ~95 tok/s（用户反馈）**；桌面 3080 10/12GB 显存也不够。
+> - 本节（v1.6.19）数字 128.45 均值；已被 v1.6.27（run40 16G 均匀档，本机均值 208.36）超过。**run40 的配置/`start_tree512.py` 不在本库（只有数字，不能照抄）**。
+> - 库内可复现的只有本目录这份 64GB-RAM 的脚本（AGENTS.md §3.1）。
+
+
 > 2026-12-20 实机验证。这是 **Seppia 路线**的配置，不是 PolyStrata 8083 的替换。
 > 机器：RTX 3080 Laptop 16GB（GA104，sm_86）· i7-12700H · 64GB RAM · Windows。
 
