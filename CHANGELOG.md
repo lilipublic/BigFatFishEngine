@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.6.29 — 2026-12-20
+
+### 用户选定 4090 新配置：seppia-run40 20GB 档 → 新引擎模块 `seppia_run40`
+
+- 用户 17:10：`run40（4090，20GB 档）— chat 381.9 / 4K 11,145 / 16K 12,031 / agent 400.4` → **我要这个**。
+- 新增 `modules/engines/seppia_run40.py` + `configs/rtx4090-24gb/seppia-run40.json`（engine=`seppia_run40`）：seppia v0.6.4 改版（非均匀 MoE + expert profile + Q4 自适应树宽）。参数：`--vram-budget 20gb --ctx 524288 --kv-vram-tokens 131072 --kv-host-budget 2gb --drafter hybrid --draft-tokens 7`（+ `SEPPIA_Q4_TREE_ADAPT=1` 等 15 个 env，原样来自 tools/run40_test_20gb.cmd）。
+- `modules/engines/seppia.py` 支持配置里的 `env` / `prepend_path`（CUDA 12 runtime DLL 路径）。
+- 已切换到 `seppia_run40`（bfe_engine use → health 200，ready 17.8 s，smoke OK）。复测 **b63-run40-20gb-prod：chat 386.0 / 4K 11,216 / 16K 11,776 / agent 417.5**，与 b62 一致。
+- 代价：vs `seppia` 0.7.0 → chat 持平、agent +10.4%、prefill −30%、无 vision（ctx 524,288 而非 1M）。
+
 ## v1.6.28 — 2026-12-20
 
 ### 版本提升审核 + 目录整理：回退 ThinkBook 1M 默认（负向），v1.6.23 旧数字标注，docs 分类

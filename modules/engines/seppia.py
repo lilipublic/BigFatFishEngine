@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -31,12 +32,17 @@ class SeppiaAdapter(EngineAdapter):
         fh = open(log, "ab")
         fh.write(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')} bfe_engine: start seppia ====\n".encode())
         fh.flush()
+        env = clean_env()
+        env.update({str(k): str(v) for k, v in (self.cfg.get("env") or {}).items()})
+        prepend = self.cfg.get("prepend_path") or []
+        if prepend:
+            env["PATH"] = os.pathsep.join(str(x) for x in prepend) + os.pathsep + env.get("PATH", "")
         kwargs = dict(
             cwd=self.cfg.get("cwd") or None,
             stdout=fh,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
-            env=clean_env(),
+            env=env,
         )
         if hasattr(subprocess, "CREATE_NO_WINDOW"):
             kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP

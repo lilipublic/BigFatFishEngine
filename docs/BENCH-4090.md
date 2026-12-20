@@ -279,3 +279,12 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - 结论：4096 保留（16K 一致）；撤回 4K 增益说法。
 - `--quant kv=int8` 0.7.0 静默忽略（banner 仍 kv fp8）→ Qwen4 没有 int8 KV 档（b50/b51/kvint8）。
 - 数据：bench/strata/b61-base-a, b61-final-a, b61-base-b, b61-final-b, kvint8。
+
+## 2026-12-20 17:15 用户选定：seppia-run40 20GB 档（引擎模块 seppia_run40，v1.6.29）
+
+- b62-run40-20gb（16:52 实跑，tools\run40_test_20gb.cmd）：chat 381.9 / 4K 11,145 / 16K 12,031 / agent 400.4
+- b63-run40-20gb-prod（17:15，经 modules/engines/seppia_run40 + seppia-run40.json 起的生产实例复核）：chat 386.0 / 4K 11,216 / 16K 11,776 / agent 417.5
+- 配置：--vram-budget 20gb、--ctx 524288、--kv-vram-tokens 131072（KV 131072 VRAM + 393216 host pinned）、--kv-host-budget 2gb、--drafter hybrid、--quant kv=fp8、--quant draft=int8、--embed-host off、--draft-tokens 7、--vision off；env SEPPIA_Q4_TREE=1、SEPPIA_Q4_TREE_ADAPT=1、SEPPIA_Q4_TREE_BASE_COST=10.8、SEPPIA_Q4_TREE_NODE_COST=0.66、SEPPIA_Q4_TREE_ADAPT_MAX_CTX=131072、SEPPIA_EXPERT_PROFILE=…expert-profile-40x256.bin、SEPPIA_MOE_BALANCED=1、SEPPIA_ROUTE_PRIOR=0.75、SEPPIA_PLE_IO=ram、SEPPIA_HOST_RAM_MB=51200、SEPPIA_HOST_PIN_LIMIT_MB=40960。
+- 启动日志：moe-cache 253/256 slots × 40 层（16.17 GiB VRAM）、16.38 GiB pinned host；PLE io=ram；kv-grow 16384/524288；DFlash2 draft int8；ready 17.8 s。
+- 对比 seppia 0.7.0（1M + vision，k1 n=5）：chat 382.7 / 4K 15,851 / 16K 16,890 / agent 362.7 → chat 持平、agent +10.4%、prefill −30%。
+- 选择人：用户（17:10「我要这个」）。数据：bench/strata/b62-run40-20gb、b63-run40-20gb-prod。

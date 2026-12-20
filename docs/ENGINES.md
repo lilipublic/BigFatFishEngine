@@ -7,13 +7,16 @@
 > **2026-12-20 对齐**：`configs/rtx4090-24gb/seppia.json` 补上 `--kv-host-budget 2gb`（与生产 start.ps1 一致；
 > 不补的话经 `bfe_engine use seppia` 起的引擎会退回 auto → 这台 64GB 机 host KV parking 落空）。
 
-## 现在有哪两个引擎（RTX 4090 24GB）
+## 现在有哪三个引擎（RTX 4090 24GB）
 
 | 名字 | 到底是什么 | 上下文 | 本机 decode（chat） | 本机 4K prefill |
 |---|---|---:|---:|---:|
 | `strata` | 大肥鱼精调的 PolyStrata v0.2.20-poly.16 原生 + DFlash2 | 1M | 283.8 tok/s | 7,853 tok/s |
+| `seppia_run40` | **2026-12-20 用户选定（现用）**：seppia v0.6.4 改版 run40 便携包（非均匀 MoE + expert profile + Q4 自适应树，20GB 档）| 524,288 | 386.0 tok/s | 11,216 tok/s |
 | `seppia` | seppia v0.7.0（Hybrid DFlash2+Suffix，fp8 KV） | 1M + vision | 386.5 tok/s | 15,873 tok/s |
 
+> **2026-12-20 17:10 用户选定 `seppia_run40`**（b62：chat 381.9 / 4K 11,145 / 16K 12,031 / agent 400.4；b63 复测 386.0 / 11,216 / 11,776 / 417.5）。对比 seppia 0.7.0：chat 持平、agent +10.4%、prefill −30%、无 vision（ctx 524,288）。切回 1M+vision 用 `use seppia`。
+>
 > seppia 数字 = 2026-12-20 晚 6 次交错均值（chat 386.5 / 4K 15,873 / 16K 16,913 / agent 363.5，`docs/BENCH-4090.md`）；
 > 早先单次 b23 是 379.3 / 17,420。strata 数字为 v1.4.0 时测的 283.8 / 7,853。
 
@@ -48,11 +51,13 @@ HTTP 还是同一个口：`http://127.0.0.1:8083/v1`（OpenAI 兼容），不需
 tools/bfe_engine.py           入口（薄壳，转 modules.engines.cli:main）
 modules/engines/base.py       EngineAdapter 接口 + Windows 工具（netstat/tasklist/taskkill/http）
 modules/engines/registry.py   扫描 configs\rtx4090-24gb\*.json 发现引擎；读写 .active
-modules/engines/seppia.py     seppia 适配器：seppia.exe serve …（子进程）
+modules/engines/seppia.py     seppia 适配器：seppia.exe serve …（子进程）；支持 cfg.env / prepend_path
+modules/engines/seppia_run40.py  seppia_run40 适配器（seppia-run40 20GB 档，子类复用 seppia.py）
 modules/engines/strata.py     PolyStrata 适配器：python -m serve.server --engine strata --config …
 modules/engines/cli.py        list | status | use | stop | smoke
 configs/rtx4090-24gb/
   seppia.json                 引擎配置（"engine": "seppia"）
+  seppia-run40.json           引擎配置（"engine": "seppia_run40"，用户选定 20GB 档）
   strata.json                 引擎配置（"engine": "strata"）
   strata-native-8083.json     strata 的完整 4090 args（run 的时候传给 serve.server --config）
   .active                     use 之后写下当前引擎名（不提交）
@@ -101,3 +106,12 @@ seppia 另有 `exe`、`cwd`、`log`、`args`（`{port}` 会替换）；strata �
 - 两个引擎的 `/v1/models` 返回不一样：seppia 有 `input_modalities: ["text","image"]` 且 owned_by `seppia`；
   strata 只有 `max_model_len: 1048576`，看 `/health` 的 `"service":"strata","images":true,"loaded":true` 认。
 - `status` 只看 8083；换端口用 `--port` 或改配置。
+
+## 2026-12-20 17:15：seppia_run40（4090 20GB 档，用户选定，v1.6.29）
+
+- 用户 17:10 选定「run40（4090，20GB 档）chat 381.9 / 4K 11,145 / 16K 12,031 / agent 400.4」。
+- 模块：`modules/engines/seppia_run40.py`（继承 seppia 适配器）+ `configs/rtx4090-24gb/seppia-run40.json`；exe = `D:\dsh_work\solo\comfyui_researcher\downloads\seppia-run40-portable\seppia_run40.scr`（seppia v0.6.4 改版，非均匀 MoE + expert profile + Q4 自适应树）。
+- 关键参数：`--vram-budget 20gb` `--ctx 524288` `--kv-vram-tokens 131072` `--kv-host-budget 2gb` `--drafter hybrid` `--draft-tokens 7` `--quant kv=fp8` `--quant draft=int8` `--embed-host off` `--vision off`；env：`SEPPIA_Q4_TREE=1` `SEPPIA_Q4_TREE_ADAPT=1` `SEPPIA_Q4_TREE_BASE_COST=10.8` `SEPPIA_Q4_TREE_NODE_COST=0.66` `SEPPIA_Q4_TREE_ADAPT_MAX_CTX=131072` `SEPPIA_EXPERT_PROFILE=…expert-profile-40x256.bin` `SEPPIA_MOE_BALANCED=1` `SEPPIA_ROUTE_PRIOR=0.75` `SEPPIA_PLE_IO=ram` `SEPPIA_PLE_PREFAULT=0` `SEPPIA_HOST_RAM_MB=51200` `SEPPIA_HOST_PIN_LIMIT_MB=40960`；PATH 前置 CUDA 12 runtime 目录（`downloads\seppia-moe-nonuniform\runtime`）。
+- 启动日志：`moe-cache 253/256 slots x 40 layers (16.17 GiB VRAM), 16.38 GiB pinned host`；`kv-vram-tokens 131072 -> KV 131072 VRAM + 393216 host-pinned`；`kv-grow 16384/524288`；`dflash2 format=int8 ... max_tokens=7`；ready 17.8 s。
+- b63 复测（`bench/strata/b63-run40-20gb-prod`）：chat 386.0 / 4K 11,216 / 16K 11,776 / agent 417.5 → 与 b62 一致。
+- `seppia.py` 改了两处：`cfg.env` 覆盖环境变量、`cfg.prepend_path` 前置 PATH（seppia_run40 靠它找 CUDA 12 DLL）。
