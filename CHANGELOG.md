@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.42 — 2026-12-21
+
+### 双路并发复测（benchmarks §48）
+- 16K ctx + `--batch 2 --batch-mtp on`（8085 临时）：single 1200 token 70.95 tok/s；dual 2×1200 → r1 80.11、r2 92.13 tok/s（+13%～+30%，同 §13.2 的 +34% 方向）。
+- 默认单槽 8083 上直接两个并发 → 被序列化（aggregate 85.8 ≈ 单路），无并发收益 → 要并发必须 `--batch 2 --batch-mtp on`（+ 16K ctx）。
+- 数据 docs/data/dual-concurrency-2060-20261220.json；已恢复 8083（131072 loaded）。
+
 ## v1.6.41 — 2026-12-21
 
 ### 正式多类基线 repeat3@1200 + reasoning_effort=low A/B（benchmarks §47）

@@ -1,0 +1,99 @@
+{
+ "date": "2026-12-20",
+ "machine": "RTX 2060 6GB / i7-10700 / 48GB",
+ "config": "native-8083.json + --max-context 16384 + --batch 2 --batch-mtp on (8085 temp)",
+ "expert_slots": 1441,
+ "batch_slots": 2,
+ "single": {
+  "tokens": 1196,
+  "tok_s": 70.95,
+  "wall_s": 17.43
+ },
+ "dual": [
+  {
+   "round": 1,
+   "pair": [
+    {
+     "tok_s": 40.28,
+     "tokens": 1192,
+     "wall_s": 29.6
+    },
+    {
+     "tok_s": 40.79,
+     "tokens": 1188,
+     "wall_s": 29.71
+    }
+   ],
+   "total_tokens": 2380,
+   "span_s": 29.71,
+   "aggregate_tok_s": 80.11
+  },
+  {
+   "round": 2,
+   "pair": [
+    {
+     "tok_s": 47.29,
+     "tokens": 1193,
+     "wall_s": 25.82
+    },
+    {
+     "tok_s": 47.12,
+     "tokens": 1186,
+     "wall_s": 25.22
+    }
+   ],
+   "total_tokens": 2379,
+   "span_s": 25.82,
+   "aggregate_tok_s": 92.13
+  }
+ ],
+ "naive_dual_on_single_slot_8083": {
+  "note": "default 8083 single-slot config: two parallel requests were serialized",
+  "rounds": [
+   {
+    "pair": [
+     {
+      "tok_s": 76.6,
+      "wall_s": 8.62
+     },
+     {
+      "tok_s": 81.63,
+      "wall_s": 13.91
+     }
+    ],
+    "aggregate_tok_s": 57.38
+   },
+   {
+    "pair": [
+     {
+      "tok_s": 90.56,
+      "wall_s": 4.66
+     },
+     {
+      "tok_s": 93.65,
+      "wall_s": 9.22
+     }
+    ],
+    "aggregate_tok_s": 85.76
+   },
+   {
+    "pair": [
+     {
+      "tok_s": 85.67,
+      "wall_s": 4.9
+     },
+     {
+      "tok_s": 89.02,
+      "wall_s": 9.73
+     }
+    ],
+    "aggregate_tok_s": 81.63
+   }
+  ]
+ },
+ "prior_2026-12-18": {
+  "single": 76.8,
+  "dual": 102.7,
+  "note": "benchmarks §13.2"
+ }
+}

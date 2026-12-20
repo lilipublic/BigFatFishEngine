@@ -891,3 +891,18 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   worst=general **81.72**（overall 85.69）；finish stop 15 / length 9（complex_code 9 条仍 length，但 24 条都出了 content）→ **「复杂代码 30+」在 2060 上没复现**（88.40）。
 - `docs/data/acceptance-2060-effort-low.json`（repeat1 @400，reasoning_effort=low）：predictable 110.99 / general 71.77 / complex_code 84.36 vs baseline 104.71 / 78.63 / 90.46 → **low 档不提速**（+6.28 / −6.86 / −6.10）；worst 71.77。质量门 low 最好（qwen-local-eval 11/16）≠ 速度好。
 - 未跑：max_tokens 2000 repeat1（被打断，无文件）。
+
+## §48 双路并发复测（`--batch 2 --batch-mtp on`，16K ctx，2026-12-20 23:3x）
+
+- 复现 §13.2 的双槽配置：`native-8083.json` + `--max-context 16384` + `--batch 2 --batch-mtp on`（8085 临时实例；`batch_slots=2`，expert_slots 1441）。2×1200 token 同时发。
+
+| 场景 | 每路 | 合计 |
+|---|---:|---:|
+| 单路 1200 token | 70.95 tok/s（17.43 s）| — |
+| 双路 r1 | 40.28 / 40.79 | **80.11 tok/s**（span 29.71 s）|
+| 双路 r2 | 47.29 / 47.12 | **92.13 tok/s**（span 25.82 s）|
+
+- 双路合计 80–92 vs 单路 71 → **+13%～+30%**（§13.2 当时是 76.8 → 102.7，+34%）。
+- ⚠️ 这是「两个人同时用」的总吞吐；单路绝对 70.95 低于默认 128K 单槽产线（82–88）——因为双槽要 16K ctx + 更少专家（1441 vs 1643）。不是单路提速。
+- 先试过在默认单槽 8083 上直接发两个并发：**被序列化**（r2 一个 4.66 s 完成、另一个 9.22 s 完成；aggregate 85.76 ≈ 单路）→ 单槽下并发没收益；要并发得配置 `--batch 2 --batch-mtp on`。
+- 数据 `docs/data/dual-concurrency-2060-20261220.json`。测完 8083 已恢复（131072 loaded）。
