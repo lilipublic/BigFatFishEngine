@@ -868,3 +868,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   1. **思考档**：qwen-local-eval 质量门 low 11/16 最好（none 3 / xhigh 8）。在 acceptance 套件上 A/B `reasoning_effort=low`（请求级，已验 API 接受）：看 reasoning token 变少后「完整回答」的体感速度；测速口径不能变（同题/token 上限）。
   2. **seppia sm75**（DFlash2 draft 3 → 69.2 / draft 2 → 71.9）仍低于 general 78.63；要翻盘得把 slots 从 30 弄到 ≥41，draft 7 的 accept 4.47 才有意义。
   3. 先跑 `--repeat 3 --max-tokens 1200–2000`（未做）：现在 400 全是 finish=length 的裸 decode；若长回答/完整代码真掉到 30+，真正的优化目标在那。
+
+## §46 生产 8083 的 max-context：1048576 → 131072（2026-12-20 23:14，修 1M 陷阱）
+
+- **事故**：另一台电脑的 DSH 用 `/v1/models` 的 max_model_len=1,048,576 设 `contextWindow=1M` → 会话堆到 **487,919 tokens** → 请求 `finish:error`（0.5s，0 token）：`no VRAM for a prompt's buffers (2 MiB more)`（空闲仅 337 MiB，256 MiB reserve，差 2 MiB）。小请求仍 HTTP 200，服务没死。
+- **原因**：`--max-context 1048576` 只是参数上限；6GB 默认配方实测 133K 就满（QUICKSTART 有写），但服务器 `/v1/models` 仍报 1M，客户端信了。
+- **修**：Ctx 1048576 → **131072**：`kvmem\watchdog-8083.ps1`（2 处 `-Ctx`）、`start-8083.ps1`、`start-native-8083.ps1` 默认、`_upstream\poly15\strata-native-8083.json` 模板、`kvmem\native-8083.json`；备份 `*.bak-ctx131072-20261220`。重启 watchdog（新脚本）+ 引擎。
+- **验证**：`/health` max_context=**131072**（status ok, loaded=true，重启 42s）；`/v1/models` max_model_len=**131072** / context_length=131072。
+- 客户端建议：DSH 的 `contextWindow` ≤131072；还报 OOM 就 65536。1M 仍是特殊配方（§27），不是生产默认。

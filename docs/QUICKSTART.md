@@ -105,6 +105,8 @@
 
 
 > ⚠️ **`--max-context 1048576` 只是参数上限，6GB 默认配方实测到 133K 就 `no VRAM for a prompt's buffers`。** 想更大：`--vram-reserve-mib 512` → 150K 通过；再加 `--kv-resident 32768` → 333K 通过（decode ~30 tok/s）。1M 没验证完。详见 [benchmarks.md](benchmarks.md) §27。上下文长度可在面板预设下拉里选 128K / 256K / 512K / 1M。
+>
+> ⚠️ **v1.6.40 起生产 8083 默认已改为 `--max-context 131072`**：`/health` 与 `/v1/models` 的 max_model_len 都报 131072。另一台电脑的 DSH 里 `contextWindow` 也设 ≤131072（还 OOM 就 65536）。之前它按 1M 设，会话堆到 487,919 token → `no VRAM for a prompt's buffers (2 MiB more)`。
 
 - 这组参数是 **6GB 显存 + 12 线程（i7-10700）** 试出来的；`--threads` 按你 CPU 的物理核数改（8 核 → 8~12）。
 - 不想动参数就不动，官方默认也能跑。

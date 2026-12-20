@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.40 — 2026-12-20
+
+### 生产 8083 max-context：1048576 → 131072（修 1M 陷阱，benchmarks §46）
+- 事故：DSH 读 `/v1/models` 的 max_model_len=1,048,576 → contextWindow=1M → 会话堆到 487,919 token → `no VRAM for a prompt's buffers (2 MiB more)`（空闲 337 MiB，留 256 MiB reserve，差 2 MiB）。
+- 修：`--max-context` 默认 131072：watchdog-8083.ps1（2 处 -Ctx）、start-8083.ps1、start-native-8083.ps1、template、native-8083.json（备份 *.bak-ctx131072-20261220）；重启 watchdog + 引擎。
+- 验证：/health max_context=131072（loaded，42s）；/v1/models max_model_len=131072。README/QUICKSTART 警告已更新（DSH contextWindow ≤131072，还 OOM 就 65536）。
+
 ## v1.6.39 — 2026-12-20
 
 ### 验收基线瓶颈分析：general 78.63 是「接受率」限制（benchmarks §45）
