@@ -119,3 +119,50 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - lainyzine：https://www.lainyzine.com/ja/@selain/qwen4-35b-a3b-4090-engine-benchmark/
 - ninfer-all-rtx4090：https://github.com/spk-c/ninfer-all-rtx4090
 - seppia 官方 issue（v0.8.0 在 4090 1M 上变慢）：https://github.com/sfumato-ai/seppia/issues/385
+
+## 2026-12-20 复核：`--draft-tokens` / `--min-confidence` 微调 + 1M 满载压测
+
+**先记一条测量坑**：机器闲置 13 小时后，GPU 从 360 MHz 起频，要 ~9 s 才爬到 2.1–2.7 GHz。
+同一个 seppia v0.7.0 配置，冷机第一把 chat 只有 339 / 4K 13,200（b26），连跑第二把立刻回到
+370–385 / 17.2K（b29 370.0、b30 384.9、b40 387.5）。**每次测前先跑一遍 warm-up bench，冷机数字不能用。**
+（今天所有变体都是 warm-up 后再测的。）
+
+### `--draft-tokens`（1M ctx、vision 开、hybrid DFlash2）
+
+| 变体 | chat decode | agent decode | 4K prefill | 16K prefill |
+|---|---:|---:|---:|---:|
+| 默认 / `--draft-tokens 7` | 363–388 / 363.4 | 347–368 / 410.8 | ~17.0K | ~17.4K |
+| `--draft-tokens 6` | 365.6 / 371.6 | 418.7 / 376.4 | 17,011 | 17,438 |
+| `--draft-tokens 5` | 377.4 / 382.7 | 396.4 / 365.4 | 17,286 | 17,468 |
+| `--draft-tokens 4` | 370.8 | 391.6 | 16,891 | 17,155 |
+
+- 都一样在 ±8% 噪声带里；agent 的 n=15、sd 30–50，且 temp=0 时生成长度仍会变（生成的 token 数不同），
+  “agent 偏高”不能当真。
+- 日志的 accept/rnd：**默认 5.50 = `--draft-tokens 7` 5.50**，dt6 4.75，dt4 2.83 → **默认已经是 block_size−1=7 的上限**。
+- 结论：**不加、不改**，默认 K=7 已最优。
+
+### `--min-confidence`（自适应 cutoff，默认 0 = 关）
+
+| 变体 | chat decode | agent decode | 4K prefill |
+|---|---:|---:|---:|
+| 0.3 | 367.7 | 344.3 | 16,799 |
+| 0.5 | 367.7 | 357.9 | 16,943 |
+| 0.7 | 367.5 | 347.9 | 16,857 |
+
+三项都约等于基线（chat 370–385 / agent 347–368 / 4K ~17.0–17.2K），没有超噪声带的收益 → **保持默认 0**。
+（kit 的 drafters-and-params 里那种 6–10% 收益没在这台 + 这个 drafter 上复现。）
+
+### 1M 满载压测（seppia v0.7.0 hybrid fp8、vision 开、ctx 1,048,576）
+
+`tools/_seppia_needle1m.py <target_words>`：把 `IMPORTANT RECORD: the key to the safe box is ZX9Q-7F3K.`
+埋在 45% 处，问 key。
+
+| prompt tokens | prefill | prefill tok/s | decode tok/s | 答案 |
+|---:|---:|---:|---:|---|
+| 649,043 | 93.2 s | 6,964 | 64.7 | ZX9Q-7F3K ✓ |
+| 973,562 | 274.1 s | 3,551 | 86.75 | ZX9Q-7F3K ✓ |
+
+- **973,562 / 1,048,576 = 92.8% 满载通过**（没崩、没 spill、答案对）。
+- 长上下文下 decode 掉到 65–87 tok/s（attention 变长，正常）；prefill 也从 17K 掉到 7K/3.5K。
+- 代表数字：**1M 满载 = 973K prompt、prefill 274 s / 3,551 tok/s、decode 86.8 tok/s**。
+

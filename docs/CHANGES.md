@@ -78,3 +78,9 @@
 - 新增 `docs/ENGINES.md`（模块设计 / 加引擎三步）、`docs/BENCH-4090.md`（4090 公开数据 + 本机实测；含 seppia README、PolyStrata qwen4.md、PR #7778、lainyzine 六引擎对比、ninfer 等出处）。
 - README：文档索引加 3 行 + 新节「引擎模块」。
 - .gitignore：加 `.venv/`、`PolyStrata/`、`engine/`、`downloads/`、`logs/`、`.active`、`tmp/`（4090 大件不进 git）。
+
+## 9. 4090 复核 + 1M 满载（2026-12-20）
+
+- docs/BENCH-4090.md 新增「2026-12-20 复核」：--draft-tokens 4/5/6/7 与 --min-confidence 0.3/0.5/0.7 全部在噪声带内；日志 accept/rnd 默认 5.50 = --draft-tokens 7 的 5.50（默认已是 block_size-1=7 的上限）→ 不加参数，保持默认。
+- 测量坑：闲置 13 h 后 GPU 从 360 MHz 起频、约 9 s 才到 2.1–2.7 GHz，冷机 bench 读低 15–25%（b26 339）→ 每次测前先 warm-up bench（warm 后 b29/b30/b40 = 370–385）。
+- 1M 满载：973,562 prompt tokens（92.8% ctx）→ prefill 274.1 s / 3,551 tok/s、decode 86.8 tok/s，needle 答对；649K → 6,964 tok/s / 64.7 tok/s 也答对。
