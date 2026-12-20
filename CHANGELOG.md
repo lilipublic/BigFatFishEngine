@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.6.32 — 2026-12-20
+
+### 400 tok/s 目标三轮尝试：全部噪声内 / 更差 → 封顶 385–387
+
+- 0.7.0-tree：把 seppia_run40 的 Q4_TREE 改动移植到 0.7.0（`build/src/seppia-0.7.0-tree`）—— base 378.7 → `SEPPIA_Q4_TREE_ADAPT=1` 385.3；`SEPPIA_Q4_TREE=0` 369.4。width 6 / temp 1.5 / STEP_COST 0.2 / BASE_COST 4 / WIDTH 2 均不如默认。
+- 0.8.1 树验证条件：`spec.cpp` 的 `supports_tree_verify = drafter.supports_tree_mode() && !weights_->embed_on_host && ...` → `--embed-host on`（我们的配置）时树验证不启用；强制树宽 8/5 行 → 384.7 / 384.8（上游 386.5，空操作）。
+- 0.8.1 `--embed-host off`：PLE 10.73 GiB 进 VRAM → moe-cache 3 层 1.22 GiB → chat 276.4。
+- 其他：`SEPPIA_DFLASH2_VOCAB=65536` 377.8；`--draft-tokens 5` 338.7。
+- 结论：UD-IQ4_XS 在 4090 的实测上限 385–387 tok/s；400 未达 → 换 GSQ-RCO 3-bit 路线。详见 `docs/BENCH-4090.md`。
+
 ## v1.6.31 — 2026-12-20
 
 ### 2060 复现单次最高 92.35 tok/s（benchmarks §39）

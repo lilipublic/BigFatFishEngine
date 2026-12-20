@@ -49,6 +49,7 @@
 | **v1.6.29** | 2026-12-20 | **用户选定 4090 配置：seppia-run40 20GB 档（引擎模块 seppia_run40）** | `modules/engines/seppia_run40.py`、`configs/rtx4090-24gb/seppia-run40.json`、seppia.py env/prepend_path、docs/ENGINES.md、BENCH-4090 | b63 复测 chat 386.0 / 4K 11,216 / 16K 11,776 / agent 417.5（b62 381.9 / 11,145 / 12,031 / 400.4）；ctx 524,288；无 vision |
 | **v1.6.30** | 2026-12-20 | **run40 prefill 调优：`SEPPIA_PREFILL_CHUNK=8192`** | `configs/rtx4090-24gb/seppia-run40.json` env `SEPPIA_PREFILL_CHUNK: "8192"` | b69/b70：4K 11,947 / 11,968、16K 13,036 / 13,099（基线 11,216 / 11,776 → +6.5% / +10%）；b71 16384 不再涨；b64 Q4_TREE_ADAPT=0 chat 352.8（−8.6%） |
 | **v1.6.31** | 2026-12-20 | **2060 复现单次最高 92.35** | 只发 sea prompt（tools/sea400.mjs）：第 10 条 **92.58 tok/s**（accepted 198/247 → 1.98 token/步）；26×m400 max 91.96；属 warm 分布尾部 | benchmarks §39 |
+| **v1.6.32** | 2026-12-20 | **400 冲刺三轮负结果（封顶 385–387）** | `docs/BENCH-4090.md` 新段：0.7.0-tree / 0.8.1 树验证条件 / embed-host off | 0.7.0-tree 385.3；强制树宽 384.7/384.8；embed-host off 276.4；roofline 494 → 78% |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

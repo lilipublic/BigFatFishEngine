@@ -301,3 +301,16 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - b64 `SEPPIA_Q4_TREE_ADAPT=0`：chat 352.8 / 4K 11,171.4 / 16K 11,829.2 / agent 400.2（自适应树有效）
 - b65 `--quant dense=fp8`：chat 408.6 单次 → b68 复测 373.1（噪声，不采纳）；b66 `--embed-host on`：373.1（无）
 - 对照 seppia 0.7.0：4K 15,851 · 16K 16,890（差距 = 0.7.0 的内核 PR，参数补不出）
+
+
+## 2026-12-20 晚：400 tok/s 目标的边界 —— 0.7.0-tree / 0.8.1 树验证 / embed-host off（v1.6.31）
+
+目标：chat decode ≥ 400（当时基线 386.5）。三轮都 ≤ 噪声或更差。
+
+- **0.7.0 移植 Q4_TREE**（build/src/seppia-0.7.0-tree，dflash2 + spec.cpp 14 处）：base 378.7 → `SEPPIA_Q4_TREE_ADAPT=1` 385.3（+1.7%）；`SEPPIA_Q4_TREE=0` 369.4（树 −2.5%）。`width 6` 383.4、`temp 1.5` 385.4、`STEP_COST 0.2` 376.2、`BASE_COST 4` 382.0、`WIDTH 2` 380.9 → 默认最优。
+- **0.8.1 树验证条件**：`spec.cpp` 的 `supports_tree_verify = drafter.supports_tree_mode() && !weights_->embed_on_host && tree_ple_ok && tree_kv_ok` → `--embed-host on` 时树验证从不启用。改 `choose_solo_tree_rows` 恒 8 行 → 384.7；恒 5 行 → 384.8（上游 386.5）→ 空操作。
+- **0.8.1 `--embed-host off`**：PLE 10.73 GiB 进 VRAM → `moe-cache 256/256 slots x 3 layers`（1.22 GiB）→ chat 276.4 / 4K 11063.8 / 16K 16629.3 / agent 270.7。
+- 其他 0.8.1：`SEPPIA_DFLASH2_VOCAB=65536` 377.8；`--draft-tokens 5` 338.7。
+- roofline：满带宽 959.6 GB/s + accept 2.1 → ~494 tok/s；实测 386.5 ≈ 78%。
+
+**结论**：Qwen4-35B-A3B UD-IQ4_XS 在 4090 的实测上限 385–387 tok/s；400 未达。下一步换量化路线（GSQ-RCO IQ3_XXS）。

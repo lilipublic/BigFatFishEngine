@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.31** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.32** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.32** | 2026-12-20 | **400 冲刺三轮负结果**：0.7.0-tree 385.3、0.8.1 强制树宽 384.7/384.8、embed-host off 276.4 → 封顶 385–387；换 GSQ-RCO 3-bit 路线 |
 | **v1.6.31** | 2026-12-20 | **2060 复现单次 92.35**：只发 sea prompt → 第 10 条 92.58 tok/s（1.98 token/步）；warm 分布尾部，中位仍 ~85 |
 | **v1.6.30** | 2026-12-20 | **seppia_run40 prefill 调优**：env `SEPPIA_PREFILL_CHUNK=8192` → 4K 11,947 / 16K 13,036（+6.6% / +9.9%） |
 | **v1.6.29** | 2026-12-20 | **用户选定：seppia-run40 20GB 档 → 新引擎模块 `seppia_run40`**（chat 381.9 / 4K 11,145 / 16K 12,031 / agent 400.4；复测 386.0 / 11,216 / 11,776 / 417.5；ctx 524,288，无 vision） |
