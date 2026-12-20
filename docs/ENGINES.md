@@ -3,13 +3,19 @@
 > 2026-12-19 新增。把「大肥鱼 → PolyStrata 原生」和「seppia」做成同一个接口下的两个**引擎模块**：
 > `python tools\bfe_engine.py use seppia` ↔ `use strata` 一条命令切换（实测各 ~28 秒）。
 > 以后再加引擎 = 加一个适配器文件 + 一份 JSON 配置，不改 CLI。
+>
+> **2026-12-20 对齐**：`configs/rtx4090-24gb/seppia.json` 补上 `--kv-host-budget 2gb`（与生产 start.ps1 一致；
+> 不补的话经 `bfe_engine use seppia` 起的引擎会退回 auto → 这台 64GB 机 host KV parking 落空）。
 
 ## 现在有哪两个引擎（RTX 4090 24GB）
 
 | 名字 | 到底是什么 | 上下文 | 本机 decode（chat） | 本机 4K prefill |
 |---|---|---:|---:|---:|
 | `strata` | 大肥鱼精调的 PolyStrata v0.2.20-poly.16 原生 + DFlash2 | 1M | 283.8 tok/s | 7,853 tok/s |
-| `seppia` | seppia v0.7.0（Hybrid DFlash2+Suffix，fp8 KV） | 1M + vision | 379.3 tok/s | 17,420 tok/s |
+| `seppia` | seppia v0.7.0（Hybrid DFlash2+Suffix，fp8 KV） | 1M + vision | 386.5 tok/s | 15,873 tok/s |
+
+> seppia 数字 = 2026-12-20 晚 6 次交错均值（chat 386.5 / 4K 15,873 / 16K 16,913 / agent 363.5，`docs/BENCH-4090.md`）；
+> 早先单次 b23 是 379.3 / 17,420。strata 数字为 v1.4.0 时测的 283.8 / 7,853。
 
 两个都吃同一份模型权重（`D:\seppia\models\Qwen4-35B-A3B\UD-IQ4_XS`），**8083 端口只能跑一个**。
 谁在跑记在 `configs\rtx4090-24gb\.active`。
@@ -74,8 +80,19 @@ seppia 另有 `exe`、`cwd`、`log`、`args`（`{port}` 会替换）；strata �
   （cwd = `PolyStrata\terminal`，日志 `logs\native-8083.out.log` / `.err.log`），ready 后把 `strata-poly` 设 High 优先级。
 - seppia 的 0.7.0 参数=生产配置（`D:\seppia070\start.ps1` 同款）：`--drafter hybrid`、`--quant kv=fp8`、
   `--quant dense=fp8`、`--embed-host on`、`--ctx 1048576`、`--thinking-answer-reserve 512`、
-  `--thinking-loop-guard on`、`--vision …mmproj-BF16.gguf`。
+  `--thinking-loop-guard on`、`--kv-host-budget 2gb`、`--vision …mmproj-BF16.gguf`。
 - 本机**没有** watchdog/计划任务在抢 8083（2026-12-19 查过）；别机器上 2060 的 KVMem-Engine 计划任务与本模块无关。
+
+## 2026-12-20：seppia 配置对齐（host KV parking 2.0 GB）
+
+- 12-20 下午给生产 `D:\seppia070\start.ps1` 加了默认 `--kv-host-budget 2gb`（默认 auto 在这台 64GB 机上
+  `cudaHostRegister(4135.8 MiB) failed` → parking disabled）。`seppia.json` 当时没同步 → 走模块起的引擎会回到 auto。
+- 已补进 `configs/rtx4090-24gb/seppia.json` args：`"--kv-host-budget", "2gb"`。
+- 实测 `bfe_engine.py stop` → `use seppia`：health 23.2 s，smoke ok `OK` 14 tok @370.4 tok/s，
+  `/v1/models` qwen4 max_model_len 1048576 · modalities text+image；`D:\seppia070\run.log` banner
+  `DFlash2 + Suffix drafter | parking 2.0 GB`。
+- prefix 探针（54,175 tokens，`tools/_prefix_probe.py`）：P1 3.73 s → 同 prompt 0.19 s（cache_n 54,171）→
+  P2 3.52 s → P1 回来 0.40 s（prompt_ms 216）→ 5 s 后 0.32 s → **reuse=parked 生效**。
 
 ## 实测注意
 

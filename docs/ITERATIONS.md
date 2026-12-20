@@ -37,6 +37,7 @@
 | **v1.6.18** | 2026-12-20 | **ThinkBook 第二轮调优：warm 94–99 tok/s** | 读 engine-tuning-kit；AC + 高性能电源方案 + High priority + 连续运行 5–10 min 不重启；benchmarks §32、ROOFLINE §7；modules/tuning/rtx4060.py 更新 | m400 warm 95.0 / 93.32 / 94.8 / 94.35 / 98.93（单次 107.64）；重启后冷态 83.7 → 热后 94–99 |
 | **v1.6.19** | 2026-12-20 | **RTX 3080 Laptop 16GB · Seppia v0.6.4 非均匀 MoE 缓存：+29.2%** | 新增 `configs/rtx3080-laptop-16gb/`（40 层权重 90–228 槽、profile、start-seppia-optimized.cmd）；benchmarks §33 + `docs/3080-seppia-moe-bench.json`；GPU-SUPPORT 记录 sm_86 Seppia 验证；README 机型表/文档索引 | 同二进制 fdm/code 各 2 次：104.5→116.6、49.1→127.4 基线 → 116.8→121.6、133.0→142.4 tok/s；四项均值 99.4→128.45（+29.2%）；hit 97.8/96.7→99.5/98.4 首轮 |
 | **v1.6.20** | 2026-12-20 | **ThinkBook 第三轮：poly.16 / env 无增益** | 重下 poly16（121,854,879 B）实测≈poly15；`WARM_SWAP_HALF=512`+`PLE_THREADS=8` 更差；GitHub/B站复查；benchmarks §34 | poly16 warm 92.29/95.87/94.24/90.17 vs poly15 94–99；env ~91.5 → 均回退 |
+| **v1.6.22** | 2026-12-20 | **引擎模块对齐生产 + kernel 迭代全否决** | seppia.json 补 `--kv-host-budget 2gb`（`bfe_engine use seppia` 后 parking 2.0 GB 生效，54K 前缀 P1-after-P2 0.40 s）；kit kernel-iteration：up k_warps 22 / down split / draft=int4 / dense=int4 全否决；hybrid 386.5 vs dflash2 381.4 噪声 | bfe_engine 起 seppia 23.5 s、smoke 370.4 tok/s；prefix 0.40 s reuse=parked |
 | **v1.6.21** | 2026-12-20 | **2060 warm 稳态复测** | 按 §32 连续跑 16 次 m400：中位的中位 **85.87**（最高 88.02，单次 92.35）vs 冷态 80–82 → +5–8%；§33 seppia(3080) 不适用 sm75；v1.6.17 面板可用 | benchmarks §35 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）

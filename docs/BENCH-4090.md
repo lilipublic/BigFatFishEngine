@@ -241,3 +241,21 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - 结论：源码里没有 4090 专属开关（sm_89 无额外 kernel 分支，只有注释提到 100KB SMEM），编译选项也榨不出可测增益。官方二进制继续做生产。
 
 数据：`bench/strata/b54-kvhost2gb`、`b55-kvdisk`、`b56-070-sm89`、`b57-070-sm89fast`。
+
+## 2026-12-20 夜深：engine-tuning-kit 的 kernel-iteration 流程（全部否决，生产不动）
+
+- 基线：b40 / k1 6 次交错均值 **386.5 tok/s** / 4K **15,873** / 16K **16,913** / agent **363.5**（hybrid + fp8 KV + vision 1M + `--kv-host-budget 2gb`）。
+- **up kernel `k_warps` 20→22**（`src/kernels/moe/up.cu` `k_up_cpasync_warps`）：up M4 30.52→31.29 µs（+2.5% 慢）、M8 47.98→48.64 µs（+1.4% 慢）→ 否决；20→24 时 ptxas `shared data 0xc004 > 0xc000` 编译失败。源码回滚 20 并重建。
+- **down kernel split（`>`→`>=`）**：down M4 19.11 vs 18.46–18.53 µs、M8 28.65 vs 27.7–27.9 → 慢 → 否决，源码已回滚。
+- **hybrid vs dflash2-only**（3+3 交错，k1a–k1c）：386.5 / 15,873 / 16,913 / 363.5 vs 381.4 / 15,719 / 16,928 / 360.0 → 噪声 → 保留 hybrid。
+- **`--quant draft=int4`**：chat 393.5 / 4K 16,173 / 16K 17,115 / agent 355.7，accept 2.10（hybrid 2.15）→ 无益，回 int8。
+- **`--quant dense=int4`**：chat 366.7 / agent 351.2，banner 仍 `dense=q5_k`，VRAM 21.85（基线 21.43）→ 未生效 → 丢弃。
+- 结论：生产 386.5 = 同 accept 带宽上限 494 的 78%；配置层已到顶，剩 kernel 层（需 Nsight，本机 CUDA 13.0.2 包里没带 ncu/nsys）。
+  台账：`work\4090-playbook\{00-baseline-record,01-ab-log}.md`（工作区）＋ bench/strata/k1a…k3-dense4。
+
+## 2026-12-20 引擎模块对齐：`--kv-host-budget 2gb` 补进 seppia.json
+
+- 生产 `D:\seppia070\start.ps1` 的默认 `--kv-host-budget 2gb`（b54）当时没同步到 `configs/rtx4090-24gb/seppia.json` → `bfe_engine use seppia` 起的引擎退到 auto（这台 64GB 机 `cudaHostRegister(4135.8 MiB)` 失败 → parking disabled）。
+- 补上后 `bfe_engine.py stop` → `use seppia`：health 23.2 s，smoke `OK` 14 tok @370.4 tok/s，max_model_len 1048576 · modalities text+image；run.log banner `DFlash2 + Suffix drafter | parking 2.0 GB`。
+- prefix 探针 54,175 tokens：P1 3.73 s → 同 prompt 0.19 s（cache_n 54,171）→ P2 3.52 s → P1 回来 0.40 s（prompt_ms 216，reuse=parked）→ 5 s 后 0.32 s。
+- 模块两条路（`start.ps1` / `bfe_engine use seppia`）现在参数一致；详见 `docs/ENGINES.md`。

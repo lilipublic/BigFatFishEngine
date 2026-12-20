@@ -9,7 +9,7 @@
   "ready_timeout_s": 300,
   "context": 1048576,
   "vision": true,
-  "notes": "v0.7.0 because v0.8.0 planner fail-closes 24GB to 262K/no-vision (sfumato-ai/seppia#370 #385)",
+  "notes": "v0.7.0 because v0.8.0 planner fail-closes 24GB to 262K/no-vision (sfumato-ai/seppia#370 #385); --kv-host-budget 2gb matches D:\\seppia070\\start.ps1 default since 2026-12-20 (auto fails on this 64GB box)",
   "args": [
     "serve",
     "D:\\seppia\\models\\Qwen4-35B-A3B\\UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
@@ -19,6 +19,7 @@
     "--quant", "dense=fp8",
     "--embed-host", "on",
     "--ctx", "1048576",
+    "--kv-host-budget", "2gb",
     "--thinking-answer-reserve", "512",
     "--thinking-loop-guard", "on",
     "--host", "0.0.0.0",

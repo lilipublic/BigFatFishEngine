@@ -1,5 +1,19 @@
 # 更新日志
 
+## v1.6.22 — 2026-12-20
+
+### seppia 引擎模块对齐生产：`--kv-host-budget 2gb` 补进 seppia.json
+- 12-20 下午生产 `D:\seppia070\start.ps1` 已加 `--kv-host-budget 2gb`（b54），但 `configs/rtx4090-24gb/seppia.json` 没同步 → `bfe_engine use seppia` 起的引擎是 auto host KV parking（这台 64GB 机 `cudaHostRegister(4135.8 MiB)` 失败 → parking disabled）。
+- 补上后实测 `bfe_engine.py stop` → `use seppia`：health 23.2 s，smoke `OK` 14 tok @370.4 tok/s，max_model_len 1048576 · modalities text+image；run.log banner `DFlash2 + Suffix drafter | parking 2.0 GB`。
+- prefix 探针 54,175 tokens：P1 3.73 s → 同 prompt 0.19 s（cache_n 54,171）→ P2 3.52 s → P1 回来 0.40 s（reuse=parked）→ 5 s 后 0.32 s。`docs/ENGINES.md` 补「对齐」段 + 更新 4090 数字（386.5 / 15,873 / 16,913 / 363.5，6 次交错均值）。
+
+### 2026-12-20 夜深：engine-tuning-kit 的 kernel-iteration 全流程（全部否决，生产不动）
+- up kernel `k_warps` 20→22：up M4 30.52→31.29 µs（+2.5% 慢）、M8 47.98→48.64 µs（+1.4% 慢）→ 否决；20→24 ptxas `shared data 0xc004 > 0xc000` 编译失败。
+- down kernel split（`>`→`>=`）：down M4 19.11 vs 18.46–18.53 µs、M8 28.65 vs 27.7–27.9 → 慢 → 否决。源码已回滚重建、恢复生产。
+- hybrid vs dflash2-only（3+3 交错）：386.5 / 15,873 / 16,913 / 363.5 vs 381.4 / 15,719 / 16,928 / 360.0 → 全在噪声带 → 保留 hybrid。
+- `--quant draft=int4`：393.5 / 4K 16,173 / 16K 17,115 / agent 355.7（accept 2.10）→ 无益，回 int8。`--quant dense=int4`：chat 366.7 / agent 351.2，banner 仍 `dense=q5_k`，VRAM 21.85（基线 21.43）→ 未生效 → 丢弃。
+- 结论：生产 386.5 = 同 accept 带宽上限 494 的 78%；配置层已到顶，剩 kernel 层（需 Nsight，本机 CUDA 13.0.2 包里没带 ncu/nsys）。台账：`work\4090-playbook\{00-baseline-record,01-ab-log}.md`（工作区）＋ bench/strata/k1a…k3-dense4。
+
 ## v1.6.21 — 2026-12-20
 
 ### 2060 上的 warm 稳态复测（benchmarks §35）
