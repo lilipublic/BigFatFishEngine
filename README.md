@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.20** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.21** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.21** | 2026-12-20 | **2060 warm 稳态复测**：连续 16 次 m400 → 中位 85.87（冷态 80–82，+5–8%）；§33 seppia 3080 不适用 sm75 |
 | **v1.6.20** | 2026-12-20 | **ThinkBook 第三轮：poly.16/env 旋钮无增益**（warm 仍是 94–99）；GitHub/B站复查 |
 | **v1.6.19** | 2026-12-20 | **RTX 3080 Laptop 16GB · Seppia v0.6.4 非均匀 MoE 缓存：四项 decode 均值 99.4→128.45（+29.2%），fdm/code 热 121.6 / 142.4 tok/s** |
 | **v1.6.18** | 2026-12-20 | **ThinkBook 第二轮调优：warm 稳态 94–99 tok/s**（AC + 高性能电源方案 + High priority + 连续运行）|
