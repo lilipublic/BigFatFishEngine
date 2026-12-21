@@ -328,3 +328,22 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - **全量 strata bench b72-run40-d98**：chat **411.3**，4K **11,928**（ttft 0.333），16K **13,212**（ttft 1.198），agent **404.4**（n=15）。
 - 采纳：`configs/rtx4090-24gb/seppia-run40.json` env 加 `"SEPPIA_Q4_TREE_TEMP":"1.5"`、`"SEPPIA_Q4_TREE_DECAY":"0.98"` → v1.6.44。
 - 备注：run40 里 `SEPPIA_Q4_TREE_TEMP` 默认 1.25 / `SEPPIA_Q4_TREE_DECAY` 默认 0.95。
+
+## 2026-12-21 11:00 Basalt-Ada v0.9.0-ada.2（sm89 fork）+ STQ 4.000bpw 24GB 试跑 — 不如 run40
+
+- 来源：用户「去 GitHub 上查一下 Basalt 针对 4090 的版本」→ `KurrynDev13/Basalt-Ada` v0.9.0-ada.2（Ada sm_89 fork；上游 jesdga95/basalt v0.9.0）；模型 `florian862-art/Qwen4-35B-A3B-STQ-Basalt` 的 `Qwen4-35B-A3B-STQ-4.000bpw-24GB.basalt`（30.30 GiB = 32,537,724,296 B，sha256 c9ae003c…a517cd；hf-mirror 下载）。
+- 安装：`D:\BasaltAda\basalt-v0.9.0-ada.2-windows-x64`。`basalt doctor` 要把 `downloads\cuda1302\_toolkit\bin\x64` 加进 PATH（cuBLAS 13）。启动（8084，先停 8083）：
+  `basalt.exe serve …STQ-4.000bpw-24GB.basalt --kv int8 --max-context 262144 --ple-io direct --vision dynamic --port 8084`
+  load 17.7 s：cuda0 17.4 GiB + RAM 15.6 GiB（一半 expert 在主机内存；CPU 无 AVX-512，AVX-2 跑 expert）。
+
+| 变体 | chat | 4K prefill | 16K prefill | agent |
+|---|---:|---:|---:|---:|
+| b01 基线（kv int8, 262144, vision dynamic） | 275.3 | 7,057.6 | 8,269.2 | 335.3 |
+| b02b（ctx 65536, vision off） | 290.9 | 7,528.1 | 8,435.6 | 335.3 |
+| b03（drafter mtp） | 287.9 | 7,362.6 | 8,270.5 | 278.3 |
+| b04（kv k8v4, vision off） | 260.3 | 6,730.3 | 7,572.4 | 288.1 |
+| **对照 seppia_run40 b72** | **411.3** | **11,928** | **13,212** | **404.4** |
+
+- 全部变体都不如 seppia_run40（最好 chat 290.9 = 71%）；→ 不采用，不进引擎模块表。
+- 试完已停 Basalt，恢复 seppia_run40（8083，`.active=seppia_run40`，ctx 524288）。
+- 数据：`bench\basalt\b01-stq4000`, `b02b-ctx64k-novis`, `b03-mtp`, `b04-kv4`。

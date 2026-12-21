@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.45 — 2026-12-21
+
+### Basalt-Ada / STQ 4.000bpw 4090 试跑：chat 275–291 tok/s，不如 run40 的 411 → 不采用
+
+- 用户要求看 GitHub 上 4090 的 Basalt：`KurrynDev13/Basalt-Ada` v0.9.0-ada.2（sm_89 fork）+ `florian862-art/Qwen4-35B-A3B-STQ-Basalt` 的 `Qwen4-35B-A3B-STQ-4.000bpw-24GB.basalt`（30.30 GiB，sha256 c9ae003c…a517cd）。
+- 8084：`basalt.exe serve … --kv int8 --max-context 262144 --ple-io direct --vision dynamic`，load 17.7 s；cuda0 17.4 GiB + RAM 15.6 GiB。
+- **b01 基线：chat 275.3 / 4K 7,057.6 / 16K 8,269.2 / agent 335.3**；ctx 65536+vision off 290.9；drafter mtp 287.9（agent 278.3）；kv k8v4 260.3 → 都不如 seppia_run40（chat 411.3 / 4K 11,928 / 16K 13,212 / agent 404.4）。
+- 结论：不采用、不进引擎模块；已停 Basalt，恢复 `seppia_run40` 8083（`.active=seppia_run40`，ctx 524288）。详见 `docs/BENCH-4090.md`。
+
 ## v1.6.44 — 2026-12-21
 
 ### 400 达成：4090 run40 Q4_TREE_TEMP=1.5 + Q4_TREE_DECAY=0.98 → chat 411.3 tok/s（UD-IQ4_XS）
