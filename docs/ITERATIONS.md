@@ -86,6 +86,7 @@
 | **v1.6.66** | 2026-12-22 01:02 | **seppia v0.8.2→sm75 编译+冒烟通过** | exe 311.6MB；无 drafter；ctx 65536；decode 34.24/34.29；上游 6GB 装不下 drafter/512K | benchmarks §65 |
 | **v1.6.67** | 2026-12-22 01:36 | **BasinKV 256K cap 扫描：cap8 甜点 60.3** | cap4 39.6 / cap16 45.2；cap8 60.3 最好；下一步 threads+绑物理核 | benchmarks §66 |
 | **v1.6.68** | 2026-12-22 01:44 | **threads 快筛无收益**（CPU 44.9–55.5% 没吃满；t10 79.08 / t8 79.52 / t14 80.16 / t16 78.48）| 绑 8 物理核待做；内存 2933 顶；host 带宽 ~3.9 GB/s | benchmarks §67 |
+| **v1.6.69** | 2026-12-22 01:57 | **seppia v0.8.2 sm75 第二轮：drafter+512K 可行跑通 33–35 tok/s** | host-KV tier + planner 放宽；sea 32.24 / m400 33.47/35.07；仍慢于旧 71.9；真 512K prompt 未跑 | benchmarks §68 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.69 — 2026-12-22 01:57
+
+### seppia v0.8.2 sm75 本土化第二轮：drafter + ctx 524288 可行并跑通 → 33–35 tok/s
+- host-KV tier（--kv-vram-tokens 8192 → 8192 VRAM + 516096 host-pinned）+ planner 放宽（max_decode_m 1+draft-tokens）→ plan FEASIBLE；ready 44.8 s。
+- 冒烟：sea 32.24 tok/s；m400 400 tok 33.47 / 35.07；draft-tokens 1 → 34.88。
+- ⚠️ 比旧 run40 71.9 慢（per round 57ms vs 30ms；accept 0.92 vs 1.15；slots 27 vs 30）原因未查；**真实 512K prompt 未跑**（host tail 没验）。benchmarks §68。
+
 ## v1.6.68 — 2026-12-22 01:44
 
 ### threads 快筛：降 CPU 线程无收益（CPU 44.9–55.5%，没吃满；GPU 100%/170W 满）

@@ -1089,3 +1089,14 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - host 内存带宽估算（cap8，hit 87.8%）：320 expert 载入/token × 12.2% miss × 1.66 MB = 64.8 MB/token × 60.3 = **~3.9 GB/s**（理论 46.9 的 ~8%）→ 远没吃满。
 - **threads 快筛**（cap8 256K 配置，m400p 中位，rounds 2-3）: **t10 79.08 / t8 79.52 / t14 80.16 / t16 78.48**；同配置早先 t12 是 83.6/85.51（机器漂移；本轮四臂都 78–80）→ **降 threads 没收益；t14 最好也只是噪声级**。CPU 利用率低不代表有得赚。
 - 已停手把 GPU 让给 seppia-sm75-port（round-2 host-KV tier smoke）；之后继续绑 8 物理核（0x00FF）/PCIe 采样/prefill ≥1000。
+
+## §68 seppia v0.8.2 sm75 本土化第二轮：drafter + ctx 524288 可行并跑通（33–35 tok/s）— 2026-12-22 01:56
+
+- 改动（in-tree，见 `…\seppia-v082-sm75\ROUND2_NOTES.md`；patch 150 files +717/−28 sha 3774A99A…；exe 311,616,000 B 01:46:54 sha256 F0885ECD…）：
+  1. **host-KV tier**：`--kv-vram-tokens N`（+SEPPIA_KV_VRAM_TOKENS）plumb 进 Options/args/RuntimeConfig/PlanRequest/memory_plan；memory_plan 只算 N 个 hot KV token 为 VRAM demand，其余进 host pin budget；qwen4 allocate_state 的 4 个 KV heap 设 host tail（fork 的 set_host_tail / device_grow_delta / CU_MEM_LOCATION_TYPE_HOST VMM tail）。
+  2. **planner**：`max_decode_m = has_drafter ? clamp(1+draft_tokens,2,8) : 1`（原 flat 8）→ draft-tokens 2 → min slots 64→24（MoE need 4320→1720 MiB）。
+- `seppia plan` **FEASIBLE**：ctx 524288 seal2 embed_host on；DFlash2 int8 + Suffix；gpu static 2.44 GiB、experts 1.82 GiB（1049 slots）、scratch 370.9 MiB、floor 128 MiB。
+- 运行（`start-v082-8085-v2.1.ps1`）：`--drafter hybrid … --ctx 524288 --kv-vram-tokens 8192 --kv-host-budget 5gb --draft-tokens 2 --vram-reserve 128M --prefill-chunk 512`；ready 44.8 s；`kv-vram-tokens 8192 -> KV split 8192 VRAM + 516096 host-pinned RAM`；moe-cache 27/256 slots ×40（1.80 GiB）。
+- 冒烟（engine timings）：sea 32→293 tok **32.24 tok/s**（accept 0.98/rnd）；m400 harbor 400 tok：**33.47 / 35.07 tok/s**（accept 0.92–0.93/rnd）；draft-tokens 1 → 34.88（0.69/rnd）。内容 sane。
+- ⚠️ **比旧 run40 的 71.9 慢**：per round ~57 ms (m=3) vs ~30 ms old；accept/rnd 0.92 vs 1.15；slots 27 vs 30 → **原因未查**（下一挖：verify-forward 成本 / tokens=3 的 MoE path / 新 GDN fallback）。
+- ⚠️ 未验：KV 超过 8192 hot 窗口的真实 512K/1M prompt（host-tail 映射**没跑过**）、质量门、vision off、GGUF CPU-miss compute 未做。
