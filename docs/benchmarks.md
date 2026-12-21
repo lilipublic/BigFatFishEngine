@@ -1100,3 +1100,13 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 冒烟（engine timings）：sea 32→293 tok **32.24 tok/s**（accept 0.98/rnd）；m400 harbor 400 tok：**33.47 / 35.07 tok/s**（accept 0.92–0.93/rnd）；draft-tokens 1 → 34.88（0.69/rnd）。内容 sane。
 - ⚠️ **比旧 run40 的 71.9 慢**：per round ~57 ms (m=3) vs ~30 ms old；accept/rnd 0.92 vs 1.15；slots 27 vs 30 → **原因未查**（下一挖：verify-forward 成本 / tokens=3 的 MoE path / 新 GDN fallback）。
 - ⚠️ 未验：KV 超过 8192 hot 窗口的真实 512K/1M prompt（host-tail 映射**没跑过**）、质量门、vision off、GGUF CPU-miss compute 未做。
+
+## §69 预填充 prefill 基线 + prompt-batch 2048：853.4 → 902.5 tok/s @16K（未到 1000）— 2026-12-22 02:00
+
+- 用户 00:50 新目标 **prefill ≥1000 tok/s**；`prefill_bench.mjs` 同口径（log_read；tiers 4096 / 16384；2060 原生 128K 配置，max_context 131072）。
+  | 配置 | 4096 档 | 16384 档 |
+  |---|---|---:|
+  | 生产默认 pb1024 | prompt 4,909 → **763.0** | prompt 16,920 → **853.4**（TTFT 19.87 s）|
+  | `--prompt-batch 2048` | prompt 4,887 → **844.5** | prompt 16,948 → **902.5**（TTFT 18.83 s）→ **+5.8%** |
+- 仍 **没到 1000**。后续臂（等 GPU）：prompt-batch 4096、+prefill-prefetch、+threads16、+stage-read-mib 4096。
+- 原始：`docs/data/prefill-2060-pb1024-20261222.json`、`docs/data/prefill-2060-pb2048-20261222.json`。

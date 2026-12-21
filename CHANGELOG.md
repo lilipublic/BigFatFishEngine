@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.70 — 2026-12-22 02:01
+
+### prefill 基线 + prompt-batch 2048：853.4 → 902.5 tok/s @16K（未到 1000）
+- pb1024: 4,909→763.0 / 16,920→853.4（TTFT 19.87s）；pb2048: 4,887→844.5 / 16,948→902.5（TTFT 18.83s，+5.8%）。
+- 后续臂：prompt-batch 4096 / +prefill-prefetch / +threads16 / +stage-read-mib 4096。
+- 证据 docs/data/prefill-2060-pb1024-20261222.json / prefill-2060-pb2048-20261222.json；benchmarks §69。
+
 ## v1.6.69 — 2026-12-22 01:57
 
 ### seppia v0.8.2 sm75 本土化第二轮：drafter + ctx 524288 可行并跑通 → 33–35 tok/s
