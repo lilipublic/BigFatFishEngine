@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.46 — 2026-12-21
+
+### 换引擎：8083 生产切到 sm75 seppia v0.6.4（benchmarks §50）
+- 起因：PolyStrata 的 --kv 没有 seal2；seppia 有 → 用户拍板换引擎。
+- 8085 试：ctx 1048576 + seal2 + 30 slots：draft-tokens 3 → overcommit invalid（max_active 32 > 30）；draft-tokens 2 → 有效，accept 0.96，decode 10.565 s/400 = **37.8 tok/s**（ctx 524288 时 71.9/69.2 → 1M ctx 约减半）；还没测真正的长 prompt。
+- 切换：.engine-mode=seppia；start-8083.ps1 加 seppia 分支 + 新 start-seppia-8083.ps1；watchdog 支持 seppia 进程（备份 *.bak-seppia-20261221）；8083 已验证 /health ok、max_model_len 1048576、PriorityClass High、ready 40.7 s。
+- 警告：sm75 兼容层数值正确性未质量门；vision off；model id → qwen4-35b-a3b。回滚 .engine-mode=native。
+
 ## v1.6.45 — 2026-12-21
 
 ### Basalt-Ada / STQ 4.000bpw 4090 试跑：chat 275–291 tok/s，不如 run40 的 411 → 不采用

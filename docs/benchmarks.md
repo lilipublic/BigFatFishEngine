@@ -914,3 +914,17 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 结论：又两个旋钮排除；软件侧基本到顶（roofline 现实 85–90 tok/s）。剩余建议只有硬件：**加第 4 条 16GB 内存**（现 ChannelA-DIMM1 一条 + ChannelB-DIMM0/1 两条 = flex mode）→ 64GB 全双通道。
 - 数据 `docs/data/0200-vramphys-m400-2060.json`；MFlashKV 复核见 `docs/research/MINIMAX-MFLASHKV.md`（2060/Windows 不兼容）。
 - 测完 8083 已恢复（loaded、max_context 131072）。
+
+## §50 换引擎：8083 生产切到 sm75 seppia v0.6.4（seal2 KV · ctx 1048576 · DFlash2 · draft-tokens 2 · 30 slots）
+
+- 起因：PolyStrata `--kv` 只支持 fp16/q8_0/q4_0/nvfp4(SM80+)/int8/int8k/fp8，**seal2 等只有 seppia 有** → 用户拍板「那就换引擎」。
+- **先试 8085**（§42 的 30-slot seppia 配置，但 `--ctx 524288 → 1048576`）→ loaded 43.1 s，kv seal2、1,048,576 tok、DFlash2+Suffix drafter、30 slots：
+  - `--draft-tokens 3` → `max_active=32 > 30 slots` → `MoE overcommit overflow: 27 active expert misses had no free slot; output for this request is invalid` → **invalid**（m400p 中位 15.32）
+  - `--draft-tokens 2` → **有效**：accept 0.96/rnd、decode 10.565 s / 400 token → **37.8 tok/s（decode 口径）**；client m400p 中位 18.8 / 19.31
+  - 同配置 ctx 524288 时是 71.9 / 69.2 → **ctx 开到 1M 后短 prompt decode ≈ 37.8（约减半）**；还没用真正的长 prompt 测（只跑了 37 token 的 prompt）
+  - 对比：PolyStrata 的 1M 深上下文 19 tok/s（是真实 1M prompt 的 decode；语境不同只作参考）
+- **切换**：`.engine-mode` = `seppia`；`start-8083.ps1` 加 `elseif ($mode -eq 'seppia')` → 新 `start-seppia-8083.ps1`；`watchdog-8083.ps1` 的 Test-Health 接受 strata-poly/**seppia** 进程、Stop-Engine 也杀 seppia、young 判断含 seppia。备份 `*.bak-seppia-20261221`；watchdog 已重启（新 pid 19472）。
+- `start-seppia-8083.ps1` 关键 args：`serve <model> --drafter hybrid --drafter-path DFlash2 --quant kv=seal2 --quant draft=int8 --embed-host on --vram-budget 6gb --ctx 1048576 --kv-grow on --kv-vram-tokens 8192 --kv-host-budget 5gb --draft-tokens 2 --port 8083 --host 127.0.0.1 --vision off`；env：`SEPPIA_HOST_RAM_MB=34816`、`SEPPIA_HOST_PIN_LIMIT_MB=26624`、`SEPPIA_MOE_DRAFT_OVERCOMMIT=1`、`SEPPIA_EXPERT_PROFILE=...expert-profile-40x256.bin`、PATH 加 cuda-13.5 DLL 目录。
+- **验证**：`/health` → `{"status":"ok","model":"qwen4-35b-a3b",...}`；`/v1/models` → `max_model_len: 1048576`, `input_modalities:["text"]`；ready 40.7 s；PriorityClass High。
+- ⚠️ 警告：sm75 是兼容层仿真（数值正确性还没跑质量门）；`--vision off`（input_modalities 只有 text）；model id 从 `qwen4-35b-a3b-abliterated-ud-iq4_xs` 变成 `qwen4-35b-a3b`。
+- 回滚：`.engine-mode` 写 `native` → 重启 watchdog/引擎。

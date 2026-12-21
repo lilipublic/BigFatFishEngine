@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.45** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.46** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.46** | 2026-12-21 | **换引擎：8083 → sm75 seppia v0.6.4（seal2 / ctx 1048576 / DFlash2 / draft 2 / 30 slots）**：decode 37.8 tok/s；ctx 524288 时 71.9 | benchmarks §50 |
 | **v1.6.45** | 2026-12-21 | **Basalt-Ada STQ 4.000bpw 试跑**：chat 275.3（最好 290.9）/ 4K 7,058 / 16K 8,269 / agent 335 → 不如 run40 411.3，不采用；已恢复 8083 |
 | **v1.6.44** | 2026-12-21 | **400 达成**：run40 env `SEPPIA_Q4_TREE_TEMP=1.5` + `SEPPIA_Q4_TREE_DECAY=0.98` → chat 411.3（b72）；4K 11,928 / 16K 13,212 / agent 404.4 |
 | **v1.6.43** | 2026-12-21 | **02:00**：expert-swaps 384 非法（上限 256）；vram-physical 无增益；MFlashKV 复核→2060/Windows 不兼容 | benchmarks §49 |
