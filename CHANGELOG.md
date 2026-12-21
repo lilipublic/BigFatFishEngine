@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.76 — 2026-12-22 05:17
+
+### seppia v0.8.2 sm75：s8tc OFF 更慢（回 ON）+ 质量门 27/28@400
+- moe_mma OFF：m400 35.49/38.22（accept 0.97） vs ON 37.09/39.28（1.12–1.19）→ OFF 慢 ~5%，回 ON。剩余 57ms vs 30ms 原因不是 s8tc。
+- 质量门 maxtok400：27/28；co3 真错（sorted → 答 [3,1,2]，应 [3,2,1]）。旧 run40 也 27/28@400。
+- 最终 exe sha256 4F75A428…C80FEB（311,619,584 B）。benchmarks §73。
+
 ## v1.6.75 — 2026-12-22 05:11
 
 ### 更正：v1.6.74 是半套（脚本在 ITERATIONS 处 NameError，VERSION/README/ITERATIONS 没更新就 push 了）

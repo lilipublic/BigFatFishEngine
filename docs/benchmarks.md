@@ -1136,3 +1136,13 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **host-KV tail 实测有效**：prefill 读了 host-backed 的 500K tokens，~230 tok/s。但 decode 20.41（短 prompt 37–39）→ 要 80 还差很远。
 - 下一步：查慢（试 sm75 上关掉 s8tc MoE repack → moe_mma OFF 路，像旧 run40）→ 质量门 28q。
 - 原始：`docs/data/seppia-v082-sm75-512k-needle-20261222.json`。
+
+## §73 seppia v0.8.2 sm75：s8tc OFF 更慢（回 ON）+ 质量门 27/28@400 — 2026-12-22 05:20
+
+- **s8tc/moe_mma OFF 实验**（build run8：`repack_moe_s8tc_weights` gate 到 cc>=80 → moe_mma=OFF bf16-dequant MMA，graphs ON，PLE UVA 同）：m400 harbor 38 tok → **35.49 / 38.22 tok/s**（accept 0.97/rnd）
+  vs s8tc ON（run9 revert，512K 通过的那版）**37.09 / 39.28**（accept 1.12/1.19）→ **OFF 慢 ~5%** → 回 ON。
+  → 剩余「57 ms/round vs 旧 30 ms」的原因**不是 s8tc**，仍未明。
+- 最终 exe：311,619,584 B，sha256 `4F75A428769F12FA7837F34F537B5A1B2D92C5C73240C88F972F780951C80FEB`（run9，无待 rebuild）。
+- **质量门**（同 server，revert 后）：`bench2-8083-effort.mjs --port 8085 --maxtok 400 --label v082-sm75-r3` → **27/28**，genTps 38.06，avgTok 73.0，totalTok 2044；数学 9/9、逻辑 4/4、代码 5/6、知识 6/6、指令 3/3。唯一错：**co3**（`sorted([3,1,2], key=lambda x:-x)` → 答 `[3,1,2]`，应 `[3,2,1]`，34.27 s）→ **真错答案，非截断**。
+- 旧 run40 也是 27/28@400（lo3 空 → 28/28@1200）→ 值得 later 短窗口 retest（co3 或全 28q@1200）看是否噪声/数值。
+- 文件：v082r3g-28q.log / v082-sm75-r3-28q.json / v082r3e-8085.err.log 等。
