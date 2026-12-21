@@ -2,7 +2,7 @@
 
 # 大肥鱼引擎 · BigFatFish Engine
 
-**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B：80+ tok/s、1M 上下文实测通过（3h21m）、有数据说话。**（⚠️ 生产 8083 默认 `--max-context 131072`：1M 是特殊配方，6GB 默认配方 ~133K 就满；`/v1/models` 现报 131072）
+**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** ⚠️ 2026-12-21 13:12 起生产 8083 = **sm75 seppia v0.6.4**（seal2 · ctx 1,048,576 · DFlash2 · draft-tokens 2 · 30 slots）：短 prompt decode **37.8 tok/s**（同配置 ctx 524288 时 71.9）；**真实 ≥1M prompt 未验**。上一任 PolyStrata：最慢类 general **81.72**（repeat3@1200）、m400 82–88；其 1M 是特殊配方（3h21m prefill / 19 tok/s），不是日常。**
 
 [![License](https://img.shields.io/badge/License-Apache--2.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.46** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.47** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.47** | 2026-12-21 | **上库门禁（AGENTS §3.3）**：先跑后写、可复现五件套、invalid 不进 headline、1M 必须真 prompt 实测；README 旧 headline 撤回 | AGENTS §3.3 |
 | **v1.6.46** | 2026-12-21 | **换引擎：8083 → sm75 seppia v0.6.4（seal2 / ctx 1048576 / DFlash2 / draft 2 / 30 slots）**：decode 37.8 tok/s；ctx 524288 时 71.9 | benchmarks §50 |
 | **v1.6.45** | 2026-12-21 | **Basalt-Ada STQ 4.000bpw 试跑**：chat 275.3（最好 290.9）/ 4K 7,058 / 16K 8,269 / agent 335 → 不如 run40 411.3，不采用；已恢复 8083 |
 | **v1.6.44** | 2026-12-21 | **400 达成**：run40 env `SEPPIA_Q4_TREE_TEMP=1.5` + `SEPPIA_Q4_TREE_DECAY=0.98` → chat 411.3（b72）；4K 11,928 / 16K 13,212 / agent 404.4 |

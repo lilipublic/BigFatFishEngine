@@ -64,6 +64,7 @@
 | **v1.6.44** | 2026-12-21 | **400 达成（4090 / UD-IQ4_XS）** | run40 env `SEPPIA_Q4_TREE_TEMP=1.5` + `SEPPIA_Q4_TREE_DECAY=0.98` | chat_quick 4/4 401.6–405.8（基线 385）；全量 b72 chat 411.3 / 4K 11,928 / 16K 13,212 / agent 404.4 |
 | **v1.6.45** | 2026-12-21 | Basalt-Ada / STQ 4.000bpw 4090 试跑 → 不采用 | `Basalt-Ada v0.9.0-ada.2`（sm89 fork）+ `Qwen4-35B-A3B-STQ-4.000bpw-24GB.basalt`，8084 | chat 275.3（最好 290.9）/ 4K 7,058 / 16K 8,269 / agent 335 vs run40 411.3 → 不采用；已恢复 8083 |
 | **v1.6.46** | 2026-12-21 | **换引擎：8083 → sm75 seppia（seal2/1M ctx）** | ctx 1048576 + seal2 + DFlash2 + draft-tokens 2（30 slots）：decode 37.8 tok/s（ctx 524288 时 71.9）；draft 3 overcommit invalid；watchdog/start 支持 seppia；.engine-mode=seppia | benchmarks §50 |
+| **v1.6.47** | 2026-12-21 | **上库门禁（AGENTS §3.3）+ 撤回 README 旧 headline** | 先跑后写：可复现五件套、口径写清、invalid 不进 headline、「1M 上下文」= 真 ≥1M prompt 实测、「1M 不掉速」= 短 vs 1M 对比；上传前跑 tools/upload_gate.mjs；README 顶改为现状（seppia 1M：37.8 tok/s，真 1M 未验） | AGENTS §3.3 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

@@ -72,6 +72,20 @@
 - **「80+ tok/s」必须带类别**，且用最慢类 median；最慢类 <80 不得说 80+；`complex_code` <30 tok/s 时不得宣称「通用 80+」。
 - 实测数字仍按 §3 / §3.1 落盘（命令、端口、配置、机器、题面版本、原始 JSON）。
 
+## 3.3 上库门禁：无自测不上库（2026-12-21 用户要求，硬性）
+
+> 用户原话：「数据必须真实、必须能复现、上传之前自己测试一下」。
+> 违反 = 学术造假：**没跑过的数字不许写「实测通过」**。
+
+1. **先跑后写**：要进 README/CHANGELOG/ITERATIONS 的「实测」数字，必须在**当前 HEAD 的实际配置**上本机跑过。没跑过只能写「未测 / 计划」，不许写「实测通过」。
+2. **可复现五件套**：命令 · 配置文件/路径 · 环境变量 · 机器（GPU/显存/RAM/OS）· 原始 JSON（docs/data/）。缺项 → 只能标「他机自报/未复现」。
+3. **口径写清**：tok/s 是 client `(n-1)/(tLast-tFirst)` 还是 engine `tokens/decode_s`；max_tokens、温度、repeat、warm-up；两种口径不许混在一张表里比。
+4. **无效数据不许上墙**：`rejected>0` / `invalid` / overcommit / fallback 的 run 不能进 median/headline，只能写在「不采用」的负结果里。
+5. **「1M 上下文」= 真的 ≥1M token prompt 跑通**（HTTP 200 + 有 content）+ 报 prefill 时间、decode tok/s、总时长。只把 `--max-context` 设 1M、或只跑短 prompt → 只能写「ctx 上限设了 1M，长 prompt 未验」。
+6. **「1M 不掉速」= 同配置短上下文 decode 与 1M decode 的实测对比**。掉多少写多少（例：ctx 1M 短 prompt 37.8 vs ctx 512K 71.9 → 掉近一半）。没有对比就不许写「1M 可用」。
+7. **特殊配方不许冒充通用**：3h21m prefill / 19 tok/s 的深上下文配方只能写「能跑通，很慢，特殊配方」，不进 headline / 推荐配置。
+8. **上传前自查**：`node tools/upload_gate.mjs` 必须通过。以前没测的 → 改写成「未验证」或删掉；犯了 → 在 CHANGELOG 写「更正」，不删历史。
+
 ## 4. 提交流程（照做）
 
 ```powershell
@@ -118,3 +132,5 @@ git push origin vX.Y.Z
 - [ ] 实测数字（含负结果）进 `docs/…`，口径/数据文件写清
 - [ ] `git commit -m "vX.Y.Z: …"` → push main → `git tag -a vX.Y.Z` → push tag → 看 Actions 的 Release
 - [ ] 生产 8083 复位：loaded + `preflight.mjs` 15/15
+- [ ] **每条「实测」都在本机跑过**（不是抄/算的）；1M 说法必须有 ≥1M prompt 的实测；rejected>0/invalid 没进 headline（AGENTS §3.3）
+- [ ] `node tools/upload_gate.mjs` 通过后才 push

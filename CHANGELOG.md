@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.6.47 — 2026-12-21
+
+### 上库门禁（AGENTS §3.3）+ README 撤回旧 headline
+
+- 用户要求：**数据真实、必须能复现、上传之前自己测试；1M 上下文要真的验过、1M 不掉速要实测。**
+- 新增 `AGENTS.md §3.3 上库门禁`：先跑后写 / 可复现五件套 / 口径写清 / rejected>0·invalid 不许进 headline / 「1M 上下文」= 真的 ≥1M token prompt 跑通 / 「1M 不掉速」= 短 vs 1M decode 对比 / 特殊配方不许冒充通用 / 上传前跑 `node tools/upload_gate.mjs`。§6 checklist 加两条。
+- README 顶部旧 headline「80+ tok/s、1M 上下文实测通过（3h21m）」**已撤回**，改成当前产线现状：8083 = sm75 seppia（seal2, ctx 1,048,576, draft 2, 30 slots）→ 短 prompt decode 37.8 tok/s（ctx 524288 时 71.9）；**真 ≥1M prompt 未验**。PolyStrata 时期：最慢类 general 81.72（repeat3@1200）。
+- 新增 `tools/upload_gate.mjs`：发布前检查 VERSION/CHANGELOG/README/ITERATIONS 四件套一致 + CHANGELOG 引用的 docs 文件存在 + AGENTS §3.3 在位。
+- ⚠️ 未达到「1M 不掉速」：实测 ctx 1M 短 prompt 比 ctx 512K 慢近一半（37.8 vs 71.9）——不写达标。
+
 ## v1.6.46 — 2026-12-21
 
 ### 换引擎：8083 生产切到 sm75 seppia v0.6.4（benchmarks §50）
