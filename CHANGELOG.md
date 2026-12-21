@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.64 — 2026-12-22 00:41
+
+### BasinKV 1M 跑通：真 1,029,081-token prompt decode 52.0 tok/s（2060 6GB，Q4）
+- prefill 10049.7 s @102.4 tok/s（2h47m），decode 52.0（116 tok / 2232.7 ms；drafts 63/78），HTTP 200、needle ok。
+- 比 KVMem 1M 47.3 高 9.9%，但仍 <60；同配置短 m400p 83.6/85.51 → 1M **−38.5%** → 未过 ≤10% 掉速线。
+- 配置同 512K 那条仅 `--max-context 1048576`；证据 `docs/data/basinkv-2060-1m-needle-20261222.json`；benchmarks §63。
+- 下一步：BasinKV 256K（~263,259 tok）看是否 ≥80。
+
 ## v1.6.63 — 2026-12-22 00:17
 
 ### 更正：Qwen4-8G-Turbo「Phase 8」没有新 native patch（已测过同一个 patch）

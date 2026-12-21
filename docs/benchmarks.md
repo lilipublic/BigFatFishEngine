@@ -1042,3 +1042,12 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 
 ### 版规（用户 2026-12-22 00:08）
 - **以后版本更新要加时间**：CHANGELOG 标题 `## vX.Y.Z — YYYY-MM-DD HH:MM`（Asia/Shanghai 24h）；README / ITERATIONS 同版本日期也写 `YYYY-MM-DD HH:MM`；`tools/upload_gate.mjs` 已强制。
+
+## §63 BasinKV 1M 跑通：真 1,029,081-token prompt decode **52.0 tok/s**（2060 6GB，Q4 不变）— 2026-12-22 00:40
+
+- 配置 = 512K 那条同款（`docs/data/basinkv-2060-512k-config-20261221.json`），仅 `--max-context 1048576`（BasinKV 全开：resident 2048 / cap 8 / index sphere / wht_int4）；load 65.2 s，experts 1218 in VRAM。
+- **真 1,029,081-token prompt**：HTTP 200、needle ok（`7Q4-棒槌-9157`）· prefill **10049.7 s @102.4 tok/s**（2h47m；速度从 ~339 掉到 ~56）· decode **52.0 tok/s**（116 tok / 2232.7 ms；drafts 63/78）· wall 10052.4 s。
+- 对比：KVMem 1M 47.3 → BasinKV 1M **+9.9%** 但仍 **<60** → 1M 目标未达（512K 的 63.0 仍是 ≥60 达标点）。
+- 掉速：同配置短 m400p 83.6/85.51（~84.55）→ 1M 52.0 = **−38.5%** → **未过 ≤10% 线**（AGENTS §3.3：>10% 必须写未达标）。
+- 证据：`docs/data/basinkv-2060-1m-needle-20261222.json`（`tune2\bk1-1m-needle.log`）。
+- 下一步：**BasinKV 256K**（TARGET 220000 → ~263,259 tok）看是否 ≥80；不到就调 cap/resident/index/quant/reserve/prompt-batch/window。
