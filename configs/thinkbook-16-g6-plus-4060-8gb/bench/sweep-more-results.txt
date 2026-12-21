@@ -1,0 +1,6 @@
+boost25 => {"runs":[{"tokens":399,"tok_s":80.19,"wall_s":5.2},{"tokens":394,"tok_s":79.99,"wall_s":5.9},{"tokens":400,"tok_s":72.94,"wall_s":6.3}],"median":79.99}
+boost30 => {"runs":[{"tokens":398,"tok_s":73.9,"wall_s":5.7},{"tokens":395,"tok_s":80.82,"wall_s":5.8},{"tokens":400,"tok_s":76.67,"wall_s":6}],"median":76.67}
+swaps512 LOAD_FAIL
+denseq40 => {"runs":[{"tokens":400,"tok_s":70.57,"wall_s":6},{"tokens":396,"tok_s":70.56,"wall_s":6.5},{"tokens":400,"tok_s":68.16,"wall_s":6.7}],"median":70.56}
+ctx256k => {"runs":[{"tokens":400,"tok_s":81.23,"wall_s":5.3},{"tokens":394,"tok_s":79.88,"wall_s":5.9},{"tokens":400,"tok_s":78.7,"wall_s":5.8}],"median":79.88}
+restored base loaded=True

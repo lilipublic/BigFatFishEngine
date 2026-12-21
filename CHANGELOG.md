@@ -1,5 +1,16 @@
 # 更新日志
 
+## v1.6.53 — 2026-12-21
+
+### ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + 32GB）结项归档 —— 全部配置/脚本/数据进库（机器即将格式化）
+- **能跑到 ~99 的方案 = 128K 上下文（`--max-context 131072`）+ poly15 原配置**（`--kv q8_0 --vram-pool --vram-physical --vram-reserve-mib 256 --prompt-batch 2048 --window 8 --lookup 3 --prompt-cache 4 --snap-dtype fp16 --draft-cache-boost 2.0 --tail-skip 4 --defer-rank -1 --expert-swaps 256 --prompt-int8 --dense-requant q4_k --cache-bias 0.5 --prefill-cache-bias 0.5 --threads 12 --draft-head-q4 --draft-screen`）**+ AC 供电 + Windows 高性能电源方案 + 进程 priority High + 连续运行 5–10 分钟（warm）**。
+  m400 中位 94–99：95.0 / 93.32 / 94.8 / 94.35 / 98.93；另 100.08 / 97.99 / 96.94 / 96.41 / 95.46；**单次峰值 107.64**。重启冷态 81–84。
+- 当前默认（格式化前 8083 在跑）= **BasinKV 512K 档**：`--max-context 524288` + `--basinkv --basinkv-resident 2048 --basinkv-cap 8 --basinkv-index sphere --basinkv-kv-quant wht_int4`（去掉 `--kv`/`--kv-resident`）；126K→94.8 / 329K→61.3 / 500K→65.2 tok/s（§52）。
+- 1M 档（`--max-context 1048576 --vram-reserve-mib 512 --kv-resident 32768 --kv q8_0`）：prefill 744.8 tok/s，decode 14–16（§37）。BasinKV 1M 加载 OOM。
+- **seppia v0.8.2** 在 4060 8GB：带 drafter 需 4320 MiB VRAM 起不来（可用 ≤3864）；`--drafter none` + `SEPPIA_HOST_PIN_LIMIT_MB=18000` 才 loading → m400 27.69 tok/s ⇒ 不如 BasinKV（§56）。
+- **归档文件**（`configs/thinkbook-16-g6-plus-4060-8gb/`）：`native-8083-128k.json`（~99 方案）、`native-8083-basinkv-512k.json`（当前默认）、`native-8083-basinkv-256k.json`、`native-8083-1m-kvres.json`、`bench/thinkbook-results.md`、`bench/*.ps1|txt`；`tools/needle.mjs`。
+- 详见 docs/benchmarks.md §55。
+
 ## v1.6.52 — 2026-12-21
 
 ### 回退到上一任 PolyStrata（ctx 131072，日常 128K）

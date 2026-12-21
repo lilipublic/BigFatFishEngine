@@ -1,0 +1,5 @@
+ab1 threads=8 => {"runs":[{"tokens":400,"tok_s":78.44,"wall_s":5.9},{"tokens":396,"tok_s":79.69,"wall_s":5.9},{"tokens":400,"tok_s":74.07,"wall_s":6.2}],"median":78.44}
+ab2 threads=12 => {"runs":[{"tokens":399,"tok_s":81.22,"wall_s":5.7},{"tokens":393,"tok_s":80.31,"wall_s":5.9},{"tokens":400,"tok_s":78.88,"wall_s":5.9}],"median":80.31}
+ab3 threads=8 => {"runs":[{"tokens":400,"tok_s":79.5,"wall_s":5.8},{"tokens":393,"tok_s":80.54,"wall_s":5.8},{"tokens":400,"tok_s":72.49,"wall_s":6.3}],"median":79.5}
+ab4 threads=12 => {"runs":[{"tokens":400,"tok_s":79.29,"wall_s":5.9},{"tokens":400,"tok_s":77.48,"wall_s":6.1},{"tokens":400,"tok_s":73.86,"wall_s":6.2}],"median":77.48}
+restored base loaded=True

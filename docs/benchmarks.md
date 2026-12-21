@@ -967,3 +967,10 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   - m400：#1 **79.23**（76.79/84.54/79.23，冷）→ #2 **87.71**（87.71/91.6/83.39）→ 复现 82–88 水平。
 - seppia 配置保留：`.engine-mode` 写 `seppia` → 重启回 sm75 seppia（ctx 1M，seal2，35.9–37.8 engine decode）。KVMem 也可写 `kvmem`。
 - 1M 特殊配方（ctx 1048576 + `--vram-reserve-mib 512` + `--kv-resident 32768`）本轮**没重跑**（prefill 需 ~3h21m）；旧测 1,044,507 token → 19.0 tok/s decode。
+## §56 ThinkBook 16 G6+ IMH 结项归档（2026-12-21）——「能跑到 99 的方案」= 128K + warm
+
+- **能跑到 ~99 的配置 = 128K 上下文**（`--max-context 131072`）+ poly15 原配方（§32）+ AC 供电 + Windows 高性能电源方案 + 进程 priority High + **连续运行 5–10 分钟（warm）**。m400 中位 94–99：95.0 / 93.32 / 94.8 / 94.35 / 98.93；单次峰值 **107.64**；重启冷态 81–84。
+- 当前默认（格式化前 8083 在跑）＝ **BasinKV 512K 档**（`--max-context 524288` + `--basinkv --basinkv-resident 2048 --basinkv-cap 8 --basinkv-index sphere --basinkv-kv-quant wht_int4`）：126K→94.8 / 329K→61.3 / 500K→65.2 tok/s；prefill 变慢（720.7 / 309.0 / 225.3）。
+- 1M 档（`--max-context 1048576 --vram-reserve-mib 512 --kv-resident 32768`）：prefill 744.8 tok/s、decode 14–16。BasinKV 1M 加载 OOM（§52 补充）。
+- seppia v0.8.2 在 4060 8GB：带 drafter 需 4320 MiB VRAM 起不来；`--drafter none` + `SEPPIA_HOST_PIN_LIMIT_MB=18000` 可加载 → **m400 27.69 tok/s** → 不如 BasinKV。
+- **全部配置 / 脚本 / 结果进库**：`configs/thinkbook-16-g6-plus-4060-8gb/native-8083-128k.json`（~99 方案）、`native-8083-basinkv-512k.json`（默认）、`native-8083-basinkv-256k.json`、`native-8083-1m-kvres.json`、`configs/thinkbook-16-g6-plus-4060-8gb/bench/thinkbook-results.md`（全量汇总）、`bench/*`、`tools/needle.mjs`。
