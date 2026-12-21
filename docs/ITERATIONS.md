@@ -82,6 +82,7 @@
 | **v1.6.62** | 2026-12-22 00:08 | **BasinKV 512K 达标 63.0 tok/s** + 版规带时间 | 真 532,501 prompt：HTTP 200/needle ok；prefill 2873.4 s @185.3；decode 63.0；短 m400p 83.6/85.51；KVMem 最好 57.2 | benchmarks §62 |
 | **v1.6.63** | 2026-12-22 00:17 | **更正：Qwen4-8G-Turbo Phase 8 无新 patch（已测）** | patch sha 未变（d0716fbb）；12-18/19 已测默认 80.3；复测取消；删 07:30 一次性任务 | kvmem/reports/qwen4-8g-turbo-sm75-20261218.md |
 | **v1.6.64** | 2026-12-22 00:41 | **BasinKV 1M 跑通：52.0 tok/s** | 真 1,029,081 prompt；prefill 10049.7 s @102.4；decode 52.0（drafts 63/78）；比 KVMem 47.3 高 9.9% 仍 <60；掉速 −38.5% 未达标 | benchmarks §63 / docs/data/basinkv-2060-1m-needle-20261222.json |
+| **v1.6.65** | 2026-12-22 00:56 | **BasinKV 256K：60.3 tok/s（<80 未达）** | 真 263,283 prompt；prefill 822.1 s @320.3；decode 60.3；与 512K 63.0 近似 → depth 效应弱 | benchmarks §64 / docs/data/basinkv-2060-256k-needle-20261222.json |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

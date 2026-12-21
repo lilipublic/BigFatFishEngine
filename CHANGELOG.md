@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.65 — 2026-12-22 00:56
+
+### BasinKV 256K：真 263,283-token prompt decode 60.3 tok/s（目标 ≥80 未达）
+- prefill 822.1 s @320.3 tok/s；decode 60.3（84 tok / 1392.0 ms；drafts 42/52）；HTTP 200 needle ok；experts 1198 in VRAM。
+- 与 512K 63.0 几乎一样 → depth 效应弱，短 prompt 83.6 → ~25% 代价来自 BasinKV 自身。
+- 下一步：调 cap 8→4→2 / resident / index / quant；证据 docs/data/basinkv-2060-256k-needle-20261222.json；benchmarks §64。
+
 ## v1.6.64 — 2026-12-22 00:41
 
 ### BasinKV 1M 跑通：真 1,029,081-token prompt decode 52.0 tok/s（2060 6GB，Q4）

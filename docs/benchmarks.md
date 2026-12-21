@@ -1051,3 +1051,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 掉速：同配置短 m400p 83.6/85.51（~84.55）→ 1M 52.0 = **−38.5%** → **未过 ≤10% 线**（AGENTS §3.3：>10% 必须写未达标）。
 - 证据：`docs/data/basinkv-2060-1m-needle-20261222.json`（`tune2\bk1-1m-needle.log`）。
 - 下一步：**BasinKV 256K**（TARGET 220000 → ~263,259 tok）看是否 ≥80；不到就调 cap/resident/index/quant/reserve/prompt-batch/window。
+
+## §64 BasinKV 256K：真 263,283-token prompt decode **60.3 tok/s**（2060 6GB，Q4 不变）— 2026-12-22 00:55
+
+- 配置同 512K 配方（ctx 589824、prompt-batch 2048、reserve 512、vram-physical、basinkv resident 2048 cap 8 sphere wht_int4、无 --kv）。
+- 真 prompt **263,283**：HTTP 200、needle ok · prefill **822.1 s @320.3 tok/s** · decode **60.3**（84 tok / 1392.0 ms；drafts 42/52）· experts 1198 in VRAM · load 64.5 s。
+- **目标 ≥80 未达**；与 512K 的 63.0 几乎一样 → depth 效应弱，相对短 prompt 83.6 的 **~25% 代价来自 BasinKV 自身**。
+- 下一步（等 seppia smoke 让出 GPU）：调 BasinKV cap（8→4→2）、resident、index、quant 等，拿真 ~263K prompt 验证。
+- 证据：`docs/data/basinkv-2060-256k-needle-20261222.json`。
