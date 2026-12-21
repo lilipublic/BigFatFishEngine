@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.58 — 2026-12-21
+
+### PolyStrata 原版 128K 自主调优（poly-autotune）：无赢家，不采纳（benchmarks §60）
+- route-top 6 速度看着好（m400 86.55→88.62，acceptance 三档全快、28题 28/28）但 **bench_v2 thinking off 67→57（−10 题，FAIL）**；+tail-renorm 64/100 仍 FAIL；route-top 5 28题 27/28 → 不采纳。
+- 其余 30+ 臂（skip-weight、cache-bias-from-rank、draft-vocab、mtp-window 7、window 7、tail-renorm 等）全 ≤ 基线/噪声 → 无 ≥+3% 且质量不掉。
+- 8083 已还原 native PolyStrata（131072，loaded，images true，无 --route-top）。下一步：512K/1M ≥60 tok/s 目标。
+
 ## v1.6.57 — 2026-12-21
 
 ### 项目定义更新：每台机器定制的「最优内核 + 最优引擎」合集（引擎库）

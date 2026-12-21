@@ -1004,3 +1004,12 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 16:25 起子代理 **poly-autotune** 自主调优 PolyStrata 原版：在 8085 临时实例跑变体（18:15 起 `.paused`、8083 暂停、8085 loaded 131072）；结束会还原 8083 native。
 - v1.6.55 的 README hero 还写「15:22 起 KVMem」→ 已订正为 PolyStrata 原版。
 - 项目定义（README §「大肥鱼引擎是…」）：**大肥鱼引擎 = 给这几台机器各自定制的「最优内核 + 最优引擎」的合集（引擎库）；每台机器一份定制，别人能照着型号套上**（2026-12-21 用户更新；旧句「PolyStrata 的适配配置集合，不是推理引擎」已废）。
+
+## §60 PolyStrata 原版 128K 自主调优（子代理 poly-autotune，16:25–18:26）：无赢家，不采纳
+
+- 方法：8085 临时实例、同一 harness、每臂 fresh-profile 同起点；最后 8083 已还原 native PolyStrata（loaded、131072、images true、PriorityClass High，config 无 --route-top；.paused 已删）。
+- 基线 m400 中位 **86.55 / 88.56 / 87.23 / 85.48**（±2 噪声）。「**route-top 6**」→ **88.62 / 91.12 / 88.88 / 89.21**。
+- route-top 6 的其它门：28 题 **28/28** @1200（avgTok 98.3/103.6 vs 基线 92.4）；acceptance repeat3@1200 **三档全快**: predictable 106.56 (base 101.65) / general 83.55 (81.72) / complex_code 92.30 (88.40)，valid=true invalid=0。
+- ⚠️ 但 **bench_v2（thinking off）掉穿**：基线今天实测 67/100、macro 67.5；route-top 6 = **57/100、56.3**（−10 题 / −11.2 pt，FAIL）；route-top 6 + `--tail-renorm` = 64/100、65.2（−3 题 / −2.3 pt，FAIL）。route-top 5 更是 28 题 27/28（co3 错）→ **不采纳**。
+- 其余 30+ 臂全部 ≤ 基线或 +1%（噪声内）：skip-weight 0.05–0.15、cache-bias-from-rank 1/2、draft-vocab 65536、draft-cache-boost 1.5、mtp-window 7、window 7、draft-head-q4/screen off、CPU_SPIN_US 0/20000、GR_FUSED=1、tail-skip 3(+renorm)、tail-renorm 等 → 不采纳；**没有 ≥+3% 且质量不掉的候选**。
+- 下一步（用户 18:25 新指标）：这台 2060 **≥512K 上下文、decode ≥60 tok/s（最好 80，1M 更好）**——子代理已转向 512K/1M。
