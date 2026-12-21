@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.51 — 2026-12-21
+
+### 抄 Basalt 的 suffix-draft 阈值：SEPPIA_SUFFIX_MIN_LEN=4 无效（benchmarks §54）
+- seppia suffix 阈值默认 8；试 4 → 35.7 tok/s（accept 0.95）vs 默认 35.9（0.96）→ 无变化，已回滚。
+- 备注：Basalt 8GB 那份（Hexue3/qwen4-basalt-optimized）的 1M 真实速度也只有 29.3 tok/s；照抄不了（sm_120/AVX-VNNI/NVFP4）。
+- watchdog 在 seppia 模式下仍未记 'serving again' → 手工重启（PID 7852，health ok）。
+
 ## v1.6.50 — 2026-12-21
 
 ### 1M 掉速小实验：SEPPIA_KV_PREFETCH_MB=0 无效（benchmarks §53）

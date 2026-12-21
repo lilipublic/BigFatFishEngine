@@ -953,3 +953,9 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 试：`SEPPIA_KV_PREFETCH_MB=0`（关掉 kv-prefetch host-tail staging 128 MiB x2）→ 重启 → 同 ctx 1048576 短 prompt m400：engine decode 400 token / 11.471 s = **34.8 tok/s**（client m400p 17.74），默认（128 MiB prefetch）是 **35.9** → 无增益，**回滚**。
 - 结论：ctx 1M 的短 prompt 掉速不是 prefetch staging 造成的。
 - 观察（未修完）：watchdog 的 Wait-Ready 在 seppia 模式下没记 'serving again'（最后 13:24:47 / 14:49:44 两次超时）；手工重启 watchdog（14:56:12，PID 21396）后 health ok。待查。
+
+## §54 抄 Basalt 的 suffix-draft 思路：SEPPIA_SUFFIX_MIN_LEN=4 → 无效（2026-12-21 15:03）
+
+- 看了 Hexue3/qwen4-basalt-optimized（RTX 5060 Ti 8GB、sm_120、i5-14600K）的调优笔记：route-tail-skip 6 / DFlash2 / suffix-draft 3→6 / gu8 AVX-VNNI 融合 等；它的 1M 实测也只有 29.3 tok/s（瘦身后 512K 19.6–34.3），并自认推荐 512K。照抄不了（只编 sm_120、要 AVX-VNNI、NVFP4 pack），只试可借鉴的 suffix-draft 阈值。
+- seppia 的 suffix drafter（prompt-lookup）阈值是 `SEPPIA_SUFFIX_MIN_LEN`（默认 **8**，k_suffix_max_tokens 7）。试 **4**：m400 client 中位 17.77，engine decode 11.166 s/400 = **35.7 tok/s**，accept 0.95 —— 默认是 35.9 / 0.96 → **无变化**（该 prompt 没有 suffix 命中，阈值动了也没用）。已回滚（去掉 env）。
+- 观察：watchdog 在 seppia 模式下 Wait-Ready 始终没记 'serving again'（超时 15:09:45），每次都要手工重启 watchdog：15:11:55 PID 7852（health ok）。待查。
