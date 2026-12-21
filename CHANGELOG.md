@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.48 — 2026-12-21
+
+### seppia 1M 生产补齐：model id 还原 + vision 开回 + 28 题质量门 28/28（benchmarks §51）
+- 28 题：maxtok 400 → 27/28（lo3 content 空 = 400 token 全在 reasoning）；maxtok 1200 → **28/28**（数据 docs/data/seppia-1m-28q*.json）。是截断不是算错。
+- vision 开回（--vision <mmproj-F16.gguf>）：input_modalities text+image；42 的图片 → 回答 42 正确；30 slots 不变。
+- model id 还原为 qwen4-35b-a3b-abliterated-ud-iq4_xs（--model-id）。
+- 回滚：.engine-mode=native → 重启 watchdog/引擎。仍未验：真 1M prompt；1M 不掉速未达标。
+
 ## v1.6.47 — 2026-12-21
 
 ### 上库门禁（AGENTS §3.3）+ README 撤回旧 headline

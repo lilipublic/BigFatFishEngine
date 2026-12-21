@@ -65,6 +65,7 @@
 | **v1.6.45** | 2026-12-21 | Basalt-Ada / STQ 4.000bpw 4090 试跑 → 不采用 | `Basalt-Ada v0.9.0-ada.2`（sm89 fork）+ `Qwen4-35B-A3B-STQ-4.000bpw-24GB.basalt`，8084 | chat 275.3（最好 290.9）/ 4K 7,058 / 16K 8,269 / agent 335 vs run40 411.3 → 不采用；已恢复 8083 |
 | **v1.6.46** | 2026-12-21 | **换引擎：8083 → sm75 seppia（seal2/1M ctx）** | ctx 1048576 + seal2 + DFlash2 + draft-tokens 2（30 slots）：decode 37.8 tok/s（ctx 524288 时 71.9）；draft 3 overcommit invalid；watchdog/start 支持 seppia；.engine-mode=seppia | benchmarks §50 |
 | **v1.6.47** | 2026-12-21 | **上库门禁（AGENTS §3.3）+ 撤回 README 旧 headline** | 先跑后写：可复现五件套、口径写清、invalid 不进 headline、「1M 上下文」= 真 ≥1M prompt 实测、「1M 不掉速」= 短 vs 1M 对比；上传前跑 tools/upload_gate.mjs；README 顶改为现状（seppia 1M：37.8 tok/s，真 1M 未验） | AGENTS §3.3 |
+| **v1.6.48** | 2026-12-21 | **seppia 1M 生产补齐：model id + vision + 28 题质量门** | 28 题 400→27/28（lo3 截断）·1200→28/28；vision 开回（图片 42 对）input_modalities text+image；id→qwen4-35b-a3b-abliterated-ud-iq4_xs；30 slots 不变 | benchmarks §51 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

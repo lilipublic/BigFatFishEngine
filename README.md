@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.47** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.48** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.48** | 2026-12-21 | **seppia 1M 生产补齐**：model id 还原 + vision 开回 + 28 题质量门 28/28（maxtok 1200；400 时 27/28 是截断）| benchmarks §51 |
 | **v1.6.47** | 2026-12-21 | **上库门禁（AGENTS §3.3）**：先跑后写、可复现五件套、invalid 不进 headline、1M 必须真 prompt 实测；README 旧 headline 撤回 | AGENTS §3.3 |
 | **v1.6.46** | 2026-12-21 | **换引擎：8083 → sm75 seppia v0.6.4（seal2 / ctx 1048576 / DFlash2 / draft 2 / 30 slots）**：decode 37.8 tok/s；ctx 524288 时 71.9 | benchmarks §50 |
 | **v1.6.45** | 2026-12-21 | **Basalt-Ada STQ 4.000bpw 试跑**：chat 275.3（最好 290.9）/ 4K 7,058 / 16K 8,269 / agent 335 → 不如 run40 411.3，不采用；已恢复 8083 |

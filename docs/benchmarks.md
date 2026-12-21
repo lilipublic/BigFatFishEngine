@@ -928,3 +928,13 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **验证**：`/health` → `{"status":"ok","model":"qwen4-35b-a3b",...}`；`/v1/models` → `max_model_len: 1048576`, `input_modalities:["text"]`；ready 40.7 s；PriorityClass High。
 - ⚠️ 警告：sm75 是兼容层仿真（数值正确性还没跑质量门）；`--vision off`（input_modalities 只有 text）；model id 从 `qwen4-35b-a3b-abliterated-ud-iq4_xs` 变成 `qwen4-35b-a3b`。
 - 回滚：`.engine-mode` 写 `native` → 重启 watchdog/引擎。
+
+## §51 seppia 1M 生产补齐：model id 还原 + vision 开回 + 28 题质量门（2026-12-21 13:25）
+
+- 用户点名的四条 caveat 的处置：
+  - **sm75 数值正确性** → 28 题质量门 `kvmem/bench/bench2-8083-effort.mjs --port 8083 --maxtok 400 --out docs/data/seppia-1m-28q.json`：**27/28**（逻辑 lo3 content 空：400 token 全花在 reasoning）。`--maxtok 1200` 重跑 → **28/28**（`docs/data/seppia-1m-28q-maxtok1200.json`；数学 9/9 逻辑 4/4 代码 6/6 知识 6/6 指令 3/3，genTps 39.26，avgTok 82.5）。lo3 单问 1200 → content "**2**" 正确。→ 是 400 token 截断，不是算错；但「28/28」只在 maxtok 1200 达成（400 时 27/28，必须写明）。
+  - **vision off** → `--vision C:\kvmem-models\qwen4-iq4xs\mmproj-F16.gguf` 开回：`/v1/models` input_modalities `["text","image"]`；发一张写着 42 的 PNG → 回 "42"（content）正确；moe-cache 30 slots 不变；banner ready 43.0 s。
+  - **model id** → `--model-id qwen4-35b-a3b-abliterated-ud-iq4_xs` 还原：/health model 与 /v1/models id 都是旧 id。
+  - **回滚** 仍：`.engine-mode` 写 `native` → 重启 watchdog/引擎。
+- 改的脚本：`kvmem/start-seppia-8083.ps1`（备份 `start-seppia-8083.ps1.bak-before-vision-20261221`）；watchdog 之前已支持 seppia。
+- **仍未达到**（如实）：真 ≥1M token prompt 在 seppia 上**未测**；1M 不掉速**未达标**（短 prompt decode 37.8 tok/s，client m400p 18.6；同配置 ctx 524288 时 71.9）。
