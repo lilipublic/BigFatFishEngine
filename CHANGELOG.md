@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.66 — 2026-12-22 01:02
+
+### seppia v0.8.2 → sm75：编译成功 + 冒烟通过（无 drafter，ctx 65536，decode 34.3 tok/s）
+- exe 311,630,848 B sha256 2856221D…C70F3；ninja -j6 4.5 分钟 exit 0；patch 135 文件。
+- ⚠️ 上游 v0.8.2 在 6GB 装不下旧 run40 配置：drafter 需 4320 MiB（available 1268）；ctx 524288 需 1835.5 MiB > 892.4。
+- 冒烟：--drafter none --quant kv=seal2 --ctx 65536 --vram-budget 6gb --vram-reserve 128M → 34.24 / 34.29 tok/s（短 prompt，engine timings）。
+- 找回 DFlash2/512K 需再移植：fork 的 --kv-vram-tokens host-KV split、放宽 max_decode_m=8 planner、gguf CPU-miss compute。详见 benchmarks §65。
+
 ## v1.6.65 — 2026-12-22 00:56
 
 ### BasinKV 256K：真 263,283-token prompt decode 60.3 tok/s（目标 ≥80 未达）

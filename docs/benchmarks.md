@@ -1059,3 +1059,12 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **目标 ≥80 未达**；与 512K 的 63.0 几乎一样 → depth 效应弱，相对短 prompt 83.6 的 **~25% 代价来自 BasinKV 自身**。
 - 下一步（等 seppia smoke 让出 GPU）：调 BasinKV cap（8→4→2）、resident、index、quant 等，拿真 ~263K prompt 验证。
 - 证据：`docs/data/basinkv-2060-256k-needle-20261222.json`。
+
+## §65 seppia v0.8.2 → sm75 移植：编译成功 + 冒烟通过（无 drafter，ctx 65536）— 2026-12-22 01:01
+
+- 构建：`D:\HarnessWork\_seppia\src\seppia-v082-sm75\seppia-0.8.2\build-sm75\seppia.exe` 311,630,848 B，sha256 `2856221D86DDE920C2709C070839BE029495D11C9FB64208A54ABBEC192C70F3`（00:46:11）；`ninja -j6 seppia.exe` NINJA_EXIT=0（4.5 分钟）；patch `v082-sm75.patch` 135 files（123 个只加 sm75_compat include）；`PORT_NOTES.md`。
+- sm75 改动：sm75_compat.cuh（软件 bf16/half2、__hmax2/__hmin2/__habs2）；mma k16→2×k8、k32 s8→dp4a+shuffle、cp.async→sync；pruned_unembed b1 xor→shuffle+popc；GDN 的 mbarrier/tf32 prefill guard 掉走 chunk32 fallback；nemochonk mbarrier guard。**未移植 run40 fork 的 extras**（--kv-vram-tokens、SEPPIA_MOE_DRAFT_OVERCOMMIT、SEPPIA_Q4_TREE*、expert profile 等）。
+- ⚠️ 上游 v0.8.2 `seppia plan` 在 6GB 上装不下旧 run40 配置：`--drafter hybrid` + draft int8 + ctx 524288 → **INFEASIBLE**（need 4320.0 MiB, available 1268.0 MiB；v0.8.2 有 drafter 时 max_decode_m=8 → min live slots 64）；`--drafter none` + ctx 524288 → INFEASIBLE（KV+headroom 1835.5 MiB > 892.4 MiB）。feasible: `--drafter none --ctx 262144 --vram-reserve 128M --prefill-chunk 512`（未跑）。
+- **能跑的冒烟配置**（load 28.1 s）：`--drafter none --quant kv=seal2 --embed-host on --vram-budget 6gb --ctx 65536 --kv-grow on --kv-host-budget 5gb --vision off --vram-reserve 128M` → moe-cache 29/256 slots ×40 layers（1.95 GiB VRAM、16.70 GiB pinned host）；短 prompt decode **34.24 / 34.29**（engine timings，400 tok；默认 reserve 17/256 时 28.78–30.48）。内容 sane（中文）。
+- 未做：质量门、512K/1M prompt（plan 不可行）、drafter 速度、vision。
+- 找回 DFlash2/512K 需要再移植：把 fork 的 host-KV split（--kv-vram-tokens）搬回来；放宽 max_decode_m=8 的 planner；gguf 格式的 CPU-miss compute。

@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.65** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.66** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.66** | 2026-12-22 01:02 | **seppia v0.8.2 sm75 编译+冒烟通过**：无 drafter、ctx 65536、decode 34.3 tok/s；6GB 装不下 drafter/512K（上游限制）| benchmarks §65 |
 | **v1.6.65** | 2026-12-22 00:56 | **BasinKV 256K = 60.3 tok/s（<80 未达）**：真 263,283 prompt、prefill 822.1 s @320.3、decode 60.3 | benchmarks §64 |
 | **v1.6.64** | 2026-12-22 00:41 | **BasinKV 1M 跑通：52.0 tok/s**（真 1,029,081 prompt、needle ok）；仍 <60；掉速 −38.5% 未达标 | benchmarks §63 |
 | **v1.6.63** | 2026-12-22 00:17 | **更正**：Qwen4-8G-Turbo「Phase 8」无新 native patch（sha 未变，已测）→ 复测取消 | kvmem/reports/qwen4-8g-turbo-sm75-20261218.md |
