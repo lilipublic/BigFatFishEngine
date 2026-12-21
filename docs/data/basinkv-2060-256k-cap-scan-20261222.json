@@ -1,0 +1,28 @@
+{
+ "note": "BasinKV 256K cap scan (2060 6GB, Q4 UD-IQ4_XS, poly.15, 8085) — parsed from engine logs tune2/logs/bk-256k-cap{4,16}.out.log; cap8 from basinkv-2060-256k-needle-20261222.json",
+ "prompt_tokens": 263283,
+ "arms": {
+  "cap8": {
+   "decode_tok_s": 60.3,
+   "excerpt": "basinkv-2060-256k-needle-20261222.json"
+  },
+  "cap4": {
+   "prefill_ms": 818007,
+   "prefill_tok_s": 321.9,
+   "gen_tokens": 108,
+   "gen_ms": 2726,
+   "decode_tok_s": 39.6,
+   "drafts_accepted": "57/72",
+   "expert_hit": "88.3%"
+  },
+  "cap16": {
+   "prefill_ms": 822599,
+   "prefill_tok_s": 320.1,
+   "gen_tokens": 117,
+   "gen_ms": 2588,
+   "decode_tok_s": 45.2,
+   "drafts_accepted": "44/67",
+   "expert_hit": "88.8%"
+  }
+ }
+}

@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.67 — 2026-12-22 01:36
+
+### BasinKV 256K cap 扫描：cap8 甜点 60.3 / cap4 39.6 / cap16 45.2
+- 真 263,283 prompt，needle ok；cap8 60.3（87.8% hit）最好；cap4 39.6（88.3%）；cap16 45.2（88.8%）。
+- → 调 cap 不是到 80 的路；下一步按用户指示做 threads 10/8/14/16 + 绑 8 物理核（i7-10700 无小核）+ 频率/PCIe 采样。
+- docs/data/basinkv-2060-256k-cap-scan-20261222.json；benchmarks §66。
+
 ## v1.6.66 — 2026-12-22 01:02
 
 ### seppia v0.8.2 → sm75：编译成功 + 冒烟通过（无 drafter，ctx 65536，decode 34.3 tok/s）

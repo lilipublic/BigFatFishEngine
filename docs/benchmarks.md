@@ -1068,3 +1068,15 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **能跑的冒烟配置**（load 28.1 s）：`--drafter none --quant kv=seal2 --embed-host on --vram-budget 6gb --ctx 65536 --kv-grow on --kv-host-budget 5gb --vision off --vram-reserve 128M` → moe-cache 29/256 slots ×40 layers（1.95 GiB VRAM、16.70 GiB pinned host）；短 prompt decode **34.24 / 34.29**（engine timings，400 tok；默认 reserve 17/256 时 28.78–30.48）。内容 sane（中文）。
 - 未做：质量门、512K/1M prompt（plan 不可行）、drafter 速度、vision。
 - 找回 DFlash2/512K 需要再移植：把 fork 的 host-KV split（--kv-vram-tokens）搬回来；放宽 max_decode_m=8 的 planner；gguf 格式的 CPU-miss compute。
+
+## §66 BasinKV 256K cap 扫描：**cap8 是甜点（60.3），cap4 39.6，cap16 45.2**（2026-12-22 01:35）
+
+- 真 263,283-token prompt，全部 needle ok；配置同 512K 配方（仅 cap 变）：
+  | cap | decode tok/s | drafts | expert hit | prefill |
+  |---:|---:|---|---:|---|
+  | **8** | **60.3** | 42/52 | 87.8% | 822.1 s @320.3 |
+  | 4 | 39.6 | 57/72 | 88.3% | 818.0 s @321.9 |
+  | 16 | 45.2 | 44/67 | 88.8% | 822.6 s @320.1 |
+- → **cap8 是甜点；调 cap 不是到 80 的路**（256K 目前最好仍 60.3）。
+- 原始：`docs/data/basinkv-2060-256k-cap-scan-20261222.json`（cap4/cap16 从 `tune2\logs\bk-256k-cap*.out.log` 的 `strata serve: prompt ...` 行摘出）。
+- 下一步（用户 01:27 指示）：cap8 配置上 `--threads` 10/8/14/16 short m400p 快筛 → 最好上真 263K；采 `/metrics` hardware.cpu / expert hit / PCIe rx,tx 增量；试 ProcessorAffinity=0x00FF（8 物理核；i7-10700 无小核）。
