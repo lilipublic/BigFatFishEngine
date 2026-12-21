@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.73 — 2026-12-22 03:50
+
+### BasinKV host KV int8 → 256K 69.7 tok/s（+15.6% vs wht_int4 60.3）
+- 真 263,283 prompt：decode 69.7（129 tok / 1849.8 ms；drafts 76/94=80.9%；hit 89.9%；prefill 830.8 s @316.9；experts 1235）；needle ok。
+- quest index 62.2（噪声级）。下一步 int8+quest / hotq8 / qsa → 512K 532,501 真 prompt（目标 80）。
+- 证据 docs/data/basinkv-2060-256k-int8-20261222.json；benchmarks §71。
+
 ## v1.6.72 — 2026-12-22 02:37
 
 ### 更正：v1.6.71 的 upload_gate 没过就 push 了（CHANGELOG 里写了通配符路径）

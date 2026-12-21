@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.72** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.73** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.73** | 2026-12-22 03:50 | **BasinKV host KV int8 → 256K 69.7 tok/s**（+15.6% vs wht_int4 60.3）| benchmarks §71 |
 | **v1.6.72** | 2026-12-22 02:37 | **更正**：v1.6.71 gate FAIL 后仍 push（通配符路径）→ 改具体文件，gate PASS | — |
 | **v1.6.71** | 2026-12-22 02:36 | **prefill 扫描 16 臂：最好 908.8 @16K**（pb2048 886–902.5；stage-ring 908.8）；离 1000 差 ~10% | benchmarks §70 |
 | **v1.6.70** | 2026-12-22 02:01 | **prefill 基线 + prompt-batch 2048**：16K 853.4 → 902.5（+5.8%），未到 1000 | benchmarks §69 |

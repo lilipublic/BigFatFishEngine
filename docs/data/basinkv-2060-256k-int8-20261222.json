@@ -1,0 +1,22 @@
+{
+ "note": "BasinKV 256K kv-quant int8 vs wht_int4 (2060 6GB, Q4 UD-IQ4_XS, poly.15, 8086) — parsed from tune2/logs/bk-256k-int8.out.log and bk-256k-quest.out.log",
+ "prompt_tokens": 263283,
+ "int8": {
+  "decode_tok_s": 69.7,
+  "gen_tokens": 129,
+  "gen_ms": 1849.8,
+  "drafts": "76/94=80.9%",
+  "expert_hit": "89.9%",
+  "prefill_s": "830.8",
+  "prefill_tok_s": 316.9,
+  "experts_in_vram": 1235,
+  "config": "sphere, resident 2048, cap 8, reserve 512, vram-physical, prompt-batch 2048, --basinkv-kv-quant int8"
+ },
+ "quest": {
+  "decode_tok_s": 62.2,
+  "config": "index quest, kv-quant wht_int4 (其余同 basis)"
+ },
+ "wht_int4_baseline": {
+  "decode_tok_s": 60.3
+ }
+}

@@ -90,6 +90,7 @@
 | **v1.6.70** | 2026-12-22 02:01 | **prefill 基线 + prompt-batch 2048** | 16K: 853.4 → 902.5（+5.8%），未到 1000；4K: 763.0→844.5 | benchmarks §69 |
 | **v1.6.71** | 2026-12-22 02:36 | **prefill 扫描 16 臂：最好 908.8 @16K** | pb2048 886–902.5 / stage-ring 908.8 / vram-physical 906；差 1000 ~10% | benchmarks §70 |
 | **v1.6.72** | 2026-12-22 02:37 | **更正：v1.6.71 gate FAIL 后仍 push（通配符路径）** | 改具体文件路径，gate PASS；教训写进 CHANGELOG | — |
+| **v1.6.73** | 2026-12-22 03:50 | **BasinKV host KV int8：256K 69.7 tok/s** | +15.6% vs wht_int4 60.3；真 263,283 prompt；hit 89.9%；下一步 512K/1M | benchmarks §71 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

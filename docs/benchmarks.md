@@ -1119,3 +1119,10 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - → 最好 ~**906–909**（pb2048 + vram-physical / stage-ring 同一水平 ±2 噪声）；**离 1000 还差 ~10%，目前没找到上 1000 的旋钮**。
 - 下一步：组合臂（pb2048+vram-physical+stage-ring+stage-ahead2048+stage-read-mib4096）+ poly.16 prefill 快测；回 BasinKV 256K 的 resident/index/quant/hot-quant 扫描 + BasinKV 512K 质量门。
 - 原始：`docs/data/prefill-2060-pf*.json`（16 臂）。
+
+## §71 BasinKV host KV **int8**：256K decode **69.7 tok/s**（+15.6% vs wht_int4 60.3）— 2026-12-22 03:49
+
+- 真 263,283 prompt：`--basinkv-kv-quant int8`（其余同：sphere, resident 2048, cap 8, reserve 512, vram-physical, prompt-batch 2048）→ **69.7 tok/s**（129 tok / 1849.8 ms；drafts 76/94=80.9%；expert hit 89.9%；needle ok；prefill 830.8 s @316.9；experts 1235）。
+- 对比 wht_int4 60.3 → **+15.6%**。quest index 62.2（vs sphere 60.3，噪声级）。
+- 下一步：int8+quest 组合 / hotq8 / qsa → 拿最好的上真 532,501-token 512K（目标 80）；再 1M。
+- 原始：`docs/data/basinkv-2060-256k-int8-20261222.json`。
