@@ -74,6 +74,7 @@
 | **v1.6.54** | 2026-12-21 | **KVMem 真 1M 实测：47.3 tok/s，掉速 18.9%** | 1,029,081 tok HTTP 200 needle 命中；prefill 48.6 min @352.9；decode 47.3（draft 40/48）→ 比 seppia 14.86 快 3.18×；同口径短 58.3 → −18.9% 仍未达线；短 m400 64.5 | benchmarks §57 |
 | **v1.6.55** | 2026-12-21 | **界面按真实速度更新**：dashboard-v3 进 GitHub；无样本不再显示旧 87.3；最近请求只列本次启动；README hero 改 KVMem 64.5/1M 47.3 | benchmarks §58 |
 | **v1.6.56** | 2026-12-21 | **状态订正：16:23 切回 PolyStrata 原版 native** | .engine-mode=native、ctx 131072、images true；子代理 poly-autotune 在 8085 调优中；README hero 订正 | benchmarks §59 |
+| **v1.6.57** | 2026-12-21 | **项目定义更新：每台机器定制的「最优内核+最优引擎」合集（引擎库）** | README 定义段 + AGENTS §0 项目定义 + benchmarks §59；别人能照着型号套上 | — |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

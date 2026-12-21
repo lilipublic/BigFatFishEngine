@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.56** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.57** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.57** | 2026-12-21 | **项目定义更新**：每台机器定制「最优内核 + 最优引擎」的合集（引擎库），别人能照着型号套上 | AGENTS §0 |
 | **v1.6.56** | 2026-12-21 | **状态订正**：16:23 切回 PolyStrata 原版 native（ctx 131072）；子代理 poly-autotune 在 8085 调优中 | benchmarks §59 |
 | **v1.6.55** | 2026-12-21 | **界面按真实速度更新**：dashboard-v3 进仓库；无样本不显示旧 87.3；README hero=KVMem 64.5/1M 47.3 | benchmarks §58 |
 | **v1.6.54** | 2026-12-21 | **KVMem 真 1M 实测**：1,029,081 tok → decode **47.3 tok/s**（掉 18.9%）；比 seppia 14.86 快 3.18×；短上下文 64.5 | benchmarks §57 |
@@ -95,16 +96,13 @@
 
 **性能迭代一览（m400 中位，生产基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**目前生产配置不变（默认（视频配方））。**
 
-**大肥鱼引擎**是 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.15 的**适配配置 + 参数 + 实测集合**（fork 自 KVMem，Apache-2.0），不是又一个推理引擎。它把「6 GB 显存 + 32/48 GB 内存的 Windows 老机器怎么跑 Qwen4-35B-A3B」这件事上所有踩过的坑写成了可复现的配置：
-复现了 B 站 UP 主 **月下雪之奶**「6G 显存跑 Qwen4 均速 92」的配方（[BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)），解决关 KVMem 后速度掉、看门狗误杀加载中引擎、面板重启后一片 `–` 等一堆问题，并给出每一步的实测数据。
+**大肥鱼引擎（BigFatFish Engine）= 给这几台机器各自定制的「最优内核 + 最优引擎」的合集（引擎库）。** 每一台机器（RTX 2060 6GB / ThinkBook 4060 8GB / RTX 4090 24GB / 3080 Laptop 16GB …）都做**定制化**：选这台机器上最快的内核 + 引擎（PolyStrata 原版 / sm75 seppia / KVMem / …）、最优配置 + 实测，并把可照抄的脚本/数据留在库里；**别人能照着型号套上**。所以它可以叫「引擎」，也可以叫「引擎库」。
 
-
-
-> **这个引擎是基于什么改造的？**
+> **这个引擎库是由什么组成的？**
 >
-> - **基座（引擎本体）**：[PolyStrata](https://github.com/simplexai-labs/PolyStrata) **v0.2.20-poly.15**（MIT；PolyStrata 项目 fork 自 [KVMem](https://github.com/kvmem/kvmem)）——引擎是上游原版，我们没改上游源码，是用上游源码自编译了多架构 exe。
+> - **内核 + 引擎（按机器定，取最优）**：[PolyStrata](https://github.com/simplexai-labs/PolyStrata) **v0.2.20-poly.15**（MIT；原版，没改上游源码，自编译多架构 exe）· **sm75 seppia v0.6.4**（2060 sm75 兼容层）· **KVMem v0.20** · Basalt（4090 试过，不采用）… 每台机器选它最快的那套。
 > - **参数配方来源**：B 站 UP 主 **月下雪之奶** 的 6G 跑 Qwen4 poly15 配方（[BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)：关 KVMem 走原生 poly.15、`--snap-dtype fp16`、`--draft-cache-boost 2.0` 等）。
-> - **我们改了什么**：6GB 显存 / 48GB 内存的适配配置与启动脚本、看门狗加载宽限、更新前冒烟 + 自动回滚、15 项预检、命名预设、多架构 exe、全部实测（[docs/benchmarks.md](docs/benchmarks.md)）。
+> - **我们改了什么**：每台机器的适配配置与启动脚本、看门狗加载宽限、更新前冒烟 + 自动回滚、15 项预检、命名预设、多架构 exe、全部实测（[docs/benchmarks.md](docs/benchmarks.md)）。
 > - **改造者（B 站号）**：**冥河老师145** · uid 498677379 · https://space.bilibili.com/498677379
 
 **[B站视频 · 6G显存跑Qwen4：换引擎+两个开关，从60干到80+](https://www.bilibili.com/video/BV1sEUVzEEA4)**

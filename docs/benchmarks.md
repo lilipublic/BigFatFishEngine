@@ -1003,4 +1003,4 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 15:22–16:22 期间 8083 = KVMem（§57）。**16:23 起 `.engine-mode=native`**，loaded 54 s，max_context **131072**、images true、model `qwen4-35b-a3b-abliterated-ud-iq4_xs`。
 - 16:25 起子代理 **poly-autotune** 自主调优 PolyStrata 原版：在 8085 临时实例跑变体（18:15 起 `.paused`、8083 暂停、8085 loaded 131072）；结束会还原 8083 native。
 - v1.6.55 的 README hero 还写「15:22 起 KVMem」→ 已订正为 PolyStrata 原版。
-- 项目定义（README §「大肥鱼引擎是…」）：**大肥鱼引擎 = PolyStrata v0.2.20-poly.15 的「适配配置 + 参数 + 实测集合」，不是又一个推理引擎**。
+- 项目定义（README §「大肥鱼引擎是…」）：**大肥鱼引擎 = 给这几台机器各自定制的「最优内核 + 最优引擎」的合集（引擎库）；每台机器一份定制，别人能照着型号套上**（2026-12-21 用户更新；旧句「PolyStrata 的适配配置集合，不是推理引擎」已废）。
