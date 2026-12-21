@@ -1080,3 +1080,12 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - → **cap8 是甜点；调 cap 不是到 80 的路**（256K 目前最好仍 60.3）。
 - 原始：`docs/data/basinkv-2060-256k-cap-scan-20261222.json`（cap4/cap16 从 `tune2\logs\bk-256k-cap*.out.log` 的 `strata serve: prompt ...` 行摘出）。
 - 下一步（用户 01:27 指示）：cap8 配置上 `--threads` 10/8/14/16 short m400p 快筛 → 最好上真 263K；采 `/metrics` hardware.cpu / expert hit / PCIe rx,tx 增量；试 ProcessorAffinity=0x00FF（8 物理核；i7-10700 无小核）。
+
+## §67 线程 / CPU 采样：降低 --threads 无收益（2026-12-22 01:44）
+
+- 用户 01:24–01:27 指示：降 CPU 线程、看 CPU 是否吃满、内存带宽、专家命中率；拉到 80–90%；绑大核；提频；看内存频率/交换效率。
+- 采样（cap16 256K prefill 期间）：`/metrics` hardware.cpu **44.9–55.5%**；Get-Counter 全机 41–48%；每核平均 43.5% / 最高 **62.8%**（16 逻辑核）→ **CPU 没吃满**。GPU util **100%**、164–171 W（limit 170）、76°C → GPU 侧满。
+- **i7-10700 = 8 核 16 线程全同构大核（无小核/E-core）**；负载时 `% Processor Performance` 145%（≈4.2 GHz）；电源方案=高性能、最小处理器状态 100%。内存 3 条 DIMM 都跑 **2933**（i7-10700 官方 max DDR4-2933，B460 无 XMP）→ 不能提。PCIe gen3 x16（2060 max）。
+- host 内存带宽估算（cap8，hit 87.8%）：320 expert 载入/token × 12.2% miss × 1.66 MB = 64.8 MB/token × 60.3 = **~3.9 GB/s**（理论 46.9 的 ~8%）→ 远没吃满。
+- **threads 快筛**（cap8 256K 配置，m400p 中位，rounds 2-3）: **t10 79.08 / t8 79.52 / t14 80.16 / t16 78.48**；同配置早先 t12 是 83.6/85.51（机器漂移；本轮四臂都 78–80）→ **降 threads 没收益；t14 最好也只是噪声级**。CPU 利用率低不代表有得赚。
+- 已停手把 GPU 让给 seppia-sm75-port（round-2 host-KV tier smoke）；之后继续绑 8 物理核（0x00FF）/PCIe 采样/prefill ≥1000。

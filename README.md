@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.67** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.68** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.68** | 2026-12-22 01:44 | **threads 快筛无收益**：CPU 44.9–55.5% 没吃满；t10 79.08 / t8 79.52 / t14 80.16 / t16 78.48 | benchmarks §67 |
 | **v1.6.67** | 2026-12-22 01:36 | **BasinKV 256K cap 扫描**：cap8 甜点 60.3；cap4 39.6 / cap16 45.2 → 调 cap 不是到 80 的路 | benchmarks §66 |
 | **v1.6.66** | 2026-12-22 01:02 | **seppia v0.8.2 sm75 编译+冒烟通过**：无 drafter、ctx 65536、decode 34.3 tok/s；6GB 装不下 drafter/512K（上游限制）| benchmarks §65 |
 | **v1.6.65** | 2026-12-22 00:56 | **BasinKV 256K = 60.3 tok/s（<80 未达）**：真 263,283 prompt、prefill 822.1 s @320.3、decode 60.3 | benchmarks §64 |
