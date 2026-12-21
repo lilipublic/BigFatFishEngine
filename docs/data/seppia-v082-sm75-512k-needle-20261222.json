@@ -1,0 +1,22 @@
+{
+ "note": "seppia v0.8.2 sm75 REAL 512K prompt (508,561 tokens) passed — host-KV tail exercised. Engine timings from v082r3e on 8085; logs in D:\\HarnessWork\\_seppia (v082r3e logs).",
+ "prompt_tokens": 508561,
+ "completion_tokens": 81,
+ "total_tokens": 508642,
+ "finish": "stop",
+ "needle_ok": true,
+ "prefill_ms": 2211339.8,
+ "prefill_tok_s": 229.98,
+ "predicted_n": 81,
+ "predicted_ms": 3918.73,
+ "decode_tok_s": 20.41,
+ "spec_rounds": 38,
+ "draft_n_accepted": 44,
+ "accept_per_round": 1.16,
+ "wall_s": 2215.5,
+ "vram": "5.86/6.00GiB",
+ "warnings": [
+  "spill_mode_gpu_fallback(x1)",
+  "seal_unpack_fallback(x8040)"
+ ]
+}

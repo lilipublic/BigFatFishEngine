@@ -1126,3 +1126,13 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 对比 wht_int4 60.3 → **+15.6%**。quest index 62.2（vs sphere 60.3，噪声级）。
 - 下一步：int8+quest 组合 / hotq8 / qsa → 拿最好的上真 532,501-token 512K（目标 80）；再 1M。
 - 原始：`docs/data/basinkv-2060-256k-int8-20261222.json`。
+
+## §72 seppia v0.8.2 sm75 真 512K prompt 通过（host-KV 实测）：decode 20.41 tok/s，prefill 229.98 tok/s — 2026-12-22 05:11
+
+- **真 508,561-token prompt**（needle script TARGET=425000，与 BasinKV 532K 同生成器）→ **HTTP 200、finish=stop、needle ok:true**（`7Q4-棒槌-9157` + 摘要，81 completion tokens）。
+- timings：prefill **2,211,339.8 ms → 229.98 tok/s**；decode **81 tok / 3918.73 ms → 20.41 tok/s**；spec_rounds 38，accepted 44（accept **1.16/rnd**）；wall 2215.5 s；vram 5.86/6.00 GiB。
+- warnings：spill_mode_gpu_fallback(x1) + seal_unpack_fallback(x8040: sparse unpack scratch below 1-head grouped budget → k_q_batch=512)。
+- 修复：`gqa_prefill_sparse_grouped_u8_tc_kernel<GqaFmtTag<bf16>,true>` 要 82048 B smem（>64 KiB）→ 加 gate `smem <= 64KiB || cc >= 80` → sm75 走 grouped non-u8 kernel（32832/26688 B）；build run7 NINJA_EXIT=0。
+- **host-KV tail 实测有效**：prefill 读了 host-backed 的 500K tokens，~230 tok/s。但 decode 20.41（短 prompt 37–39）→ 要 80 还差很远。
+- 下一步：查慢（试 sm75 上关掉 s8tc MoE repack → moe_mma OFF 路，像旧 run40）→ 质量门 28q。
+- 原始：`docs/data/seppia-v082-sm75-512k-needle-20261222.json`。

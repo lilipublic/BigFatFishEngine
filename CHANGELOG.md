@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.74 — 2026-12-22 05:11
+
+### seppia v0.8.2 sm75 真 512K prompt 通过（host-KV 实测）：decode 20.41 / prefill 229.98 tok/s
+- 真 508,561-token prompt：HTTP 200、needle ok、81 tok；prefill 2211.3 s；decode 20.41 tok/s；accept 1.16/rnd；vram 5.86/6.00 GiB。
+- 修复：grouped-u8 sparse prefill 要 82048 B smem > 64 KiB → gate 掉，走 non-u8 kernel（32832 B）。
+- 下一步：关 s8tc MoE repack（moe_mma OFF）查慢 → 质量门。证据 docs/data/seppia-v082-sm75-512k-needle-20261222.json；benchmarks §72。
+
 ## v1.6.73 — 2026-12-22 03:50
 
 ### BasinKV host KV int8 → 256K 69.7 tok/s（+15.6% vs wht_int4 60.3）
