@@ -11,6 +11,14 @@
 - **归档文件**（`configs/thinkbook-16-g6-plus-4060-8gb/`）：`native-8083-128k.json`（~99 方案）、`native-8083-basinkv-512k.json`（当前默认）、`native-8083-basinkv-256k.json`、`native-8083-1m-kvres.json`、`bench/thinkbook-results.md`、`bench/*.ps1|txt`；`tools/needle.mjs`。
 - 详见 docs/benchmarks.md §55。
 
+## v1.6.54 — 2026-12-21
+
+### KVMem 真 1M token prompt 实测：47.3 tok/s，掉速 18.9%（未达 ≤10%）（benchmarks §57）
+- `.engine-mode=kvmem` → KVMem v0.20.poly1（Context 1048576，q8_0，Budget 32768，HostMiB 16384）：短上下文 m400 64.51/65.58，server timings 58.3 tok/s。
+- 真 1M：1,029,081 tokens → HTTP 200、needle 命中；prefill 2,916.06 s（48.6 min）@352.9 tok/s；**decode 47.3 tok/s**（draft 48 accepted 40）；wall 2,919.4 s。
+- 对比 seppia 1M 14.86 → 3.18×；PolyStrata 1M 19.0 → 2.49×。同口径掉速 18.9% → 仍未达 ≤10% 线；短上下文 64.5 比 PolyStrata 87.7 慢。
+- watchdog Test-Health 加 python serve.server（KVMem 模式）；重启 PID 14612（16:18:37）。
+
 ## v1.6.52 — 2026-12-21
 
 ### 回退到上一任 PolyStrata（ctx 131072，日常 128K）

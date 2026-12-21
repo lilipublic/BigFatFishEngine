@@ -71,6 +71,7 @@
 | **v1.6.51** | 2026-12-21 | **suffix-draft 阈值实验：SEPPIA_SUFFIX_MIN_LEN=4 无效** | 35.7 vs 35.9 tok/s（accept 0.95 vs 0.96）→ 回滚；Basalt 8GB 那份 1M 也仅 29.3 tok/s、照抄不了 | benchmarks §54 |
 | **v1.6.52** | 2026-12-21 | **回退到 PolyStrata 128K** | `.engine-mode=native` → loaded 60s；max_context 131072、images true；m400 79.23（冷）/87.71 → 82–88 复现；seppia 可切回 | benchmarks §55 |
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档** | ~99 方案=128K warm；配置/脚本/数据进 `configs/thinkbook-16-g6-plus-4060-8gb/`；§56 | m400 warm 94–99（峰值 107.64）；BasinKV 512K 126K 94.8 / 500K 65.2；seppia 27.69 |
+| **v1.6.54** | 2026-12-21 | **KVMem 真 1M 实测：47.3 tok/s，掉速 18.9%** | 1,029,081 tok HTTP 200 needle 命中；prefill 48.6 min @352.9；decode 47.3（draft 40/48）→ 比 seppia 14.86 快 3.18×；同口径短 58.3 → −18.9% 仍未达线；短 m400 64.5 | benchmarks §57 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

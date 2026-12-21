@@ -1,0 +1,58 @@
+{
+ "date": "2026-12-21",
+ "engine": "KVMem v0.20.poly1 (ctx 1048576, kv q8_0, Budget 32768, HostMiB 16384, Sessions 2, MtpDrafts 1)",
+ "result": {
+  "phase": "done",
+  "status": 200,
+  "wall_s": 2919.4,
+  "usage": {
+   "prompt_tokens": 1029081,
+   "completion_tokens": 95,
+   "total_tokens": 1029176,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 1029081,
+   "prompt_ms": 2916057.8,
+   "prompt_per_token_ms": 2.834,
+   "prompt_per_second": 352.9,
+   "predicted_n": 95,
+   "predicted_ms": 2007.4,
+   "predicted_per_token_ms": 21.131,
+   "predicted_per_second": 47.3,
+   "draft_n": 48,
+   "draft_n_accepted": 40,
+   "cache_reuse": {
+    "actual_cached_tokens": 0,
+    "planned_cached_tokens": 0,
+    "cache_source": "miss",
+    "restore_path": "miss",
+    "cache_semantics_revision": 2,
+    "generated_history_tokens": 0
+   }
+  },
+  "ok": true,
+  "content_len": 155,
+  "content": "7Q4-棒槌-9157\n\n这份日志记录的是第十九号实验舱工程师反复校准陀螺仪偏置电压的过程，每次读数都写进值班日志。海面上的浮标阵列每隔四十分钟上报一次数据，值班员据此判断潮位是否偏离预期曲线。文中反复强调\"长文本里最重要的不是记住每一句，而是别丢掉那几个关键的数字\"，并嵌入了一个验证码用于班次间的信息传递。",
+  "reasoning_len": 0,
+  "finish": "stop"
+ },
+ "short_context": {
+  "m400_client_medians": [
+   64.51,
+   65.58
+  ],
+  "server_timings_predicted_per_second": 58.3,
+  "note": "300 token non-stream, prompt 32"
+ },
+ "slowdown_vs_short_timings_pct": 18.9,
+ "comparison_1m_tok_s": {
+  "kvmem": 47.3,
+  "seppia": 14.86,
+  "polystrata_special": 19.0
+ },
+ "verdict": "real 1M PASS (needle hit); decode 47.3 tok/s, -18.9% vs short-context same metric; <=10% line NOT met"
+}

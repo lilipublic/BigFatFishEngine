@@ -974,3 +974,16 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 1M 档（`--max-context 1048576 --vram-reserve-mib 512 --kv-resident 32768`）：prefill 744.8 tok/s、decode 14–16。BasinKV 1M 加载 OOM（§52 补充）。
 - seppia v0.8.2 在 4060 8GB：带 drafter 需 4320 MiB VRAM 起不来；`--drafter none` + `SEPPIA_HOST_PIN_LIMIT_MB=18000` 可加载 → **m400 27.69 tok/s** → 不如 BasinKV。
 - **全部配置 / 脚本 / 结果进库**：`configs/thinkbook-16-g6-plus-4060-8gb/native-8083-128k.json`（~99 方案）、`native-8083-basinkv-512k.json`（默认）、`native-8083-basinkv-256k.json`、`native-8083-1m-kvres.json`、`configs/thinkbook-16-g6-plus-4060-8gb/bench/thinkbook-results.md`（全量汇总）、`bench/*`、`tools/needle.mjs`。
+
+## §57 KVMem 真 ≥1M token prompt 实测（2026-12-21 15:29–16:18）：decode 47.3 tok/s，掉速 18.9% → 仍未达 ≤10%
+
+- 切换 `.engine-mode=kvmem` → start-kvmem-8083.ps1（脚本里 Context 写死 1048576；HostMiB 16384）；`/v1/models`: id `kvmem-polystrata-qwen4`、max_model_len 1048576、input_modalities text,image。
+- 短上下文：m400 client 中位 **64.51 / 65.58**；server timings（300 token 非流式）predicted_per_second **58.3**。
+- **真 1M**：prompt **1,029,081 tokens** → HTTP 200，needle「7Q4-棒槌-9157」命中，finish stop，content 155 chars，reasoning 0。
+  - prefill prompt_ms 2,916,057.8 → **2,916.06 s = 48.60 min** @ **352.9 tok/s**
+  - decode predicted 95 token / 2,007.4 ms → **47.3 tok/s**（draft_n 48 accepted 40）
+  - wall 2,919.4 s（48.66 min）
+- 对比：同口径短上下文 58.3 → **−18.9%**（未达 ≤10% 线）；相比 seppia 1M **14.86** → **3.18×**；PolyStrata 1M 19.0 → **2.49×**；prefill 48.6 min（seppia 65.1 min、Poly 3h21m）。
+- 结论：**KVMem 是目前 1M 最快的（47.3 tok/s）**，但仍未达 ≤10% 的掉速线；短上下文 64.5 比 PolyStrata 的 87.7 慢。
+- 数据 `docs/data/kvmem-1m-needle-20261221.json`。
+- 另：watchdog 的 Test-Health 已加「python serve.server 进程也算」（KVMem 模式用；备份 watchdog-8083.ps1.bak-kvmemhealth-20261221）；watchdog 重启（16:18:37，PID 14612）。
