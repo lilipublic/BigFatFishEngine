@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.75 — 2026-12-22 05:11
+
+### 更正：v1.6.74 是半套（脚本在 ITERATIONS 处 NameError，VERSION/README/ITERATIONS 没更新就 push 了）
+- 原因：v1.6.74 脚本 `import re` 漏了 → ITERATIONS 步骤 NameError；VERSION 仍 1.6.73 → upload_gate 拿旧号检查“碰巧”PASS → commit/tag v1.6.74 只含 CHANGELOG/benchmarks/data。
+- 现在：补齐 v1.6.74 的 README 行 + ITERATIONS 行；VERSION=1.6.75；四件套完整 → gate PASS。
+- 门禁加固：upload_gate 新增「CHANGELOG 第一节必须就是当前 VERSION」检查（防再拿旧版本号混过）。
+- v1.6.74 的实测内容不变：seppia v0.8.2 sm75 真 512K prompt 通过（508,561 prompt；prefill 229.98 tok/s；decode 20.41 tok/s）。
+
 ## v1.6.74 — 2026-12-22 05:11
 
 ### seppia v0.8.2 sm75 真 512K prompt 通过（host-KV 实测）：decode 20.41 / prefill 229.98 tok/s

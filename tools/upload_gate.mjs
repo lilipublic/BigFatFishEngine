@@ -20,6 +20,8 @@ const AG = read('AGENTS.md');
 check(/^\d+\.\d+\.\d+$/.test(V), `VERSION 格式: ${V}`);
 const reHead = new RegExp('^## v' + V.replace(/\./g, '\\.') + ' — \\d{4}-\\d{2}-\\d{2}(?: \\d{2}:\\d{2})?\\s*$', 'm');
 const mh = CH.match(reHead);
+const firstHead = CH.match(/^## v[^\n]+/m);
+check(!!firstHead && firstHead[0].split(/\s+/)[1] === 'v' + V, `CHANGELOG 第一节就是 v${V}（不是旧版）`);
 check(!!mh, `CHANGELOG 顶部有 "## v${V} — YYYY-MM-DD HH:MM"`);
 check(!!mh && / \d{2}:\d{2}\s*$/.test(mh[0]), `CHANGELOG 顶部版本节带时间 HH:MM（用户 2026-12-22 要求：以后版本更新要加时间）`);
 check(RD.includes('> **版本：v' + V + '**'), `README 版本行 = v${V}`);

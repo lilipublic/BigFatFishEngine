@@ -91,6 +91,7 @@
 | **v1.6.71** | 2026-12-22 02:36 | **prefill 扫描 16 臂：最好 908.8 @16K** | pb2048 886–902.5 / stage-ring 908.8 / vram-physical 906；差 1000 ~10% | benchmarks §70 |
 | **v1.6.72** | 2026-12-22 02:37 | **更正：v1.6.71 gate FAIL 后仍 push（通配符路径）** | 改具体文件路径，gate PASS；教训写进 CHANGELOG | — |
 | **v1.6.73** | 2026-12-22 03:50 | **BasinKV host KV int8：256K 69.7 tok/s** | +15.6% vs wht_int4 60.3；真 263,283 prompt；hit 89.9%；下一步 512K/1M | benchmarks §71 |
+| **v1.6.74** | 2026-12-22 05:11 | **seppia v0.8.2 sm75 真 512K prompt 通过（host-KV 实测）** | 508,561 prompt；prefill 229.98 tok/s；decode 20.41 tok/s；accept 1.16/rnd | benchmarks §72 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 
@@ -153,3 +154,4 @@
 3. `git commit` → `git push origin main` → `git tag -a v1.5.3 -m …` → `git push origin v1.5.3`。
 4. 实测数据写 `docs/benchmarks.md`（新 §），不要只写在 commit message 里。
 5. 推 tag 后 GitHub Actions（`.github/workflows/release.yml`）会自动用 `CHANGELOG.md` 的对应段做 notes 建 **GitHub Release**（`GITHUB_TOKEN`，`contents: write`）。要补建旧 tag：Actions → **Release on tag** → Run workflow → 填 `v1.6.7 v1.6.8`（可空格分隔多个）。
+| **v1.6.75** | 2026-12-22 05:11 | **更正 v1.6.74 半套（NameError）**：补 README/ITERATIONS 行、VERSION 1.6.75；gate 加「第一节=当前版本」检查 | 内容同 v1.6.74 | — |
