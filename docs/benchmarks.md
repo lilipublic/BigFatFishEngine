@@ -959,3 +959,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 看了 Hexue3/qwen4-basalt-optimized（RTX 5060 Ti 8GB、sm_120、i5-14600K）的调优笔记：route-tail-skip 6 / DFlash2 / suffix-draft 3→6 / gu8 AVX-VNNI 融合 等；它的 1M 实测也只有 29.3 tok/s（瘦身后 512K 19.6–34.3），并自认推荐 512K。照抄不了（只编 sm_120、要 AVX-VNNI、NVFP4 pack），只试可借鉴的 suffix-draft 阈值。
 - seppia 的 suffix drafter（prompt-lookup）阈值是 `SEPPIA_SUFFIX_MIN_LEN`（默认 **8**，k_suffix_max_tokens 7）。试 **4**：m400 client 中位 17.77，engine decode 11.166 s/400 = **35.7 tok/s**，accept 0.95 —— 默认是 35.9 / 0.96 → **无变化**（该 prompt 没有 suffix 命中，阈值动了也没用）。已回滚（去掉 env）。
 - 观察：watchdog 在 seppia 模式下 Wait-Ready 始终没记 'serving again'（超时 15:09:45），每次都要手工重启 watchdog：15:11:55 PID 7852（health ok）。待查。
+
+## §55 回退到上一任 PolyStrata（ctx 131072 日常 128K）— 2026-12-21 15:15
+
+- 用户要求「上一任 PolyStrata 去试试」→ `.engine-mode` 写 `native` → 杀 seppia → watchdog 走 start-native-8083.ps1：
+  - loaded **60 s**；`/health` max_context **131072**、images **true**、status ok；`/v1/models` id `qwen4-35b-a3b-abliterated-ud-iq4_xs`、max_model_len 131072；strata-poly PriorityClass High。
+  - m400：#1 **79.23**（76.79/84.54/79.23，冷）→ #2 **87.71**（87.71/91.6/83.39）→ 复现 82–88 水平。
+- seppia 配置保留：`.engine-mode` 写 `seppia` → 重启回 sm75 seppia（ctx 1M，seal2，35.9–37.8 engine decode）。KVMem 也可写 `kvmem`。
+- 1M 特殊配方（ctx 1048576 + `--vram-reserve-mib 512` + `--kv-resident 32768`）本轮**没重跑**（prefill 需 ~3h21m）；旧测 1,044,507 token → 19.0 tok/s decode。

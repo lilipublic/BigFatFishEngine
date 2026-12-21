@@ -69,6 +69,7 @@
 | **v1.6.49** | 2026-12-21 | **真 ≥1M token prompt 实测（seppia）→ 1M 跑通但掉速 60%** | prompt 1,029,081 tok，HTTP 200，needle 命中；prefill 65.07 min @263.58 tok/s；decode 14.86 tok/s vs 短上下文 35.9–37.8 → 掉 ~60%，未达 ≤10% 线 | benchmarks §52 |
 | **v1.6.50** | 2026-12-21 | **1M 掉速实验：SEPPIA_KV_PREFETCH_MB=0 无效** | 34.8 vs 35.9 tok/s（ctx1M 短 prompt）→ 回滚；ctx1M 掉速不是 prefetch | benchmarks §53 |
 | **v1.6.51** | 2026-12-21 | **suffix-draft 阈值实验：SEPPIA_SUFFIX_MIN_LEN=4 无效** | 35.7 vs 35.9 tok/s（accept 0.95 vs 0.96）→ 回滚；Basalt 8GB 那份 1M 也仅 29.3 tok/s、照抄不了 | benchmarks §54 |
+| **v1.6.52** | 2026-12-21 | **回退到 PolyStrata 128K** | `.engine-mode=native` → loaded 60s；max_context 131072、images true；m400 79.23（冷）/87.71 → 82–88 复现；seppia 可切回 | benchmarks §55 |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 

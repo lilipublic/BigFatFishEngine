@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.52 — 2026-12-21
+
+### 回退到上一任 PolyStrata（ctx 131072，日常 128K）
+- `.engine-mode` = `native`；杀 seppia → watchdog 启 start-native-8083.ps1 → loaded 60 s。
+- /health: max_context 131072、images true；/v1/models id qwen4-35b-a3b-abliterated-ud-iq4_xs。
+- m400：79.23（冷）/ **87.71** → 复现 82–88 水平。
+- seppia 配置保留（.engine-mode 写 seppia 可切回）；1M 特殊配方本轮未重跑（旧测 19.0 tok/s @ 1,044,507 token）。
+
 ## v1.6.51 — 2026-12-21
 
 ### 抄 Basalt 的 suffix-draft 阈值：SEPPIA_SUFFIX_MIN_LEN=4 无效（benchmarks §54）

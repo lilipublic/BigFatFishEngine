@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.51** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.52** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.52** | 2026-12-21 | **回退到 PolyStrata 128K**：`.engine-mode=native`、loaded 60s、ctx 131072、images true、m400 87.71 | benchmarks §55 |
 | **v1.6.51** | 2026-12-21 | **suffix-draft 阈值实验**：SEPPIA_SUFFIX_MIN_LEN=4 → 35.7 vs 35.9，无效回滚 | benchmarks §54 |
 | **v1.6.50** | 2026-12-21 | **1M 掉速实验**：SEPPIA_KV_PREFETCH_MB=0 → 34.8 vs 35.9，无效已回滚 | benchmarks §53 |
 | **v1.6.49** | 2026-12-21 | **真 1M token prompt 实测**：1,029,081 tok HTTP 200 needle 命中（prefill 65.1 min @263.6）；decode 14.86 → 比短上下文 35.9–37.8 **掉 ~60%** → **未达 ≤10% 线** | benchmarks §52 |
