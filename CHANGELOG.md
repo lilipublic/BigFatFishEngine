@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.63 — 2026-12-22 00:17
+
+### 更正：Qwen4-8G-Turbo「Phase 8」没有新 native patch（已测过同一个 patch）
+- 核对 sha：`native/qwen4-sm89.patch` 自 v1.1.1-turbo 起没变（blob d0716fbb，sha256 c4686a3f…，285,348 B = 279 KiB）。12-19 的 Phase 8 只改 build-info / README / python 网关。
+- 该 patch 12-18/19 已测：m400 默认 80.3（≈ stock poly.15 80.15）；带它 env → 28.96 更慢（`kvmem/reports/qwen4-8g-turbo-sm75-20261218.md`）。→ **Phase 8 复测取消**，队列改为：1M → 256K ≥80 → 质量门 → poly.16 BasinKV → rk4v4 → seppia v0.8.2 sm75。
+- 另：用户 00:16 说 07:30 一次性任务「不要了」→ 已删除；「能同时做到就同时做」→ 夜班多条线并行（poly-autotune 吃 GPU；seppia-sm75-port 等 GPU 空）。
+
 ## v1.6.62 — 2026-12-22 00:08
 
 ### 🎯 BasinKV 512K 达标：真 532,501-token prompt decode **63.0 tok/s**（2060 6GB，Q4 不变）

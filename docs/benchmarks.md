@@ -1038,6 +1038,7 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **#920**（open，HIP）：每 4 个 prompt batch 有 1 个跑 QSA attention kernel，占长 prefill 16–18%。
 - **#573**（open）：BasinKV/nvfp4 长 prefill 偶发 Xid 13。
 - 接下来队列：BasinKV **1M**（在跑）→ **256K ≥80** → poly.16 BasinKV 复测 → Qwen4-8G-Turbo **Phase 8**（12-19 patch）→ rk4v4 512K；seppia **v0.8.2→sm75** 移植（源码级已完，等 build）。
+- **更正（2026-12-22 00:17）**：Qwen4-8G-Turbo 的 `native/qwen4-sm89.patch` 自 v1.1.1-turbo 起**没变过**（blob `d0716fbb`，sha256 `c4686a3f…`，285,348 B —— 之前说的「279 KB」就是它，285348/1024=279）。12-19 的「Phase 8」只改了 build-info / README / python 网关，**没改 native patch** → 这个 patch 我们 12-18/19 已测过（默认 m400 80.3 ≈ stock poly.15 80.15；带它 env → 28.96 更慢，`kvmem/reports/qwen4-8g-turbo-sm75-20261218.md`）→ **Phase 8 复测取消，从队列去掉**。
 
 ### 版规（用户 2026-12-22 00:08）
 - **以后版本更新要加时间**：CHANGELOG 标题 `## vX.Y.Z — YYYY-MM-DD HH:MM`（Asia/Shanghai 24h）；README / ITERATIONS 同版本日期也写 `YYYY-MM-DD HH:MM`；`tools/upload_gate.mjs` 已强制。
