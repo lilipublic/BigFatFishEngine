@@ -156,3 +156,4 @@
 5. 推 tag 后 GitHub Actions（`.github/workflows/release.yml`）会自动用 `CHANGELOG.md` 的对应段做 notes 建 **GitHub Release**（`GITHUB_TOKEN`，`contents: write`）。要补建旧 tag：Actions → **Release on tag** → Run workflow → 填 `v1.6.7 v1.6.8`（可空格分隔多个）。
 | **v1.6.75** | 2026-12-22 05:11 | **更正 v1.6.74 半套（NameError）**：补 README/ITERATIONS 行、VERSION 1.6.75；gate 加「第一节=当前版本」检查 | 内容同 v1.6.74 | — |
 | **v1.6.76** | 2026-12-22 05:17 | **seppia v0.8.2 sm75：s8tc OFF 更慢（回 ON）+ 质量门 27/28@400** | OFF 35.49/38.22 vs ON 37.09/39.28；co3 真错 | benchmarks §73 |
+| **v1.6.77** | 2026-12-22 06:08 | **BasinKV 512K int8 = 64.3 tok/s（+2% 噪声，没到 80）**；1M int8 开跑 | 真 532,501；prefill 2906.8 @183.2；drafts 63/86 | benchmarks §74 |

@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.77 — 2026-12-22 06:08
+
+### BasinKV 512K int8 = 64.3 tok/s（vs wht_int4 63.0，+2% 噪声）→ 256K 的 int8 收益没重现；1M int8 已开跑
+- 真 532,501 prompt：119 tok / 1851.3 ms；drafts 63/86；needle ok；prefill 2906.8 s @183.2；experts 1524。
+- 没到 80。已开 1M int8（06:07，1,029,081）——prefill ~2.8h → ETA ~08:55–09:00（略晚于 08:50 硬停）。
+- 证据 docs/data/basinkv-2060-512k-int8-20261222.json；benchmarks §74。
+
 ## v1.6.76 — 2026-12-22 05:17
 
 ### seppia v0.8.2 sm75：s8tc OFF 更慢（回 ON）+ 质量门 27/28@400

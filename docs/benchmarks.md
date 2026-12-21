@@ -1146,3 +1146,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **质量门**（同 server，revert 后）：`bench2-8083-effort.mjs --port 8085 --maxtok 400 --label v082-sm75-r3` → **27/28**，genTps 38.06，avgTok 73.0，totalTok 2044；数学 9/9、逻辑 4/4、代码 5/6、知识 6/6、指令 3/3。唯一错：**co3**（`sorted([3,1,2], key=lambda x:-x)` → 答 `[3,1,2]`，应 `[3,2,1]`，34.27 s）→ **真错答案，非截断**。
 - 旧 run40 也是 27/28@400（lo3 空 → 28/28@1200）→ 值得 later 短窗口 retest（co3 或全 28q@1200）看是否噪声/数值。
 - 文件：v082r3g-28q.log / v082-sm75-r3-28q.json / v082r3e-8085.err.log 等。
+
+## §74 BasinKV 512K int8：**64.3 tok/s**（vs wht_int4 63.0，+2% 噪声）→ 256K 的 int8 收益没重现；1M int8 已开跑 — 2026-12-22 06:08
+
+- 真 532,501-token prompt：decode **64.3**（119 tok / 1851.3 ms；drafts 63/86；needle ok；prefill 2906.8 s @183.2；experts 1524；load 68.8 s）。
+- 对比 wht_int4 63.0 → **+2%（噪声级）** → **没到 80**；**256K 的 int8 增益（69.7 vs 60.3）在 512K 没重现**。
+- 按 05:30 指示已立刻开 **1M int8 真 prompt**（1,029,081；ctx 1048576；06:07 启动，正在 load）；prefill ~2.8h → 预计 **~08:55–09:00**（比 08:50 硬停晚几分钟）。
+- 到 08:50 未完成就按硬停停掉，照实写「1M int8 未完成（已读 X 万 token）」。
+- 证据：`docs/data/basinkv-2060-512k-int8-20261222.json`。

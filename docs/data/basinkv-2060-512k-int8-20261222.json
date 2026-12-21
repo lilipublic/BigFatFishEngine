@@ -1,0 +1,17 @@
+{
+ "note": "BasinKV 512K int8 (2060 6GB, Q4 UD-IQ4_XS, poly.15, 8086) — true 532,501-token prompt; from poly-autotune report 06:08",
+ "prompt_tokens": 532501,
+ "decode_tok_s": 64.3,
+ "gen_tokens": 119,
+ "gen_ms": 1851.3,
+ "drafts": "63/86",
+ "needle_ok": true,
+ "prefill_s": 2906.8,
+ "prefill_tok_s": 183.2,
+ "experts_in_vram": 1524,
+ "load_s": 68.8,
+ "baseline_wht_int4": {
+  "decode_tok_s": 63.0
+ },
+ "note2": "256K int8 gain (69.7 vs 60.3) did NOT reproduce at 512K (+2%, noise)"
+}
