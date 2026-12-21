@@ -987,3 +987,13 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 结论：**KVMem 是目前 1M 最快的（47.3 tok/s）**，但仍未达 ≤10% 的掉速线；短上下文 64.5 比 PolyStrata 的 87.7 慢。
 - 数据 `docs/data/kvmem-1m-needle-20261221.json`。
 - 另：watchdog 的 Test-Health 已加「python serve.server 进程也算」（KVMem 模式用；备份 watchdog-8083.ps1.bak-kvmemhealth-20261221）；watchdog 重启（16:18:37，PID 14612）。
+
+## §58 界面按真实速度更新（dashboard-v3 进 GitHub；停掉「上次 87.3」旧数）— 2026-12-21 16:4x
+
+- 用户截图：8095 面板「解码速度 87.3 tok/s · 本次启动暂无 ≥150 token 请求 · 上次 87.3」「最近请求 02:07 的行」——那是上一任 PolyStrata 会话的旧数（当时 87.3；现产线 KVMem 是 64.5）。
+- 改（本机 `D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs` 与仓库 `dashboard/dashboard-v3.mjs` 同步）：
+  - `latestV` 只在本次启动内取（`inSess`）；无 ≥150-token 样本时显示「本次启动暂无 ≥150 token 请求 · 点「跑分」测」，不再显示旧会话 87.3。
+  - 「最近请求」只列本次启动的（`reqs.filter(inSess)`），reqTag 只数本次启动。
+  - 8095 重启（新 PID 19496），页面含新文案。
+- 当前（KVMem 启动 since 15:22:58）应显示：本次启动近 8 次中位 **64.21**（65.0/63.0/65.9/67.1/63.7/64.2 + 300-token 55.8）。
+- 仓库补上**完整版面板** `dashboard/dashboard-v3.mjs`（之前只有便携版 `panel.mjs`）；README 面板节/hero/decode 表改成当前 KVMem 真实数字（旧 81.7 / 75–84 标成 PolyStrata 时期）。

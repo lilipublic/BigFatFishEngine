@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.55 — 2026-12-21
+
+### 界面按真实速度更新：完整版 dashboard-v3 进 GitHub；停掉「上次 87.3」旧数（benchmarks §58）
+- 截图 8095 的 87.3 是 PolyStrata 旧会话的数（现 KVMem 64.5）。改 dashboard-v3：无本次启动 ≥150-token 样本时显示「点跑分测」不显示旧数；最近请求只列本次启动。
+- 仓库新增 dashboard/dashboard-v3.mjs（完整版面板）；README hero/面板节/decode 表改成当前 KVMem 数字（m400 64.5 / timings 58.3 / 1M 47.3）。
+- 8095 已重启（PID 19496）；当前应显示 64.21（本次启动近 8 次中位）。
+
 ## v1.6.53 — 2026-12-21
 
 ### ThinkBook 16 G6+ IMH（RTX 4060 Laptop 8GB + 32GB）结项归档 —— 全部配置/脚本/数据进库（机器即将格式化）
