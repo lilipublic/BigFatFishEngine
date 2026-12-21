@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.61** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.62** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.62** | 2026-12-22 00:08 | **BasinKV 512K 达标 63.0 tok/s**（2060 6GB，Q4 不变）：真 532,501 prompt、HTTP 200、needle ok；短 m400p 83.6/85.51；以后版本带时间 | benchmarks §62 |
 | **v1.6.61** | 2026-12-21 | **定义再补：引擎选择器**——能缝就缝（优点合成最优解）；缝不了直给这台机器的最优解 | AGENTS §0 |
 | **v1.6.60** | 2026-12-21 | **上游更新检查**：无新底座（poly.16 已测；main 全 Metal/HIP；KVMem poly2 更旧）；今晚冲 512K ≥60 / 1M，精度必须 Q4 | benchmarks §61 |
 | **v1.6.59** | 2026-12-21 | **长上下文掉速归因评估报告**：不是权重带宽墙；是 indexer/draft 工作量 + 实现差距（同机 1M 三家 3.18×）| docs/LONGCTX-DIAGNOSIS.md |

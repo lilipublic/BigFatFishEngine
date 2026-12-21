@@ -30,12 +30,12 @@
 | 文件 | 改什么 | 格式要点 |
 |---|---|---|
 | `VERSION` | 新版本号，一行，如 `1.6.10` | 纯数字，和 tag 的 `v` 前缀对应 |
-| `CHANGELOG.md` | **顶部**紧接 `# 更新日志` 加一节 | `## vX.Y.Z — YYYY-MM-DD`（**这行的结构是 release workflow 解析 notes 的锚点：`## ` 开头、第二个 token 必须正好是 `vX.Y.Z`**）|
+| `CHANGELOG.md` | **顶部**紧接 `# 更新日志` 加一节 | `## vX.Y.Z — YYYY-MM-DD HH:MM`（**这行的结构是 release workflow 解析 notes 的锚点：`## ` 开头、第二个 token 必须正好是 `vX.Y.Z`**；**时间必写**，用户 2026-12-22 要求）|
 | `README.md` | 顶部版本行 `> **版本：vX.Y.Z**`；+「📋 版本迭代说明」表**顶部**加一行 | 行格式照抄表里已有的 |
 | `docs/ITERATIONS.md` | 「版本时间线」表末尾加一行（版本 / 日期 / 一句话 / 主要内容 / 实测依据） | 有性能实验才算「实测依据」，没有就写 — |
 
 **版本号**：默认在 `VERSION` 的基础上 +1（patch）。功能/接口级改动才升 minor。不要重复用已有版本号；若 rebase 后撞号，继续 +1。
-**日期**：用 Asia/Shanghai 当天 `YYYY-MM-DD`（和 `date +%F` / `Get-Date -Format yyyy-MM-dd` 一致）。
+**日期+时间**：用 Asia/Shanghai 的 `YYYY-MM-DD HH:MM`（24 小时制到分钟，`Get-Date -Format "yyyy-MM-dd HH:mm"`）——**以后版本更新都要加时间**（用户 2026-12-22 要求）。
 **commit message**：以 `vX.Y.Z: ` 开头，一句话说改动。
 
 ## 2.1 版本顺序约定（别弄乱）
@@ -44,7 +44,7 @@
 - **CHANGELOG.md：倒序**（最新一节在 `# 更新日志` 下面）
 - **docs/ITERATIONS.md 版本时间线：正序**（从旧到新，新行加在表**末**）
 - **tag 集合必须与 CHANGELOG 的版本一致**：每个 `## vX.Y.Z` 都要有一个 `vX.Y.Z` tag（缺了补：`git tag -a vX.Y.Z <commit> -m "…" && git push origin vX.Y.Z`）
-- 日期统一用 tag 提交的本地日期（Asia/Shanghai，YYYY-MM-DD）；三个文件里同一个版本的日期要相同
+- 日期时间统一用 tag 提交时的本地时间（Asia/Shanghai，`YYYY-MM-DD HH:MM`）；三个文件里同一个版本要相同
 - 加完自己核一下：README 表是否严格降序、ITERATIONS 是否严格升序、有没有漏版本
 
 ## 3. 实测数字的纪律
@@ -144,7 +144,7 @@ git push origin vX.Y.Z
 
 - [ ] `git log -5 --oneline` 看过，pull/rebase 过，没撞别人的版本号
 - [ ] `VERSION` → `X.Y.Z`
-- [ ] `CHANGELOG.md` 顶部 `## vX.Y.Z — YYYY-MM-DD`（格式没变）
+- [ ] `CHANGELOG.md` 顶部 `## vX.Y.Z — YYYY-MM-DD HH:MM`（带时间，格式没变）
 - [ ] `README.md` 版本行 + 「📋 版本迭代说明」表加了行
 - [ ] `docs/ITERATIONS.md` 时间线表加了行（有实测就写依据）
 - [ ] 实测数字（含负结果）进 `docs/…`，口径/数据文件写清

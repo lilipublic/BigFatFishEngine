@@ -1,5 +1,18 @@
 # 更新日志
 
+## v1.6.62 — 2026-12-22 00:08
+
+### 🎯 BasinKV 512K 达标：真 532,501-token prompt decode **63.0 tok/s**（2060 6GB，Q4 不变）
+- MiniMax MSA2/MFlashKV 思路的 2060 适配 → PolyStrata 自带 BasinKV（稀疏 KV offload + lookahead prefetch）；配置见 `docs/data/basinkv-2060-512k-config-20261221.json`。
+- 真 532,501-token prompt：HTTP 200、needle ok、prefill 2873.4 s @185.3 tok/s、**decode 63.0**（125 tok / 1985.6 ms，drafts 66/87）；同配置短 prompt m400p 83.6 / 85.51。
+- `--max-context 589824`（524288 放不下 532,501 prompt + 生成）、去掉 `--kv q8_0`、`--basinkv --basinkv-resident 2048 --basinkv-cap 8 --basinkv-index sphere --basinkv-kv-quant wht_int4`。
+- 对比 KVMem 512K 最好 57.2（reserve256+BlockTokens64+QueryMaxTokens256）；KVMem 默认 53.6。
+- ⚠️ prefill 很慢（48 分钟，从 ~437 掉到 ~70 tok/s）；只证明 decode 63.0。详见 benchmarks §62。
+
+### 版规：以后版本更新带时间（用户 2026-12-22 要求）
+- CHANGELOG 标题 `## vX.Y.Z — YYYY-MM-DD HH:MM`（Asia/Shanghai 24h）；README/ITERATIONS 同版本日期同样带 HH:MM；`tools/upload_gate.mjs` 强制时间；AGENTS §2 / §2.1 / checklist 已改。
+- 同时记录 GitHub issue 查因（#728 已修→排除；#818 sm75 MTP 回归 poly.16 修；#920 QSA prefill 16–18%；#573 BasinKV 长 prefill Xid 13）。
+
 ## v1.6.61 — 2026-12-21
 
 ### 定义再补：大肥鱼引擎 = 引擎选择器（能缝就缝；缝不了直给最优解）

@@ -1021,3 +1021,23 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **seppia**：最新 v0.8.2（12-20）> 我们 sm75 移植的 v0.6.4（run40 48f951d + sm75 兼容层）；v0.8.x 主要是新卡的改进，无 sm75 build，重移植成本大；且 seppia 1M 14.86 是三家最慢 → 不作为主线。
 - 结论：底座维持 PolyStrata poly.15（128K 产线）+ KVMem v0.20.poly1（512K/1M 候选）。**今晚：在 KVMem 上冲 512K ≥60、最好 1M；模型精度必须 Q4（UD-IQ4_XS），不许换 IQ3/IQ2 换速度。**
 - 用户 2026-12-21 20:40 原话目标：这台 2060 —— 512K 至少、最好 1M；速度至少 60、最好 80；精度要 Q4 必须 Q4；有一晚上。
+
+## §62 BasinKV 512K 达标：真 532,501-token prompt decode 63.0 tok/s（2060 6GB，Q4）— 2026-12-21 21:02–21:51
+
+- 用户 20:40 目标：2060 ≥512K、decode ≥60（最好 80）、**精度必须 Q4（UD-IQ4_XS）**。MiniMax MSA2/MFlashKV 思路的 2060 适配 → 用 PolyStrata 自带 **BasinKV**（稀疏 KV offload + lookahead prefetch）。
+- 配置（`docs/data/basinkv-2060-512k-config-20261221.json`，8085 临时实例，poly.15 native exe）：`--max-context 589824 --window 8 --lookup 3 --prompt-cache 4 --snap-dtype fp16 --draft-cache-boost 2.0 --vram-pool --tail-skip 4 --defer-rank -1 --expert-swaps 256 --vram-reserve-mib 512 --prompt-int8 --dense-requant q4_k --cache-bias 0.5 --prefill-cache-bias 0.5 --threads 12 --draft-head-q4 --draft-screen --expert-profile ... --prompt-batch 2048 --vram-physical --basinkv --basinkv-resident 2048 --basinkv-cap 8 --basinkv-index sphere --basinkv-kv-quant wht_int4`
+  **去掉 `--kv q8_0`**（basinkv 要求 omit --kv）；max-context 用 **589824** 而不是 524288（532,501 prompt + 生成 > 524288 → HTTP 400）。
+- 实测（`docs/data/basinkv-2060-512k-needle-20261221.json`，`node _needle_1m.mjs 8085 445000 300`）：prompt_tokens **532,501** · HTTP 200 · needle ok · prefill **2873.4 s @185.3 tok/s** · decode `timings.predicted_per_second` **63.0**（125 tok / 1985.6 ms；drafts 66/87；expert cache hit 87.6%）→ **≥60 达标**。
+- 同配置短 prompt m400p **83.6 / 85.51**；loaded 61.4 s；experts 1445/10496 in VRAM（2.3 GiB）；BasinKV 日志 `Qwen4 BasinKV: 11 attn layers, resident 2048 tok (4 sink + 112 sparse + 12 local, B=16), cap=8, index=sphere (alpha=0.25, beta=0.10), host=wht_int4, UVA=on | GPU 140.7 MiB (hot 44.0 + idx 93.5 + meta 3.2), pinned RAM 2904.0 MiB`。
+- ⚠️ prefill 很慢：开头 ~437 tok/s 一路降到末尾 ~70 tok/s（48 分钟；KVMem 同长度 27 分钟）→ **只证明 decode 63.0，不是说 512K 全场景都快**。
+- 对比 KVMem 512K 调参（`docs/data/kvmem-2060-512k-b64q256-needle-20261221.json`）：最好 **57.2**（reserve256+BlockTokens64+QueryMaxTokens256）；默认 53.6；reserve256 53.4；b64q128 47.3。
+
+### 已查的 GitHub issue（2026-12-21 23:58）
+- **#728**（closed；poly.15 已修 #729）：DenseTc prompt scratch 缺 VRAM headroom → prompt read 慢 ~35% → 我们 poly.15 已含修复（未设 STRATA_POLY_DENSE_TC_KEEP=0）→ 排除。
+- **#818**（poly.16 用 26cdc8573 修）：poly.15 sm_75 Qwen4 decode −13%（MTP window 8）→ poly.16 gate 掉；我们实测 `--mtp-window 4` 80.44、poly.16 128K 81.45 无增益。
+- **#920**（open，HIP）：每 4 个 prompt batch 有 1 个跑 QSA attention kernel，占长 prefill 16–18%。
+- **#573**（open）：BasinKV/nvfp4 长 prefill 偶发 Xid 13。
+- 接下来队列：BasinKV **1M**（在跑）→ **256K ≥80** → poly.16 BasinKV 复测 → Qwen4-8G-Turbo **Phase 8**（12-19 patch）→ rk4v4 512K；seppia **v0.8.2→sm75** 移植（源码级已完，等 build）。
+
+### 版规（用户 2026-12-22 00:08）
+- **以后版本更新要加时间**：CHANGELOG 标题 `## vX.Y.Z — YYYY-MM-DD HH:MM`（Asia/Shanghai 24h）；README / ITERATIONS 同版本日期也写 `YYYY-MM-DD HH:MM`；`tools/upload_gate.mjs` 已强制。
