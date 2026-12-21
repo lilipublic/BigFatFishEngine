@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.60** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.61** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.61** | 2026-12-21 | **定义再补：引擎选择器**——能缝就缝（优点合成最优解）；缝不了直给这台机器的最优解 | AGENTS §0 |
 | **v1.6.60** | 2026-12-21 | **上游更新检查**：无新底座（poly.16 已测；main 全 Metal/HIP；KVMem poly2 更旧）；今晚冲 512K ≥60 / 1M，精度必须 Q4 | benchmarks §61 |
 | **v1.6.59** | 2026-12-21 | **长上下文掉速归因评估报告**：不是权重带宽墙；是 indexer/draft 工作量 + 实现差距（同机 1M 三家 3.18×）| docs/LONGCTX-DIAGNOSIS.md |
 | **v1.6.58** | 2026-12-21 | **128K 自主调优无赢家**：route-top 6 过 28 题但 bench_v2 跌 FAIL；30+ 臂无 ≥+3%；8083 还原 native | benchmarks §60 |
@@ -99,7 +100,7 @@
 
 **性能迭代一览（m400 中位，生产基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**目前生产配置不变（默认（视频配方））。**
 
-**大肥鱼引擎（BigFatFish Engine）= 给这几台机器各自定制的「最优内核 + 最优引擎」的合集（引擎库）。** 每一台机器（RTX 2060 6GB / ThinkBook 4060 8GB / RTX 4090 24GB / 3080 Laptop 16GB …）都做**定制化**：选这台机器上最快的内核 + 引擎（PolyStrata 原版 / sm75 seppia / KVMem / …）、最优配置 + 实测，并把可照抄的脚本/数据留在库里；**别人能照着型号套上**。所以它可以叫「引擎」，也可以叫「引擎库」。
+**大肥鱼引擎（BigFatFish Engine）= 这台机器的「引擎选择器」+ 每台机器的最优解。** 对每台机器（RTX 2060 6GB / ThinkBook 4060 8GB / RTX 4090 24GB / 3080 Laptop 16GB …）先比较各家引擎/内核的长处（PolyStrata 原版 / sm75 seppia / KVMem / …）：**能缝到一起就缝——把各家的优点合成一个最优解（最好）；缝不了，就直接给出这台机器的最优解**（最快的引擎 + 最优配置 + 实测）。别人能照着型号套上。所以它可以叫「引擎」，也可以叫「引擎库」/「引擎选择器」。
 
 > **这个引擎库是由什么组成的？**
 >
