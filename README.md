@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.70** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.71** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.71** | 2026-12-22 02:36 | **prefill 扫描 16 臂：最好 908.8 @16K**（pb2048 886–902.5；stage-ring 908.8）；离 1000 差 ~10% | benchmarks §70 |
 | **v1.6.70** | 2026-12-22 02:01 | **prefill 基线 + prompt-batch 2048**：16K 853.4 → 902.5（+5.8%），未到 1000 | benchmarks §69 |
 | **v1.6.69** | 2026-12-22 01:57 | **seppia v0.8.2 sm75 第二轮**：host-KV tier+planner → drafter+ctx 524288 可行（33–35 tok/s，仍慢于旧 71.9）| benchmarks §68 |
 | **v1.6.68** | 2026-12-22 01:44 | **threads 快筛无收益**：CPU 44.9–55.5% 没吃满；t10 79.08 / t8 79.52 / t14 80.16 / t16 78.48 | benchmarks §67 |

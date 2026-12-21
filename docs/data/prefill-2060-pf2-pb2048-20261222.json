@@ -1,0 +1,145 @@
+{
+  "meta": {
+    "benchmark": "prefill-bench",
+    "schema": 1,
+    "label": "pf2-pb2048",
+    "base": "http://127.0.0.1:8085",
+    "endpoint": "/v1/chat/completions",
+    "model": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+    "health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+      "images": true,
+      "api_key": false,
+      "image_generation": false,
+      "api_monitor": false,
+      "cvec": {
+        "loaded": false,
+        "enabled": false
+      },
+      "loaded": true,
+      "service": "strata"
+    },
+    "at": "2026-12-21T18:22:02.929Z",
+    "tiers": [
+      4096,
+      16384
+    ],
+    "repeat": 1,
+    "max_tokens": 12,
+    "thinking": false,
+    "mode": "stream",
+    "needle": true,
+    "log_file": "D:\\HarnessWork\\kvmem\\tune2\\logs\\pf2-pb2048.log",
+    "log_parsed": true,
+    "seed": 20261220,
+    "run_id": "8AA374",
+    "tok_per_word_final": 1.537,
+    "elapsed_s": 25.7
+  },
+  "summary": {
+    "target_prefill_tok_s": 1000,
+    "by_tier": [
+      {
+        "target_tokens": 4096,
+        "n": 1,
+        "errors": 0,
+        "prompt_tokens_min": 4860,
+        "prompt_tokens_median": 4860,
+        "prompt_tokens_max": 4860,
+        "ttft_ms_median": 6659.8,
+        "ttft_ms_mean": 6659.8,
+        "prefill_tok_s_median": 731.7,
+        "prefill_tok_s_mean": 731.7,
+        "prefill_tok_s_max": 731.7,
+        "prefill_tok_s_ttft_median": 729.75,
+        "decode_tok_s_median": 53.1,
+        "needle_ok": 1,
+        "needle_total": 1,
+        "met_target_1000": false,
+        "prefill_sources": [
+          "log_read"
+        ]
+      },
+      {
+        "target_tokens": 16384,
+        "n": 1,
+        "errors": 0,
+        "prompt_tokens_min": 16530,
+        "prompt_tokens_median": 16530,
+        "prompt_tokens_max": 16530,
+        "ttft_ms_median": 18679.4,
+        "ttft_ms_mean": 18679.4,
+        "prefill_tok_s_median": 886.2,
+        "prefill_tok_s_mean": 886.2,
+        "prefill_tok_s_max": 886.2,
+        "prefill_tok_s_ttft_median": 884.93,
+        "decode_tok_s_median": 61.7,
+        "needle_ok": 1,
+        "needle_total": 1,
+        "met_target_1000": false,
+        "prefill_sources": [
+          "log_read"
+        ]
+      }
+    ],
+    "overall": {
+      "n": 2,
+      "errors": 0,
+      "prefill_tok_s_median_all_tiers": 808.95,
+      "ttft_ms_median_all_tiers": 12669.6,
+      "met_at_16k": false
+    }
+  },
+  "rows": [
+    {
+      "tier": 4096,
+      "target_tokens": 4096,
+      "repeat": 1,
+      "attempt": 1,
+      "prompt_tokens": 4860,
+      "cached_tokens": 0,
+      "read_tokens": 4860,
+      "ttft_ms": 6659.8,
+      "ttft_source": "stream_first_token",
+      "prefill_ms": 6642,
+      "prefill_tok_s": 731.7,
+      "prefill_tok_s_source": "log_read",
+      "prefill_tok_s_ttft": 729.75,
+      "completion_tokens": 10,
+      "decode_ms": 188,
+      "decode_tok_s": 53.1,
+      "wall_ms": 6843.3,
+      "finish_reason": "stop",
+      "needle_ok": true,
+      "answer_preview": "PASSKEY=ZZPF2H8D",
+      "log_line": true,
+      "words": 3169
+    },
+    {
+      "tier": 16384,
+      "target_tokens": 16384,
+      "repeat": 1,
+      "attempt": 1,
+      "prompt_tokens": 16530,
+      "cached_tokens": 0,
+      "read_tokens": 16530,
+      "ttft_ms": 18679.4,
+      "ttft_source": "stream_first_token",
+      "prefill_ms": 18652,
+      "prefill_tok_s": 886.2,
+      "prefill_tok_s_source": "log_read",
+      "prefill_tok_s_ttft": 884.93,
+      "completion_tokens": 10,
+      "decode_ms": 162,
+      "decode_tok_s": 61.7,
+      "wall_ms": 18833.9,
+      "finish_reason": "stop",
+      "needle_ok": true,
+      "answer_preview": "PASSKEY=5RCRBC8N",
+      "log_line": true,
+      "words": 10755
+    }
+  ]
+}

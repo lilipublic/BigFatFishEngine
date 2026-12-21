@@ -1110,3 +1110,12 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   | `--prompt-batch 2048` | prompt 4,887 → **844.5** | prompt 16,948 → **902.5**（TTFT 18.83 s）→ **+5.8%** |
 - 仍 **没到 1000**。后续臂（等 GPU）：prompt-batch 4096、+prefill-prefetch、+threads16、+stage-read-mib 4096。
 - 原始：`docs/data/prefill-2060-pb1024-20261222.json`、`docs/data/prefill-2060-pb2048-20261222.json`。
+
+## §70 prefill 扫描（16 臂，16K 档）：最好 **908.8**，离 1000 还差 ~10% — 2026-12-22 02:36
+
+- 口径：`prefill_bench.mjs`（log_read；4096 / 16384 档）；prompt-batch 2048 为基准；16K 档 prompt ~16,400–16,950；slots 1590–1617。
+- 16K 档（tok/s）：pb1024 845.2（另轮 853.4）· **pb2048 886.2 / 902.5** · pb4096 735.6 · pb2560 905.0 · pb3072 893.3 · `--vram-physical` 906.0 · **`--stage-ring 1 --stage-next 1` 908.8** · `--stage-ahead 2048` 905.4 · `--stage-read-mib 4096`(pb4096) 833.7 · `--prefill-prefetch` 791 · `--threads 16` 741 · `STRATA_POLY_THIN_PREFILL=1` 875.5 · `STRATA_POLY_STREAM_STAGE=1` 881.8 · thin+stream 880.3。
+- 4K 档 ~840–850（pb2048 844.5；stage-ring 844.9）。
+- → 最好 ~**906–909**（pb2048 + vram-physical / stage-ring 同一水平 ±2 噪声）；**离 1000 还差 ~10%，目前没找到上 1000 的旋钮**。
+- 下一步：组合臂（pb2048+vram-physical+stage-ring+stage-ahead2048+stage-read-mib4096）+ poly.16 prefill 快测；回 BasinKV 256K 的 resident/index/quant/hot-quant 扫描 + BasinKV 512K 质量门。
+- 原始：`docs/data/prefill-2060-pf*.json`（16 臂）。

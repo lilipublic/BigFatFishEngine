@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.71 — 2026-12-22 02:36
+
+### prefill 扫描 16 臂：最好 908.8 tok/s @16K（差 1000 约 10%）
+- pb2048 886–902.5；stage-ring 908.8；vram-physical 906.0；pb2560 905.0；stage-ahead2048 905.4；pb4096 735.6 / threads16 741 / prefetch 791 更差。
+- 组合臂 + poly.16 prefill 快测是下一步；然后 256K resident/index/quant 扫描 + 512K 质量门。
+- 证据 docs/data/prefill-2060-pf*.json；benchmarks §70。
+
 ## v1.6.70 — 2026-12-22 02:01
 
 ### prefill 基线 + prompt-batch 2048：853.4 → 902.5 tok/s @16K（未到 1000）
