@@ -1,11 +1,17 @@
 # 更新日志
 
+## v1.6.72 — 2026-12-22 02:37
+
+### 更正：v1.6.71 的 upload_gate 没过就 push 了（CHANGELOG 里写了通配符路径）
+- 原因：v1.6.71 的 CHANGELOG 用了通配符路径（16 个 prefill JSON 的那条）→ upload_gate 把通配符前面那段当文件路径 → FAIL (1)。推送脚本没在 gate FAIL 时停下 → 先 push/tag 了。
+- 修正：把通配符改成具体文件 `docs/data/prefill-2060-pf3-ring-20261222.json`；gate 现在 PASS。教训：`node tools/upload_gate.mjs` 必须 PASS 才 commit/push——FAIL 就停。
+
 ## v1.6.71 — 2026-12-22 02:36
 
 ### prefill 扫描 16 臂：最好 908.8 tok/s @16K（差 1000 约 10%）
 - pb2048 886–902.5；stage-ring 908.8；vram-physical 906.0；pb2560 905.0；stage-ahead2048 905.4；pb4096 735.6 / threads16 741 / prefetch 791 更差。
 - 组合臂 + poly.16 prefill 快测是下一步；然后 256K resident/index/quant 扫描 + 512K 质量门。
-- 证据 docs/data/prefill-2060-pf*.json；benchmarks §70。
+- 证据 docs/data/prefill-2060-pf3-ring-20261222.json（同目录 prefill-2060-pf*.json 16 个）；benchmarks §70。
 
 ## v1.6.70 — 2026-12-22 02:01
 
