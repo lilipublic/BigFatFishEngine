@@ -997,3 +997,10 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   - 8095 重启（新 PID 19496），页面含新文案。
 - 当前（KVMem 启动 since 15:22:58）应显示：本次启动近 8 次中位 **64.21**（65.0/63.0/65.9/67.1/63.7/64.2 + 300-token 55.8）。
 - 仓库补上**完整版面板** `dashboard/dashboard-v3.mjs`（之前只有便携版 `panel.mjs`）；README 面板节/hero/decode 表改成当前 KVMem 真实数字（旧 81.7 / 75–84 标成 PolyStrata 时期）。
+
+## §59 状态订正：16:23 从 KVMem 切回 PolyStrata 原版（+ 子代理 poly-autotune 起步）— 2026-12-21 16:23/18:21
+
+- 15:22–16:22 期间 8083 = KVMem（§57）。**16:23 起 `.engine-mode=native`**，loaded 54 s，max_context **131072**、images true、model `qwen4-35b-a3b-abliterated-ud-iq4_xs`。
+- 16:25 起子代理 **poly-autotune** 自主调优 PolyStrata 原版：在 8085 临时实例跑变体（18:15 起 `.paused`、8083 暂停、8085 loaded 131072）；结束会还原 8083 native。
+- v1.6.55 的 README hero 还写「15:22 起 KVMem」→ 已订正为 PolyStrata 原版。
+- 项目定义（README §「大肥鱼引擎是…」）：**大肥鱼引擎 = PolyStrata v0.2.20-poly.15 的「适配配置 + 参数 + 实测集合」，不是又一个推理引擎**。

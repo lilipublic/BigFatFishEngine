@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.56 — 2026-12-21
+
+### 状态订正：16:23 已切回 PolyStrata 原版 native（子代理 poly-autotune 调优中）
+- 15:22–16:22 是 KVMem；**16:23 起 `.engine-mode=native`**，loaded 54s，ctx 131072、images true。
+- 子代理 poly-autotune 在 8085 临时实例上自主调优 PolyStrata 原版（18:15 起 .paused、8083 暂停）；结束还原 8083。
+- README hero 从「15:22 起 KVMem」订正为 PolyStrata 原版；并写明项目定义（适配配置+参数+实测集合）。
+
 ## v1.6.55 — 2026-12-21
 
 ### 界面按真实速度更新：完整版 dashboard-v3 进 GitHub；停掉「上次 87.3」旧数（benchmarks §58）

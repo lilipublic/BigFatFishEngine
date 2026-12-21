@@ -2,7 +2,7 @@
 
 # 大肥鱼引擎 · BigFatFish Engine
 
-**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** ⚠️ 2026-12-21 15:22 起生产 8083 = **KVMem v0.20.poly1**（ctx 1,048,576 · kv q8_0 · HostMiB 16384）：短上下文 m400（client）**64.5 tok/s**、server timings **58.3**；**真 ≥1M prompt**（1,029,081 tokens，HTTP 200，needle 命中；prefill 48.6 min @352.9 tok/s）→ decode **47.3 tok/s** → 同口径短 58.3 → **掉 18.9%**（仍未达 ≤10% 线）。前两任：seppia 1M decode 14.86；PolyStrata 128K m400 87.7（其 1M 特殊配方 19.0）。**
+**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** ⚠️ 2026-12-21 16:23 起生产 8083 = **PolyStrata 原版 native**（ctx 131072 · images true）—— 子代理 poly-autotune 正在 8085 临时实例上调它（调优时 8083 暂停）。今日实测：PolyStrata 128K m400 **87.7**；KVMem ctx1M 真 1M decode **47.3**（短 58.3 → −18.9%）；seppia ctx1M 真 1M decode 14.86；PolyStrata 1M 特殊配方 19.0。**
 
 [![License](https://img.shields.io/badge/License-Apache--2.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.55** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.56** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.56** | 2026-12-21 | **状态订正**：16:23 切回 PolyStrata 原版 native（ctx 131072）；子代理 poly-autotune 在 8085 调优中 | benchmarks §59 |
 | **v1.6.55** | 2026-12-21 | **界面按真实速度更新**：dashboard-v3 进仓库；无样本不显示旧 87.3；README hero=KVMem 64.5/1M 47.3 | benchmarks §58 |
 | **v1.6.54** | 2026-12-21 | **KVMem 真 1M 实测**：1,029,081 tok → decode **47.3 tok/s**（掉 18.9%）；比 seppia 14.86 快 3.18×；短上下文 64.5 | benchmarks §57 |
 | **v1.6.52** | 2026-12-21 | **回退到 PolyStrata 128K**：`.engine-mode=native`、loaded 60s、ctx 131072、images true、m400 87.71 | benchmarks §55 |
