@@ -938,3 +938,12 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   - **回滚** 仍：`.engine-mode` 写 `native` → 重启 watchdog/引擎。
 - 改的脚本：`kvmem/start-seppia-8083.ps1`（备份 `start-seppia-8083.ps1.bak-before-vision-20261221`）；watchdog 之前已支持 seppia。
 - **仍未达到**（如实）：真 ≥1M token prompt 在 seppia 上**未测**；1M 不掉速**未达标**（短 prompt decode 37.8 tok/s，client m400p 18.6；同配置 ctx 524288 时 71.9）。
+
+## §52 真 ≥1M token prompt 实测（seppia ctx 1048576）：1M 跑通，但掉速 ~60% → 未达标（2026-12-21 13:36–14:41）
+
+- 命令：`node D:\HarnessWork\_needle_1m.mjs 8083 860000 300`（node:http，无 headers timeout；needle 在 63% 深度）；prompt **1,029,081 tokens**（usage.prompt_tokens），HTTP 200，finish stop，**needle 命中**「7Q4-棒槌-9157」（content 139 chars，reasoning 0）。
+- timings：prefill 3,904.28 s（65.07 min）@ **263.58 tok/s**；decode 84 token / 5.586 s = **14.86 tok/s**（spec 40 rounds，draft accepted 43）；wall 3,910.3 s（65.2 min）。
+- 对比（同一引擎/配置的短上下文 400 token）：engine decode **35.9–37.8 tok/s** → **掉 ~60%**；ctx 524288 短 prompt 71.9 → 掉 79%；PolyStrata general 81.72 → 掉 82%。
+- 另测：ctx 设置本身已有代价（ctx 1048576 短 prompt 37.8 vs ctx 524288 71.9 = −47%）。
+- 按 AGENTS §3.3 1M 验收线：**真 1M = 通过；掉速 ≤10% = 不通过 → 1M 未达标**，不得称「1M 可用 / 1M 不掉速」。
+- 数据 `docs/data/seppia-1m-needle-20261221.json`。

@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.49 — 2026-12-21
+
+### 真 ≥1M token prompt 实测：1M 跑通，但掉速 ~60%，未达 ≤10% 验收线（benchmarks §52）
+- seppia ctx 1048576：prompt **1,029,081 tokens**，HTTP 200，needle 命中；prefill 3,904.28 s（65.1 min）@263.58 tok/s；decode 84 token / 5.586 s = **14.86 tok/s**（spec 40 rounds，draft 43）。
+- 同配置短上下文 35.9–37.8 tok/s → **掉 ~60%**（ctx 524288 时 71.9 → 掉 79%）；ctx 设置本身也 −47%。
+- 结论：真 1M **通过**；**≤10% 掉速 不通过 → 1M 未达标**。AGENTS §3.3 加「1M 验收线」；README 顶部改成实测结果。
+
 ## v1.6.48 — 2026-12-21
 
 ### seppia 1M 生产补齐：model id 还原 + vision 开回 + 28 题质量门 28/28（benchmarks §51）

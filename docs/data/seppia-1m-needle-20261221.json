@@ -1,0 +1,45 @@
+{
+ "date": "2026-12-21",
+ "engine": "sm75 seppia v0.6.4 (ctx 1048576, kv seal2, DFlash2, draft-tokens 2, 30 slots)",
+ "result": {
+  "phase": "done",
+  "status": 200,
+  "wall_s": 3910.3,
+  "usage": {
+   "prompt_tokens": 1029081,
+   "completion_tokens": 84,
+   "total_tokens": 1029165,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 1029081,
+   "prompt_ms": 3904280.5308000003,
+   "prompt_per_token_ms": 3.7939487084107086,
+   "prompt_per_second": 263.57762765298475,
+   "predicted_n": 84,
+   "predicted_ms": 5586.0695,
+   "predicted_per_token_ms": 67.30204216867469,
+   "predicted_per_second": 14.858390143552636,
+   "spec_rounds": 40,
+   "draft_n_accepted": 43
+  },
+  "ok": true,
+  "content_len": 139,
+  "content": "7Q4-棒槌-9157\n\n这份日志记录了第十九号实验舱的日常工作：工程师反复校准陀螺仪的偏置电压，并将每次读数写入值班日志；海面上的浮标阵列每隔四十分钟上报一次数据，值班员据此判断潮位是否偏离预期曲线。日志反复强调，长文本中最重要的不是记住每一句话，而是别丢掉那几个关键的数字。",
+  "reasoning_len": 0,
+  "finish": "stop"
+ },
+ "baseline_short_context_engine_decode_tps": {
+  "pre_vision": 37.8,
+  "post_vision": 35.9
+ },
+ "baseline_ctx524288_short_prompt_tps": 71.9,
+ "slowdown_vs_short_ctx_pct": 59.7,
+ "verdict": "real 1M PASS; speed <=10% loss FAIL"
+}

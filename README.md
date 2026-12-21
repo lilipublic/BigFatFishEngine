@@ -2,7 +2,7 @@
 
 # 大肥鱼引擎 · BigFatFish Engine
 
-**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** ⚠️ 2026-12-21 13:12 起生产 8083 = **sm75 seppia v0.6.4**（seal2 · ctx 1,048,576 · DFlash2 · draft-tokens 2 · 30 slots）：短 prompt decode **37.8 tok/s**（同配置 ctx 524288 时 71.9）；**真实 ≥1M prompt 未验**。上一任 PolyStrata：最慢类 general **81.72**（repeat3@1200）、m400 82–88；其 1M 是特殊配方（3h21m prefill / 19 tok/s），不是日常。**
+**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** ⚠️ 2026-12-21 13:12 起生产 8083 = **sm75 seppia v0.6.4**（seal2 · ctx 1,048,576 · DFlash2 · draft-tokens 2 · 30 slots）：短 prompt decode **37.8 tok/s**（同配置 ctx 524288 时 71.9）；**真 ≥1M prompt 已实测**（1,029,081 tokens，HTTP 200，needle 命中；prefill 65.1 min @263.6 tok/s）→ decode **14.86 tok/s**，比短上下文 35.9–37.8 **掉 ~60%** → **不满足 ≤10% 掉速，1M 未达标**。上一任 PolyStrata：最慢类 general **81.72**（repeat3@1200）、m400 82–88；其 1M 是特殊配方（3h21m prefill / 19 tok/s），不是日常。**
 
 [![License](https://img.shields.io/badge/License-Apache--2.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.48** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.49** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.49** | 2026-12-21 | **真 1M token prompt 实测**：1,029,081 tok HTTP 200 needle 命中（prefill 65.1 min @263.6）；decode 14.86 → 比短上下文 35.9–37.8 **掉 ~60%** → **未达 ≤10% 线** | benchmarks §52 |
 | **v1.6.48** | 2026-12-21 | **seppia 1M 生产补齐**：model id 还原 + vision 开回 + 28 题质量门 28/28（maxtok 1200；400 时 27/28 是截断）| benchmarks §51 |
 | **v1.6.47** | 2026-12-21 | **上库门禁（AGENTS §3.3）**：先跑后写、可复现五件套、invalid 不进 headline、1M 必须真 prompt 实测；README 旧 headline 撤回 | AGENTS §3.3 |
 | **v1.6.46** | 2026-12-21 | **换引擎：8083 → sm75 seppia v0.6.4（seal2 / ctx 1048576 / DFlash2 / draft 2 / 30 slots）**：decode 37.8 tok/s；ctx 524288 时 71.9 | benchmarks §50 |
