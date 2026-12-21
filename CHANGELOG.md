@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.60 — 2026-12-21
+
+### 上游更新检查 + 今晚目标（benchmarks §61）
+- PolyStrata: latest release 仍 poly.16（之前测过无提升）；main 自 poly.16 后 94 commits 大多 Metal/HIP，QSA 256K 优化是 Metal-only，CUDA 无新长上下文优化。
+- KVMem v0.20.poly2 底座 poly.13（比我们的 poly.15 底座旧）→ 不换。seppia v0.8.2 无 sm75 build → 不主线。
+- 今晚目标（用户 20:40）：2060 ≥512K（最好 1M）· decode ≥60（最好 80）· **精度必须 Q4（UD-IQ4_XS）**。
+
 ## v1.6.59 — 2026-12-21
 
 ### 长上下文掉速归因评估报告（docs/LONGCTX-DIAGNOSIS.md）

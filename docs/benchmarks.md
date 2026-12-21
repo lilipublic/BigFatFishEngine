@@ -1013,3 +1013,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - ⚠️ 但 **bench_v2（thinking off）掉穿**：基线今天实测 67/100、macro 67.5；route-top 6 = **57/100、56.3**（−10 题 / −11.2 pt，FAIL）；route-top 6 + `--tail-renorm` = 64/100、65.2（−3 题 / −2.3 pt，FAIL）。route-top 5 更是 28 题 27/28（co3 错）→ **不采纳**。
 - 其余 30+ 臂全部 ≤ 基线或 +1%（噪声内）：skip-weight 0.05–0.15、cache-bias-from-rank 1/2、draft-vocab 65536、draft-cache-boost 1.5、mtp-window 7、window 7、draft-head-q4/screen off、CPU_SPIN_US 0/20000、GR_FUSED=1、tail-skip 3(+renorm)、tail-renorm 等 → 不采纳；**没有 ≥+3% 且质量不掉的候选**。
 - 下一步（用户 18:25 新指标）：这台 2060 **≥512K 上下文、decode ≥60 tok/s（最好 80，1M 更好）**——子代理已转向 512K/1M。
+
+## §61 上游更新检查（2026-12-21 20:40）＋ 今晚目标：2060 ≥512K、≥60 tok/s（最好 80、1M）、精度必须 Q4
+
+- **PolyStrata**：最新 release 仍是 v0.2.20-poly.16（12-17）——之前测过（§23：m400 81.45 vs poly.15 80–84，无提升；28题 28/28）。main 自 poly.16 后 94 commits（到 12-21）几乎全是 Apple Metal / AMD HIP；唯一「Qwen4 QSA 256K decode optimization」#938 是 Metal-only；CUDA 只有 parity 修复 → **没有可捡的 CUDA/Qwen4 长上下文新优化**。
+- **KVMem**：最新 v0.20.poly2（12-13）底层是 PolyStrata poly.13，比我们用的 v0.20.poly1（poly.15 底座）更旧 → 不算升级，不换。
+- **seppia**：最新 v0.8.2（12-20）> 我们 sm75 移植的 v0.6.4（run40 48f951d + sm75 兼容层）；v0.8.x 主要是新卡的改进，无 sm75 build，重移植成本大；且 seppia 1M 14.86 是三家最慢 → 不作为主线。
+- 结论：底座维持 PolyStrata poly.15（128K 产线）+ KVMem v0.20.poly1（512K/1M 候选）。**今晚：在 KVMem 上冲 512K ≥60、最好 1M；模型精度必须 Q4（UD-IQ4_XS），不许换 IQ3/IQ2 换速度。**
+- 用户 2026-12-21 20:40 原话目标：这台 2060 —— 512K 至少、最好 1M；速度至少 60、最好 80；精度要 Q4 必须 Q4；有一晚上。
