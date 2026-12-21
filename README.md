@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.49** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.50** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.50** | 2026-12-21 | **1M 掉速实验**：SEPPIA_KV_PREFETCH_MB=0 → 34.8 vs 35.9，无效已回滚 | benchmarks §53 |
 | **v1.6.49** | 2026-12-21 | **真 1M token prompt 实测**：1,029,081 tok HTTP 200 needle 命中（prefill 65.1 min @263.6）；decode 14.86 → 比短上下文 35.9–37.8 **掉 ~60%** → **未达 ≤10% 线** | benchmarks §52 |
 | **v1.6.48** | 2026-12-21 | **seppia 1M 生产补齐**：model id 还原 + vision 开回 + 28 题质量门 28/28（maxtok 1200；400 时 27/28 是截断）| benchmarks §51 |
 | **v1.6.47** | 2026-12-21 | **上库门禁（AGENTS §3.3）**：先跑后写、可复现五件套、invalid 不进 headline、1M 必须真 prompt 实测；README 旧 headline 撤回 | AGENTS §3.3 |

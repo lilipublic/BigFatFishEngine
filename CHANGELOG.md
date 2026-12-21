@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.50 — 2026-12-21
+
+### 1M 掉速小实验：SEPPIA_KV_PREFETCH_MB=0 无效（benchmarks §53）
+- 关 prefetch staging → 34.8 tok/s vs 默认 35.9（ctx 1M 短 prompt）→ 无增益，已回滚。
+- 结论：ctx 1M 的掉速不是 prefetch staging 造成；1M 仍不达 ≤10% 线（真 1M decode 14.86）。
+- watchdog 在 seppia 模式有 'serving again' 没出现的现象 → 已手工重启 watchdog（PID 21396，health ok）；待查。
+
 ## v1.6.49 — 2026-12-21
 
 ### 真 ≥1M token prompt 实测：1M 跑通，但掉速 ~60%，未达 ≤10% 验收线（benchmarks §52）

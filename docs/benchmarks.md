@@ -947,3 +947,9 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 另测：ctx 设置本身已有代价（ctx 1048576 短 prompt 37.8 vs ctx 524288 71.9 = −47%）。
 - 按 AGENTS §3.3 1M 验收线：**真 1M = 通过；掉速 ≤10% = 不通过 → 1M 未达标**，不得称「1M 可用 / 1M 不掉速」。
 - 数据 `docs/data/seppia-1m-needle-20261221.json`。
+
+## §53 1M 掉速的一个小实验：SEPPIA_KV_PREFETCH_MB=0 → 无效（2026-12-21 14:45）
+
+- 试：`SEPPIA_KV_PREFETCH_MB=0`（关掉 kv-prefetch host-tail staging 128 MiB x2）→ 重启 → 同 ctx 1048576 短 prompt m400：engine decode 400 token / 11.471 s = **34.8 tok/s**（client m400p 17.74），默认（128 MiB prefetch）是 **35.9** → 无增益，**回滚**。
+- 结论：ctx 1M 的短 prompt 掉速不是 prefetch staging 造成的。
+- 观察（未修完）：watchdog 的 Wait-Ready 在 seppia 模式下没记 'serving again'（最后 13:24:47 / 14:49:44 两次超时）；手工重启 watchdog（14:56:12，PID 21396）后 health ok。待查。
