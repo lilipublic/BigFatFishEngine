@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.59 — 2026-12-21
+
+### 长上下文掉速归因评估报告（docs/LONGCTX-DIAGNOSIS.md）
+- 结论：不是「短上下文的权重带宽墙」（roofline 85–90 practical vs 1M 实测 14.9–47.3）；掉速 = 随 L 增长的 attention/indexer/draft 工作量 + 引擎实现差距。
+- 证据：同机同 1M seppia 14.86 / PolyStrata 19.0 / KVMem 47.3（3.18×）；KVMem 调参 53.6→57.2（+6.7%）；seppia 只改 ctx 524288→1048576、同 37-token 短 prompt → 71.9→37.8（−47%，注意力没变长 → 纯实现开销）。
+- 拆账：KVMem 1M 比短 +3.99 ms/token（~3.9µs/1K tok）；seppia +40.8 ms/token（10×）；PolyStrata 的 333K/1M 混了 kv-resident 挤专家的效应。
+- 候选：QSA indexer 扫全长（10 层）、KV 从 host 读、MTP draft full-context（Windowed-MTP 论文）、按 ctx 容量的固定开销；附 5 条验证建议。
+
 ## v1.6.58 — 2026-12-21
 
 ### PolyStrata 原版 128K 自主调优（poly-autotune）：无赢家，不采纳（benchmarks §60）

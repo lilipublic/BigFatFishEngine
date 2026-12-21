@@ -76,6 +76,7 @@
 | **v1.6.56** | 2026-12-21 | **状态订正：16:23 切回 PolyStrata 原版 native** | .engine-mode=native、ctx 131072、images true；子代理 poly-autotune 在 8085 调优中；README hero 订正 | benchmarks §59 |
 | **v1.6.57** | 2026-12-21 | **项目定义更新：每台机器定制的「最优内核+最优引擎」合集（引擎库）** | README 定义段 + AGENTS §0 项目定义 + benchmarks §59；别人能照着型号套上 | — |
 | **v1.6.58** | 2026-12-21 | **128K 自主调优：无赢家** | route-top 6 速度/acceptance 全快但 bench_v2 67→57 FAIL；30+ 臂无 ≥+3%；8083 还原 native；转 512K/1M ≥60 目标 | benchmarks §60 |
+| **v1.6.59** | 2026-12-21 | **长上下文掉速归因评估报告** | 不是权重带宽墙；= 随 L 的 indexer/draft 工作量 + 实现差距（同机 1M 三家 14.86/19.0/47.3，3.18×；seppia 只改 ctx 71.9→37.8） | docs/LONGCTX-DIAGNOSIS.md |
 
 ## 性能迭代全记录（m400 中位，8085 临时实例，IQ4_XS）
 
