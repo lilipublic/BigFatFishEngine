@@ -267,7 +267,7 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
     <button class="btn2 stop" id="engStop" title="终止大肥鱼引擎（同时暂停看门狗）">⏹ 终止引擎</button>
     <button class="btn2" id="benchBtn" title="跑一次 m400 基准（3×400 token），显示中位 tok/s">⏱ 跑分</button>
     <button class="btn2" id="optBtn" title="一键优化：m400 测速 → 按显卡匹配机型档/推荐预设 → 若不同则应用并复测（变慢自动回滚）">⚡ 一键优化</button>
-    <button class="btn2" id="engMode" title="切换推理引擎：native PolyStrata / KVMem（写 .engine-mode 后重启，约 1 分钟）">引擎 –</button>
+    <button class="btn2" id="engMode" title="切换推理引擎（3 选 1）：native PolyStrata poly.15 / KVMem v0.20.poly1 / sm75 seppia v0.6.4（写 .engine-mode 后重启，约 1 分钟）">引擎 –</button>
     <select id="presetSel" title="参数预设：切换会改模板并重启（约 1 分钟）" style="background:#1a212c;color:#c7d2de;border:1px solid #2b3546;border-radius:10px;font-size:12.5px;padding:8px;max-width:210px"></select>
     <button class="btn2" id="presetSave" title="把当前模板参数另存为预设">保存预设</button>
     <div class="modebar"><button class="modebtn" id="modeSpeed" title="defer-rank 2：约 60–66 tok/s，个别多步算术会打滑">⚡ 极速</button><button class="modebtn" id="modeQuality" title="defer-rank 4：约 53–55 tok/s，难度题更稳">🎯 稳准</button></div>
@@ -560,11 +560,12 @@ $('modeSpeed').onclick=function(){ setMode('speed') };
 $('modeQuality').onclick=function(){ setMode('quality') };
 loadMode(); setInterval(loadMode, 15000);
 $('engStop').onclick=function(){ if(confirm('终止引擎？推理与聊天会停，看门狗一并暂停；点“启动引擎”才恢复。')) engineAct('stop') };
-async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); $('engMode').textContent = j.mode==='native' ? '引擎：native poly.15' : '引擎：KVMem'; $('engMode').title='点击切换（当前 '+j.mode+'）→ 写 .engine-mode 经调度器重启，约 1 分钟'; }catch(e){} }
+async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); const EN=[['native','native poly.15'],['kvmem','KVMem v0.20.poly1'],['seppia','sm75 seppia v0.6.4']]; const ei=EN.findIndex(x=>x[0]===j.mode); $('engMode').textContent = '引擎 '+(ei>=0?ei+1:0)+'/'+EN.length+'：'+(ei>=0?EN[ei][1]:j.mode); $('engMode').title='点击切换（当前 '+j.mode+'）→ 写 .engine-mode 经调度器重启，约 1 分钟'; }catch(e){} }
 $('engMode').onclick=function(){
   fetch('/api/engine-mode',{cache:'no-store'}).then(r=>r.json()).then(async j=>{
-    const cur=j.mode||'kvmem'; const want = cur==='native'?'kvmem':'native';
-    if(!confirm('切换引擎到 '+(want==='native'?'原生 PolyStrata poly.15':'KVMem')+'？引擎会重启，约 1 分钟不可用。'+(want==='kvmem'?'（KVMem 模式有 hydration/rk4v4）':'（native 模式更快，无 hydration/rk4v4）'))) return;
+    const ORDER=['native','kvmem','seppia']; const cur=j.mode||'kvmem'; const ci=ORDER.indexOf(cur); const want=ORDER[(ci<0?0:ci+1)%ORDER.length];
+    const WN={native:'原生 PolyStrata poly.15（最快，128K）',kvmem:'KVMem v0.20.poly1（1M 47.3）',seppia:'sm75 seppia v0.6.4（1M 14.9）'};
+    if(!confirm('切换引擎到 '+WN[want]+'（第 '+((ORDER.indexOf(want))+1)+'/3 个）？引擎会重启，约 1 分钟不可用。')) return;
     toast('正在切换并重启引擎…');
     try{ const r=await fetch('/api/engine-mode?m='+want,{method:'POST'}); const k=await r.json(); toast(k.ok?'已写入 '+want+'，引擎重启中（约 1 分钟）':'切换失败：'+(k.error||'')); setTimeout(loadEngMode, 3000); }catch(e){ toast('切换失败：'+e.message); }
   }).catch(()=>{});
@@ -728,7 +729,7 @@ const server = http.createServer(async (req, res) => {
     const MF = 'D:\\HarnessWork\\kvmem\\.engine-mode';
     if (req.method === 'POST') {
       const want = new URL(req.url, 'http://x').searchParams.get('m');
-      if (want !== 'native' && want !== 'kvmem') { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'm must be native|kvmem' })); return; }
+      if (want !== 'native' && want !== 'kvmem' && want !== 'seppia') { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'm must be native|kvmem|seppia' })); return; }
       try { fs.writeFileSync(MF, want, 'utf8'); } catch (e) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'write failed: ' + e.message })); return; }
       await new Promise((resolve) => {
         const cmd = "Get-Process -Name 'strata-poly' -ErrorAction SilentlyContinue | Stop-Process -Force; " +

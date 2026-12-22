@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.79 — 2026-12-22 12:24
+
+### dashboard-v3 界面更新：引擎选择从 2 个改成 3 个（native poly.15 / KVMem v0.20.poly1 / sm75 seppia v0.6.4）
+- 引擎按钮：原来只认 native/KVMem（显示「引擎 –」）；现在显示「引擎 N/3：<名字>」并按 native → kvmem → seppia 轮换；confirm 列出三档。
+- `/api/engine-mode` POST 接受 `seppia`（原来 400 m must be native|kvmem）→ 写 .engine-mode 后 start-8083.ps1 已有 seppia 分支。
+- 已验证：node --check 通过；8095 重启（pid 21716）后 GET / =200（含新 title）、/api/engine-mode=native、api/status/mode/presets 都 200。
+- 未改引擎/配置；8083 状态不变。
+
 ## v1.6.78 — 2026-12-22 09:06
 
 ### 夜班收官：1M int8 = 47.8 tok/s（<52.0 wht_int4）；今晚目标 512K/1M ≥80 未达成（照实）
