@@ -1362,3 +1362,9 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - batch78：在 256K int8 sphere 配置（ctx 589824, resident 2048, cap 8, int8）上跑 gate28（tools/bench28_effort.mjs，maxtok 1200，effort default）
 - **right 28 / total 28**：数学 9/9 · 逻辑 4/4 · 代码 6/6 · 知识 6/6 · 指令 3/3；avgTok 96.9；genTps 87.17
 - → 256K int8 配置质量门通过（与 native 28/28 一致）；此前「质量门未做」的 256K int8 项已补。
+
+## §93 口径更正：目标「≥80」= decode 中位数（median），不是平均值 — 2026-12-22 20:10
+
+- 用户原话：「更正下80是中位数不是平均」。
+- 我们所有 headline 数字本来就是 m400 的**中位**（3×400 token 每次取中位；多轮再取中位）：128K 87.7 / 256K 69.7 / 512K 64.3 / 1M 52.0 / prefill 922.4。
+- 已写入 AGENTS §3.2 一句：「≥80」指 decode 中位数。00:00 自动任务 prompt 也改了。

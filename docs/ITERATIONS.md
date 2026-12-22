@@ -183,3 +183,4 @@
 | **v1.6.102** | 2026-12-22 19:48 | **`--basinkv-qsa` 256K 62.1（baseline int8 69.7）→ 不采用** | batch76 | benchmarks §90 |
 | **v1.6.103** | 2026-12-22 19:59 | **prefill 组合 5 变体：无新最好（vphys 922.4 追平）** | batch77 | benchmarks §91 |
 | **v1.6.104** | 2026-12-22 20:06 | **256K BasinKV int8 质量门 28/28**（genTps 87.17 avgTok 96.9）| batch78 | benchmarks §92 |
+| **v1.6.105** | 2026-12-22 20:06 | **口径更正：「≥80」= decode 中位数（非平均）** | 用户 20:10 | benchmarks §93 |
