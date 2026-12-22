@@ -1356,3 +1356,9 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 | pf77-vphys（+--vram-physical）| 887.9 | **922.4** ← 追平最好 |
 | pf77-pb2560-t16 | 878.2 | 885 |
 - 对比同轮 base（pf73-base）880.3 / 899.8 → **没有超过 922.4**；threads16/pb2560 更差。prefill ≥1000 仍未达。
+
+## §92 256K BasinKV int8 质量门：28/28（genTps 87.17, avgTok 96.9）— 2026-12-22 20:05
+
+- batch78：在 256K int8 sphere 配置（ctx 589824, resident 2048, cap 8, int8）上跑 gate28（tools/bench28_effort.mjs，maxtok 1200，effort default）
+- **right 28 / total 28**：数学 9/9 · 逻辑 4/4 · 代码 6/6 · 知识 6/6 · 指令 3/3；avgTok 96.9；genTps 87.17
+- → 256K int8 配置质量门通过（与 native 28/28 一致）；此前「质量门未做」的 256K int8 项已补。

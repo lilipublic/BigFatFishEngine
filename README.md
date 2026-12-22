@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.103** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.104** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.104** | 2026-12-22 20:06 | **256K BasinKV int8 质量门 28/28** | benchmarks §92 |
 | **v1.6.103** | 2026-12-22 19:59 | **prefill 组合 5 变体：无新最好（vphys 922.4 追平）** | benchmarks §91 |
 | **v1.6.102** | 2026-12-22 19:48 | **`--basinkv-qsa` 256K 62.1（baseline int8 69.7）→ 不采用** | benchmarks §90 |
 | **v1.6.101** | 2026-12-22 19:31 | **kv-block-cache 256K plain 187.5/54.2 远不如 BasinKV int8** → main 新默认值 2060 全部无收益 | benchmarks §89 |
