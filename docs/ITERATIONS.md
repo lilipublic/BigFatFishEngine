@@ -173,5 +173,6 @@
 | **v1.6.94** | 2026-12-22 15:25 | 4090 唯一最优引擎 + 速度显示修复 | config `best:true` → engineList 只返回 seppia070（engines 5→1）；速度门槛 ≥150→≥50（bench 100-token 计入）；1M 压测后要重启引擎 | engines 1; 重启后 quick bench 中位 412.8（此前 259.7） |
 | **v1.6.95** | 2026-12-22 14:53 | **修打开聊天**：chat.html 进仓库 + 相对路径（不再写死作者机）| /chat 200 len 23391；PID 7976 | benchmarks §85 |
 | **v1.6.96** | 2026-12-22 15:04 | **2060 dashboard 同样存在 ≥150 阈值 bug → 改 ≥50**（学 4090 v1.6.94）| 8095 PID 6540；page ≥50 | benchmarks §86 |
+| **v1.6.97** | 2026-12-22 15:06 | **GitHub 基础信息（README 首屏/实测/面板）更新到当前状态** | 文档 | — |
 | **v1.6.92** | 2026-12-22 14:49 | **删掉旧参数预设下拉+保存预设**（native-only，已被 4 档按钮取代）| 8095 PID 22568；页面无 presetSel | benchmarks §84 |
 | **v1.6.88** | 2026-12-22 14:55 | **dashboard-v3 4090 适配版** | /metrics 404 → 回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API/BFE_WLOG/BFE_MODEL_ROOTS | 4090 /api/status up=true models 2 requests 2 watchdog 4 |

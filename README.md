@@ -2,7 +2,7 @@
 
 # 大肥鱼引擎 · BigFatFish Engine
 
-**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** ⚠️ 2026-12-21 16:23 起生产 8083 = **PolyStrata 原版 native**（ctx 131072 · images true）—— 子代理 poly-autotune 正在 8085 临时实例上调它（调优时 8083 暂停）。今日实测：PolyStrata 128K m400 **87.7**；KVMem ctx1M 真 1M decode **47.3**（短 58.3 → −18.9%）；seppia ctx1M 真 1M decode 14.86；PolyStrata 1M 特殊配方 19.0。**
+**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** 生产 8083 = **PolyStrata 原版 native**（ctx 131072 · images true）。**按上下文点一下选最优（2060 面板 4 个档位按钮）：128K native 87.7 · 256K BasinKV int8 69.7 · 512K BasinKV int8 64.3 · 1M wht_int4 52.0**；prefill 16K 最好 **922.4**（`STRATA_POLY_READ_MIB=512` + `--stage-ring 1 --stage-next 1`）。3 个引擎可选：native poly.15 / KVMem v0.20.poly1 / sm75 seppia v0.6.4（面板「引擎 N/3 ▾」，各带优/劣）。
 
 [![License](https://img.shields.io/badge/License-Apache--2.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.96** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.97** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.97** | 2026-12-22 15:06 | **GitHub 基础信息（README 首屏/实测/面板）更新到当前状态** | — |
 | **v1.6.96** | 2026-12-22 15:04 | **2060 dashboard 同样存在 ≥150 阈值 bug → 改 ≥50** | benchmarks §86 |
 | **v1.6.95** | 2026-12-22 14:53 | **修「打开聊天」**：chat.html 进仓库 + 相对路径，仓库版 /chat 200 | benchmarks §85 |
 | **v1.6.94** | 2026-12-22 15:25 | **4090 唯一最优引擎**：best:true → 面板只认 seppia070；速度门槛 ≥150→≥50（修 200 显示 bug） | 重启后 quick bench 中位 412.8（此前 259.7） |
@@ -148,6 +149,8 @@
 ## 🖥 面板（一键打开 · 部署/克隆后就有）
 
 > ⚠️ **两个面板别搞混**：本机 8095 跑的是 **dashboard-v3**（完整版，v1.6.79 起「引擎 N/3」可选引擎，数据来自 8083 /metrics）。仓库里的 **`dashboard/panel.mjs`（便携面板 v1.6.17，12-20 的极简旧版）** 是另一份页面（单文件、只看状态/跑 m400，**不是**本机 8095 那个）——看到「便携面板 v1.6.17」就说明开的是旧版。两者默认端口都是 8095，别同时开。
+>
+> 🧭 **2060 的本机版是 `dashboard/dashboard-v3-2060.mjs`**（线上 `D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs`）：3 引擎列表+优/劣、4 个档位按钮、大肥鱼工作台 `BFE_DAYU=1` 才显示。`dashboard-v3.mjs` 现在是 **4090 特供**。修改前先读 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)（按机型定制版统一标准：归属 / 规则 / 自检表 / 发版）。
 
 > 🟢 **4090 特供版（v1.6.94）**：本面板专给 4090 —— **只有唯一最优引擎 seppia070**（`configs/rtx4090-24gb/seppia070.json` 的 `"best": true`：seppia v0.7.0 · 1M ctx · DFlash2-only · fp8 KV · vision；公平对决 n=15 中位 429.8 / mean 546.9）。引擎按钮只显示这一项，点击弹说明；只有 `best` 的引擎才进 `engines` 列表（其它配置仅存档）。切换/启停走 `bfe_engine.py use|stop`，跑分走 `tools/bench_fair.py`；2060 的引擎与「一键优化·极速稳准档·预设」已隐藏。无 /metrics 时回退 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 加 `D:\seppia\models`；`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。启动：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。※ 速度大数字门槛从 ≥150 降到 ≥50 token（bench 的 100-token 回答计入）；长上下文（1M needle）压测后 0.7.0 会掉速（~430→~260），重启引擎即恢复（实测 412.8）。
 
@@ -162,14 +165,14 @@
 - 仓库自带的**便携版**（`dashboard/panel.mjs`，单文件 node，无外部依赖），**不依赖** `D:\HarnessWork\kvmem` 作者路径
 - 改端口/API：环境变量 `BFE_PORT`（默认 8095）、`BFE_API`（默认 `http://127.0.0.1:8083`）、`BFE_NODE`（node 路径）
 - 前提：引擎已按 docs/QUICKSTART.md 起在 8083（面板本身不启动引擎）
-- 本机实测（**PolyStrata 时期**）：8096 端口 → `/api/status` OK、页面 OK、POST `/api/bench` → 81.7 tok/s（78.31 / 81.7 / 82.52）——**现在 8083 = KVMem，真实是 m400 64.5 / server timings 58.3 / 1M 47.3**。桌面 `大肥鱼面板.lnk` 已生成
-- 面板修正（v1.6.55）：没有「本次启动 ≥150 token 样本」时**不再显示「上次 87.3」**（那是 PolyStrata 旧会话的数，会误导）；「最近请求」只列本次启动的。
+- 本机现状（v1.6.96）：8083 = native 128K loaded（87.7）；其它档：256K 69.7 / 512K 64.3 / 1M 52.0。
+- 面板修正（v1.6.55）：没有「本次启动样本」时**不再显示「上次 87.3」**（那是 PolyStrata 旧会话的数，会误导）；「最近请求」只列本次启动的。v1.6.96 起门槛 ≥50 token（100-token 跑分也计入）。
 
 ## 实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5）
 
 | 项 | 结果 |
 |---|---|
-| **decode 速度**（m400，3×400 token） | ⚠️ 2026-12-21 15:22 起 8083 = KVMem → m400 client **64.5**（server timings 58.3）、1M 47.3；下面 75–84 是 **PolyStrata 时期**的数字：75–84 tok/s，中位约 80（单次最好 84.8）；空载时靠 80+，CPU 被别的程序占用时会掉到 75–78 |
+| **decode 速度**（m400，3×400 token） | 当前生产 native 128K：**87.7**（m400 中位 87.15–87.68）；按档最优：256K **69.7** · 512K **64.3**（BasinKV int8）· 1M **52.0**（wht_int4）· 1M int8 47.8。空载 ~87，CPU 被别的程序占用时会掉到 75–82 |
 | 上下文 | `--max-context` 可设 **1,048,576**；默认配方 6GB 实测 133K 就满显存。加压 `--vram-reserve-mib 512` → 150K；再加 `--kv-resident 32768` → 333K；**1,044,507 token 于 2026-12-20 00:58 端到端通过（HTTP 200，prefill 12,095.7 s = 86.4 tok/s，3h21m）** → §27｜v1.6.40 起生产 8083 默认 `--max-context 131072`（`/v1/models` 也报 131072）|
 | 28 题（thinking-on） | **28/28**（genTps 86–92） |
 | 89 题混编（MMLU-Pro/CMMLU/GSM8K/HumanEval/IFEval） | **66/89 = 74.2%**（与 UP 的 IQ4_XS 成绩一致） |
@@ -190,7 +193,7 @@
 - 把 `--vram-reserve-mib` 从 256 提到 **512**：150,057 token 通过（833.7 tok/s）；再大（~333K）→ `no VRAM for the attention cache`。
 - 再加 **`--kv-resident 32768`**（KV 放主机内存，只驻留 32768 格）：**333,397 token 通过**（prefill 701.8 tok/s，decode 29.6 tok/s）。
 - **1M：`--kv-resident 32768 --vram-reserve-mib 512` → 1,044,507 token 通过（HTTP 200，2026-12-20 00:58）**：prefill 12,095.7 s（**86.4 tok/s 平均**），8 token 421 ms（19.0 tok/s），**总 12,097 s ≈ 3h21m**；前期 ~830 tok/s，450K 后 50–100 tok/s。→ 6GB 上「能跑通但很慢」；日常用 128K 档。
-- **现在可选上下文长度**：面板「预设」下拉新增 `上下文 128K / 256K / 512K / 1M（默认）` 四项（改 `--max-context`）。6GB 上能不能真的走到，看上面 —— 选 1M 只是允许到 1M，不代表 6GB 装得下。
+- **现在怎么选上下文**：2060 面板顶部 4 个档位按钮 `128K / 256K / 512K / 1M` → 点一下切该档**最优配置**（128K→native；256K/512K→BasinKV int8；1M→wht_int4）。旧「预设」下拉已删（v1.6.92）。实测：256K 69.7 · 512K 64.3 · 1M 52.0。详见 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)
 
 ## 最低启动要求（本套 8083 生产配置，实测）
 
