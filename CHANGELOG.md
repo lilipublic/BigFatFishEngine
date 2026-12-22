@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.90 — 2026-12-22 14:45
+
+### 2060：按上下文档位一键切「该档最优配置」（退而求其次方案）
+- dashboard 4 个档位按钮：128K→native (87.7)；256K/512K→basinkv-int8 (69.7/64.3)；1M→basinkv-1m (52.0)。
+- 新配置 configs/rtx2060-6gb/preset-basinkv-int8.json、preset-basinkv-1m.json、start-basinkv-8083.ps1；start-8083.ps1 加 basinkv-int8/basinkv-1m 分支。
+- 端到端验证：POST basinkv-int8 → 8083 loaded 589824；POST native → 131072 images true。
+- 4090 会话已把 dashboard-v3.mjs 改为 4090 特供（v1.6.88/89）→ 2060 版另存 dashboard/dashboard-v3-2060.mjs（含 3 引擎列表+优/劣+4 档按钮）。benchmarks §82。
+
 ## v1.6.89 — 2026-12-22 15:05
 
 ### 4090 特供版：面板引擎 = 4090 引擎模块（当前最优 seppia070）

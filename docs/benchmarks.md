@@ -1239,3 +1239,18 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   3. **sm75 seppia v0.6.4** — 优：1M 上下文（ctx 1048576）、DFlash2；劣：最慢（真 1M 14.86；1M ctx 短 prompt 37.8）
   → 输入 1-3 选（当前标 ←），取消返回；切到同一个 → toast「已经是 …」。按钮文本加 ▾ 提示可选。
 - 验证：node --check 过；8095 重启（新 PID 5132）；GET / 35670 B 含「可选引擎：共」「优：」；api/engine-mode=native。
+
+## §82 2060：按上下文档位一键切「该档最优配置」（退而求其次方案）— 2026-12-22 14:45
+
+- 用户愿景：最好一个引擎全档都快；退而求其次：点 128K → 切 128K 最优引擎，点 256K → 切 256K 最优。
+- **落地（2060）**：dashboard 加 4 个档位按钮 + `/api/engine-mode` 接受新模式：
+  | 档位 | mode | 配置 | 实测 decode |
+  |---|---|---|---:|
+  | 128K | native | native-8083.json（poly.15 生产配方）| m400 87.7 |
+  | 256K | basinkv-int8 | preset-basinkv-int8.json（ctx 589824, BasinKV int8, sphere, resident2048, cap8）| 69.7 |
+  | 512K | basinkv-int8 | 同上 | 64.3 |
+  | 1M | basinkv-1m | preset-basinkv-1m.json（ctx 1048576, wht_int4）| 52.0 |
+- 新文件：`configs/rtx2060-6gb/preset-basinkv-int8.json`、`preset-basinkv-1m.json`、`start-basinkv-8083.ps1`（起 serve.server，等 health loaded，PriorityClass High）；`start-8083.ps1` 加 basinkv-int8/basinkv-1m 分支。
+- **验证**：POST `/api/engine-mode?m=basinkv-int8` → 8083 loaded **max_context 589824**（14:42:14 起 → 14:43:18 loaded）；POST `m=native` → loaded max 131072 images true（14:44:32）。页面 8095 含 4 个档位按钮。
+- ⚠️ 4090 会话把 `dashboard/dashboard-v3.mjs` 改成 4090 特供版（v1.6.88/89）→ 2060 的这份存为 `dashboard/dashboard-v3-2060.mjs`（含 v1.6.79 引擎 3 选 + v1.6.87 优/劣列表 + 本次 4 档按钮）；线上 8095 跑的仍是 2060 版。
+- 理想方案（一个引擎全档最快）未达成：128K 靠 native、256K/512K 靠 BasinKV int8、1M 靠 wht_int4 — 是拼接配置的选择器，不是统一内核。

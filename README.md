@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.89** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.90** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.90** | 2026-12-22 14:45 | **2060：按上下文档位一键切最优配置**（128K native / 256K·512K BasinKV int8 / 1M wht4）→ 见 dashboard-v3-2060.mjs | benchmarks §82 |
 | **v1.6.89** | 2026-12-22 15:05 | **4090 特供版**：引擎选择器/启停/跑分全接 4090 引擎模块（seppia070 当前最优 · 1M · DFlash2-only），隐藏 2060 专用按钮 | — |
 | **v1.6.88** | 2026-12-22 14:55 | **dashboard-v3 4090 适配版**：无 /metrics 时自动回退 /v1/stats + /v1/logs，MODEL_ROOTS 加 D:\seppia\models | — |
 | **v1.6.87** | 2026-12-22 14:35 | **dashboard 引擎选择：列表选择器**（共 3 个 + 每个优/劣）| benchmarks §81 |
