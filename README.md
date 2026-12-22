@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.99** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.100** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.100** | 2026-12-22 19:06 | **appergb main 新默认值 2060 短屏：m400/prefill 全部无收益** | benchmarks §88 |
 | **v1.6.99** | 2026-12-22 16:25 | **1M 满上下文 1,038,434 token 过 needle；官方 4090 262K benchmark 复现 80–81%；视频 BV1GuU6zuEKD** | — |
 | **v1.6.98** | 2026-12-22 15:26 | **4090 面板按 DASHBOARD-STANDARD 统一标准**：引擎 5 选 1 列表（优/劣 数字 · ← 当前 · ★ seppia070 最优解 · 编号切换）+ 补回 loadEngMode | benchmarks §87 |
 | **v1.6.97** | 2026-12-22 15:06 | **GitHub 基础信息（README 首屏/实测/面板）更新到当前状态** | — |

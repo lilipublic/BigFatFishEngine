@@ -1297,3 +1297,35 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 修 v1.6.94 合并丢掉的 `async function loadEngMode(){…}` 函数头（否则浏览器 ReferenceError E/ei）。已补回，页面引擎按钮正常刷新。
 - 自检：node --check PASS；8095 重启 PID 12268；GET / 200 len 35921 含「优：」「★ 4090 最优解」「← 当前」；/api/engine-mode mode=seppia070 engines=5（seppia070,seppia,seppia_run40,seppia082,strata）；/api/status up=true ctx 1048576；/chat 200 len 23391；/api/models 200；/api/dayu 无 env → disabled:true（BFE_DAYU=1 的 8097 正常）；/api/mode 200；8083 未动（max_model_len 1048576）；截图 tmp\shot_1696.png 1440x1000。
 - ★ 版本号：v1.6.96 被 2060 会话占用 → rebase 到 v1.6.97 并改号 **v1.6.98**（同一批文件）。
+
+## §88 appergb main (b33bfd73) 新默认值在 2060 的 A/B：m400 & prefill 全部无收益（短屏）— 2026-12-22 19:05
+
+前提：main 的 `native/qwen4-sm89.patch` 与中午 8c2915cc 比没变（340,726 B，sha 6f197371…）→ 不用重编；appergb sm75 exe cbc3a8f4… 即最新。新增 runtime 提交（0e64994b 等）只是 1M Windows KV/mirror tuning / PLE Q8_0 fallback / tokenizer 资产 / docs。
+
+### a) m400 短 prompt screen（batch72；appergb sm75 exe；native-8083 args；rounds 3 + warmup 1）
+| variant | m400 中位 | 3 轮 |
+|---|---:|---|
+| knob-base2 | 85.84 | 85.51 / 89.79 / 85.84 |
+| knob-snapbf16（--snap-dtype bf16）| 83.09 | 81.39 / 84.95 / 83.09 |
+| knob-hcnative（STRATA_POLY_HC_NATIVE=1 + HC_UP_FUSED=1）| 80.82 | 80.39 / 84.31 / 80.82 |
+| knob-kvidxbf16（QWEN_KV_INDEX_BF16=1）| 85.7 | 85.7 / 85.41 / 89 |
+| knob-plecache（STRATA_PLE_CACHE_ROWS=8388608）| 82.99 | 87.93 / 82.99 / 80.81 |
+| knob-df2vocab（STRATA_POLY_DF2_SCREEN_VOCAB=98304）| 82.67 | 82.67 / 84.01 / 82.17 |
+| knob-kvblock（--kv-block-cache 4096 --kv-block-stage-above 0）| 84.91 | 84.91 / 80.01 / 86.99 |
+| knob-stagedtiles（STRATA_POLY_STAGED_TILES=8,16,32,64）| 84.6 | 82.37 / 84.94 / 84.6 |
+→ 全部 ≤ 基线（−1%~−6%），**无收益**。
+
+### b) prefill screen（batch73；base = app2 exe + READ_MIB=512 + --prompt-batch 2048 --stage-ring --stage-next；tiers 4K/16K tok/s）
+| variant | 4K | 16K |
+|---|---:|---:|
+| pf73-base | 880.3 | 899.8 |
+| +stagedtiles | 895.9 | 895.1 |
+| +hcnative | 883.8 | 896 |
+| +snapbf16 | 886.9 | 893.3 |
+| +kvidxbf16 | 890.2 | 901.8 |
+| +kvblock | 882 | 909.1 |
+→ 全部在噪声内（base 899.8 vs 之前 922.4 也是 ambient 漂移）→ **无显著收益**。
+
+### c) kv-block-cache 不能与 BasinKV 同用（invalid）
+batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: --kv-block-cache and --kv-block-stage-above cannot be combined with --basinkv (both manage the attention cache)` → invalid（不进 headline）。
+→ 改测 plain（无 BasinKV）256K + --kv-block-cache（batch75，正在跑，结果见 §89）。

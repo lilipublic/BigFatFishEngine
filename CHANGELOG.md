@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.100 — 2026-12-22 19:06
+
+### appergb main (b33bfd73) 新默认值在 2060 的短屏：m400 / prefill 全部无收益
+- 前提：native patch 未变（6f197371…）→ 不重编；新增只是 runtime/docs。
+- m400 短屏（batch72，8 臂）：base 85.84；snap bf16 83.09 / HC_NATIVE 80.82 / KV_INDEX_BF16 85.7 / PLE_CACHE_ROWS 82.99 / DF2_SCREEN_VOCAB 82.67 / kv-block-cache 84.91 / STAGED_TILES 84.6 → 全 ≤ 基线。
+- prefill 4K/16K 屏（batch73，6 臂）：base 880.3/899.8；各 knob 895~909 都在噪声内。
+- `--kv-block-cache` 不能和 `--basinkv` 同用（LOAD FAIL）→ 改测 plain 256K (batch75 正在跑)。benchmarks §88。
+
 ## v1.6.99 — 2026-12-22 16:25
 
 ### 1M 满上下文 1,038,434 token 过 needle · 官方 4090 262K benchmark 复现 80–81% · 成绩单视频上 B 站
