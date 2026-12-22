@@ -1445,3 +1445,11 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   | lookup 2 | 60.9 | 95 tok / 1559.2 ms；drafts 56 accepted 42；prefill 319.0 |
 - → 短 m400 的 dr2 名义 +0.4% 不成立；lookup2 也不行。256K 最好仍 BasinKV int8 + sphere 69.7。
 - 晚 23:00 后 batch83/84 也全无提升。BasinKV / draft / routing 的常见旋钮已扫完。
+
+## §100 目标改为「逼近 2060 现实上界」（用户 2026-12-23 00:20 定）— 2026-12-23 00:20
+
+- 起因：用户提出 prefill 1 亿 tok/s / decode 1000 tok/s 的模板目标；查 docs/ROOFLINE.md 的实数账：
+  - decode 每 token 2.66 GB 权重；RTX 2060 336 GB/s → GPU-only 上界 126 tok/s；CPU DDR4-2933 46.9 GB/s ÷ 0.449 GB → **104 tok/s（100% 理论）**，现实 ~85–90 → 当前 128K **87.7** 已在现实天花板的 90–98%。
+  - 1000 tok/s 需 2.66 TB/s（显存带宽的 7.9×）；prefill 1e8 tok/s 需 ~760 PFLOPS（RTX 2060 FP16 tensor 51.6 TFLOPS 的 ~15,000×）→ 物理不可达。
+- 用户接受：**目标写成「逼近 2060 现实上界」**（不再硬追 80 / 1000 / 1 亿）。
+- 现有最好：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。后续方向：继续压 depth 代价、prefill 922.4 向上界靠、质量门。
