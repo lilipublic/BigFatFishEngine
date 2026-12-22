@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.103 — 2026-12-22 19:59
+
+### prefill 组合 5 变体在 922.4 最佳上：无新最好（vphys 922.4 追平）；threads16/pb2560 更差
+- batch77：threads16 881.2 / pb2560 862.7 / ahead2048 898.1 / vphys 922.4 / pb2560-t16 885（16K）。
+- prefill ≥1000 仍未达。benchmarks §91。
+
 ## v1.6.102 — 2026-12-22 19:48
 
 ### `--basinkv-qsa` 256K 真 prompt = 62.1 tok/s（baseline int8 sphere 69.7）→ 不采用

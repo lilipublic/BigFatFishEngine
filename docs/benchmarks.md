@@ -1344,3 +1344,15 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - decode **62.1**（111 tok / 1787.4 ms；drafts 75 accepted 56）vs baseline **69.7** → −11%
 - → qsa 不采用；256K 最好仍是 BasinKV int8 + sphere（69.7）
 - 下一批：batch77 prefill combos（threads16 / pb2560 / ahead2048 / vram-physical，在 922.4 组合之上）
+
+## §91 prefill 组合在 922.4 最佳上的 5 个变体：无新最好（vphys 922.4 追平）— 2026-12-22 19:58
+
+- batch77（appergb sm75 exe + READ_MIB512 + pb2048 + stage-ring/next 为底；tiers 4K/16K tok/s）：
+| variant | 4K | 16K |
+|---|---:|---:|
+| pf77-threads16 | 797.5 | 881.2 |
+| pf77-pb2560 | 877.6 | 862.7 |
+| pf77-ahead2048 | 896.6 | 898.1 |
+| pf77-vphys（+--vram-physical）| 887.9 | **922.4** ← 追平最好 |
+| pf77-pb2560-t16 | 878.2 | 885 |
+- 对比同轮 base（pf73-base）880.3 / 899.8 → **没有超过 922.4**；threads16/pb2560 更差。prefill ≥1000 仍未达。

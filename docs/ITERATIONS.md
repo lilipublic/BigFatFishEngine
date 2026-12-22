@@ -181,3 +181,4 @@
 | **v1.6.100** | 2026-12-22 19:06 | **appergb main 新默认值 2060 短屏：m400/prefill 全部无收益** | batch72 8 臂 / batch73 6 臂 | benchmarks §88 |
 | **v1.6.101** | 2026-12-22 19:31 | **kv-block-cache 256K plain 187.5/54.2 远不如 BasinKV int8 (316.9/69.7) → main 新默认值全部无收益** | batch75 | benchmarks §89 |
 | **v1.6.102** | 2026-12-22 19:48 | **`--basinkv-qsa` 256K 62.1（baseline int8 69.7）→ 不采用** | batch76 | benchmarks §90 |
+| **v1.6.103** | 2026-12-22 19:59 | **prefill 组合 5 变体：无新最好（vphys 922.4 追平）** | batch77 | benchmarks §91 |
