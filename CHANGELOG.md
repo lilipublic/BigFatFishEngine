@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.80 — 2026-12-22 12:30
+
+### 午间窗口：appergb 新 patch prefill 922.4（新最好）；月下雪 poly16+KVMem 512K 65.7 / prefill 504.6；256K 无损 −17.7% 未达
+- appergb 新 exe 默认 m400 87.15（无增益）；+READ_MIB=512+pb2048+ring → prefill 16K 922.4（4K 861.8）。
+- 月下雪包（iq4-256k no-engram）: 256K decode 53.1 / 512K 65.7（prefill 514/505 tok/s，快 2.7×）；短 m400p 61–63。
+- 256K 无损：int8 short m400p 84.65 → 256K 69.7 = −17.7% 未达（wht4 −27.9%）。
+- benchmarks §76；数据 docs/data/yanxia-poly16kv-2060-512k-iq4-20261222.json。
+
 ## v1.6.79 — 2026-12-22 12:24
 
 ### dashboard-v3 界面更新：引擎选择从 2 个改成 3 个（native poly.15 / KVMem v0.20.poly1 / sm75 seppia v0.6.4）

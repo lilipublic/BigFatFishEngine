@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.79** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.80** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.80** | 2026-12-22 12:30 | **appergb 新 patch prefill 922.4（新最好）；月下雪包 512K 65.7（prefill 504.6）**；256K 无损 −17.7% 未达 | benchmarks §76 |
 | **v1.6.79** | 2026-12-22 12:24 | **dashboard-v3：引擎选择 2→3**（native poly.15 / KVMem / sm75 seppia），界面验证通过 | — |
 | **v1.6.78** | 2026-12-22 09:06 | **夜班收官：1M int8 47.8 tok/s**（<52.0 wht_int4）；今晚最好 512K 64.3 / 256K 69.7 / prefill 908.8 — **≥80 未达成** | benchmarks §75 |
 | **v1.6.77** | 2026-12-22 06:08 | **BasinKV 512K int8 = 64.3 tok/s**（+2% 噪声，没到 80）；1M int8 已开跑（ETA ~08:55–09:00）| benchmarks §74 |

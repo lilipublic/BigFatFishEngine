@@ -1171,3 +1171,24 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   - 512K≥60 配置：`configs/rtx2060-6gb/native-basinkv-512k-int8.json`（BasinKV resident 2048 / cap 8 / sphere / wht_int4|int8；`--max-context 589824`、`--prompt-batch 2048`、`--vram-reserve-mib 512`、`--vram-physical`；**去掉 `--kv q8_0`**）。
 - 负结果：route-top 6（128K）速度 +2.5–4% 但 bench_v2 57 vs 67/100 掉穿 → 128K 无赢家；cap4 39.6 / cap16 45.2（cap8 最好）；resident 4096→43.9、1024→60.7；quest 62.2；int8+quest 62.6；int8+hotq8 64.0；threads 10/8/14/16 79–80 无益；pb4096 735、pb2560 905、pb3072 893、thin/stream/prefetch 无益；hydration 不可用；pf4-combo 与 seppia 冲突 experts=0 → invalid 不采用。
 - 状态：**8083 已还原 native loaded**（max_context 131072、images true、model qwen4-35b-a3b-abliterated-ud-iq4_xs、PriorityClass High，09:04:21）；.paused/arm.txt 删，8086 down，`.engine-mode=native`。
+
+## §76 午间窗口（12:00–）：appergb 新 patch、月下雪 poly16+KVMem 包、256K 无损基线 — 2026-12-22 12:30
+
+### a) appergb 12-22 新 patch（340,726 B）sm75 rebuild（84,848,128 B）
+- 新 exe 原生 131K 默认：m400 **87.15**（86.56/87.54/87.15）→ ≈ 旧 poly15 基线 86.5–88（**无增益**）；prefill 16K **838.7** / 4K 793.7。
+- 新 exe + `STRATA_POLY_READ_MIB=512` + `--prompt-batch 2048 --stage-ring 1 --stage-next 1`：prefill **922.4**（4K 861.8）→ **新最好**（旧 908.8）；m400 82.24（ambient）。
+- 旧 poly15 + 同 READ_MIB=512+ring：prefill 904.7 / 818.8，m400 87.68。
+- → **chunked resident prefill 有效（prefill 16K +10%）**；decode 没变。
+
+### b) 月下雪之奶 poly16-12.21+KVMem 包（iq4-256k, **no-engram 预试**, STRATA_SM75_PERF=1）
+- 256K 真 prompt (263,283)：prefill **513.4 s @512.8**；decode **53.1**（123 tok/2317.5 ms；drafts 75/106）
+- 512K 真 prompt (532,501)：prefill **1055.3 s @504.6**；decode **65.7**（79 tok / 1203 ms；drafts 50/61）；kvmem 计时 paging 7.6 s / checkpoint 5.7 s / recall 3.0 s → **decode ≈ BasinKV 64.3 同档；prefill 快 2.7×（185→505）**
+- 256K 53.1 低于 512K 65.7（同配置反常，方差/ambient 可能）。
+- 短 m400p 63.34/61.14（宣传 76.9 未到；no-engram + 机器差异）；原 config ctx 262144 装不下 263,283 → 改 589824 才跑通。
+- 证据 `docs/data/yanxia-poly16kv-2060-{256k,512k}-iq4-20261222.json`。
+
+### c) 「256K 速度无损」基线（BasinKV int8+sphere m400p）
+- 短 prompt m400p：80.08 / 86.66 / 84.65 → 中位 **84.65**；256K 69.7 → **−17.7%**（>10% 未达无损）；wht4：短 83.6 → 60.3 = −27.9%。
+- 已开 appergb 新 exe + BasinKV int8 + READ_MIB512 + ring 的 512K 真 prompt（12:31，prefill ~48min → ~13:20）。
+
+（数据文件 `docs/data/prefill-2060-app2-base/readring-20261222.json`；月下雪 512K JSON 见上。）
