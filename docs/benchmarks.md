@@ -1405,3 +1405,16 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   | draft-cache-boost 4.0 | 61.5 | 75 tok / 1219.4 ms；drafts 46 accepted 34；prefill 827.5 s @318.2 |
 - → 短 m400 的 +1.4%/+1.7% 在 256K 不成立（反而 −4.2%/−11.8%）。256K 最好仍 BasinKV int8 + sphere 69.7。
 - 晚间批次汇总（batch72–81）全部无新最好：appergb main knobs、kvblock(plain)、qsa、prefill combos、threads14/window6/lookup0、cache-bias/draft-cache-boost/tail-skip。
+
+## §97 256K int8 最后 4 个 BasinKV 旋钮（beta 0.05/0.20，cap6/12）：全部 < 69.7 — 2026-12-22 23:05
+
+- batch82（真 263,283 prompt）：
+  | variant | decode | 明细 |
+  |---|---:|---|
+  | baseline int8 sphere（cap8, beta 0.10）| **69.7** | 129 tok / 1849.8 ms；drafts 76/94 |
+  | basinkv-beta 0.05 | 68.6 | 140 tok / 2040.3 ms；drafts 109 accepted 87；prefill 318.1 |
+  | basinkv-beta 0.20 | 65.4 | 93 tok / 1421.6 ms；drafts 62 accepted 53；prefill 318.1 |
+  | basinkv-cap 6 | 57.1 | 90 tok / 1576.3 ms；drafts 54 accepted 40；prefill 318.6 |
+  | basinkv-cap 12 | 62.1 | 82 tok / 1321.0 ms；drafts 56 accepted 43；prefill 318.4 |
+- → 都不如 baseline；256K 最好仍 **BasinKV int8 + sphere, cap8, beta 0.10（69.7）**。
+- 当晚（18:00 后 → 23:05）batch79–82 中 BasinKV 旋钮全部扫完，无新最好。

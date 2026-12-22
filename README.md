@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.108** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.109** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.109** | 2026-12-22 23:06 | **256K int8 最后 4 个 BasinKV 旋钮全 < 69.7** | benchmarks §97 |
 | **v1.6.108** | 2026-12-22 21:56 | **真 256K 验证 cb07/dcb40 = 66.8/61.5（<69.7）→ 短屏赢家不成立** | benchmarks §96 |
 | **v1.6.107** | 2026-12-22 21:24 | **256K int8 短屏 7 臂：只 cb07/dcb40 微超 → 上真 256K** | benchmarks §95 |
 | **v1.6.106** | 2026-12-22 21:05 | **256K int8 再扫 4 旋钮全部 ≤69.7** | benchmarks §94 |
