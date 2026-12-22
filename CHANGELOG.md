@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.86 — 2026-12-22 14:15
+
+### 澄清两个面板（用户截图「便携面板 v1.6.17」不是本机 8095 的 dashboard-v3）
+- README 面板一节加 ⚠️：本机 8095 = dashboard-v3（v1.6.79 起 引擎 N/3）；`dashboard/panel.mjs` = 12-20 的 v1.6.17 旧极简便携版（默认端口也 8095，别同时开）。
+- panel.mjs 的 H1 加「旧版极简（完整版 dashboard-v3）」。QUICKSTART 同步一句。
+- 实测：panel.mjs 对着我们 8083 跑（8096 临时）→ /api/status 正确返回 model qwen4-35b-a3b-abliterated-ud-iq4_xs、max_context 131072。截图里的 qwen4/— 说明它的 API 不是我们 8083。
+
 ## v1.6.85 — 2026-12-22 14:06
 
 ### 2060 dashboard / watchdog 文案修正：看门狗日志不再硬编码 KVMem（改用 .engine-mode）

@@ -78,7 +78,7 @@ code{background:#1b2540;padding:1px 6px;border-radius:5px}
 .foot{color:#62728d;font-size:12px;margin-top:24px}
 a{color:#7db2ff}
 </style></head><body><div class="wrap">
-<h1>大肥鱼引擎 <span class="sub">· 便携面板 v${VERSION}</span></h1>
+<h1>大肥鱼引擎 <span class="sub">· 便携面板 v${VERSION} · 旧版极简（完整版 dashboard-v3）</span></h1>
 <div class="cards">
 <div class="card"><div class="k">引擎状态（8083）</div><div class="v" id="st">…</div><div class="s" id="stSub"></div></div>
 <div class="card"><div class="k">模型</div><div class="v small" id="mdl">…</div></div>

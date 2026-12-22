@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.85** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.86** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.86** | 2026-12-22 14:15 | **澄清两个面板**：8095 是 dashboard-v3（3 引擎可选）；`dashboard/panel.mjs` v1.6.17 是旧极简便携版（别混）| — |
 | **v1.6.85** | 2026-12-22 14:06 | **watchdog 文案修正**：读 .engine-mode，不再硬编码 KVMem | benchmarks §80 |
 | **v1.6.84** | 2026-12-22 14:20 | **4090 回 0.7.0 定版 + vision 开**；0.8.2 追加 3 组仍不敌；面板从 GitHub 拉新 | benchmarks §79 |
 | **v1.6.83** | 2026-12-22 13:22 | **午间收官（2060）：appergb 新 exe 512K 60.2（旧 64.3）无收益**；8083 还原 native | benchmarks §78 |
@@ -136,6 +137,8 @@
 **[B站视频 · 6G显存跑Qwen4：换引擎+两个开关，从60干到80+](https://www.bilibili.com/video/BV1sEUVzEEA4)**
 
 ## 🖥 面板（一键打开 · 部署/克隆后就有）
+
+> ⚠️ **两个面板别搞混**：本机 8095 跑的是 **dashboard-v3**（完整版，v1.6.79 起「引擎 N/3」可选引擎，数据来自 8083 /metrics）。仓库里的 **`dashboard/panel.mjs`（便携面板 v1.6.17，12-20 的极简旧版）** 是另一份页面（单文件、只看状态/跑 m400，**不是**本机 8095 那个）——看到「便携面板 v1.6.17」就说明开的是旧版。两者默认端口都是 8095，别同时开。
 
 **部署完看不到页面？** 现在仓库自带一个便携面板，一键就能打开：
 
