@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.91** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.92** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.92** | 2026-12-22 14:49 | **删掉旧参数预设下拉 + 保存预设**（native-only，已被 4 档按钮取代）| benchmarks §84 |
 | **v1.6.91** | 2026-12-22 14:48 | **大肥鱼工作台侧栏改为可选**：默认隐藏，`BFE_DAYU=1` 才显示 | benchmarks §83 |
 | **v1.6.90** | 2026-12-22 14:45 | **2060：按上下文档位一键切最优配置**（128K native / 256K·512K BasinKV int8 / 1M wht4）→ 见 dashboard-v3-2060.mjs | benchmarks §82 |
 | **v1.6.89** | 2026-12-22 15:05 | **4090 特供版**：引擎选择器/启停/跑分全接 4090 引擎模块（seppia070 当前最优 · 1M · DFlash2-only），隐藏 2060 专用按钮 | — |

@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.92 — 2026-12-22 14:49
+
+### 2060 dashboard：删掉旧「参数预设」下拉 + 保存预设（已被 4 个档位按钮取代）
+- 旧预设是 native-only（默认（视频配方）、稳准、上下文 128K..1M，只改 native 的 --max-context）→ 与「128K/256K/512K/1M 最优」按钮冲突（如 256K 选到 native 而非 BasinKV int8 69.7）→ 删 HTML 两个元素（presetSel / presetSave）。
+- JS 有 if(!sel) return 守卫；/api/presets 接口保留无害。
+- 验证：node --check；8095 PID 22568（BFE_DAYU=1）；页面无这两个元素，ctxBar 4 档在；8083 loaded 131072。
+
 ## v1.6.91 — 2026-12-22 14:48
 
 ### dashboard：大肥鱼工作台侧栏改为可选（默认隐藏；BFE_DAYU=1 才显示）

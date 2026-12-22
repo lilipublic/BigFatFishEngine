@@ -1264,3 +1264,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   - 服务端：`/api/dayu*`（含 /fix /open）在 `process.env.BFE_DAYU !== '1'` 时直接返回 `{disabled:true, error:'大肥鱼工作台默认关闭（开源版）；本机要显示请设环境变量 BFE_DAYU=1 后重启 dashboard'}`
 - 验证：8097 临时实例（无 env）→ /api/dayu disabled=True、/api/dayu/fix disabled=True；8095（BFE_DAYU=1 重启，PID 20484）→ /api/dayu ok=True ports.core=True，页面含 dySide（隐藏属性，dyTick 后显示）。
 - 用法：本机要显示 → `BFE_DAYU=1` 环境变量再启 dashboard；别人默认看不到。
+
+## §84 2060 dashboard：删掉旧的「参数预设」下拉 + 保存预设（已被 4 个档位按钮取代）— 2026-12-22 15:05
+
+- 用户红框问：改完之后「默认（视频配方）▾ / 保存预设」还有什么用？
+- 查明：这是旧 KVMem 时期的 **native-only 参数预设**（presets.json）：默认（视频配方，args 38 条 ctx 1048576）、稳准（关近似）、上下文 128K/256K/512K/1M（只改 native 模板的 --max-context）。apply 时会写 .engine-mode=native 并重启。
+  → 与新的 4 档最优按钮冲突：选「上下文 256K」得到的是 native 256K 而不是 256K 最优 BasinKV int8 69.7；「默认（视频配方）」还把 ctx 设成 1048576。已过时。
+- 处置：从 2060 dashboard（kvmem/monitor/dashboard-v3.mjs 与 repo dashboard-v3-2060.mjs）**删掉 `<select id="presetSel">` 和 `<button id="presetSave">`** 两个元素；JS 里 loadPresets 有 `if(!sel) return` 守卫、onchange/onclick 都有 `if($('presetSel'))` → 安全无引用错误。/api/presets 接口留着（无害，不再有 UI 入口）。
+- 验证：node --check 过；8095 重启（PID 22568，BFE_DAYU=1）→ 页面无 id="presetSel"/id="presetSave"，ctxBar 4 档还在；8083 loaded 131072。

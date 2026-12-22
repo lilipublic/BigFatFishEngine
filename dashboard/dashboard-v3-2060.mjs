@@ -269,8 +269,6 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
     <button class="btn2" id="optBtn" title="一键优化：m400 测速 → 按显卡匹配机型档/推荐预设 → 若不同则应用并复测（变慢自动回滚）">⚡ 一键优化</button>
     <button class="btn2" id="engMode" title="切换推理引擎（3 选 1）：native PolyStrata poly.15 / KVMem v0.20.poly1 / sm75 seppia v0.6.4（写 .engine-mode 后重启，约 1 分钟）">引擎 –</button>
     <span id="ctxBar" style="display:inline-flex;gap:4px;margin-left:6px"></span>
-    <select id="presetSel" title="参数预设：切换会改模板并重启（约 1 分钟）" style="background:#1a212c;color:#c7d2de;border:1px solid #2b3546;border-radius:10px;font-size:12.5px;padding:8px;max-width:210px"></select>
-    <button class="btn2" id="presetSave" title="把当前模板参数另存为预设">保存预设</button>
     <div class="modebar"><button class="modebtn" id="modeSpeed" title="defer-rank 2：约 60–66 tok/s，个别多步算术会打滑">⚡ 极速</button><button class="modebtn" id="modeQuality" title="defer-rank 4：约 53–55 tok/s，难度题更稳">🎯 稳准</button></div>
   </div>
 </header>
