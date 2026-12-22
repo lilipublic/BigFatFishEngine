@@ -1212,3 +1212,12 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 原始：`docs/data/appergb-new1222-basinkv-512k-int8-read512-needle-20261222.json`。
 
 > 注：v1.6.81/82 被 4090 会话先占了（4090 seppia 0.8.2 等）→ 本条改为 v1.6.83；benchmarks 号顺延到 §78。
+
+## §79 4090：0.8.2 追加三组仍不敌 → 回 0.7.0 定版（vision 开）+ 面板更新（v1.6.84，2026-12-22 14:20）
+
+- 基线 b103：0.8.2 @1M，377.3 中位 / 487.0 平均（§77）。
+- b112 `--quant dense=fp8` → 331.0 / 427.0；b113 `--draft-tokens 16` → 362.5 / 446.2；b115 0.7.0 全套参数跑 0.8.2 → 338.7 / 389.4 → 全 < b103。
+- `--moe-host-budget 100mb / 1gb / 3gb / 8gb` → 全 INFEASIBLE（1M KV 需 11328 MiB headroom）。
+- 回 0.7.0：`--drafter dflash2 --quant kv=fp8 --quant dense=fp8 --embed-host on --ctx 1048576 --prefill-chunk 4096 --vision …\mmproj-BF16.gguf --kv-host-budget 2gb`；`/v1/models` 1048576 / text+image；`.active=seppia070`。
+- dashboard 拉新（dashboard-v3.mjs + panel.mjs 等）→ 重启 8095 → `/api/status` 200。
+- 数据：bench\b112-082-densefp8.json、bench\b113-082-T16.json、bench\b115-082-070style.json。
