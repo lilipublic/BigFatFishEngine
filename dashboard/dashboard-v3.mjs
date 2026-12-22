@@ -1,4 +1,5 @@
 // KVMem 监控面板 v3 —— 直接吃引擎的 /metrics JSON（一次请求拿全量）
+// 4090 特供版 v1.6.93：4090 唯一最优引擎 = 配置 best:true 的 seppia070；速度门槛 ≥50 token（bench 100-token 也计入）
 // 4090 适配版 (v1.6.88): /metrics 缺失时回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API / BFE_WLOG / BFE_MODEL_ROOTS 可覆盖
 // 启动: node dashboard-v3.mjs   → http://127.0.0.1:8095/
 import http from 'node:http';
@@ -26,12 +27,13 @@ function engineList() {
     try {
       const j = JSON.parse(fs.readFileSync(BFE_CFG_DIR + '\\' + f, 'utf8').replace(/^\uFEFF/, ''));
       if (!j || !j.engine || out.some((x) => x.name === j.engine)) continue;
-      out.push({ name: j.engine, label: j.label || j.engine, context: j.context || null, vision: !!j.vision });
+      out.push({ name: j.engine, label: j.label || j.engine, context: j.context || null, vision: !!j.vision, best: !!j.best });
     } catch {}
   }
   let active = '';
   try { active = fs.readFileSync(BFE_CFG_DIR + '\\.active', 'utf8').trim(); } catch {}
-  return { engines: out, active };
+  const best = out.filter((x) => x.best);
+  return { engines: best.length ? best : out, active };
 }
 function bfe(args) {
   try {
@@ -452,15 +454,15 @@ async function tick(){
     const inSess=function(r){ return !since || (Number(r.time)||0)>=since; };
     const lastAll=reqs[0]||null;
     const last=reqs.find(inSess)||lastAll||null;
-    const qual=reqs.filter(function(r){return (r.output_tokens||0)>=150});
+    const qual=reqs.filter(function(r){return (r.output_tokens||0)>=50});
     const sessQual=qual.filter(inSess);
     const lastq=sessQual[0]||null;
-    // 大数字 = 本次引擎启动以来最近 8 条 ≥150 token 回答的中位数（避免一条短问答把数字拉飞，也避免旧配置/旧运行的噪声混进来）；实时请求优先显示当前值
+    // 大数字 = 本次引擎启动以来最近 8 条 ≥50 token 回答的中位数（避免一条短问答把数字拉飞，也避免旧配置/旧运行的噪声混进来）；实时请求优先显示当前值
 function effTps(r){ if(!r) return 0; const out=Number(r.output_tokens)||0; const dur=Number(r.duration_s)||0; const pms=Number(r.prompt_ms)||0; if(out>0&&dur>0){ const dd=dur-pms/1000; if(dd>0.2) return out/dd; } return Number(r.decode_tok_s)||0; }
 const qualVals=sessQual.slice(0,8).map(effTps).filter(function(v){return v>0}).sort(function(x,y){return x-y});
 const med8=qualVals.length?(qualVals.length%2?qualVals[(qualVals.length-1)/2]:(qualVals[qualVals.length/2-1]+qualVals[qualVals.length/2])/2):null;
 const latestV=lastq?effTps(lastq):((last&&inSess(last))?effTps(last):null);
-const curLive=(live.state!=='idle'&&(live.generated||0)>=150)?(Number(live.tok_s_mean)||Number(live.tok_s)||0):0;
+const curLive=(live.state!=='idle'&&(live.generated||0)>=50)?(Number(live.tok_s_mean)||Number(live.tok_s)||0):0;
 const cur=curLive>0?curLive:(med8!=null?med8:latestV);
     if($('liveBadge')) $('liveBadge').innerHTML='<i></i>'+(live.state&&live.state!=='idle'?'LIVE':'空闲');
     // 股票式实时滚动：每 2 秒推一个采样点，空闲时沿用上一笔（相当于停牌价）
@@ -476,7 +478,7 @@ const cur=curLive>0?curLive:(med8!=null?med8:latestV);
     const de=cur==null?'–':(prev==null?'Δ –':(cur>=prev?'▲ +':'▼ ')+(cur-prev).toFixed(1));
     const del=$('delta'); del.textContent=de;
     del.className='delta'+(cur==null||prev==null?'':(cur>=prev?' up':' down'));
-    $('tpsSub').textContent=(curLive>0?'实时均值 '+nf(curLive)+' · ':'')+(med8!=null?('本次启动近 8 次中位 '+nf(med8)+' · 峰值 '+nf(peak)+' · 最新 '+(latestV!=null?nf(latestV):'–')):(latestV!=null?('本次启动近 8 次中位 '+nf(latestV)):'本次启动暂无 ≥150 token 请求 · 点「跑分」测'))+' · 扣预填后的解码(与客户端实测一致) · 仅计 ≥150 token';
+    $('tpsSub').textContent=(curLive>0?'实时均值 '+nf(curLive)+' · ':'')+(med8!=null?('本次启动近 8 次中位 '+nf(med8)+' · 峰值 '+nf(peak)+' · 最新 '+(latestV!=null?nf(latestV):'–')):(latestV!=null?('本次启动近 8 次中位 '+nf(latestV)):'本次启动暂无 ≥50 token 请求 · 点「跑分」测'))+' · 扣预填后的解码(与客户端实测一致) · 仅计 ≥50 token';
     $('chart').innerHTML=line(vals,600,132,'#5b9dff',avg);
     const hit=last?Math.round((last.hit_rate||0)*100):null;
     $('ring').style.setProperty('--p',hit||0);
@@ -637,10 +639,11 @@ $('modeSpeed').onclick=function(){ setMode('speed') };
 $('modeQuality').onclick=function(){ setMode('quality') };
 loadMode(); setInterval(loadMode, 15000);
 $('engStop').onclick=function(){ if(confirm('终止引擎？推理与聊天会停，看门狗一并暂停；点“启动引擎”才恢复。')) engineAct('stop') };
-async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); const E=j.engines||[]; const ei=E.findIndex(x=>x.name===j.mode); $('engMode').textContent='4090 引擎 '+(ei>=0?ei+1:0)+'/'+E.length+' ▾：'+(ei>=0?(E[ei].label||E[ei].name):j.mode); $('engMode').title='4090 引擎模块（configs/rtx4090-24gb）：点击切换（bfe_engine.py use → 停旧 → 起新 → /health → smoke）'; }catch(e){} }
+$('engMode').textContent=(E.length===1?'4090 最优引擎 ▾：':'4090 引擎 '+(ei>=0?ei+1:0)+'/'+E.length+' ▾：')+(ei>=0?(E[ei].label||E[ei].name):j.mode); $('engMode').title='4090 引擎模块（configs/rtx4090-24gb）：点击切换（bfe_engine.py use → 停旧 → 起新 → /health → smoke）';
 $('engMode').onclick=function(){
   fetch('/api/engine-mode',{cache:'no-store'}).then(r=>r.json()).then(async j=>{
     const E=j.engines||[];
+    if(E.length===1){ alert('4090 唯一最优引擎：'+E[0].name+'\n'+(E[0].label||'')+'\n上下文 '+(E[0].context||'–')+' tokens · vision '+(E[0].vision?'开':'关')); return; }
     if(!E.length){ toast('没有找到 4090 引擎配置（configs/rtx4090-24gb）'); return; }
     const cur=j.mode||'';
     let msg='4090 引擎（configs/rtx4090-24gb）：共 '+E.length+' 个\n';

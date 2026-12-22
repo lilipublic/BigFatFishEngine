@@ -1,12 +1,13 @@
 # 更新日志
 
-## v1.6.93 — 2026-12-22 14:50
+## v1.6.93 — 2026-12-22 15:25
 
-### 新增《界面更新统一标准》docs/DASHBOARD-STANDARD.md —— 按机型定制版怎么改/怎么验/怎么发
-- 归属：2060 → dashboard/dashboard-v3-2060.mjs；4090 → dashboard/dashboard-v3.mjs（4090 特供，历史名）；新机型 → dashboard-v3-<机型>.mjs；不许动别的机型文件。
-- 规则：引擎列表要显示总数 N/3 + 优/劣；4 档按钮（128K/256K/512K/1M→最优配置）；本机专用块默认关（BFE_DAYU=1）；不删公共 API；自检不改生产状态。
-- 自检表 8 项（node --check、重启 8095 记 PID、页面 id、API smoke、mode 一致、8083 loaded/max_context 未变、目视、实测进 benchmarks）；发版=四件套+gate PASS→push→tag；撞号处理。
-- docs/README.md 索引 + AGENTS.md §1 已加指针。
+### 4090 唯一最优引擎（best:true）+ 修速度大数字 200 的显示 bug（重放于 v1.6.92 之上）
+- 用户确认「4090 只有一个最优解，那就用 4090 最优解」：`configs/rtx4090-24gb/seppia070.json` 加 `"best": true` (+ best_note)。`engineList()` 有 best 时只返回 best → `/api/engine-mode` engines 5 → 1；引擎按钮文案「4090 最优引擎 ▾：seppia v0.7.0 · 1M ctx · DFlash2-only (fp8 KV, vision)」；点击弹「4090 唯一最优引擎」说明。其它引擎配置留档，但面板不列、接口不认（POST 400）。
+- **速度显示 200 是 bug**：大数字 = 本次启动「最近 8 条 ≥150 token 回答」的中位；bench_fair 的 15 条回答都是 100 token → 全被过滤 → 只剩一条 46.7K prompt 的长上下文请求 246.6 → 显示 246.6。修：门槛 ≥150 → ≥50（qual / curLive / 文案 共 4 处 ≥150 + 2 处 >=150）。
+- 修后 `/api/status` qual n=7 值 406.5/657.9/565.0/390.6/427.4/900.9/377.4 → 中位 427.4。
+- 另发现：0.7.0 跑过 1M needle 后速度从 ~430 掉到 ~260（同一配置重启后 quick bench 中位 412.8，mean 522.7；此前 259.7）→ 长上下文压测后请重启引擎再跑分。
+- 实测：/api/engine-mode → engines 1（seppia070, best:true）active seppia070；/api/status up=true；页面含「最优引擎」「≥50」。
 
 ## v1.6.92 — 2026-12-22 14:49
 

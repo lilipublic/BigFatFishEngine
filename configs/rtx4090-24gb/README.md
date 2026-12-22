@@ -25,3 +25,5 @@ cd D:\BigFatFishEngine
 - `seppia_run40` vs `seppia`：chat 持平、agent +10.4%、prefill −30%、无 vision（ctx 524,288）。
 - 需要 1M + vision → seppia v0.7.0。v0.8.0 在 24GB 上 1M 起不来（见 docs/BENCH-4090.md）。
 - 其他历史调优 JSON（`native-8083-dflash2.json`、`native-8083-hcfp8.json` 等）留在仓库根目录，未提交，供复现实验用。
+
+> **4090 唯一最优解**：`seppia070.json` 带 `"best": true` → 面板 engineList 只返回它（v1.6.93 起）；其余引擎配置仅存档，面板不显示。
