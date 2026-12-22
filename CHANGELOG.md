@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.6.99 — 2026-12-22 16:25
+
+### 1M 满上下文 1,038,434 token 过 needle · 官方 4090 262K benchmark 复现 80–81% · 成绩单视频上 B 站
+
+- 1M needle：1,038,434 prompt tokens → 答对 ZX9Q-7F3K；elapsed 196.23 s，prefill 195.2 s（5,319.7 tok/s），decode 845.79 ms / 32 tok（36.65 tok/s），spec 10 轮 accepted 21。
+- 官方 4090 262K benchmark（seppia 0.8.2 · kv int8 · vision off · prefill 2048 · drafter hybrid）：--short-only → 464.4（draft auto int4）；再加 --quant draft=int8 → 470.8；官方 579.4 → 81.3%，code 917.6。
+- 差距线索：0.8.2 262K 日志 moe-host 10/40 层 pinned host（4.06 GiB），auto KV parking 16337→12253 MiB（cudaHostRegister OOM）；0.8.0 用官方配置起不来（requested context 2800 MiB > 1245 MiB）。
+- 视频：《一张4090跑Qwen4：1M上下文，峰值883.8 tok/s，平均546.9，中位429.8》 BV1GuU6zuEKD（2026-12-22 16:20，233 s，科技数码，含AI生成内容）。
+- 完整数据：docs/BENCH-4090.md 末节「2026-12-22 16:20」。
+
 ## v1.6.98 — 2026-12-22 15:26
 
 ### 4090 面板按 docs/DASHBOARD-STANDARD.md 统一标准（rebase 到 v1.6.97；v1.6.96 被 2060 会话占用）

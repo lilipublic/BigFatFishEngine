@@ -359,3 +359,21 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - 对照 0.7.0 1M（b92 dflash2-only）：中位 396.1 / 平均 537.3 / max 948.4。
 - **用户 m12891 确认「平均」口径 → 0.8.2 1M 平均 487.0 ≥400 达成。** 新模块 `seppia082`（`configs/rtx4090-24gb/seppia082.json`）→ `.active=seppia082`，`/v1/models` max_model_len=1048576。日志走 workspace `logs\seppia082.log`（Python 写不了 D:）。
 - 备注：0.8.2 官方 358.1（b88，128K）比 0.7.0 慢 ~8%；main（7975740）~300 更慢（issue #499，v0.8.3 待发）；官方 804 demo 是 69-token 输入 / KV 8,183/1M / accept 5.7×，不是 1M 均值。
+
+
+## 2026-12-22 16:20 — 1M 满上下文 + 官方 262K benchmark 复现 + B 站视频
+
+| 项目 | 数字 |
+|---|---:|
+| 1M needle prompt tokens | 1,038,434 |
+| needle 结果 | 答对 ZX9Q-7F3K |
+| elapsed | 196.23 s |
+| prefill | 195.2 s → 5,319.7 tok/s |
+| decode | 845.79 ms / 32 tok → 36.65 tok/s |
+| 官方 4090 262K 配置（0.8.2, kv int8, vision off, draft auto int4） | 464.4（官方 579.4 的 80.2%） |
+| 同上 + --quant draft=int8 | 470.8（81.3%）；code 917.6 |
+| 官方 metrics.json 4090 行 | all 579.4 / mt 442.4 / trans 622.7 / sum 521.7 / qa 414.2 / math 793.3 / rag 538.5 / code 1108.4 / agent 443.8 |
+
+- 0.8.2 262K 日志：moe-host 10/40 层 pinned host（4.06 GiB moe-cache）；auto KV parking 16337.2 → 12252.9 MiB（cudaHostRegister OOM）→ 和官方 579.4 的差距。
+- 视频 BV1GuU6zuEKD：《一张4090跑Qwen4：1M上下文，峰值883.8 tok/s，平均546.9，中位429.8》（1280×720，233 s，9 页幻灯片，2026-12-22 16:20）。
+- 复现命令：`python build/src/seppia-0.8.2/benchmark/bench.py --url http://127.0.0.1:8083/v1 --short-only --out <json>`；1M needle：`python tools/_seppia_needle1m.py 960000 5400`（960000 词 ≈ 1,038,434 tok）。
