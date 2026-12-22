@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.94** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.95** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.95** | 2026-12-22 14:53 | **修「打开聊天」**：chat.html 进仓库 + 相对路径，仓库版 /chat 200 | benchmarks §85 |
 | **v1.6.94** | 2026-12-22 15:25 | **4090 唯一最优引擎**：best:true → 面板只认 seppia070；速度门槛 ≥150→≥50（修 200 显示 bug） | 重启后 quick bench 中位 412.8（此前 259.7） |
 | **v1.6.92** | 2026-12-22 14:49 | **删掉旧参数预设下拉 + 保存预设**（native-only，已被 4 档按钮取代）| benchmarks §84 |
 | **v1.6.91** | 2026-12-22 14:48 | **大肥鱼工作台侧栏改为可选**：默认隐藏，`BFE_DAYU=1` 才显示 | benchmarks §83 |

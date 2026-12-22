@@ -36,6 +36,7 @@
 5. **自检时不许改生产状态**：不切 `.engine-mode`、不重启 8083。要验证切换 → 验完切回并在记录里写明。
 6. 删旧 UI 前先查引用（例：v1.6.92 删旧预设下拉 `presetSel` / `presetSave`，因 JS 有 `if(!sel) return` 守卫才安全）。
 7. 参数数字、标签必须来自实测或已记录的结果；不写「大概/应该」。
+8. **静态资产随仓库走**：`dashboard/chat.html`（打开聊天 /chat 的页面）。`CHAT_HTML = process.env.BFE_CHAT_HTML || fileURLToPath(new URL('./chat.html', import.meta.url))` —— 不许硬编码作者绝对路径（v1.6.94 修：原来写 D:\HarnessWork\kvmem\monitor\chat.html → 别人 clone 后点「打开聊天」= chat.html missing）。
 
 ## 4. 机型档案（每台机维护一段，放这里）
 
@@ -71,6 +72,7 @@
 - [ ] `/api/engine-mode` 的 mode 正确、与 `.engine-mode` 文件一致（当前 native）
 - [ ] 8083 状态没被自检改掉：`/health` loaded=true 且 max_context 与自检前一样（现在 131072）
 - [ ] 目视/截图：引擎 N/3、4 个档位按钮、工作台按 env 显隐
+- [ ] `/chat` 200（chat.html 在 repo dashboard/ 下、相对路径读取）；`/api/models` 200
 - [ ] 有实测数字 → `docs/benchmarks.md` 新 §（编号递增）
 
 ## 6. 发版（和别的一样：四件套 + gate）

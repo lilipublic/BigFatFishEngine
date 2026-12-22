@@ -1272,3 +1272,12 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
   → 与新的 4 档最优按钮冲突：选「上下文 256K」得到的是 native 256K 而不是 256K 最优 BasinKV int8 69.7；「默认（视频配方）」还把 ctx 设成 1048576。已过时。
 - 处置：从 2060 dashboard（kvmem/monitor/dashboard-v3.mjs 与 repo dashboard-v3-2060.mjs）**删掉 `<select id="presetSel">` 和 `<button id="presetSave">`** 两个元素；JS 里 loadPresets 有 `if(!sel) return` 守卫、onchange/onclick 都有 `if($('presetSel'))` → 安全无引用错误。/api/presets 接口留着（无害，不再有 UI 入口）。
 - 验证：node --check 过；8095 重启（PID 22568，BFE_DAYU=1）→ 页面无 id="presetSel"/id="presetSave"，ctxBar 4 档还在；8083 loaded 131072。
+
+## §85 修「打开聊天」在仓库版用不了（chat.html 不在仓库 + 路径写死作者机）— 2026-12-22 15:10
+
+- 用户：上传的版本点「打开聊天」用不了。
+- 根因：两份 dashboard 的 `CHAT_HTML` 都硬编码 `D:\HarnessWork\kvmem\monitor\chat.html`（作者机路径）；仓库里没有 chat.html → 别人 clone 后 GET /chat → 500 `chat.html missing`。
+- 修：① 把 `chat.html`（23,391 B）复制进 `dashboard/chat.html`；② 两份 dashboard 改成 `const CHAT_HTML = process.env.BFE_CHAT_HTML || fileURLToPath(new URL('./chat.html', import.meta.url))`（node:url 的 fileURLToPath as __fup 引入）。
+- 验证：repo 目录起 8098 临时实例 → GET /chat 200 len 23391；live 8095 重启（PID 7976，BFE_DAYU=1）→ /chat 200 len 23391；/api/models 200（6 个）。
+- 文档 DASHBOARD-STANDARD §3 加规则 8 + 自检表加 /chat 检查。
+- 注：v1.6.94 已被 4090 会话占用（4090 唯一最优引擎等）→ 本条重做为 v1.6.95。

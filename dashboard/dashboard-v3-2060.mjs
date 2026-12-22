@@ -67,7 +67,8 @@ async function activeModel() {
 }
 
 const startedAt = Date.now();
-const CHAT_HTML = 'D:\\HarnessWork\\kvmem\\monitor\\chat.html';
+import { fileURLToPath as __fup } from 'node:url';
+const CHAT_HTML = process.env.BFE_CHAT_HTML || __fup(new URL('./chat.html', import.meta.url));
 
 function tail(file, n) {
   try {

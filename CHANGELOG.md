@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.95 — 2026-12-22 14:53
+
+### 修「打开聊天」在仓库版用不了：chat.html 补进仓库 + CHAT_HTML 改相对路径（原写死作者机 D:\HarnessWork\kvmem\monitor\chat.html）
+- dashboard/chat.html（23,391 B）进仓库；两份 dashboard 改 `BFE_CHAT_HTML || fileURLToPath(new URL('./chat.html', import.meta.url))`。
+- 验证：repo 起 8098 → /chat 200 len 23391；8095 重启 PID 7976 → /chat 200；/api/models 200。
+- DASHBOARD-STANDARD §3 加规则 8 + 自检表加 /chat。benchmarks §85。v1.6.94 已被 4090 会话占用。
+
 ## v1.6.94 — 2026-12-22 15:25
 
 ### 4090 唯一最优引擎（best:true）+ 修速度大数字 200 的显示 bug（重放于 v1.6.92 之上）
