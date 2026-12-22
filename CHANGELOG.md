@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.110 — 2026-12-22 23:25
+
+### 256K int8 短屏 batch83：vram-reserve/expert-swaps/defer-rank/draft 开关 8 臂 → 只 defer-rank 2 名义 +0.4%（噪声级）
+- vr384 82.95 / vr768 80.41 / swaps128 81.65 / swaps512 invalid / dr2 84.32 / dr4 77.95 / 去draft-head-q4 81.32 / 去draft-screen 80.1（base 84.0）→ 真 256K 复测 dr2 + lookup2（batch84 跑中）。
+- 附：drafts accepted 短 ~73–76% vs 256K 80.9% → 深度掉速不是 acceptance 变差。benchmarks §98。
+
 ## v1.6.109 — 2026-12-22 23:06
 
 ### 256K int8 最后 4 个 BasinKV 旋钮（beta 0.05/0.20、cap6/12）→ 全部 < 69.7

@@ -1418,3 +1418,19 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   | basinkv-cap 12 | 62.1 | 82 tok / 1321.0 ms；drafts 56 accepted 43；prefill 318.4 |
 - → 都不如 baseline；256K 最好仍 **BasinKV int8 + sphere, cap8, beta 0.10（69.7）**。
 - 当晚（18:00 后 → 23:05）batch79–82 中 BasinKV 旋钮全部扫完，无新最好。
+
+## §98 256K int8 配置短 m400 屏 batch83（8 臂：vram-reserve / expert-swaps / defer-rank / draft 开关）— 2026-12-22 23:24
+
+- batch83（256K int8 sphere，短 m400，3 轮 + warmup；参照 batch80 同配置 base 84.0）：
+  | variant | m400 中位 | 3 轮 |
+  |---|---:|---|
+  | vram-reserve 384 | 82.95 | 84.78 / 82.95 / 79.59 |
+  | vram-reserve 768 | 80.41 | 80.41 / 79.58 / 80.75 |
+  | expert-swaps 128 | 81.65 | 82.78 / 80.17 / 81.65 |
+  | expert-swaps 512 | invalid | load failed |
+  | defer-rank 2 | **84.32** | 84.32 / 86.25 / 83.18 |
+  | defer-rank 4 | 77.95 | 76.88 / 77.95 / 81.92 |
+  | 去掉 draft-head-q4 | 81.32 | 81.32 / 81.73 / 80.97 |
+  | 去掉 draft-screen | 80.1 | 80.07 / 80.1 / 80.1 |
+  → 唯一名义上略超的是 defer-rank 2（+0.4%，噪声级）→ 真 256K 复测（batch84）；其余都更差。
+- 附：短 m400 的 drafts accepted：183/252、198/260、167/229（≈73–76%）；256K int8 = 76/94（80.9%）→ **深度掉速不是 acceptance 变差**，是每 token 其他开销随深度增大。
