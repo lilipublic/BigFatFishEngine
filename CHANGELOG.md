@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.85 — 2026-12-22 14:06
+
+### 2060 dashboard / watchdog 文案修正：看门狗日志不再硬编码 KVMem（改用 .engine-mode）
+- watchdog-8083.ps1：starting engine on 8083 (mode=…) / engine is serving again (mode=…) / engine did not become ready…；watchdog started (engine follows .engine-mode)
+- 重启 watchdog（新 PID 19480，14:05:55）；8083 loaded 131072 native 正常。
+- 说明：dashboard 引擎 N/3（v1.6.79）已在 GitHub；截图是旧页面缓存 → Ctrl+F5 刷新。benchmarks §80。v1.6.84 已被 4090 会话占用。
+
 ## v1.6.84 — 2026-12-22 14:20
 
 ### 4090 回 0.7.0 定版（vision 开）；0.8.2 追加三组仍不敌；dashboard 面板从 GitHub 拉新

@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.84** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.85** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.85** | 2026-12-22 14:06 | **watchdog 文案修正**：读 .engine-mode，不再硬编码 KVMem | benchmarks §80 |
 | **v1.6.84** | 2026-12-22 14:20 | **4090 回 0.7.0 定版 + vision 开**；0.8.2 追加 3 组仍不敌；面板从 GitHub 拉新 | benchmarks §79 |
 | **v1.6.83** | 2026-12-22 13:22 | **午间收官（2060）：appergb 新 exe 512K 60.2（旧 64.3）无收益**；8083 还原 native | benchmarks §78 |
 | **v1.6.82** | 2026-12-22 | **公平对决：0.7.0 @1M 比 0.8.2 快 6–11%** → 生产切回 0.7.0（新模块 `seppia070`，DFlash2-only，中位 429.8 / 平均 546.9）；0.8.2 的 37/40 层无 CLI 可修 |

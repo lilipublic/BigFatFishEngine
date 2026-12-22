@@ -1221,3 +1221,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 回 0.7.0：`--drafter dflash2 --quant kv=fp8 --quant dense=fp8 --embed-host on --ctx 1048576 --prefill-chunk 4096 --vision …\mmproj-BF16.gguf --kv-host-budget 2gb`；`/v1/models` 1048576 / text+image；`.active=seppia070`。
 - dashboard 拉新（dashboard-v3.mjs + panel.mjs 等）→ 重启 8095 → `/api/status` 200。
 - 数据：bench\b112-082-densefp8.json、bench\b113-082-T16.json、bench\b115-082-070style.json。
+
+## §80 dashboard / watchdog 文案修正（2060）— 2026-12-22 14:07
+
+- 用户截图（14:04，8083 已还原 native）里看门狗区仍显示 `starting KVMem on 8083` / `KVMem did not become ready within 300 s` → 原因：`watchdog-8083.ps1` 的 Write-Log 文案硬编码 KVMem（实际 `start-8083.ps1` 已按 `.engine-mode` 分派 native/kvmem/seppia）。
+- 修：`watchdog-8083.ps1` 的日志改为读 `.engine-mode`：`starting engine on 8083 (mode=native)` / `engine is serving again (mode=…)` / `engine did not become ready within 300 s (mode=…)`；`watchdog started (engine follows .engine-mode: native/kvmem/seppia)`。
+- 重启 watchdog → 新 PID 19480（14:05:55），8083 loaded、max_context 131072（native）仍正常。
+- 另：v1.6.79 的 dashboard「引擎 N/3」已上传 GitHub（在 v1.6.83 历史里）；用户截图是 12:24 之前打开的旧页面（旧 JS）→ Ctrl+F5 刷新即见新标签。
+- 注：v1.6.84 被 4090 会话占 → 本条改 v1.6.85，benchmark 号 §80。

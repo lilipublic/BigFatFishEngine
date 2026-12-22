@@ -164,3 +164,4 @@
 | **v1.6.82** | 2026-12-22 | **公平对决 0.7.0 vs 0.8.2 @1M：0.7.0 快 6–11% → 切回 seppia070（DFlash2-only）** | bench_fair n=15：0.7.0 中位 429.8 / 平均 546.9 / 峰值 883.8 / TTFT 27.8ms；0.8.2 404.5 / 493.5 / 74.7ms；0.8.2 37/40 host-backed 无 CLI 可修 | bench/fair/FAIR-082-vs-070.md；`--moe-host-budget off` INFEASIBLE；新模块 seppia070，`.active=seppia070` |
 | **v1.6.83** | 2026-12-22 13:22 | **午间收官（2060）：appergb 新 exe 512K 60.2（旧 64.3）无收益；8083 还原 native** | prefill 2912.4 @182.8；月下雪包 512K 65.7 / prefill 504.6 | benchmarks §78 |
 | **v1.6.84** | 2026-12-22 14:20 | **4090 回 0.7.0 定版（vision 开）；0.8.2 追加 3 组仍不敌；面板拉新** | b112 331.0 / b113 362.5 / b115 338.7 全 < b103 377.3；切 seppia070（1M，DFlash2-only）；dashboard-v3 + panel.mjs 更新 | 8083 /v1/models 1048576, text+image；8095 /api/status 200 |
+| **v1.6.85** | 2026-12-22 14:06 | **watchdog 文案修正（读 .engine-mode，不再硬编码 KVMem）** | 新 watchdog PID 19480；8083 native loaded 131072 | benchmarks §80 |
