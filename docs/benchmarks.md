@@ -1380,3 +1380,17 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   | window6 | 59.0 | 79 tok/1338.5 ms；drafts 68 accepted 41；prefill 318.0 |
   | lookup0 | 61.2 | 81 tok/1323.0 ms；drafts 59 accepted 43；prefill 319.4 |
 - → 都不如 baseline；window 上限 8（超过就 load fail）。256K 最好仍是 BasinKV int8 + sphere（69.7）。
+
+## §95 256K int8 配置上的短 m400 屏 7 臂（cache-bias / draft-cache-boost / tail-skip）— 2026-12-22 21:24
+
+- batch80：256K int8 sphere 配置（同 256K 69.7），m400 3 轮 + warmup：
+| variant | m400 中位 | 3 轮 |
+|---|---:|---|
+| **bk-i8-base2**（同批基准）| **84.0** | 84 / 83.53 / 85.77 |
+| cache-bias 0.3 | 77.85 | 74.72 / 77.85 / 82.27 |
+| cache-bias 0.7 | 85.14 | 83.77 / 85.14 / 85.21 |
+| draft-cache-boost 1.0 | 82.54 | 82.54 / 83.87 / 81.11 |
+| draft-cache-boost 4.0 | 85.4 | 85.4 / 83.54 / 88.18 |
+| tail-skip 0 | 76.36 | 76.4 / 76.36 / 73 |
+| tail-skip 8 | 73.86 | 73.86 / 74.64 / 73.26 |
+- → 只 cb07（+1.4%）与 dcb40（+1.7%）微超基线（噪声级）→ 上 256K 真 prompt（batch81，跑中）；其余更差（cb03 −7%、tail-skip 更差 −9/−12%）。

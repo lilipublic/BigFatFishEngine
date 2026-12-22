@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.107 — 2026-12-22 21:24
+
+### 256K int8 配置短 m400 屏 7 臂：只 cache-bias 0.7 / draft-cache-boost 4.0 微超（+1.4/+1.7%，噪声级）→ 上真 256K
+- base 84.0；cb0.3 77.85；cb0.7 85.14；dcb1.0 82.54；dcb4.0 85.4；tail-skip0 76.36；tail-skip8 73.86。
+- batch81 真 263K prompt 测 cb07 与 dcb40（跑中）。benchmarks §95。
+
 ## v1.6.106 — 2026-12-22 21:05
 
 ### 256K int8 再扫 4 个旋钮（threads14 / window12 / window6 / lookup0）：全部 ≤ 69.7
