@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.87** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.88** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.88** | 2026-12-22 14:55 | **dashboard-v3 4090 适配版**：无 /metrics 时自动回退 /v1/stats + /v1/logs，MODEL_ROOTS 加 D:\seppia\models | — |
 | **v1.6.87** | 2026-12-22 14:35 | **dashboard 引擎选择：列表选择器**（共 3 个 + 每个优/劣）| benchmarks §81 |
 | **v1.6.86** | 2026-12-22 14:15 | **澄清两个面板**：8095 是 dashboard-v3（3 引擎可选）；`dashboard/panel.mjs` v1.6.17 是旧极简便携版（别混）| — |
 | **v1.6.85** | 2026-12-22 14:06 | **watchdog 文案修正**：读 .engine-mode，不再硬编码 KVMem | benchmarks §80 |
@@ -141,6 +142,8 @@
 
 > ⚠️ **两个面板别搞混**：本机 8095 跑的是 **dashboard-v3**（完整版，v1.6.79 起「引擎 N/3」可选引擎，数据来自 8083 /metrics）。仓库里的 **`dashboard/panel.mjs`（便携面板 v1.6.17，12-20 的极简旧版）** 是另一份页面（单文件、只看状态/跑 m400，**不是**本机 8095 那个）——看到「便携面板 v1.6.17」就说明开的是旧版。两者默认端口都是 8095，别同时开。
 
+> 🟢 **4090 适配版（v1.6.88）**：`dashboard-v3.mjs` 在 4090（seppia 0.7.0）上 `/metrics` 404 时自动回退 8083 的 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 已加 `D:\seppia\models`。启动示例：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。
+
 **部署完看不到页面？** 现在仓库自带一个便携面板，一键就能打开：
 
 1. 双击 `dashboard\创建桌面快捷方式.cmd` → 桌面出现 **大肥鱼面板** 图标
@@ -148,7 +151,7 @@
 3. 不想建快捷方式也行：直接双击 `dashboard\一键打开面板.cmd`
 
 面板显示：**引擎状态 / 模型 / 上下文上限 / m400 解码速度（点按钮跑 3×400）/ 网关接入参数**。
-- **完整版面板**（`dashboard/dashboard-v3.mjs`，就是本机 8095 在跑的那个，吃 8083 的 `/metrics`）：解码速度曲线 / 专家缓存命中 / 显存 / 上下文 / 最近请求 / 引擎参数 / 看门狗日志（路径按作者机器写的，需要 `D:\HarnessWork\kvmem\...`）
+- **完整版面板**（`dashboard/dashboard-v3.mjs`，就是本机 8095 在跑的那个，吃 8083 的 `/metrics`；**4090 适配版**：无 /metrics 时自动回退 `/v1/stats` + `/v1/logs`）：解码速度曲线 / 专家缓存命中 / 显存 / 上下文 / 最近请求 / 引擎参数 / 看门狗日志（路径按作者机器写的，需要 `D:\HarnessWork\kvmem\...`）
 - 仓库自带的**便携版**（`dashboard/panel.mjs`，单文件 node，无外部依赖），**不依赖** `D:\HarnessWork\kvmem` 作者路径
 - 改端口/API：环境变量 `BFE_PORT`（默认 8095）、`BFE_API`（默认 `http://127.0.0.1:8083`）、`BFE_NODE`（node 路径）
 - 前提：引擎已按 docs/QUICKSTART.md 起在 8083（面板本身不启动引擎）

@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.88 — 2026-12-22 14:55
+
+### dashboard-v3 4090 适配版（RTX 4090 + seppia 0.7.0）
+- `dashboard/dashboard-v3.mjs`：`/metrics` 404 时自动回退 8083 的 `/v1/stats` + `/v1/logs` → 引擎/硬件/live/请求列表/totals 都有数据（4090 的 seppia 0.7.0 没有 /metrics，只有 /v1/stats、/v1/logs）。
+- `MODEL_ROOTS` 增加 `D:\seppia\models`（列出 4090 的 Qwen4-35B-A3B UD-IQ4_XS）；`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 环境变量可覆盖 API / 看门狗日志 / 模型根。
+- `activeModel()` 接受非 .gguf 的 /v1/models id（4090 seppia 报 `qwen4`）。
+- 4090 实测：/api/status up=true、model=qwen4、ctx 1,048,576、kv fp8、hybrid、vision true、GPU 23.5/24 GiB；models 2 条、requests 2 条、watchdog 4 行（BFE_WLOG=D:\seppia070\run.log）。
+- 启动：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。
+
 ## v1.6.87 — 2026-12-22 14:35
 
 ### dashboard-v3：引擎按钮改成「列表选择器」——显示共 3 个 + 每个优/劣

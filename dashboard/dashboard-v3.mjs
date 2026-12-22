@@ -1,4 +1,5 @@
 // KVMem 监控面板 v3 —— 直接吃引擎的 /metrics JSON（一次请求拿全量）
+// 4090 适配版 (v1.6.88): /metrics 缺失时回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API / BFE_WLOG / BFE_MODEL_ROOTS 可覆盖
 // 启动: node dashboard-v3.mjs   → http://127.0.0.1:8095/
 import http from 'node:http';
 import fs from 'node:fs';
@@ -7,10 +8,10 @@ import net from 'node:net';
 
 const PORT = Number(process.env.PORT || 8095);
 const HOST = '127.0.0.1';
-const API = 'http://127.0.0.1:8083';
-const WLOG = 'D:\\HarnessWork\\kvmem\\watchdog-8083.log';
+const API = process.env.BFE_API || 'http://127.0.0.1:8083';
+const WLOG = process.env.BFE_WLOG || 'D:\\HarnessWork\\kvmem\\watchdog-8083.log';
 
-const MODEL_ROOTS = ['C:\\kvmem-models', 'D:\\HarnessWork\\kvmem\\models'];
+const MODEL_ROOTS = process.env.BFE_MODEL_ROOTS ? process.env.BFE_MODEL_ROOTS.split(';') : ['C:\\kvmem-models', 'D:\\HarnessWork\\kvmem\\models', 'D:\\seppia\\models'];
 
 function pathLabel(dir, firstName) {
   const seg = String(dir).split(/[\\/]/).filter(Boolean);
@@ -62,7 +63,7 @@ async function activeModel() {
   // 2) 引擎自报的 /v1/models id（可能是别名）
   const r = await get('/v1/models');
   const id = r.json && r.json.data && r.json.data[0] && r.json.data[0].id;
-  if (typeof id === 'string' && /\.gguf$/i.test(id)) return id;
+  if (typeof id === 'string' && id) return id;
   return null;
 }
 
@@ -128,8 +129,53 @@ function mergeHw(prev, cur) {
   return o;
 }
 
+function statsAsMetrics() {
+  return (async function () {
+    const s = await get('/v1/stats');
+    if (!s.ok) return s;
+    const j = s.json || {}, g = j.gpu || {}, sys = j.system || {}, kv = j.kv || {}, q = j.queue || {}, lr = j.last_request || {};
+    const dts = Number(lr.decode_tok_s) || 0;
+    const reqs = [];
+    try {
+      const lg = await get('/v1/logs', 2500);
+      const logs = (lg.json && lg.json.logs) || [];
+      for (const L of logs) {
+        if (!L || typeof L.msg !== 'string' || L.msg.indexOf('request id=') !== 0) continue;
+        const f = {};
+        L.msg.replace(/([A-Za-z_][A-Za-z0-9_]*)=([^ ]+)/g, function (m, k, v) { f[k] = v; return m; });
+        const pre = Number(f.prefilled) || 0, gen = Number(f.generated) || 0;
+        const ps = Number(f.prefill_s) || 0, ds = Number(f.decode_s) || 0;
+        let tt = Date.now() / 1000;
+        try { const p = String(L.time || '').split(':'); if (p.length === 3) { const dd = new Date(); dd.setHours(Number(p[0]), Number(p[1]), Math.floor(Number(p[2]))); tt = dd.getTime() / 1000; } } catch (e) {}
+        reqs.push({ id: f.id || '', time: tt, prompt_tokens: pre, output_tokens: gen,
+          prompt_ms: ps * 1000, ttft_ms: ps * 1000, duration_s: ps + ds, decode_s: ds,
+          decode_tok_s: ds > 0 ? gen / ds : 0,
+          hit_rate: pre > 0 ? (Number(f.reused) || 0) / pre : 0,
+          reused: Number(f.reused) || 0, actual_cached_tokens: Number(f.reused) || 0 });
+      }
+      reqs.sort(function (a, b) { return b.time - a.time; });
+    } catch (e) {}
+    const sum = function (f) { let t = 0; for (const r of reqs) t += Number(f(r)) || 0; return t; };
+    return { ok: true, json: {
+      engine: { backend: 'seppia 0.7.0 (4090)', engine: 'seppia', model: j.model || 'qwen4', version: '0.7.0',
+        context: kv.max_tokens, max_context: kv.max_tokens, kv_type: kv.format,
+        mode: (j.drafter && j.drafter.kind) || '', expert_slots: 256, expert_cache_mib: 16640,
+        mtp: 0, pool_workers: 1, has_vision: j.has_vision, prefill_chunk: j.prefill_chunk_tokens,
+        precision: j.precision || '' },
+      hardware: { gpu_util: g.util_pct, gpu_mem_used: (g.vram_used_bytes || 0) / 1024, gpu_mem_total: (g.vram_total_bytes || 0) / 1024,
+        gpu_power: g.power_w, gpu_temp: g.temp_c, ram_used: sys.ram_used_bytes, ram_total: sys.ram_total_bytes, cpu: sys.cpu_pct },
+      live: { state: q.running ? 'generating' : 'idle', queued: q.waiting || 0, tok_s: dts, tok_s_mean: dts, generated: (lr.generated_tokens || 0) },
+      totals: { requests: reqs.length, prompt_tokens: sum(function (r) { return r.prompt_tokens; }),
+        output_tokens: sum(function (r) { return r.output_tokens; }), decode_ms: sum(function (r) { return r.decode_s * 1000; }),
+        drafts_accepted: 0, drafts_offered: 0, since: 0 },
+      requests: reqs, history: { tok_s: [] },
+      hardware_static: { gpu_name: g.name, cpu_name: sys.cpu_name }
+    } };
+  })();
+}
 async function status() {
-  const m = await get('/metrics');
+  let m = await get('/metrics');
+  if (!m.ok) m = await statsAsMetrics();
   const h = await get('/health');
   const d = m.json || {};
   const hist = d.history || {};
