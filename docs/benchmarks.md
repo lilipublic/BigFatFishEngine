@@ -1200,3 +1200,15 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 对照 0.7.0 @1M（b92 dflash2-only）：396.1 / 537.3
 - 扫参（≤375）：kv fp8 350.1；min-conf .7 374.9；T7 353.4；chunk8192 369.0；hb4g 366.3；dflash2-only 342.6；vision 361.1；auto 331.2；T15 360.1；vocab64k 373.3；lmhead q6 362.0；embed off T8 357.6；dense=int8 362.2；profile 4090 346.6
 - 数据：docs/BENCH-4090.md 2026-12-22 节
+
+## §78 午间窗口收官（13:21）：appergb 新 exe 512K 60.2（不如此前旧 exe 64.3）→ 新 patch 无实际收益；8083 已还原 native — 2026-12-22 13:21
+
+- **appergb 新 patch exe + BasinKV int8 + READ_MIB=512 + pb2048 + stage-ring/next → 真 532,501 prompt**：prefill **2912.4 s @182.8**（旧 exe 2906.8，不快）；decode **60.2**（95 tok / 1578 ms；drafts 54/79）；needle ok → **不如旧 exe 64.3**。
+  → 新 patch 在 2060 上：131K m400 87.15（无涨）、16K prefill 922.4（有涨）、但 512K prefill/decode 都没赢 → **没看到实际收益**。
+  - 编 exe 说明：clean 5d1dc8a + patch sha 6f197371 ✓（patch 引用但没打包 prefill_prof.hpp → 写 no-op stub 才编过）；exe 84,848,128 B sha cbc3a8f4…；需 CUDA13.5 PATH。
+- **午间窗口三个候选结论**：① appergb 新 patch → 无收益（仅 16K prefill 922.4 新最好）；② 月下雪 poly16+KVMem 包（iq4-256k no-engram）→ 512K decode 65.7 ≈ 我们 64.3，但 prefill 504.6（2.75× 快）；256K 53.1；③ 256K 无损 → int8 短 84.65 → 69.7 = −17.7%（未达）。
+- **状态**：8083 已还原 **native PolyStrata**：loaded、max_context 131072、images true、model qwen4-35b-a3b-abliterated-ud-iq4_xs、PriorityClass High（PID 16336，13:20:26）；.engine-mode=native、.paused 删、arm.txt 删、8111/8086 down。
+- 未做/未达：质量门、1M/256K ≥80、512K ≥80、prefill ≥1000、256K 无损、poly16 复测、rk4v4、qsa。
+- 原始：`docs/data/appergb-new1222-basinkv-512k-int8-read512-needle-20261222.json`。
+
+> 注：v1.6.81/82 被 4090 会话先占了（4090 seppia 0.8.2 等）→ 本条改为 v1.6.83；benchmarks 号顺延到 §78。

@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.83 — 2026-12-22 13:22
+
+### 午间窗口收官（2060）：appergb 新 exe 512K 60.2（旧 64.3）→ 新 patch 无实际收益；8083 已还原 native
+- 新 patch exe + BasinKV int8 + READ_MIB512 + ring → 真 532,501：prefill 2912.4 s @182.8（不快）；decode 60.2（95 tok/1578 ms；drafts 54/79）→ 不如旧 exe 64.3。
+- 16K prefill 922.4 是它唯一亮点；512K 没复制。月下雪包 512K 65.7 / prefill 504.6（2.75× 快）是其价值。
+- 8083 还原 native（loaded 131072 images true，PID 16336）；8111/8086 down。benchmarks §78。
+- 注：v1.6.81/82 是 4090 会话的；本条接在其后为 v1.6.83。
+
 ## v1.6.82 — 2026-12-22 14:05
 
 ### 公平对决 0.7.0 vs 0.8.2 @1M：0.7.0 更快 → 生产切回 0.7.0（DFlash2-only，新模块 seppia070）
