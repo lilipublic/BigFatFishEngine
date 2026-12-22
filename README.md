@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.77** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.78** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -27,6 +27,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
+| **v1.6.78** | 2026-12-22 09:06 | **夜班收官：1M int8 47.8 tok/s**（<52.0 wht_int4）；今晚最好 512K 64.3 / 256K 69.7 / prefill 908.8 — **≥80 未达成** | benchmarks §75 |
 | **v1.6.77** | 2026-12-22 06:08 | **BasinKV 512K int8 = 64.3 tok/s**（+2% 噪声，没到 80）；1M int8 已开跑（ETA ~08:55–09:00）| benchmarks §74 |
 | **v1.6.76** | 2026-12-22 05:17 | **seppia v0.8.2 sm75：s8tc OFF 更慢（回 ON）；质量门 27/28@400（co3 真错）** | benchmarks §73 |
 | **v1.6.75** | 2026-12-22 05:11 | **更正 v1.6.74 半套**（NameError 导致 VERSION/README/ITERATIONS 未更新）；补行，gate 加「第一节=当前版本」检查 | — |

@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.78 — 2026-12-22 09:06
+
+### 夜班收官：1M int8 = 47.8 tok/s（<52.0 wht_int4）；今晚目标 512K/1M ≥80 未达成（照实）
+- 1M int8 真 1,029,081：HTTP 200 needle ok；prefill 10165.8 s @101.2；decode 47.8（99 tok / 2072.5 ms；drafts 47/69）；1718 experts。
+- 整夜最好：512K 64.3（int8）· 1M 52.0（wht_int4）· 256K 69.7（int8）· prefill 908.8 @16K；质量门未跑。
+- 512K≥60 配置已进库 `configs/rtx2060-6gb/native-basinkv-512k-int8.json`；benchmarks §75。
+- 8083 已还原 native loaded（131072 / images true）；.paused 删、8086 down。
+
 ## v1.6.77 — 2026-12-22 06:08
 
 ### BasinKV 512K int8 = 64.3 tok/s（vs wht_int4 63.0，+2% 噪声）→ 256K 的 int8 收益没重现；1M int8 已开跑

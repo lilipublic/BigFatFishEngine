@@ -1154,3 +1154,20 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 按 05:30 指示已立刻开 **1M int8 真 prompt**（1,029,081；ctx 1048576；06:07 启动，正在 load）；prefill ~2.8h → 预计 **~08:55–09:00**（比 08:50 硬停晚几分钟）。
 - 到 08:50 未完成就按硬停停掉，照实写「1M int8 未完成（已读 X 万 token）」。
 - 证据：`docs/data/basinkv-2060-512k-int8-20261222.json`。
+
+## §75 夜班收官：1M int8 = 47.8 tok/s（< 52.0 wht_int4）；整夜总结 — 2026-12-22 09:05
+
+- **1M int8 最终**（真 1,029,081 tokens，06:13:20 重启成功 → 09:03 完）：HTTP 200、needle ok；prefill **10,165.8 s @101.2 tok/s**（2h49m）；decode **47.8 tok/s**（99 tok / 2072.5 ms；drafts 47/69）；1718 experts in VRAM（2.7 GiB, pool 2796 MiB）→ **不如 wht_int4 的 52.0**。
+  - 证据 `docs/data/basinkv-2060-1m-int8-needle-20261222.json`；一次 1M int8 load 只剩 200MiB → 0 experts → 作废（06:12 停）；06:13 重启才计入。
+- **整夜最好（2060 6GB，Q4 UD-IQ4_XS，真 prompt）**：
+  | 目标 | 最好 | 达标 |
+  |---|---:|---|
+  | 512K decode ≥60 / ≥80 | **64.3**（BasinKV int8, 532,501）; 63.0（wht_int4） | 60 ✅ / 80 ❌ |
+  | 1M decode ≥80 | **52.0**（wht_int4）; 47.8（int8） | ❌ |
+  | 256K decode ≥80 | **69.7**（int8+sphere）; 60.3（wht_int4） | ❌ |
+  | prefill ≥1000 | **908.8** @16K（pb2048+stage-ring/next）; 906 vram-physical | ❌ |
+  | 质量门 | 未跑 | — |
+  - KVMem 512K 最好 57.2（reserve256+BlockTokens64+QueryMaxTokens256）。
+  - 512K≥60 配置：`configs/rtx2060-6gb/native-basinkv-512k-int8.json`（BasinKV resident 2048 / cap 8 / sphere / wht_int4|int8；`--max-context 589824`、`--prompt-batch 2048`、`--vram-reserve-mib 512`、`--vram-physical`；**去掉 `--kv q8_0`**）。
+- 负结果：route-top 6（128K）速度 +2.5–4% 但 bench_v2 57 vs 67/100 掉穿 → 128K 无赢家；cap4 39.6 / cap16 45.2（cap8 最好）；resident 4096→43.9、1024→60.7；quest 62.2；int8+quest 62.6；int8+hotq8 64.0；threads 10/8/14/16 79–80 无益；pb4096 735、pb2560 905、pb3072 893、thin/stream/prefetch 无益；hydration 不可用；pf4-combo 与 seppia 冲突 experts=0 → invalid 不采用。
+- 状态：**8083 已还原 native loaded**（max_context 131072、images true、model qwen4-35b-a3b-abliterated-ud-iq4_xs、PriorityClass High，09:04:21）；.paused/arm.txt 删，8086 down，`.engine-mode=native`。
