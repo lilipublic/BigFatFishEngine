@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.105** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.106** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.106** | 2026-12-22 21:05 | **256K int8 再扫 4 旋钮全部 ≤69.7** | benchmarks §94 |
 | **v1.6.105** | 2026-12-22 20:06 | **口径更正：「≥80」= decode 中位数，不是平均** | benchmarks §93 |
 | **v1.6.104** | 2026-12-22 20:06 | **256K BasinKV int8 质量门 28/28** | benchmarks §92 |
 | **v1.6.103** | 2026-12-22 19:59 | **prefill 组合 5 变体：无新最好（vphys 922.4 追平）** | benchmarks §91 |

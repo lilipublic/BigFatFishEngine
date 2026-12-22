@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.106 — 2026-12-22 21:05
+
+### 256K int8 再扫 4 个旋钮（threads14 / window12 / window6 / lookup0）：全部 ≤ 69.7
+- threads14 63.5；window6 59.0；lookup0 61.2；window12 invalid（window 1–8）。
+- 256K 最好仍 BasinKV int8 + sphere 69.7。benchmarks §94。
+
 ## v1.6.105 — 2026-12-22 20:06
 
 ### 口径更正：「≥80」= decode 中位数（median），不是平均值（用户 20:10 更正）

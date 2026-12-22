@@ -1368,3 +1368,15 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - 用户原话：「更正下80是中位数不是平均」。
 - 我们所有 headline 数字本来就是 m400 的**中位**（3×400 token 每次取中位；多轮再取中位）：128K 87.7 / 256K 69.7 / 512K 64.3 / 1M 52.0 / prefill 922.4。
 - 已写入 AGENTS §3.2 一句：「≥80」指 decode 中位数。00:00 自动任务 prompt 也改了。
+
+## §94 256K int8 再扫 4 个旋钮（threads14 / window12 / window6 / lookup0）：全部 ≤ 69.7 — 2026-12-22 21:03
+
+- batch79：在 256K int8（69.7）上真 263,283 prompt：
+  | variant | decode | 明细 |
+  |---|---:|---|
+  | baseline int8（参考）| **69.7** | 129 tok / 1849.8 ms；drafts 76/94 |
+  | threads14 | 63.5 | 95 tok/1497.2 ms；drafts 66 accepted 53；prefill 318.4 |
+  | window12 | invalid | load fail「a window is 1 to 8 tokens」 |
+  | window6 | 59.0 | 79 tok/1338.5 ms；drafts 68 accepted 41；prefill 318.0 |
+  | lookup0 | 61.2 | 81 tok/1323.0 ms；drafts 59 accepted 43；prefill 319.4 |
+- → 都不如 baseline；window 上限 8（超过就 load fail）。256K 最好仍是 BasinKV int8 + sphere（69.7）。
