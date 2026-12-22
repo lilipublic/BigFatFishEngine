@@ -1,5 +1,5 @@
 // KVMem 监控面板 v3 —— 直接吃引擎的 /metrics JSON（一次请求拿全量）
-// 4090 特供版 v1.6.93：4090 唯一最优引擎 = 配置 best:true 的 seppia070；速度门槛 ≥50 token（bench 100-token 也计入）
+// 4090 特供版 v1.6.94：4090 唯一最优引擎 = 配置 best:true 的 seppia070；速度门槛 ≥50 token（bench 100-token 也计入）
 // 4090 适配版 (v1.6.88): /metrics 缺失时回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API / BFE_WLOG / BFE_MODEL_ROOTS 可覆盖
 // 启动: node dashboard-v3.mjs   → http://127.0.0.1:8095/
 import http from 'node:http';

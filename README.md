@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.93** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.94** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,7 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
-| **v1.6.93** | 2026-12-22 15:25 | **4090 唯一最优引擎**：best:true → 面板只认 seppia070；速度门槛 ≥150→≥50（修 200 显示 bug） | 重启后 quick bench 中位 412.8（此前 259.7） |
+| **v1.6.94** | 2026-12-22 15:25 | **4090 唯一最优引擎**：best:true → 面板只认 seppia070；速度门槛 ≥150→≥50（修 200 显示 bug） | 重启后 quick bench 中位 412.8（此前 259.7） |
 | **v1.6.92** | 2026-12-22 14:49 | **删掉旧参数预设下拉 + 保存预设**（native-only，已被 4 档按钮取代）| benchmarks §84 |
 | **v1.6.91** | 2026-12-22 14:48 | **大肥鱼工作台侧栏改为可选**：默认隐藏，`BFE_DAYU=1` 才显示 | benchmarks §83 |
 | **v1.6.90** | 2026-12-22 14:45 | **2060：按上下文档位一键切最优配置**（128K native / 256K·512K BasinKV int8 / 1M wht4）→ 见 dashboard-v3-2060.mjs | benchmarks §82 |
@@ -147,7 +147,7 @@
 
 > ⚠️ **两个面板别搞混**：本机 8095 跑的是 **dashboard-v3**（完整版，v1.6.79 起「引擎 N/3」可选引擎，数据来自 8083 /metrics）。仓库里的 **`dashboard/panel.mjs`（便携面板 v1.6.17，12-20 的极简旧版）** 是另一份页面（单文件、只看状态/跑 m400，**不是**本机 8095 那个）——看到「便携面板 v1.6.17」就说明开的是旧版。两者默认端口都是 8095，别同时开。
 
-> 🟢 **4090 特供版（v1.6.93）**：本面板专给 4090 —— **只有唯一最优引擎 seppia070**（`configs/rtx4090-24gb/seppia070.json` 的 `"best": true`：seppia v0.7.0 · 1M ctx · DFlash2-only · fp8 KV · vision；公平对决 n=15 中位 429.8 / mean 546.9）。引擎按钮只显示这一项，点击弹说明；只有 `best` 的引擎才进 `engines` 列表（其它配置仅存档）。切换/启停走 `bfe_engine.py use|stop`，跑分走 `tools/bench_fair.py`；2060 的引擎与「一键优化·极速稳准档·预设」已隐藏。无 /metrics 时回退 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 加 `D:\seppia\models`；`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。启动：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。※ 速度大数字门槛从 ≥150 降到 ≥50 token（bench 的 100-token 回答计入）；长上下文（1M needle）压测后 0.7.0 会掉速（~430→~260），重启引擎即恢复（实测 412.8）。
+> 🟢 **4090 特供版（v1.6.94）**：本面板专给 4090 —— **只有唯一最优引擎 seppia070**（`configs/rtx4090-24gb/seppia070.json` 的 `"best": true`：seppia v0.7.0 · 1M ctx · DFlash2-only · fp8 KV · vision；公平对决 n=15 中位 429.8 / mean 546.9）。引擎按钮只显示这一项，点击弹说明；只有 `best` 的引擎才进 `engines` 列表（其它配置仅存档）。切换/启停走 `bfe_engine.py use|stop`，跑分走 `tools/bench_fair.py`；2060 的引擎与「一键优化·极速稳准档·预设」已隐藏。无 /metrics 时回退 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 加 `D:\seppia\models`；`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。启动：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。※ 速度大数字门槛从 ≥150 降到 ≥50 token（bench 的 100-token 回答计入）；长上下文（1M needle）压测后 0.7.0 会掉速（~430→~260），重启引擎即恢复（实测 412.8）。
 
 **部署完看不到页面？** 现在仓库自带一个便携面板，一键就能打开：
 

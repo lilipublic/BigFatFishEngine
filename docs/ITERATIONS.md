@@ -170,6 +170,6 @@
 | **v1.6.89** | 2026-12-22 15:05 | **4090 特供版** | 引擎选择/启停/跑分接 4090 引擎模块（bfe_engine.py），5 个 4090 引擎中选；隐藏 2060 专用按钮 | /api/engine-mode active=seppia070 engines 5; up=true ctx 1048576 |
 | **v1.6.90** | 2026-12-22 14:45 | **2060：按上下文档位一键切最优配置**（128K native / 256K·512K BasinKV int8 / 1M wht4）| 验证 589824→131072 | benchmarks §82 |
 | **v1.6.91** | 2026-12-22 14:48 | **大肥鱼工作台侧栏改可选：默认隐藏，BFE_DAYU=1 才显示** | 8097 默认 disabled；8095 PID 20484 正常 | benchmarks §83 |
-| **v1.6.93** | 2026-12-22 15:25 | 4090 唯一最优引擎 + 速度显示修复 | config `best:true` → engineList 只返回 seppia070（engines 5→1）；速度门槛 ≥150→≥50（bench 100-token 计入）；1M 压测后要重启引擎 | engines 1; 重启后 quick bench 中位 412.8（此前 259.7） |
+| **v1.6.94** | 2026-12-22 15:25 | 4090 唯一最优引擎 + 速度显示修复 | config `best:true` → engineList 只返回 seppia070（engines 5→1）；速度门槛 ≥150→≥50（bench 100-token 计入）；1M 压测后要重启引擎 | engines 1; 重启后 quick bench 中位 412.8（此前 259.7） |
 | **v1.6.92** | 2026-12-22 14:49 | **删掉旧参数预设下拉+保存预设**（native-only，已被 4 档按钮取代）| 8095 PID 22568；页面无 presetSel | benchmarks §84 |
 | **v1.6.88** | 2026-12-22 14:55 | **dashboard-v3 4090 适配版** | /metrics 404 → 回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API/BFE_WLOG/BFE_MODEL_ROOTS | 4090 /api/status up=true models 2 requests 2 watchdog 4 |

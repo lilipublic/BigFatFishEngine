@@ -1,6 +1,6 @@
 # 更新日志
 
-## v1.6.93 — 2026-12-22 15:25
+## v1.6.94 — 2026-12-22 15:25
 
 ### 4090 唯一最优引擎（best:true）+ 修速度大数字 200 的显示 bug（重放于 v1.6.92 之上）
 - 用户确认「4090 只有一个最优解，那就用 4090 最优解」：`configs/rtx4090-24gb/seppia070.json` 加 `"best": true` (+ best_note)。`engineList()` 有 best 时只返回 best → `/api/engine-mode` engines 5 → 1；引擎按钮文案「4090 最优引擎 ▾：seppia v0.7.0 · 1M ctx · DFlash2-only (fp8 KV, vision)」；点击弹「4090 唯一最优引擎」说明。其它引擎配置留档，但面板不列、接口不认（POST 400）。
