@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.86** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.87** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.87** | 2026-12-22 14:35 | **dashboard 引擎选择：列表选择器**（共 3 个 + 每个优/劣）| benchmarks §81 |
 | **v1.6.86** | 2026-12-22 14:15 | **澄清两个面板**：8095 是 dashboard-v3（3 引擎可选）；`dashboard/panel.mjs` v1.6.17 是旧极简便携版（别混）| — |
 | **v1.6.85** | 2026-12-22 14:06 | **watchdog 文案修正**：读 .engine-mode，不再硬编码 KVMem | benchmarks §80 |
 | **v1.6.84** | 2026-12-22 14:20 | **4090 回 0.7.0 定版 + vision 开**；0.8.2 追加 3 组仍不敌；面板从 GitHub 拉新 | benchmarks §79 |

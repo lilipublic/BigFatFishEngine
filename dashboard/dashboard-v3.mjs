@@ -560,14 +560,27 @@ $('modeSpeed').onclick=function(){ setMode('speed') };
 $('modeQuality').onclick=function(){ setMode('quality') };
 loadMode(); setInterval(loadMode, 15000);
 $('engStop').onclick=function(){ if(confirm('终止引擎？推理与聊天会停，看门狗一并暂停；点“启动引擎”才恢复。')) engineAct('stop') };
-async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); const EN=[['native','native poly.15'],['kvmem','KVMem v0.20.poly1'],['seppia','sm75 seppia v0.6.4']]; const ei=EN.findIndex(x=>x[0]===j.mode); $('engMode').textContent = '引擎 '+(ei>=0?ei+1:0)+'/'+EN.length+'：'+(ei>=0?EN[ei][1]:j.mode); $('engMode').title='点击切换（当前 '+j.mode+'）→ 写 .engine-mode 经调度器重启，约 1 分钟'; }catch(e){} }
+async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); const EN=[['native','native poly.15'],['kvmem','KVMem v0.20.poly1'],['seppia','sm75 seppia v0.6.4']]; const ei=EN.findIndex(x=>x[0]===j.mode); $('engMode').textContent = '引擎 '+(ei>=0?ei+1:0)+'/'+EN.length+' ▾：'+(ei>=0?EN[ei][1]:j.mode); $('engMode').title='点击切换（当前 '+j.mode+'）→ 写 .engine-mode 经调度器重启，约 1 分钟'; }catch(e){} }
 $('engMode').onclick=function(){
   fetch('/api/engine-mode',{cache:'no-store'}).then(r=>r.json()).then(async j=>{
-    const ORDER=['native','kvmem','seppia']; const cur=j.mode||'kvmem'; const ci=ORDER.indexOf(cur); const want=ORDER[(ci<0?0:ci+1)%ORDER.length];
-    const WN={native:'原生 PolyStrata poly.15（最快，128K）',kvmem:'KVMem v0.20.poly1（1M 47.3）',seppia:'sm75 seppia v0.6.4（1M 14.9）'};
-    if(!confirm('切换引擎到 '+WN[want]+'（第 '+((ORDER.indexOf(want))+1)+'/3 个）？引擎会重启，约 1 分钟不可用。')) return;
+    const ORDER=['native','kvmem','seppia'];
+    const INFO={
+      native:{n:'native PolyStrata poly.15',pro:'短上下文最快：128K m400 87.7；生产默认 128K',con:'默认 ctx 131072 上限；512K 要另配 BasinKV（512K 64.3 / 256K 69.7 / 1M 52.0）'},
+      kvmem:{n:'KVMem v0.20.poly1',pro:'1M 可用：真 1M decode 47.3；512K 57.2；有 hydration/rk4v4',con:'短上下文较慢：server timings 58.3（m400 64.5）；1M 掉速 -18.9%'},
+      seppia:{n:'sm75 seppia v0.6.4',pro:'支持 1M 上下文（ctx 1048576）、DFlash2 投机',con:'最慢：真 1M 14.86；1M ctx 短 prompt 37.8'}
+    };
+    const cur=j.mode||'kvmem';
+    let msg='可选引擎：共 '+ORDER.length+' 个\n';
+    ORDER.forEach((k,i)=>{ const o=INFO[k]; msg+='\n'+(i+1)+'. '+o.n+(k===cur?'   ← 当前':'')+'\n    优：'+o.pro+'\n    劣：'+o.con+'\n'; });
+    msg+='\n输入编号 1-'+ORDER.length+' 切换（引擎会重启，约 1 分钟）；取消返回。';
+    const pick=prompt(msg, String((ORDER.indexOf(cur)+1)||1));
+    if(pick==null) return;
+    const want=ORDER[parseInt(pick,10)-1];
+    if(!want){ alert('没有这个编号（只有 1-'+ORDER.length+'）'); return; }
+    if(want===cur){ toast('已经是 '+INFO[want].n); return; }
+    if(!confirm('切换引擎到 '+INFO[want].n+'？引擎会重启，约 1 分钟不可用。')) return;
     toast('正在切换并重启引擎…');
-    try{ const r=await fetch('/api/engine-mode?m='+want,{method:'POST'}); const k=await r.json(); toast(k.ok?'已写入 '+want+'，引擎重启中（约 1 分钟）':'切换失败：'+(k.error||'')); setTimeout(loadEngMode, 3000); }catch(e){ toast('切换失败：'+e.message); }
+    try{ const r2=await fetch('/api/engine-mode?m='+want,{method:'POST'}); const k=await r2.json(); toast(k.ok?'已写入 '+want+'，引擎重启中（约 1 分钟）':'切换失败：'+(k.error||'')); setTimeout(loadEngMode, 3000); }catch(e){ toast('切换失败：'+e.message); }
   }).catch(()=>{});
 };
 $('benchBtn').onclick=async function(){
