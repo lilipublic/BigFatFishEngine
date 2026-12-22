@@ -1453,3 +1453,12 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   - 1000 tok/s 需 2.66 TB/s（显存带宽的 7.9×）；prefill 1e8 tok/s 需 ~760 PFLOPS（RTX 2060 FP16 tensor 51.6 TFLOPS 的 ~15,000×）→ 物理不可达。
 - 用户接受：**目标写成「逼近 2060 现实上界」**（不再硬追 80 / 1000 / 1 亿）。
 - 现有最好：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。后续方向：继续压 depth 代价、prefill 922.4 向上界靠、质量门。
+
+## §101 「超 MFlashKV」尝试 1：BasinKV block_size 16→32（源码改动 + sm75 重编）256K 65.4 < 69.7 → 回滚 — 2026-12-23 00:45
+
+- 背景：用户「直接超 MiniMax 的 MFlashKV！试试」。MFlashKV 本体要 Linux+SM80+ + NVMe 内核模块 + 独占控制器（见 docs/research/MINIMAX-MFLASHKV.md）→ 2060/Windows 跑不了；只借它的 block-sparse 思路，已在 BasinKV 上。
+- 尝试：改 `engine/src/poly/qwen4.cpp` 的 `cfg.block_size = 16` → **32**（块数减半：index/top-k 的块数减半，热区 128 块覆盖 4096 tokens 而不是 2048），用 `build-poly15.cmd` sm75 重编（新 exe 82,388,992 B；第一次 link 被 8083 占用失败 → `.paused` + kill 后重 link OK）。
+- 真 263,283 prompt（同 256K int8 配置）：
+  - **decode 65.4**（142 tok / 2170.1 ms；drafts 103 accepted 77）；prefill 827.2 s @318.3
+  - baseline block16: 69.7 → **−6%** → 回滚（源码 qwen4.cpp 与 exe 都从 bak-mflash-attempt 还原，8083 已恢复 native 131072）。
+- 结论：block32 无增益。block 大小这个旋钮排除。

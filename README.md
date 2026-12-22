@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.112** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.113** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.113** | 2026-12-23 00:47 | **超 MFlashKV 尝试1：BasinKV block_size 16→32 重编 → 256K 65.4 < 69.7 回滚** | benchmarks §101 |
 | **v1.6.112** | 2026-12-23 00:01 | **目标改为「逼近 2060 现实上界」**（不再硬追 ≥80 / 1000 / 1 亿）| benchmarks §100 |
 | **v1.6.111** | 2026-12-22 23:58 | **256K 真 prompt dr2 60.3 / lookup2 60.9 < 69.7** | benchmarks §99 |
 | **v1.6.110** | 2026-12-22 23:25 | **256K int8 短屏 batch83：只 defer-rank 2 名义 +0.4%** | benchmarks §98 |
