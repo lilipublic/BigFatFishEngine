@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.84 — 2026-12-22 14:20
+
+### 4090 回 0.7.0 定版（vision 开）；0.8.2 追加三组仍不敌；dashboard 面板从 GitHub 拉新
+- 用户在「新引擎基础上继续优化」的要求下追加 3 组（基线 b103 = 0.8.2 1M，377.3 中位 / 487.0 平均）：b112 `--quant dense=fp8` → 331.0；b113 `--draft-tokens 16` → 362.5；b115 0.7.0 全套参数跑 0.8.2 → 338.7 → 均低于 b103。`--moe-host-budget` 100mb/1g/3g/8g 全 INFEASIBLE（1M KV 要 11328 MiB）。
+- 用户定调「没超过老版就继续用老版」→ 8083 切回 **seppia 0.7.0** (`D:\seppia070\start.ps1 -Drafter dflash2`)：1M、kv fp8、dense fp8、embed-host on、prefill-chunk 4096、**vision 开**（`--vision …\mmproj-BF16.gguf`）；`/v1/models` max_model_len 1048576、input_modalities text+image；`.active=seppia070`。
+- dashboard 从 GitHub main 拉新：新增 `dashboard/dashboard-v3.mjs`（64281 B），`panel.mjs` / `open-dashboard.ps1` / `create-shortcut.ps1` / 两个 cmd 更新 → 拷入 `D:\BigFatFishEngine\dashboard` → 重启 8095（node panel.mjs）→ `/api/status` 200。
+- 备注：本地 git HEAD 仍 e0a001a（v1.6.81–83 走 API 直推），本地文件已对齐 main（36ead2b）。
+
 ## v1.6.83 — 2026-12-22 13:22
 
 ### 午间窗口收官（2060）：appergb 新 exe 512K 60.2（旧 64.3）→ 新 patch 无实际收益；8083 已还原 native
