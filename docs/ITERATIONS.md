@@ -171,4 +171,5 @@
 | **v1.6.90** | 2026-12-22 14:45 | **2060：按上下文档位一键切最优配置**（128K native / 256K·512K BasinKV int8 / 1M wht4）| 验证 589824→131072 | benchmarks §82 |
 | **v1.6.91** | 2026-12-22 14:48 | **大肥鱼工作台侧栏改可选：默认隐藏，BFE_DAYU=1 才显示** | 8097 默认 disabled；8095 PID 20484 正常 | benchmarks §83 |
 | **v1.6.92** | 2026-12-22 14:49 | **删掉旧参数预设下拉+保存预设**（native-only，已被 4 档按钮取代）| 8095 PID 22568；页面无 presetSel | benchmarks §84 |
+| **v1.6.93** | 2026-12-22 14:50 | **新增《界面更新统一标准》docs/DASHBOARD-STANDARD.md（按机型定制版更新标准）** | 文档 | — |
 | **v1.6.88** | 2026-12-22 14:55 | **dashboard-v3 4090 适配版** | /metrics 404 → 回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API/BFE_WLOG/BFE_MODEL_ROOTS | 4090 /api/status up=true models 2 requests 2 watchdog 4 |

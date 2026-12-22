@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.92** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.93** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.93** | 2026-12-22 14:50 | **新增《界面更新统一标准》** docs/DASHBOARD-STANDARD.md（按机型定制版怎么改/验/发）| — |
 | **v1.6.92** | 2026-12-22 14:49 | **删掉旧参数预设下拉 + 保存预设**（native-only，已被 4 档按钮取代）| benchmarks §84 |
 | **v1.6.91** | 2026-12-22 14:48 | **大肥鱼工作台侧栏改为可选**：默认隐藏，`BFE_DAYU=1` 才显示 | benchmarks §83 |
 | **v1.6.90** | 2026-12-22 14:45 | **2060：按上下文档位一键切最优配置**（128K native / 256K·512K BasinKV int8 / 1M wht4）→ 见 dashboard-v3-2060.mjs | benchmarks §82 |

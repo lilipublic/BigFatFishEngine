@@ -1,0 +1,90 @@
+﻿# 界面更新统一标准（dashboard · 按机型定制版）
+
+> 2026-12-22 用户定。**所有改 dashboard 的 AI / 人，先读这篇。**
+> 适用：改 8095 面板、加/改引擎选择、加/改上下文档位、改工作台等可选块、做新机型的定制版。
+
+## 0. 一句话
+
+**一个机型一份「机型版」文件，共用一套流程：改之前定身份 → 只改本机型文件 → 自检表全过 → 四件套 + gate PASS → push/tag。别的机型的文件不许动。**
+
+## 1. 归属表（谁是谁）
+
+| 机型 | 仓库文件 | 本机 8095 跑的 |
+|---|---|---|
+| RTX 2060 6GB | `dashboard/dashboard-v3-2060.mjs` | `D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs`（2060 版） |
+| RTX 4090 24GB | `dashboard/dashboard-v3.mjs`（4090 特供，历史名） | 4090 会话自己的 8095 |
+| 其它 / 新机型 | 新建 `dashboard/dashboard-v3-<机型>.mjs` | — |
+| 旧便携面板 `dashboard/panel.mjs` | v1.6.17 旧极简；**不再作为推荐入口** | — |
+
+- 4090 版文件名没带 4090 是历史原因（v1.6.88/89 拿走了 `dashboard-v3.mjs`）；**别把它当公共 core 去改**。2060 的改动只进 `dashboard-v3-2060.mjs`。
+- 改公共 bug（两边都有的）：**两个文件都改 + 同一次提交**。只改一边 → CHANGELOG 写明「只 2060」或「只 4090」。
+- 改完要同时更新本机线上文件（2060：`D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs`），保证 repo = 线上。
+
+## 2. 改之前（每次都要）
+
+1. `git fetch origin --tags`；`git log -5 --oneline`；看 `VERSION`、CHANGELOG 顶部三节。
+   - 别的会话可能刚推了同号（2026-12-22 撞过 1.6.81/82、84、88/89）→ **用下一个号**；被抢号就 rebase 后重做。
+2. 确认机型 & 文件名（§1）。**2060 不要改 `dashboard-v3.mjs`。**
+3. 读 §4 本机型档案 —— 新加按钮/标签的数字要跟它一致（实测数字，不许编）。
+
+## 3. 必须遵守的界面规则
+
+1. **引擎选择**：显示总数 + 序号（`引擎 N/3 ▾：名字`）；点开是**列表选择**（不是点一次盲轮换），每个引擎写 **优 / 劣**（带实测数字），当前项标 `← 当前`，输入编号才切。
+2. **档位按钮**（2060）：`128K / 256K / 512K / 1M` 四个 → 点一下切到该档**最优配置**（`.engine-mode` 新值 + 重启）；按钮 title 写该档实测 decode。
+3. **本机专用块必须默认关**：大肥鱼工作台侧栏只有 `BFE_DAYU=1` 才显示；无 env 时 `/api/dayu*` 返回 `{disabled:true}`。以后加任何「只有作者机器有」的东西都照此（env 开关，默认 off）。
+4. **不许删公共 API**：`/api/status`、`/api/engine-mode`、`/api/mode`、`/api/dayu` 等保留；改返回结构要向后兼容。
+5. **自检时不许改生产状态**：不切 `.engine-mode`、不重启 8083。要验证切换 → 验完切回并在记录里写明。
+6. 删旧 UI 前先查引用（例：v1.6.92 删旧预设下拉 `presetSel` / `presetSave`，因 JS 有 `if(!sel) return` 守卫才安全）。
+7. 参数数字、标签必须来自实测或已记录的结果；不写「大概/应该」。
+
+## 4. 机型档案（每台机维护一段，放这里）
+
+### RTX 2060 6GB（v1.6.90+）
+
+- 引擎（3 个，优/劣在选择列表里）：
+  - native PolyStrata poly.15 — 优：短上下文最快（128K m400 87.7）；劣：ctx 131072 上限，512K 要另配 BasinKV
+  - KVMem v0.20.poly1 — 优：1M 可用 47.3；512K 57.2；劣：短上下文较慢（server 58.3 / m400 64.5）
+  - sm75 seppia v0.6.4 — 优：1M ctx、DFlash2；劣：最慢（1M 14.86；短 37.8）
+- 档位 → `.engine-mode` → 配置 → 实测 decode：
+
+| 档位 | mode | 配置 | decode |
+|---|---|---|---:|
+| 128K | `native` | native-8083.json | 87.7 |
+| 256K | `basinkv-int8` | preset-basinkv-int8.json (ctx 589824) | 69.7 |
+| 512K | `basinkv-int8` | 同上 | 64.3 |
+| 1M | `basinkv-1m` | preset-basinkv-1m.json (ctx 1048576, wht_int4) | 52.0 |
+
+- 可选块：大肥鱼工作台 → 仅 `BFE_DAYU=1` 显示（本机启动 8095 时要带；别人默认看不到）
+- 端口：`PORT`（默认 8095）；改完重启 8095。
+
+### RTX 4090 24GB
+
+- 4090 特供 dashboard：引擎 = 4090 引擎模块（`configs/rtx4090-24gb` + `tools/bfe_engine.py`）；引擎选择来自 `/api/engine-mode` 的 engines 列表。
+- 详见 `docs/BENCH-4090.md`、`configs/rtx4090-24gb/README.md`。
+
+## 5. 改完自检表（全过才算完，缺一项不上库）
+
+- [ ] `node --check <file>` pass
+- [ ] 重启自己的 8095（2060 要带 `BFE_DAYU=1`）→ 记新 PID
+- [ ] `GET http://127.0.0.1:8095/` 200；HTML 含你要加的 id / 文案；**已删的 id 不再出现**
+- [ ] API smoke 200：`/api/status`、`/api/engine-mode`、`/api/mode`、`/api/dayu`（带 env → 正常；临时 `PORT=8097` 无 env 的实例 → `disabled:true`）
+- [ ] `/api/engine-mode` 的 mode 正确、与 `.engine-mode` 文件一致（当前 native）
+- [ ] 8083 状态没被自检改掉：`/health` loaded=true 且 max_context 与自检前一样（现在 131072）
+- [ ] 目视/截图：引擎 N/3、4 个档位按钮、工作台按 env 显隐
+- [ ] 有实测数字 → `docs/benchmarks.md` 新 §（编号递增）
+
+## 6. 发版（和别的一样：四件套 + gate）
+
+`CHANGELOG.md` 顶部 `## vX.Y.Z — YYYY-MM-DD HH:MM` → `README.md` 版本行 + 迭代表顶行 → `docs/ITERATIONS.md` 末行 → `VERSION`
+→ `node tools/upload_gate.mjs` **PASS** → `git add -A && git commit -m "vX.Y.Z: …"` → `git push origin main` → `git tag -a vX.Y.Z -m …` → `git push origin vX.Y.Z`
+- 被抢号 / push 被拒 → `git fetch` → `git reset --hard origin/main`（或 rebase）→ 把改动重做成下一号 → 重跑 gate → 再 push。
+- CHANGELOG 里 **别写通配符路径**（gate 会 FAIL）；写具体文件。
+- 带时间 HH:MM（v1.6.62 起 gate 强制）。
+
+## 7. 新机型上架（照抄）
+
+1. 新建 `dashboard/dashboard-v3-<机型>.mjs`（拷 2060 版改）。
+2. 改：引擎列表（名称 + 优/劣）、档位表（mode → 配置 → decode）、默认 env。
+3. 启动脚本 / configs：`configs/<机型>/…`。
+4. 自检表（§5）→ 在本文档 §4 加该机型档案 → 四件套 → gate → push/tag。
+5. 该机型要工作台的 → 启动 8095 时带 `BFE_DAYU=1`。

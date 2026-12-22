@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.93 — 2026-12-22 14:50
+
+### 新增《界面更新统一标准》docs/DASHBOARD-STANDARD.md —— 按机型定制版怎么改/怎么验/怎么发
+- 归属：2060 → dashboard/dashboard-v3-2060.mjs；4090 → dashboard/dashboard-v3.mjs（4090 特供，历史名）；新机型 → dashboard-v3-<机型>.mjs；不许动别的机型文件。
+- 规则：引擎列表要显示总数 N/3 + 优/劣；4 档按钮（128K/256K/512K/1M→最优配置）；本机专用块默认关（BFE_DAYU=1）；不删公共 API；自检不改生产状态。
+- 自检表 8 项（node --check、重启 8095 记 PID、页面 id、API smoke、mode 一致、8083 loaded/max_context 未变、目视、实测进 benchmarks）；发版=四件套+gate PASS→push→tag；撞号处理。
+- docs/README.md 索引 + AGENTS.md §1 已加指针。
+
 ## v1.6.92 — 2026-12-22 14:49
 
 ### 2060 dashboard：删掉旧「参数预设」下拉 + 保存预设（已被 4 个档位按钮取代）

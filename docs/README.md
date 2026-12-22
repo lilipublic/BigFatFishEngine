@@ -8,6 +8,7 @@
 - [GPU-SUPPORT.md](GPU-SUPPORT.md) — 哪些显卡已验证
 - [ENGINES.md](ENGINES.md) — 引擎模块（seppia / PolyStrata 一键切换）
 - [../AGENTS.md](../AGENTS.md) — AI 改库规则（版本四件套 / 顺序约定）
+- [DASHBOARD-STANDARD.md](DASHBOARD-STANDARD.md) — **界面更新统一标准**（按机型定制版：归属 / 规则 / 自检表 / 发版）
 
 ## 实机数据
 - [benchmarks.md](benchmarks.md) — 实测数据总表（§1 起）：2060 6GB / 3080 / 4060

@@ -24,6 +24,7 @@
 4. `docs/ITERATIONS.md`  ← 版本时间线 + 性能迭代全记录
 5. `README.md` 顶部  ← 当前实测数字 + 版本行
 6. 与你改动相关的 `docs/*.md`（benchmarks / BENCH-V2 / PREFILL / ROOFLINE / QUANT-CONTROL …）
+   - 改 dashboard（8095 界面）→ 先读 `docs/DASHBOARD-STANDARD.md`（按机型定制版的标准）
 
 ## 2. 每次改动的四件套（必须）
 
