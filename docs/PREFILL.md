@@ -1,5 +1,7 @@
 # PREFILL：预填充 / TTFT 基准（目标 ≥1000 tok/s）
 
+> **2026-12-23 最新**：16K 最好 **922.4 tok/s**（appergb sm75 exe + `STRATA_POLY_READ_MIB=512` + `--prompt-batch 2048 --stage-ring 1 --stage-next 1`；4K 861.8）→ benchmarks §76/§91。下面 12-20 的 920–924 扫描是 poly15 原版 exe。
+
 > 工具：`tools/prefill_bench.mjs` · 基线：`docs/data/prefill-baseline-8083.json`
 > 2026-12-20 凌晨写。此前我们的指标一直是 decode（m400、28 题 genTps）；这份补齐 **prefill**。
 > 目标：**16K 档 prefill ≥1000 tok/s（越高越好）**，同时报 TTFT / decode 速度 / 正确率对照。

@@ -194,3 +194,4 @@
 | **v1.6.113** | 2026-12-23 00:47 | **超 MFlashKV 尝试1：BasinKV block_size 16→32 重编 → 256K 65.4 < 69.7，回滚** | batch85 | benchmarks §101 |
 | **v1.6.114** | 2026-12-23 00:59 | **QAQ(TRIP) 思路本地实测：L3_PF/L3_PF_TOP/ADAPT_LAG/STAGE_PIN 短屏全部不涨 → 不采用** | batch86 | benchmarks §102 |
 | **v1.6.115** | 2026-12-23 03:43 | **UD-Q4_K_XL 混合精度真 256K：15.9 tok/s < IQ4_XS 69.7 → 不采用** | batch87 | benchmarks §103 |
+| **v1.6.116** | 2026-12-23 03:44 | **文档瘦身：README 版本表只留最新 5 版（其余→ITERATIONS 完整名单）；CHANGELOG 5 节+归档；AGENTS §3.4** | — |

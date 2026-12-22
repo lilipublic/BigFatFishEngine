@@ -108,6 +108,13 @@
 - 同时报「ctx 设置本身的代价」（如 ctx 1048576 短 prompt 37.8 vs ctx 524288 71.9 = 掉 47%）——这也算掉速。
 - 没按这条测过 → 不许上传 / 不许进 headline。
 
+## 3.4 上库内容纪律（用户 2026-12-23 要求：不能什么垃圾都往 GitHub 上传）
+
+- **只上传**：脚本、配置、可复现的实测原始数据（`docs/data/*.json`）、说明文档（README / CHANGELOG / ITERATIONS / benchmarks / 研究笔记）。
+- **不上传**：临时日志（*.log）、下载缓存/半截文件、`__pycache__`、node_modules、大体积二进制（zip/exe）、本机路径 dump、一次性试验草稿和重复的噪声文件。
+- **版本列表瘦身**：README 的版本迭代表**只展示最新 5 个版本**，其余 → `docs/ITERATIONS.md` 完整名单；`CHANGELOG.md` 只保留最新 5 节，更早原文 → `docs/CHANGELOG-ARCHIVE.md`。
+- 新增「一键实验脚本」先问：别人拿到能不能复现？不能就留在本机，别进库。
+
 ## 4. 提交流程（照做）
 
 ```powershell
