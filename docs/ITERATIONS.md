@@ -179,3 +179,4 @@
 | **v1.6.98** | 2026-12-22 15:26 | **4090 面板按 DASHBOARD-STANDARD 统一标准**：引擎 5 选 1 列表（优/劣 数字 · ← 当前 · ★ seppia070 最优解 · 编号切换）；补回 loadEngMode；配置加 pro/con；§4 4090 档案 | node --check PASS；8095 PID 12268；engines 5；/chat 200；gate PASS | benchmarks §87 |
 | **v1.6.99** | 2026-12-22 16:25 | **1M 满上下文 1,038,434 token 过 needle；官方 4090 262K benchmark 复现 80–81%（464.4/470.8 vs 579.4）；视频 BV1GuU6zuEKD** | 1M needle：prefill 5,319.7 / decode 36.65 tok/s；0.8.2 262K：464.4 → 470.8；官方 579.4 | docs/BENCH-4090.md |
 | **v1.6.100** | 2026-12-22 19:06 | **appergb main 新默认值 2060 短屏：m400/prefill 全部无收益** | batch72 8 臂 / batch73 6 臂 | benchmarks §88 |
+| **v1.6.101** | 2026-12-22 19:31 | **kv-block-cache 256K plain 187.5/54.2 远不如 BasinKV int8 (316.9/69.7) → main 新默认值全部无收益** | batch75 | benchmarks §89 |

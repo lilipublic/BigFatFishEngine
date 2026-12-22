@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.101 — 2026-12-22 19:31
+
+### kv-block-cache 真 256K plain 实测：187.5 tok/s prefill / 54.2 decode — 远不如 BasinKV int8（316.9 / 69.7）→ appergb main 新默认值在 2060 全部无收益
+- batch75：plain + --kv-block-cache 4096 --kv-block-stage-above 0，263,283 prompt，needle ok；prefill 1403.9 s @187.5；decode 54.2。
+- 结论：不改 2060 现配置（BasinKV int8 256K 69.7）；appergb main 候选全部无提升。benchmarks §89。
+
 ## v1.6.100 — 2026-12-22 19:06
 
 ### appergb main (b33bfd73) 新默认值在 2060 的短屏：m400 / prefill 全部无收益

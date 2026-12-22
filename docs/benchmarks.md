@@ -1329,3 +1329,10 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 ### c) kv-block-cache 不能与 BasinKV 同用（invalid）
 batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: --kv-block-cache and --kv-block-stage-above cannot be combined with --basinkv (both manage the attention cache)` → invalid（不进 headline）。
 → 改测 plain（无 BasinKV）256K + --kv-block-cache（batch75，正在跑，结果见 §89）。
+
+## §89 kv-block-cache 真 256K prompt（plain，不用 BasinKV）：prefill 187.5 tok/s、decode 54.2 — 远不如 BasinKV int8（316.9 / 69.7）— 2026-12-22 19:30
+
+- batch75：plain native-8083 args（无 BasinKV），set `--max-context 589824 --prompt-batch 2048 --vram-reserve-mib 512 --vram-physical --kv-block-cache 4096 --kv-block-stage-above 0`；真 **263,283** prompt，ok True，needle ok。
+- **prefill 1403.9 s @187.5 tok/s**（BasinKV int8 256K 是 830.8 s @316.9 → 慢 41%）；**decode 54.2**（102 tok / 1883 ms；drafts 69 accepted 48）vs 69.7 → **−22%**。
+- → appergb 的「64K+ 无损 KV 块缓存」在 2060/sm75 上不能替代 BasinKV int8，无收益。batch74 已证 kvblock+basinkv 不能共存（LOAD FAIL）。
+- **总结：appergb main 新默认值的全部候选（batch72/73/75）在 2060 均无提升**；native patch 未变 → 不改 2060 现配置。
