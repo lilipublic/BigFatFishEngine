@@ -1254,3 +1254,13 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - **验证**：POST `/api/engine-mode?m=basinkv-int8` → 8083 loaded **max_context 589824**（14:42:14 起 → 14:43:18 loaded）；POST `m=native` → loaded max 131072 images true（14:44:32）。页面 8095 含 4 个档位按钮。
 - ⚠️ 4090 会话把 `dashboard/dashboard-v3.mjs` 改成 4090 特供版（v1.6.88/89）→ 2060 的这份存为 `dashboard/dashboard-v3-2060.mjs`（含 v1.6.79 引擎 3 选 + v1.6.87 优/劣列表 + 本次 4 档按钮）；线上 8095 跑的仍是 2060 版。
 - 理想方案（一个引擎全档最快）未达成：128K 靠 native、256K/512K 靠 BasinKV int8、1M 靠 wht_int4 — 是拼接配置的选择器，不是统一内核。
+
+## §83 dashboard：大肥鱼工作台侧栏改成可选（默认关，BFE_DAYU=1 才显示）— 2026-12-22 15:00
+
+- 用户：开源版不需要右侧「大肥鱼工作台」（大脑 7400/桥接 7401/直播台 8787/语音 8081/弹幕 8090/QQ/群白名单/一键修复…）—— 别人不养大肥鱼 → 做成可选择。
+- 改（2060 dashboard-v3-2060.mjs 与 4090 dashboard-v3.mjs 都改）：
+  - `<aside class="side">` → `id="dySide" style="display:none"`（默认隐藏）
+  - dyTick：/api/dayu 返回 disabled → 保持隐藏；否则显示
+  - 服务端：`/api/dayu*`（含 /fix /open）在 `process.env.BFE_DAYU !== '1'` 时直接返回 `{disabled:true, error:'大肥鱼工作台默认关闭（开源版）；本机要显示请设环境变量 BFE_DAYU=1 后重启 dashboard'}`
+- 验证：8097 临时实例（无 env）→ /api/dayu disabled=True、/api/dayu/fix disabled=True；8095（BFE_DAYU=1 重启，PID 20484）→ /api/dayu ok=True ports.core=True，页面含 dySide（隐藏属性，dyTick 后显示）。
+- 用法：本机要显示 → `BFE_DAYU=1` 环境变量再启 dashboard；别人默认看不到。

@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.91 — 2026-12-22 14:48
+
+### dashboard：大肥鱼工作台侧栏改为可选（默认隐藏；BFE_DAYU=1 才显示）
+- 开源版别人不养大肥鱼 → 右侧工作台卡（大脑/桥接/直播台/语音/弹幕/QQ/群白名单/一键修复）默认不显示。
+- 前端 dySide 默认 display:none；服务端 /api/dayu* 在 BFE_DAYU!=1 时返回 {disabled:true}。
+- 本机：BFE_DAYU=1 重启 8095（PID 20484）→ 工作台仍正常（/api/dayu ok, ports.core true）。默认实例（8097 测试）→ disabled。
+- 两份 dashboard（dashboard-v3.mjs 4090 + dashboard-v3-2060.mjs）都改。benchmarks §83。
+
 ## v1.6.90 — 2026-12-22 14:45
 
 ### 2060：按上下文档位一键切「该档最优配置」（退而求其次方案）

@@ -323,7 +323,7 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
   </div>
 </div>
 </div>
-<aside class="side">
+<aside class="side" id="dySide" style="display:none">
   <div class="card">
     <div class="hd"><div class="k">大肥鱼工作台</div><span class="pill" id="dyPill"><span class="dot"></span><span id="dyPillTxt">检查中</span></span></div>
     <div class="sub" style="margin-bottom:6px">大脑 7400 · 桥 7401 · 直播 8787</div>
@@ -473,6 +473,8 @@ function dyRow(name,st,ok,extra){
 async function dyTick(){
   try{
     const d=await (await fetch('/api/dayu',{cache:'no-store'})).json();
+    if(d.disabled){ $('dySide').style.display='none'; return; }
+    $('dySide').style.display='';
     const p=d.ports||{}, h=d.health||{}, s=d.status||{};
     const st=(h.state&&h.state.state)?h.state.state:(h.state||{});
     $('dyPill').className='pill'+(d.ok?' on':'');
@@ -843,6 +845,11 @@ const server = http.createServer(async (req, res) => {
     }
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     res.end(JSON.stringify(readMode()));
+    return;
+  }
+  if (req.url.startsWith('/api/dayu') && process.env.BFE_DAYU !== '1') {
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ disabled: true, error: '大肥鱼工作台默认关闭（开源版）；本机要显示请设环境变量 BFE_DAYU=1 后重启 dashboard' }));
     return;
   }
   if (req.url.startsWith('/api/dayu/fix')) {
