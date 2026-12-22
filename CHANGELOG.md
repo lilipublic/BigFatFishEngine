@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.108 — 2026-12-22 21:56
+
+### 256K 真 prompt 验证 cb07 / dcb40：66.8 / 61.5（都 < 69.7）→ 短屏赢家不成立
+- cache-bias 0.7 → 66.8；draft-cache-boost 4.0 → 61.5；baseline int8 69.7。
+- 晚间 batch72–81 汇总：无新最好；256K 仍 BasinKV int8 + sphere 69.7。benchmarks §96。
+
 ## v1.6.107 — 2026-12-22 21:24
 
 ### 256K int8 配置短 m400 屏 7 臂：只 cache-bias 0.7 / draft-cache-boost 4.0 微超（+1.4/+1.7%，噪声级）→ 上真 256K

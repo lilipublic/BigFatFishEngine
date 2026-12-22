@@ -1394,3 +1394,14 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 | tail-skip 0 | 76.36 | 76.4 / 76.36 / 73 |
 | tail-skip 8 | 73.86 | 73.86 / 74.64 / 73.26 |
 - → 只 cb07（+1.4%）与 dcb40（+1.7%）微超基线（噪声级）→ 上 256K 真 prompt（batch81，跑中）；其余更差（cb03 −7%、tail-skip 更差 −9/−12%）。
+
+## §96 256K 真 prompt 验证 cb07 / dcb40：66.8 / 61.5（都 < 69.7）→ 短屏赢家不成立 — 2026-12-22 21:55
+
+- batch81（真 263,283 prompt，BasinKV int8 256K）：
+  | variant | decode | 明细 |
+  |---|---:|---|
+  | baseline int8 sphere | **69.7** | 129 tok / 1849.8 ms；drafts 76/94 |
+  | cache-bias 0.7 | 66.8 | 90 tok / 1346.7 ms；drafts 67 accepted 47；prefill 824.5 s @319.3 |
+  | draft-cache-boost 4.0 | 61.5 | 75 tok / 1219.4 ms；drafts 46 accepted 34；prefill 827.5 s @318.2 |
+- → 短 m400 的 +1.4%/+1.7% 在 256K 不成立（反而 −4.2%/−11.8%）。256K 最好仍 BasinKV int8 + sphere 69.7。
+- 晚间批次汇总（batch72–81）全部无新最好：appergb main knobs、kvblock(plain)、qsa、prefill combos、threads14/window6/lookup0、cache-bias/draft-cache-boost/tail-skip。
