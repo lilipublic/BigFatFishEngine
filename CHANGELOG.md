@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.114 — 2026-12-23 00:59
+
+### QAQ(TRIP) 思路的本地实测：路由前瞻/专家预取 4 个开关（L3_PF / L3_PF_TOP / ADAPT_LAG / STAGE_PIN）256K int8 短屏全部不涨（<84.0）→ 不采用
+- l3pf 80.42 / l3pf8 79.2 / adaptlag 79.47 / stagepin 82.81 vs base 84.0；docs DETAILS 里这些开关本来就是 B/A <1。
+- 混合精度权重要 UD-Q4_K_XL（目录空）→ 本机没有；UD-IQ4_XS 唯一可用。benchmarks §102。
+
 ## v1.6.113 — 2026-12-23 00:47
 
 ### 「超 MFlashKV」尝试 1：BasinKV block_size 16→32 源码改动+sm75 重编，256K 65.4 < 69.7 → 回滚

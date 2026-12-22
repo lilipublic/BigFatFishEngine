@@ -1462,3 +1462,16 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   - **decode 65.4**（142 tok / 2170.1 ms；drafts 103 accepted 77）；prefill 827.2 s @318.3
   - baseline block16: 69.7 → **−6%** → 回滚（源码 qwen4.cpp 与 exe 都从 bak-mflash-attempt 还原，8083 已恢复 native 131072）。
 - 结论：block32 无增益。block 大小这个旋钮排除。
+
+## §102 QAQ(TRIP) 思路的本地实测：路由前瞻/专家预取 4 个开关（batch86，256K int8 短 m400）全部不涨 — 2026-12-23 00:58
+
+- 用户转 QAQ(TRIP)：16 个一组提前预缓存、小模型预测下一批 → 提前读进显存；混合精度（编程专家保留高精度）。PolyStrata 已有对应的 router-lookahead/prefetch 机制（docs/DETAILS.md）：`STRATA_L3_PF=1`（每层后 CPU 跑下一层 router 挑 4 个最可能不在 VRAM 的专家，从 RAM 读进 cache）、`STRATA_L3_PF_TOP`、`STRATA_ADAPT_LAG`、`STRATA_STAGE_PIN`、`STRATA_FS_SLOTS`（docs 自己说 measured 都是 <1 的 B/A）。
+- batch86（256K int8 sphere 同 69.7 配置，短 m400 3 轮 + warmup；参照同配置 base 84.0）：
+  | variant | m400 中位 | 3 轮 |
+  |---|---:|---|
+  | STRATA_L3_PF=1（默认 top4）| 80.42 | 80.42 / 81.54 / 79.74 |
+  | STRATA_L3_PF=1 + L3_PF_TOP=8 | 79.2 | 79.2 / 80.56 / 78.59 |
+  | STRATA_ADAPT_LAG=2 | 79.47 | 77.22 / 79.47 / 82.83 |
+  | STRATA_STAGE_PIN=1 | 82.81 | 83.05 / 82.68 / 82.81 |
+  → 全部 < 84.0 base → **不采用**；这些机制在 2060（内存带宽已 90%+ 饱和）上没有收益（与 docs 的 0.91–0.98 B/A 一致）。
+- **混合精度部分**：本机 `C:\kvmem-models\qwen4-abliterated\UD-Q4_K_XL\` 目录存在但是空的（0 文件）→ 没有混合精度（Q6/Q4）权重；UD-IQ4_XS 是唯一可用。要做「编程专家 Q6/Q4 混合」需要重新量化/下载 UD-Q4_K_XL（约 40GB）→ 未做。

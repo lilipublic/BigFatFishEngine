@@ -192,3 +192,4 @@
 | **v1.6.111** | 2026-12-22 23:58 | **256K 真 prompt dr2 60.3 / lookup2 60.9 < 69.7 → 不采用** | batch84 | benchmarks §99 |
 | **v1.6.112** | 2026-12-23 00:01 | **目标改为「逼近 2060 现实上界」**（不再硬追 ≥80 / 1000 / 1 亿）| benchmarks §100 | — |
 | **v1.6.113** | 2026-12-23 00:47 | **超 MFlashKV 尝试1：BasinKV block_size 16→32 重编 → 256K 65.4 < 69.7，回滚** | batch85 | benchmarks §101 |
+| **v1.6.114** | 2026-12-23 00:59 | **QAQ(TRIP) 思路本地实测：L3_PF/L3_PF_TOP/ADAPT_LAG/STAGE_PIN 短屏全部不涨 → 不采用** | batch86 | benchmarks §102 |
