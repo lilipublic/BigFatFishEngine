@@ -161,3 +161,4 @@
 | **v1.6.79** | 2026-12-22 12:24 | **dashboard-v3 引擎选择 2→3**（+sm75 seppia）；界面验证 200 | 8095 重启 pid 21716；api/engine-mode 接受 seppia | — |
 | **v1.6.80** | 2026-12-22 12:30 | **午间窗口：appergb 新 patch prefill 922.4（新最好）；月下雪包 512K 65.7 / prefill 504.6** | 256K 无损 int8 −17.7% 未达；短基线 84.65 | benchmarks §76 |
 | **v1.6.81** | 2026-12-22 | **4090 seppia 0.8.2 @1M 修好 + 新模块 seppia082** | `--kv-host-budget 2gb` 修 parking 失败（119→371.6）；+`--embed-host off --draft-tokens 15` → 377.3 中位 / **487.0 平均** | b103 chat 377.3 / mean 487.0 / max 759.7；4K 14618 / 16K 15985 / agent 386.8；用户确认「平均」口径 → ≥400 达成 |
+| **v1.6.82** | 2026-12-22 | **公平对决 0.7.0 vs 0.8.2 @1M：0.7.0 快 6–11% → 切回 seppia070（DFlash2-only）** | bench_fair n=15：0.7.0 中位 429.8 / 平均 546.9 / 峰值 883.8 / TTFT 27.8ms；0.8.2 404.5 / 493.5 / 74.7ms；0.8.2 37/40 host-backed 无 CLI 可修 | bench/fair/FAIR-082-vs-070.md；`--moe-host-budget off` INFEASIBLE；新模块 seppia070，`.active=seppia070` |

@@ -13,11 +13,12 @@
 - 每个引擎的优化只做在本引擎里。引擎之间整包竞争：**输了整个淘汰，赢了整个切过去**。
 - 本仓库的「切换」= `bfe_engine use <engine>` 整引擎切换，不是两家代码缝合；`build/src/seppia-0.7.0-tree` 等只是同一 seppia 引擎内的实验分叉，非产线。
 
-## 现在有哪四个引擎（RTX 4090 24GB）
+## 现在有哪五个引擎（RTX 4090 24GB）
 
 | 名字 | 到底是什么 | 上下文 | 本机 decode（chat） | 本机 4K prefill |
 |---|---|---:|---:|---:|
-| `seppia082` | **2026-12-22 现用**：seppia v0.8.2 @1M（DFlash2 树验证、int8 KV、embed-host off、T15）| 1M | 377.3 tok/s（平均 487.0）| 14,618 tok/s |
+| `seppia070` | **2026-12-22 现用**：seppia v0.7.0 @1M，DFlash2-only，fp8 KV，dense fp8，embed-host on，vision | 1M + vision | 429.8 tok/s（平均 546.9）| — |
+| `seppia082` | seppia v0.8.2 @1M（DFlash2 树验证、int8 KV、embed-host off、T15）| 1M | 377.3 tok/s（平均 487.0）| 14,618 tok/s |
 | `strata` | 大肥鱼精调的 PolyStrata v0.2.20-poly.16 原生 + DFlash2 | 1M | 283.8 tok/s | 7,853 tok/s |
 | `seppia_run40` | **2026-12-20 用户选定（现用）**：seppia v0.6.4 改版 run40 便携包（非均匀 MoE + expert profile + Q4 自适应树，20GB 档）| 524,288 | 386.0 tok/s | 11,216 tok/s |
 | `seppia` | seppia v0.7.0（Hybrid DFlash2+Suffix，fp8 KV） | 1M + vision | 386.5 tok/s | 15,873 tok/s |
@@ -136,3 +137,12 @@ seppia 另有 `exe`、`cwd`、`log`、`args`（`{port}` 会替换）；strata �
 - 实测 b103：chat 中位 377.3 / 平均 487.0 / max 759.7；4K 14,618 / 16K 15,985 / agent 386.8（同一套 bench）。
 - `log` 放 `D:\dsh_work\solo\comfyui_researcher\logs\seppia082.log`（这台机的 Python 写 D: 文本会 PermissionError；适配器 `open(log,"ab")` → 只能放 workspace）。
 - 注意：`bfe_engine.py use seppia082` 在起好引擎后写 `.active` 仍会 PermissionError；已用 PowerShell `Set-Content` 写 `.active=seppia082`。
+
+## 2026-12-22 14:05：公平对决 0.7.0 vs 0.8.2 → 生产切回 seppia070（v1.6.82）
+
+- `bench_fair.py`（n=15，3 题×5 轮，warmup 2，max_tokens 100）@1M：0.7.0 dflash2 中位 **429.8** / 平均 546.9 / P10 373.3 / P90 842.3 / 峰值 883.8 / TTFT 27.8ms；0.8.2 best 中位 404.5 / 平均 493.5 / 峰值 783.7 / TTFT 74.7ms。
+- 0.7.0 三题都赢（q0 +14% CI 不跨 0；q1 +3%；q2 +6% 边缘），accept 数 70.6 vs 69.9（相同）。
+- 0.8.2 的 37/40 host-backed 无 CLI 可调回（`--gpu-plan`：host 15.03 GiB；`--moe-host-budget off` → INFEASIBLE；其余 knob 不变；`--kv-grow off` → 13/40 spilled）。要改得动 `src/gpu/memory_plan.cpp`。
+- 新模块 `modules/engines/seppia070.py` + `configs/rtx4090-24gb/seppia070.json`：与 `seppia.json` 的唯一差别是 `--drafter dflash2`（原 hybrid 386.5 → 429.8）。`.active=seppia070`。
+- 日志：`logs/seppia070.log`；`--kv-host-budget 2gb`、`--prefill-chunk 4096`、`--quant dense=fp8`、`--embed-host on`、vision on、`--ctx 1048576`。
+- 切法：`python tools\bfe_engine.py use seppia070`，若 stop 报「port 8083 still held」→ `Stop-Process` 掉监听后再 use；起成功后 `Set-Content .active seppia070`（Python 写 .active 会 PermissionError）。

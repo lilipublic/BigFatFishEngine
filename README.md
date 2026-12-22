@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.81** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.82** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.82** | 2026-12-22 | **公平对决：0.7.0 @1M 比 0.8.2 快 6–11%** → 生产切回 0.7.0（新模块 `seppia070`，DFlash2-only，中位 429.8 / 平均 546.9）；0.8.2 的 37/40 层无 CLI 可修 |
 | **v1.6.81** | 2026-12-22 | **4090 seppia 0.8.2 @1M 修好**：`--kv-host-budget 2gb` + `--embed-host off --draft-tokens 15` → **377.3 中位 / 487.0 平均**；新模块 `seppia082` |
 | **v1.6.53** | 2026-12-21 | **ThinkBook 结项归档**：~99 方案 = 128K warm；配置/脚本/数据全进库（`configs/thinkbook-16-g6-plus-4060-8gb/`）|
 | **v1.6.80** | 2026-12-22 12:30 | **appergb 新 patch prefill 922.4（新最好）；月下雪包 512K 65.7（prefill 504.6）**；256K 无损 −17.7% 未达 | benchmarks §76 |
@@ -262,9 +263,9 @@
 | [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md) | 多架构编译、各显存档建议、12 架构说明 |
 | [docs/CHANGES.md](docs/CHANGES.md) | 改动日志（水合、rk4v4、MMVQ 调优、预设、更新脚本…） |
 | [docs/research/FEATURES-FROM-PLINTH.md](docs/research/FEATURES-FROM-PLINTH.md) | 从 Plinth 抄的功能（下载器、跑分、引擎切换、估算） |
-| [docs/ENGINES.md](docs/ENGINES.md) | **引擎模块**：`seppia082` / `seppia_run40` / `seppia` / `strata` 一条命令切换（`tools/bfe_engine.py`）|
+| [docs/ENGINES.md](docs/ENGINES.md) | **引擎模块**：`seppia070` / `seppia082` / `seppia_run40` / `seppia` / `strata` 一条命令切换（`tools/bfe_engine.py`）|
 | [docs/BENCH-4090.md](docs/BENCH-4090.md) | RTX 4090 公开数据汇总 + 本机实测（seppia 0.7.0 / PolyStrata 调优）|
-| [configs/rtx4090-24gb/](configs/rtx4090-24gb/README.md) | 4090 引擎配置（seppia082.json / seppia-run40.json / seppia.json / strata.json）|
+| [configs/rtx4090-24gb/](configs/rtx4090-24gb/README.md) | 4090 引擎配置（seppia070.json / seppia082.json / seppia-run40.json / seppia.json / strata.json）|
 | [configs/rtx3080-laptop-16gb/](configs/rtx3080-laptop-16gb/README.md) | **3080 Laptop 16GB**：Seppia v0.6.4 非均匀 MoE 缓存权重 + profile + 启动脚本（benchmarks §33）|
 | [configs/rtx2060-6gb/](configs/rtx2060-6gb/README.md) | 生产配置与启动脚本 |
 | [patches/README.md](patches/README.md) | 补丁说明 |
@@ -284,13 +285,14 @@
 - 原生模式配置：`configs/rtx2060-6gb/native-8083.json`；切换：写 `.engine-mode` 为 `native` / `kvmem` 后重启（`start-8083.ps1` 分发）。
 - DFlash2 在原生路径也可加载（6G 上 80.14 vs MTP 80.15，无增益）。
 
-## 引擎模块（2026-12-19 起，4090：一条命令在 seppia082 / seppia_run40 / seppia / strata 间切换）
+## 引擎模块（2026-12-19 起，4090：一条命令在 seppia070 / seppia082 / seppia_run40 / seppia / strata 间切换）
 
-4090 这台 8083 上有四条路，同一份权重、同一个端口，用 `tools/bfe_engine.py` 选：
+4090 这台 8083 上有五条路，同一份权重、同一个端口，用 `tools/bfe_engine.py` 选：
 
 | 名字 | 引擎 | ctx | chat decode | 4K prefill |
 |---|---|---:|---:|---:|
-| `seppia082`（**现用**，12-22）| seppia v0.8.2，DFlash2 树验证，int8 KV，embed-host off，T15 | 1M | 377.3 tok/s（平均 487.0）| 14,618 tok/s |
+| `seppia070`（**现用**，12-22）| seppia v0.7.0，DFlash2-only，fp8 KV，dense fp8，vision | 1M + vision | 429.8 tok/s（平均 546.9）| — |
+| `seppia082` | seppia v0.8.2，DFlash2 树验证，int8 KV，embed-host off，T15 | 1M | 377.3 tok/s（平均 487.0）| 14,618 tok/s |
 | `seppia_run40` | seppia v0.6.4 改版 run40（非均匀 MoE + Q4 自适应树）· 20GB 档 | 524,288 | 411.3 tok/s | 11,928 tok/s |
 | `seppia` | seppia v0.7.0，Hybrid DFlash2+Suffix，fp8 KV | 1M + vision | 386.5 tok/s | 15,873 tok/s |
 | `strata` | 大肥鱼 PolyStrata 原生（DFlash2、q8_0 KV、hc-fp8）| 1M | 283.8 tok/s | 7,853 tok/s |
@@ -298,10 +300,10 @@
 ```powershell
 .\.venv\Scripts\python.exe tools\bfe_engine.py list
 .\.venv\Scripts\python.exe tools\bfe_engine.py status
-.\.venv\Scripts\python.exe tools\bfe_engine.py use seppia082   # 或 use seppia_run40 / use seppia / use strata（~28 秒）
+.\.venv\Scripts\python.exe tools\bfe_engine.py use seppia070   # 或 use seppia082 / use seppia_run40 / use seppia / use strata（~28 秒）
 ```
 
-- 模块在 `modules/engines/`（base / registry / seppia / strata / cli），配置在 `configs/rtx4090-24gb/`；**加引擎 = 加一个适配器 + 一份 JSON**，见 [docs/ENGINES.md](docs/ENGINES.md)。
+- 模块在 `modules/engines/`（base / registry / seppia / seppia070 / seppia082 / strata / cli），配置在 `configs/rtx4090-24gb/`；**加引擎 = 加一个适配器 + 一份 JSON**，见 [docs/ENGINES.md](docs/ENGINES.md)。
 - 4090 公开数据与本机实测：[docs/BENCH-4090.md](docs/BENCH-4090.md)。
 
 ## 继承自上游 / 上游改动（KVMem 模式）

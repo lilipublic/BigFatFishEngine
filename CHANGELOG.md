@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.82 — 2026-12-22 14:05
+
+### 公平对决 0.7.0 vs 0.8.2 @1M：0.7.0 更快 → 生产切回 0.7.0（DFlash2-only，新模块 seppia070）
+- `bench_fair`（n=15，3 题×5 轮，warmup 2，max_tokens 100，1M ctx）：0.7.0 dflash2 **中位 429.8 / 平均 546.9 / 峰值 883.8 / TTFT 27.8ms**；0.8.2 best 中位 404.5 / 平均 493.5 / 峰值 783.7 / TTFT 74.7ms → 0.7.0 快 6–11%，三题都赢（q0 +14%、q1 +3%、q2 +6% 边缘），接受数几乎相同（70.6 vs 69.9）。
+- 0.8.2 的 37/40 host-backed MoE 层没有 CLI 可调回：`--gpu-plan` 显示 host expert_pinned 15.03 GiB；`--moe-host-budget off` → INFEASIBLE；`--vram-reserve 512M` / `--lm-head-q6 on` / `--kv-host-budget 4gb|off` / `--spill-mode gpu` / `--prefill-chunk 2048` 都不变；`--kv-grow off` 更差（spilled 13/40）。
+- 新模块 `modules/engines/seppia070.py` + `configs/rtx4090-24gb/seppia070.json` = seppia v0.7.0 + `--drafter dflash2` + fp8 KV + dense fp8 + embed-host on + vision + 1M + kv-host-budget 2gb + prefill-chunk 4096；`.active=seppia070`；8083 已切（pid 37532）。
+- 测速方法与正式对决记录在工作区 docs/LLM-speed-measurement.md §7、bench/fair/FAIR-082-vs-070.md 及 fair082-b110.json / fair070-b92.json。
+- 遗留：`bfe_engine.py use` 起引擎成功，但写 `.active` 仍 PermissionError（用 PowerShell Set-Content）；`stop()` 常报 port 8083 still held（手动 Stop-Process 后再 use）。
+
 ## v1.6.81 — 2026-12-22 13:30
 
 ### 4090 seppia 0.8.2 @1M 修好：中位 377.3 / 平均 487.0（「平均 ≥400」达成）
