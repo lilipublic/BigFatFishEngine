@@ -1,4 +1,4 @@
-﻿# 界面更新统一标准（dashboard · 按机型定制版）
+# 界面更新统一标准（dashboard · 按机型定制版）
 
 > 2026-12-22 用户定。**所有改 dashboard 的 AI / 人，先读这篇。**
 > 适用：改 8095 面板、加/改引擎选择、加/改上下文档位、改工作台等可选块、做新机型的定制版。
@@ -58,9 +58,17 @@
 - 可选块：大肥鱼工作台 → 仅 `BFE_DAYU=1` 显示（本机启动 8095 时要带；别人默认看不到）
 - 端口：`PORT`（默认 8095）；改完重启 8095。
 
-### RTX 4090 24GB
+### RTX 4090 24GB（v1.6.98）
 
-- 4090 特供 dashboard：引擎 = 4090 引擎模块（`configs/rtx4090-24gb` + `tools/bfe_engine.py`）；引擎选择来自 `/api/engine-mode` 的 engines 列表。
+- 文件：`dashboard/dashboard-v3.mjs`（4090 特供，线上 8095）。引擎 = 4090 引擎模块（`configs/rtx4090-24gb` 的 5 个 json + `tools/bfe_engine.py`）；`/api/engine-mode` 的 engines 来自配置的 engine/label/context/vision/pro/con/best。`pro`/`con` = 列表里的优/劣 文案（带实测数字）。
+- 引擎（5 个，`引擎 N/5 ▾：名字` 列表选择，输入编号才切；★ = `best: true` 的 4090 最优解 seppia070，排第一、当前）：
+  - **seppia070 ★** — 优：4090 最快（公平对决 n=15 中位 429.8 / mean 546.9 / 峰 883.8）；1M ctx + vision。劣：1M 长上下文压测后掉速 ~430→~260，重启即回（quick 412.8）
+  - **seppia082** — 优：上游最新 v0.8.2，1M int8 KV（同题 377.3 中位 / 487.0 平均；横评 404.5 / 493.5）。劣：无 vision；1M 时 37/40 层 MoE host-backed（15.03 GiB pinned）→ 比 seppia070 慢 6–11%
+  - **seppia** — 优：0.7.0 Hybrid（DFlash2+Suffix）1M + vision（388.5 中位 / 523.8 平均）。劣：比 DFlash2-only seppia070 慢 ~10%
+  - **seppia_run40** — 优：524,288 ctx 最快（411.3 中位 / 492.2 平均，Q4_TREE，chunk 8192）。劣：不能 1M（524,288 就 OOM）、无 vision
+  - **strata** — 优：PolyStrata 原生 1M + vision（DFlash2，q8_0 KV，hc-fp8）。劣：最慢（调优后中位 283.8）
+- 没有档位按钮：4090 不按上下文档位切；`/api/mode` 的 speed/quality 是 2060 的，4090 上隐藏。
+- 当前生产：seppia070（ctx 1048576，kv fp8，drafter dflash2，vision on）。`/metrics` 404 → 回退 `/v1/stats` + `/v1/logs`（statsAsMetrics）；`BFE_API`、`BFE_WLOG=D:\seppia070\run.log`、`BFE_DAYU=1`（工作台）等 env 可覆盖。
 - 详见 `docs/BENCH-4090.md`、`configs/rtx4090-24gb/README.md`。
 
 ## 5. 改完自检表（全过才算完，缺一项不上库）

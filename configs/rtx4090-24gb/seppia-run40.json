@@ -66,5 +66,7 @@
     "off",
     "--draft-tokens",
     "7"
-  ]
+  ],
+  "pro": "524,288 ctx 最快：中位 411.3 / 平均 492.2（Q4_TREE，chunk 8192）",
+  "con": "不能 1M（524,288 就 OOM）；无 vision"
 }

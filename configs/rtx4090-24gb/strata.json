@@ -12,5 +12,7 @@
   "ready_timeout_s": 1800,
   "context": 1048576,
   "vision": true,
-  "notes": "template = 4090 原生 8083 参数（DFlash2/q8_0 KV/hc-fp8/prompt-int8）, 与根目录 native-8083.json 同一份"
+  "notes": "template = 4090 原生 8083 参数（DFlash2/q8_0 KV/hc-fp8/prompt-int8）, 与根目录 native-8083.json 同一份",
+  "pro": "PolyStrata 原生：1M ctx + vision（DFlash2，q8_0 KV，hc-fp8）",
+  "con": "最慢：调优后中位 283.8"
 }

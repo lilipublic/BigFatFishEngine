@@ -1,5 +1,5 @@
 // KVMem 监控面板 v3 —— 直接吃引擎的 /metrics JSON（一次请求拿全量）
-// 4090 特供版 v1.6.94：4090 唯一最优引擎 = 配置 best:true 的 seppia070；速度门槛 ≥50 token（bench 100-token 也计入）
+// 4090 特供版 v1.6.96：按 docs/DASHBOARD-STANDARD.md 统一标准 — 引擎列表 N/5（优/劣 实测数字 · ★ best 最优解 seppia070 · ← 当前 · 编号切换）；速度门槛 ≥50 token
 // 4090 适配版 (v1.6.88): /metrics 缺失时回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API / BFE_WLOG / BFE_MODEL_ROOTS 可覆盖
 // 启动: node dashboard-v3.mjs   → http://127.0.0.1:8095/
 import http from 'node:http';
@@ -27,13 +27,13 @@ function engineList() {
     try {
       const j = JSON.parse(fs.readFileSync(BFE_CFG_DIR + '\\' + f, 'utf8').replace(/^\uFEFF/, ''));
       if (!j || !j.engine || out.some((x) => x.name === j.engine)) continue;
-      out.push({ name: j.engine, label: j.label || j.engine, context: j.context || null, vision: !!j.vision, best: !!j.best });
+      out.push({ name: j.engine, label: j.label || j.engine, context: j.context || null, vision: !!j.vision, best: !!j.best, pro: j.pro || '', con: j.con || '' });
     } catch {}
   }
   let active = '';
   try { active = fs.readFileSync(BFE_CFG_DIR + '\\.active', 'utf8').trim(); } catch {}
-  const best = out.filter((x) => x.best);
-  return { engines: best.length ? best : out, active };
+  out.sort((a, b) => (b.best ? 1 : 0) - (a.best ? 1 : 0) || String(a.name).localeCompare(String(b.name)));
+  return { engines: out, active };
 }
 function bfe(args) {
   try {
@@ -345,7 +345,7 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
     <button class="btn2 stop" id="engStop" title="终止大肥鱼引擎（同时暂停看门狗）">⏹ 终止引擎</button>
     <button class="btn2" id="benchBtn" title="跑一次 m400 基准（3×400 token），显示中位 tok/s">⏱ 跑分</button>
     <button class="btn2" id="optBtn" title="一键优化：m400 测速 → 按显卡匹配机型档/推荐预设 → 若不同则应用并复测（变慢自动回滚）">⚡ 一键优化</button>
-    <button class="btn2" id="engMode" title="切换推理引擎（3 选 1）：native PolyStrata poly.15 / KVMem v0.20.poly1 / sm75 seppia v0.6.4（写 .engine-mode 后重启，约 1 分钟）">引擎 –</button>
+    <button class="btn2" id="engMode" title="4090 引擎 5 选 1：列表选择（优 / 劣 · ← 当前）· 输入编号才切">引擎 –</button>
     <select id="presetSel" title="参数预设：切换会改模板并重启（约 1 分钟）" style="background:#1a212c;color:#c7d2de;border:1px solid #2b3546;border-radius:10px;font-size:12.5px;padding:8px;max-width:210px"></select>
     <button class="btn2" id="presetSave" title="把当前模板参数另存为预设">保存预设</button>
     <div class="modebar"><button class="modebtn" id="modeSpeed" title="defer-rank 2：约 60–66 tok/s，个别多步算术会打滑">⚡ 极速</button><button class="modebtn" id="modeQuality" title="defer-rank 4：约 53–55 tok/s，难度题更稳">🎯 稳准</button></div>
@@ -640,15 +640,14 @@ $('modeSpeed').onclick=function(){ setMode('speed') };
 $('modeQuality').onclick=function(){ setMode('quality') };
 loadMode(); setInterval(loadMode, 15000);
 $('engStop').onclick=function(){ if(confirm('终止引擎？推理与聊天会停，看门狗一并暂停；点“启动引擎”才恢复。')) engineAct('stop') };
-$('engMode').textContent=(E.length===1?'4090 最优引擎 ▾：':'4090 引擎 '+(ei>=0?ei+1:0)+'/'+E.length+' ▾：')+(ei>=0?(E[ei].label||E[ei].name):j.mode); $('engMode').title='4090 引擎模块（configs/rtx4090-24gb）：点击切换（bfe_engine.py use → 停旧 → 起新 → /health → smoke）';
+async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); const E=j.engines||[]; const ei=E.findIndex(x=>x.name===j.mode); $('engMode').textContent='引擎 '+(ei>=0?ei+1:0)+'/'+E.length+' ▾：'+(ei>=0?(E[ei].label||E[ei].name):j.mode); $('engMode').title='4090 引擎模块（configs/rtx4090-24gb）：点击看列表（优 / 劣 · ← 当前），输入编号才切（bfe_engine.py use → 停旧 → 起新 → /health → smoke）'; }catch(e){} }
 $('engMode').onclick=function(){
   fetch('/api/engine-mode',{cache:'no-store'}).then(r=>r.json()).then(async j=>{
     const E=j.engines||[];
-    if(E.length===1){ alert('4090 唯一最优引擎：'+E[0].name+'\n'+(E[0].label||'')+'\n上下文 '+(E[0].context||'–')+' tokens · vision '+(E[0].vision?'开':'关')); return; }
     if(!E.length){ toast('没有找到 4090 引擎配置（configs/rtx4090-24gb）'); return; }
     const cur=j.mode||'';
     let msg='4090 引擎（configs/rtx4090-24gb）：共 '+E.length+' 个\n';
-    E.forEach((o,i)=>{ msg+='\n'+(i+1)+'. '+(o.label||o.name)+'   ['+o.name+']'+(o.name===cur?'   ← 当前':'')+'\n'; });
+    E.forEach((o,i)=>{ msg+='\n'+(i+1)+'. '+(o.label||o.name)+'   ['+o.name+']'+(o.best?'   ★ 4090 最优解':'')+(o.name===cur?'   ← 当前':'')+'\n    优：'+(o.pro||'—')+'\n    劣：'+(o.con||'—')+'\n'; });
     msg+='\n输入编号 1-'+E.length+' 切换（bfe_engine.py use：停旧 → 起新 → 等 /health → smoke）；取消返回。';
     const pick=prompt(msg, String((E.findIndex(x=>x.name===cur)+1)||1));
     if(pick==null) return;

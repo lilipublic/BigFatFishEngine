@@ -1289,3 +1289,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 修：>=150 → >=50（2 处代码）、≥150 → ≥50（3 处文案，含「仅计 ≥50 token」）。
 - 验证：node --check 过；8095 重启（PID 6540，BFE_DAYU=1）；page 含 ≥50 无 ≥150；8083 native loaded 131072。
 - 4090 的另一个 bug「1M 长上下文后速度 430→260，重启恢复」：2060 数据未见证据 —— 1M int8 跑完（06:13）后，次日 11:52 m400 87.15 ≈ 基线 → **未复现**；仍建议 1M 压测后先重启再测（写待办）。
+
+## §87 4090 面板按 docs/DASHBOARD-STANDARD.md 统一标准（rebase v1.6.97 → v1.6.98）
+
+- 用户 15:00：「去看一下刚刚更新的统一标准，按它来更新」。DASHBOARD-STANDARD §3.1：引擎列表显示总数+序号；点开是列表选择；每项写 优/劣（实测数字）；当前项 ← 当前；输入编号才切。
+- v1.6.94 把 engineList() 过滤为 best:true 的 seppia070 → engines 只剩 1 个。→ engineList() 返回全部 5 个（best 第一，按名字排序）；按钮 `引擎 N/5 ▾：label`；prompt 每项加 「优：…」「劣：…」（configs/rtx4090-24gb 的 pro / con）+ `★ 4090 最优解`（best:true 的 seppia070）+ `← 当前`。
+- 修 v1.6.94 合并丢掉的 `async function loadEngMode(){…}` 函数头（否则浏览器 ReferenceError E/ei）。已补回，页面引擎按钮正常刷新。
+- 自检：node --check PASS；8095 重启 PID 12268；GET / 200 len 35921 含「优：」「★ 4090 最优解」「← 当前」；/api/engine-mode mode=seppia070 engines=5（seppia070,seppia,seppia_run40,seppia082,strata）；/api/status up=true ctx 1048576；/chat 200 len 23391；/api/models 200；/api/dayu 无 env → disabled:true（BFE_DAYU=1 的 8097 正常）；/api/mode 200；8083 未动（max_model_len 1048576）；截图 tmp\shot_1696.png 1440x1000。
+- ★ 版本号：v1.6.96 被 2060 会话占用 → rebase 到 v1.6.97 并改号 **v1.6.98**（同一批文件）。

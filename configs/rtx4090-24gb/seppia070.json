@@ -43,5 +43,7 @@
     "D:\\seppia\\models\\Qwen4-35B-A3B\\mmproj-BF16.gguf"
   ],
   "best": true,
-  "best_note": "4090 唯一最优解（2026-12-22 公平对决 n=15）：1M ctx + DFlash2-only + fp8 KV + vision。中位 429.8 / mean 546.9 / 峰值 883.8；0.8.2 最佳 404.5 / 493.5。"
+  "best_note": "4090 唯一最优解（2026-12-22 公平对决 n=15）：1M ctx + DFlash2-only + fp8 KV + vision。中位 429.8 / mean 546.9 / 峰值 883.8；0.8.2 最佳 404.5 / 493.5。",
+  "pro": "4090 最快：公平对决 n=15 中位 429.8 / mean 546.9 / 峰 883.8；1M ctx + vision",
+  "con": "1M 长上下文压测后掉速 ~430→~260，重启即恢复（quick 412.8）"
 }

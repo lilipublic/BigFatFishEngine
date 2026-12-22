@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.98 — 2026-12-22 15:26
+
+### 4090 面板按 docs/DASHBOARD-STANDARD.md 统一标准（rebase 到 v1.6.97；v1.6.96 被 2060 会话占用）
+- v1.6.94 的「best:true 只留 seppia070，engines 5→1」不符合 §3.1。改回：引擎 5 选 1 列表 —— 按钮 `引擎 N/5 ▾：<label>`；prompt 每项写「优：…」「劣：…」+ 实测数字 + `★ 4090 最优解`（best:true 的 seppia070）+ `← 当前`；输入编号才切。
+- **修 v1.6.94 回归**：合并时丢了 `async function loadEngMode(){…}` 的函数头 → 浏览器 ReferenceError（E/ei 未定义）。已补回。
+- 5 个 4090 配置加 `pro` / `con` 字段（seppia070 429.8/546.9，seppia082 404.5/493.5，seppia 388.5/523.8，seppia_run40 411.3/492.2，strata 283.8）。
+- docs/DASHBOARD-STANDARD.md §4 补 RTX 4090 24GB 机型档案（5 引擎 优/劣、无档位按钮、当前 seppia070、env）。
+- 自检：node --check PASS；8095 重启 PID 12268；GET / 200 len 35921 含「优：」「★ 4090 最优解」「← 当前」；/api/engine-mode mode=seppia070 engines=5；/api/status up=true ctx 1048576；/chat 200 len 23391；/api/models 200；/api/dayu 无 env → disabled:true（BFE_DAYU=1 的 8097 正常）；/api/mode 200；8083 未动（max_model_len 1048576）；upload_gate PASS。benchmarks §87。
+
 ## v1.6.97 — 2026-12-22 15:06
 
 ### GitHub 基础信息（README 首屏/实测/面板）更新到当前状态

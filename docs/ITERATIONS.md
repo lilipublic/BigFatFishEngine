@@ -176,3 +176,4 @@
 | **v1.6.97** | 2026-12-22 15:06 | **GitHub 基础信息（README 首屏/实测/面板）更新到当前状态** | 文档 | — |
 | **v1.6.92** | 2026-12-22 14:49 | **删掉旧参数预设下拉+保存预设**（native-only，已被 4 档按钮取代）| 8095 PID 22568；页面无 presetSel | benchmarks §84 |
 | **v1.6.88** | 2026-12-22 14:55 | **dashboard-v3 4090 适配版** | /metrics 404 → 回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API/BFE_WLOG/BFE_MODEL_ROOTS | 4090 /api/status up=true models 2 requests 2 watchdog 4 |
+| **v1.6.98** | 2026-12-22 15:26 | **4090 面板按 DASHBOARD-STANDARD 统一标准**：引擎 5 选 1 列表（优/劣 数字 · ← 当前 · ★ seppia070 最优解 · 编号切换）；补回 loadEngMode；配置加 pro/con；§4 4090 档案 | node --check PASS；8095 PID 12268；engines 5；/chat 200；gate PASS | benchmarks §87 |

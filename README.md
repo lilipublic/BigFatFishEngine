@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.97** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.98** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.98** | 2026-12-22 15:26 | **4090 面板按 DASHBOARD-STANDARD 统一标准**：引擎 5 选 1 列表（优/劣 数字 · ← 当前 · ★ seppia070 最优解 · 编号切换）+ 补回 loadEngMode | benchmarks §87 |
 | **v1.6.97** | 2026-12-22 15:06 | **GitHub 基础信息（README 首屏/实测/面板）更新到当前状态** | — |
 | **v1.6.96** | 2026-12-22 15:04 | **2060 dashboard 同样存在 ≥150 阈值 bug → 改 ≥50** | benchmarks §86 |
 | **v1.6.95** | 2026-12-22 14:53 | **修「打开聊天」**：chat.html 进仓库 + 相对路径，仓库版 /chat 200 | benchmarks §85 |
@@ -152,7 +153,7 @@
 >
 > 🧭 **2060 的本机版是 `dashboard/dashboard-v3-2060.mjs`**（线上 `D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs`）：3 引擎列表+优/劣、4 个档位按钮、大肥鱼工作台 `BFE_DAYU=1` 才显示。`dashboard-v3.mjs` 现在是 **4090 特供**。修改前先读 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)（按机型定制版统一标准：归属 / 规则 / 自检表 / 发版）。
 
-> 🟢 **4090 特供版（v1.6.94）**：本面板专给 4090 —— **只有唯一最优引擎 seppia070**（`configs/rtx4090-24gb/seppia070.json` 的 `"best": true`：seppia v0.7.0 · 1M ctx · DFlash2-only · fp8 KV · vision；公平对决 n=15 中位 429.8 / mean 546.9）。引擎按钮只显示这一项，点击弹说明；只有 `best` 的引擎才进 `engines` 列表（其它配置仅存档）。切换/启停走 `bfe_engine.py use|stop`，跑分走 `tools/bench_fair.py`；2060 的引擎与「一键优化·极速稳准档·预设」已隐藏。无 /metrics 时回退 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 加 `D:\seppia\models`；`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。启动：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。※ 速度大数字门槛从 ≥150 降到 ≥50 token（bench 的 100-token 回答计入）；长上下文（1M needle）压测后 0.7.0 会掉速（~430→~260），重启引擎即恢复（实测 412.8）。
+> 🟢 **4090 特供版（v1.6.98 · 按 docs/DASHBOARD-STANDARD.md 统一标准）**：本面板专给 4090 —— 引擎 5 选 1 列表（`引擎 N/5 ▾：label`；点开每项写 优 / 劣 实测数字 + `← 当前`，输入编号才切；★ = `best: true` 的 **seppia070 = 4090 最优解**：seppia v0.7.0 · 1M ctx · DFlash2-only · fp8 KV · vision，公平对决 n=15 中位 429.8 / mean 546.9）。其它 4 个：seppia、seppia_run40、seppia082、strata（优/劣 见列表 + docs/DASHBOARD-STANDARD.md §4）。切换/启停走 `bfe_engine.py use|stop`，跑分走 `tools/bench_fair.py`；2060 的引擎与「一键优化·极速稳准档·预设」已隐藏。无 /metrics 时回退 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 加 `D:\seppia\models`；`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。启动：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。※ 速度大数字门槛 ≥50 token（bench 的 100-token 回答计入）；1M needle 压测后 0.7.0 会掉速（~430→~260），重启引擎即恢复（实测 412.8）。
 
 **部署完看不到页面？** 现在仓库自带一个便携面板，一键就能打开：
 
