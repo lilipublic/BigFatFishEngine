@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.102 — 2026-12-22 19:48
+
+### `--basinkv-qsa` 256K 真 prompt = 62.1 tok/s（baseline int8 sphere 69.7）→ 不采用
+- batch76：prefill 827.8 s @318.1；decode 62.1（111 tok/1787.4 ms；drafts 75/56 accepted）；needle ok。
+- 256K 最好仍 BasinKV int8 + sphere 69.7。benchmarks §90。
+
 ## v1.6.101 — 2026-12-22 19:31
 
 ### kv-block-cache 真 256K plain 实测：187.5 tok/s prefill / 54.2 decode — 远不如 BasinKV int8（316.9 / 69.7）→ appergb main 新默认值在 2060 全部无收益

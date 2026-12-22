@@ -1336,3 +1336,11 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - **prefill 1403.9 s @187.5 tok/s**（BasinKV int8 256K 是 830.8 s @316.9 → 慢 41%）；**decode 54.2**（102 tok / 1883 ms；drafts 69 accepted 48）vs 69.7 → **−22%**。
 - → appergb 的「64K+ 无损 KV 块缓存」在 2060/sm75 上不能替代 BasinKV int8，无收益。batch74 已证 kvblock+basinkv 不能共存（LOAD FAIL）。
 - **总结：appergb main 新默认值的全部候选（batch72/73/75）在 2060 均无提升**；native patch 未变 → 不改 2060 现配置。
+
+## §90 `--basinkv-qsa` 256K 真 prompt：62.1 tok/s（baseline int8 sphere 69.7）→ 不采用 — 2026-12-22 19:48
+
+- batch76：256K int8 basin 配置（ctx 589824, resident 2048, cap 8, sphere, int8）+ `--basinkv-qsa`（用模型自己的 QSA indexer 选块，eager decode 无 CUDA graph）
+- 真 263,283 prompt，needle ok；prefill **827.8 s @318.1**（baseline 316.9 ~same）
+- decode **62.1**（111 tok / 1787.4 ms；drafts 75 accepted 56）vs baseline **69.7** → −11%
+- → qsa 不采用；256K 最好仍是 BasinKV int8 + sphere（69.7）
+- 下一批：batch77 prefill combos（threads16 / pb2560 / ahead2048 / vram-physical，在 922.4 组合之上）

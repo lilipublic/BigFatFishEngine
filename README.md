@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.101** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.102** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.102** | 2026-12-22 19:48 | **`--basinkv-qsa` 256K 62.1（baseline int8 69.7）→ 不采用** | benchmarks §90 |
 | **v1.6.101** | 2026-12-22 19:31 | **kv-block-cache 256K plain 187.5/54.2 远不如 BasinKV int8** → main 新默认值 2060 全部无收益 | benchmarks §89 |
 | **v1.6.100** | 2026-12-22 19:06 | **appergb main 新默认值 2060 短屏：m400/prefill 全部无收益** | benchmarks §88 |
 | **v1.6.99** | 2026-12-22 16:25 | **1M 满上下文 1,038,434 token 过 needle；官方 4090 262K benchmark 复现 80–81%；视频 BV1GuU6zuEKD** | — |
