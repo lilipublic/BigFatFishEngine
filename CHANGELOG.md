@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.81 — 2026-12-22 13:30
+
+### 4090 seppia 0.8.2 @1M 修好：中位 377.3 / 平均 487.0（「平均 ≥400」达成）
+- 官方 0.8.2 默认 @1M 只有 119：`cudaHostRegister(5676 MiB)` 失败 → parking off（host KV 没挂上）。
+- 修法 `--kv-host-budget 2gb` → b93 中位 371.6 / 平均 474.9；再加 `--embed-host off --draft-tokens 15` → **b103 中位 377.3 / 平均 487.0 / max 759.7**；4K 14,618 / 16K 15,985 / agent 386.8。
+- 新模块 `modules/engines/seppia082.py` + `configs/rtx4090-24gb/seppia082.json`；`.active=seppia082`；`/v1/models` max_model_len=1048576。
+- 扫参（都 ≤375）：kv fp8 350.1；MIN_CONFIDENCE 0.7 374.9；T7 353.4；chunk8192 369.0；hb 4gb 366.3；dflash2-only 342.6；vision on 361.1；auto 331.2；T15 360.1；VOCAB 65536 373.3；LM_HEAD_Q6 362.0；embed off T8 357.6；dense=int8 362.2（无效果）；profile 4090 346.6。
+- 数据 docs/BENCH-4090.md「2026-12-22」节。
+
 ## v1.6.80 — 2026-12-22 12:30
 
 ### 午间窗口：appergb 新 patch prefill 922.4（新最好）；月下雪 poly16+KVMem 512K 65.7 / prefill 504.6；256K 无损 −17.7% 未达

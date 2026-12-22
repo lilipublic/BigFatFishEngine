@@ -1192,3 +1192,11 @@ K3 = 116.9 / 125.2 / 139.8 / 147.1，均值 **132.3**。K2 仅高约 0.8 tok/s�
 - 已开 appergb 新 exe + BasinKV int8 + READ_MIB512 + ring 的 512K 真 prompt（12:31，prefill ~48min → ~13:20）。
 
 （数据文件 `docs/data/prefill-2060-app2-base/readring-20261222.json`；月下雪 512K JSON 见上。）
+
+## §77 4090：seppia 0.8.2 @1M 修好 — 中位 377.3 / 平均 487.0（v1.6.81，2026-12-22）
+
+- 官方 0.8.2 默认 @1M 119 → `--kv-host-budget 2gb` → 中位 371.6 / 平均 474.9（b93）
+- 再加 `--embed-host off --draft-tokens 15` → **377.3 / 487.0 / max 759.7**（b103）；4K 14,618 / 16K 15,985 / agent 386.8
+- 对照 0.7.0 @1M（b92 dflash2-only）：396.1 / 537.3
+- 扫参（≤375）：kv fp8 350.1；min-conf .7 374.9；T7 353.4；chunk8192 369.0；hb4g 366.3；dflash2-only 342.6；vision 361.1；auto 331.2；T15 360.1；vocab64k 373.3；lmhead q6 362.0；embed off T8 357.6；dense=int8 362.2；profile 4090 346.6
+- 数据：docs/BENCH-4090.md 2026-12-22 节

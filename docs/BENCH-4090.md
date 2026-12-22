@@ -347,3 +347,15 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - 全部变体都不如 seppia_run40（最好 chat 290.9 = 71%）；→ 不采用，不进引擎模块表。
 - 试完已停 Basalt，恢复 seppia_run40（8083，`.active=seppia_run40`，ctx 524288）。
 - 数据：`bench\basalt\b01-stq4000`, `b02b-ctx64k-novis`, `b03-mtp`, `b04-kv4`。
+
+## 2026-12-22：seppia v0.8.2 @ 1M 修好 — 中位 377.3 / **平均 487.0**；新增 seppia082 模块
+
+用户要求（12-22）：「平均 ≥400」+ **1M 上下文** + Q4（UD-IQ4_XS）。官方 0.8.2 默认 1M 只有 119；根因：auto host KV parking 的 `cudaHostRegister(5676 MiB)` 返回 cudaErrorMemoryAllocation → parking off。
+
+- **修法**：`--kv-host-budget 2gb` → parking 2.0 GB → **b93 中位 371.6 / 平均 474.9 / max 743.6；4K 14618；16K 15985；agent 386.8**。
+- **最好**：再加 `--embed-host off`（打开 tree verify）+ `--draft-tokens 15` → **b103 中位 377.3 / 平均 487.0 / max 759.7**。
+- 其余 1M 扫参（都不超过 375）：kv fp8 350.1；MIN_CONFIDENCE=0.7 374.9；T7 353.4；SEPPIA_PREFILL_CHUNK=8192（clamp 2048）369.0；kv-host-budget 4gb 366.3；dflash2-only 342.6；vision on 361.1；auto 331.2；T15 360.1；DFLASH2_VOCAB=65536 373.3；LM_HEAD_Q6 362.0；embed off T8 357.6；`--quant dense=int8` 362.2（banner 仍 dense=q5_k → Qwen4 不生效）；`--profile 4090` 346.6。
+- 源码：`supports_tree_verify` 要求 `!embed_on_host`（qwen35/batch.cpp）；tree_temp 1.25/1.60、decay 0.95、width 4 硬编码；`wide_suffix` 需 T≥15（日志里 N/A）。
+- 对照 0.7.0 1M（b92 dflash2-only）：中位 396.1 / 平均 537.3 / max 948.4。
+- **用户 m12891 确认「平均」口径 → 0.8.2 1M 平均 487.0 ≥400 达成。** 新模块 `seppia082`（`configs/rtx4090-24gb/seppia082.json`）→ `.active=seppia082`，`/v1/models` max_model_len=1048576。日志走 workspace `logs\seppia082.log`（Python 写不了 D:）。
+- 备注：0.8.2 官方 358.1（b88，128K）比 0.7.0 慢 ~8%；main（7975740）~300 更慢（issue #499，v0.8.3 待发）；官方 804 demo 是 69-token 输入 / KV 8,183/1M / accept 5.7×，不是 1M 均值。

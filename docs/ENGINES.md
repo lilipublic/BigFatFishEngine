@@ -13,10 +13,11 @@
 - 每个引擎的优化只做在本引擎里。引擎之间整包竞争：**输了整个淘汰，赢了整个切过去**。
 - 本仓库的「切换」= `bfe_engine use <engine>` 整引擎切换，不是两家代码缝合；`build/src/seppia-0.7.0-tree` 等只是同一 seppia 引擎内的实验分叉，非产线。
 
-## 现在有哪三个引擎（RTX 4090 24GB）
+## 现在有哪四个引擎（RTX 4090 24GB）
 
 | 名字 | 到底是什么 | 上下文 | 本机 decode（chat） | 本机 4K prefill |
 |---|---|---:|---:|---:|
+| `seppia082` | **2026-12-22 现用**：seppia v0.8.2 @1M（DFlash2 树验证、int8 KV、embed-host off、T15）| 1M | 377.3 tok/s（平均 487.0）| 14,618 tok/s |
 | `strata` | 大肥鱼精调的 PolyStrata v0.2.20-poly.16 原生 + DFlash2 | 1M | 283.8 tok/s | 7,853 tok/s |
 | `seppia_run40` | **2026-12-20 用户选定（现用）**：seppia v0.6.4 改版 run40 便携包（非均匀 MoE + expert profile + Q4 自适应树，20GB 档）| 524,288 | 386.0 tok/s | 11,216 tok/s |
 | `seppia` | seppia v0.7.0（Hybrid DFlash2+Suffix，fp8 KV） | 1M + vision | 386.5 tok/s | 15,873 tok/s |
@@ -127,3 +128,11 @@ seppia 另有 `exe`、`cwd`、`log`、`args`（`{port}` 会替换）；strata �
 
 - `configs/rtx4090-24gb/seppia-run40.json` 的 `env` 增加 `SEPPIA_PREFILL_CHUNK: "8192"`。
 - 实测 4K 11,216→11,947、16K 11,776→13,036（两次复测一致）；16384 不再涨；dense=fp8 / embed-host on 无收益。
+
+## 2026-12-22：seppia082 — 0.8.2 @1M 修好（v1.6.81）
+
+- `modules/engines/seppia082.py`（继承 seppia 适配器）+ `configs/rtx4090-24gb/seppia082.json`；exe `D:\seppia082\bin\seppia.exe`。
+- 参数：`--quant kv=int8 --embed-host off --ctx 1048576 --kv-host-budget 2gb --draft-tokens 15 --quant draft=int8 --no-vision` + `--drafter hybrid --drafter-path …\DFlash2`；ready 18.8 s。
+- 实测 b103：chat 中位 377.3 / 平均 487.0 / max 759.7；4K 14,618 / 16K 15,985 / agent 386.8（同一套 bench）。
+- `log` 放 `D:\dsh_work\solo\comfyui_researcher\logs\seppia082.log`（这台机的 Python 写 D: 文本会 PermissionError；适配器 `open(log,"ab")` → 只能放 workspace）。
+- 注意：`bfe_engine.py use seppia082` 在起好引擎后写 `.active` 仍会 PermissionError；已用 PowerShell `Set-Content` 写 `.active=seppia082`。
