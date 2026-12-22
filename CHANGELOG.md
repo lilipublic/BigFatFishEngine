@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.6.89 — 2026-12-22 15:05
+
+### 4090 特供版：面板引擎 = 4090 引擎模块（当前最优 seppia070）
+- 引擎选择器换成 **4090 的 5 个引擎模块**（configs/rtx4090-24gb）：seppia070（当前最优：seppia v0.7.0 1M ctx · DFlash2-only · fp8 KV · vision）、seppia、seppia082、seppia_run40、strata。读 `engine` / `label` / `context` / `vision` + `.active`；POST /api/engine-mode?m=<name> → `bfe_engine.py use <name>`（停旧→起新→/health）。
+- `/api/engine/start` / `/api/engine/stop` → `bfe_engine.py use <active>` / `bfe_engine.py stop`（不再写 2060 的 .paused/.start-request、不再杀 kvmem server.py）。
+- `/api/bench` → `tools/bench_fair.py`（5 轮×3 题 + 2 预热，读 summary 的 median/mean），不再跑 2060 的 m400.mjs。
+- 2060 专用 UI 隐藏：一键优化、极速/稳准档、预设下拉、大肥鱼工作台侧栏；`/api/optimize` 直接返回「4090 特供版已停用」。
+- 页面标题/副标题加「**4090 特供版**」。
+- 实测（8095 重启后）：/api/engine-mode → active=seppia070；engines 5；/api/status up=true、engine.context 1048576、kv fp8、mode hybrid、has_vision true、requests 3、watchdog 4；首页含「4090 特供版」。
+
 ## v1.6.88 — 2026-12-22 14:55
 
 ### dashboard-v3 4090 适配版（RTX 4090 + seppia 0.7.0）

@@ -167,4 +167,5 @@
 | **v1.6.85** | 2026-12-22 14:06 | **watchdog 文案修正（读 .engine-mode，不再硬编码 KVMem）** | 新 watchdog PID 19480；8083 native loaded 131072 | benchmarks §80 |
 | **v1.6.86** | 2026-12-22 14:15 | **澄清两个面板**：8095=dashboard-v3；panel.mjs v1.6.17=旧极简便携版 | — | — |
 | **v1.6.87** | 2026-12-22 14:35 | **dashboard 引擎选择改成列表选择器（共 3 个，列优/劣）** | 8095 重启 PID 5132；页面 35670 B | benchmarks §81 |
+| **v1.6.89** | 2026-12-22 15:05 | **4090 特供版** | 引擎选择/启停/跑分接 4090 引擎模块（bfe_engine.py），5 个 4090 引擎中选；隐藏 2060 专用按钮 | /api/engine-mode active=seppia070 engines 5; up=true ctx 1048576 |
 | **v1.6.88** | 2026-12-22 14:55 | **dashboard-v3 4090 适配版** | /metrics 404 → 回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API/BFE_WLOG/BFE_MODEL_ROOTS | 4090 /api/status up=true models 2 requests 2 watchdog 4 |

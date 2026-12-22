@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.88** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.89** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.89** | 2026-12-22 15:05 | **4090 特供版**：引擎选择器/启停/跑分全接 4090 引擎模块（seppia070 当前最优 · 1M · DFlash2-only），隐藏 2060 专用按钮 | — |
 | **v1.6.88** | 2026-12-22 14:55 | **dashboard-v3 4090 适配版**：无 /metrics 时自动回退 /v1/stats + /v1/logs，MODEL_ROOTS 加 D:\seppia\models | — |
 | **v1.6.87** | 2026-12-22 14:35 | **dashboard 引擎选择：列表选择器**（共 3 个 + 每个优/劣）| benchmarks §81 |
 | **v1.6.86** | 2026-12-22 14:15 | **澄清两个面板**：8095 是 dashboard-v3（3 引擎可选）；`dashboard/panel.mjs` v1.6.17 是旧极简便携版（别混）| — |
@@ -142,7 +143,7 @@
 
 > ⚠️ **两个面板别搞混**：本机 8095 跑的是 **dashboard-v3**（完整版，v1.6.79 起「引擎 N/3」可选引擎，数据来自 8083 /metrics）。仓库里的 **`dashboard/panel.mjs`（便携面板 v1.6.17，12-20 的极简旧版）** 是另一份页面（单文件、只看状态/跑 m400，**不是**本机 8095 那个）——看到「便携面板 v1.6.17」就说明开的是旧版。两者默认端口都是 8095，别同时开。
 
-> 🟢 **4090 适配版（v1.6.88）**：`dashboard-v3.mjs` 在 4090（seppia 0.7.0）上 `/metrics` 404 时自动回退 8083 的 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 已加 `D:\seppia\models`。启动示例：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。
+> 🟢 **4090 特供版（v1.6.89）**：本面板专给 4090 —— 引擎选择器只列 `configs/rtx4090-24gb/` 的 5 个 4090 引擎模块（默认 **seppia070**：seppia v0.7.0 · 1M ctx · DFlash2-only · fp8 KV · vision），切换/启停走 `bfe_engine.py use|stop`，跑分走 `tools/bench_fair.py`；2060 的引擎（native poly.15 / KVMem / sm75 seppia）与「一键优化·极速稳准档·预设」已隐藏。无 /metrics 时回退 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 加 `D:\seppia\models`；`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。启动：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。
 
 **部署完看不到页面？** 现在仓库自带一个便携面板，一键就能打开：
 

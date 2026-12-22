@@ -13,6 +13,35 @@ const WLOG = process.env.BFE_WLOG || 'D:\\HarnessWork\\kvmem\\watchdog-8083.log'
 
 const MODEL_ROOTS = process.env.BFE_MODEL_ROOTS ? process.env.BFE_MODEL_ROOTS.split(';') : ['C:\\kvmem-models', 'D:\\HarnessWork\\kvmem\\models', 'D:\\seppia\\models'];
 
+// ==== 4090 特供版 (v1.6.89): 引擎 = BigFatFishEngine 的 4090 引擎模块 (configs/rtx4090-24gb + tools/bfe_engine.py) ====
+const BFE_HOME = process.env.BFE_HOME || 'D:\\BigFatFishEngine';
+const BFE_CFG_DIR = process.env.BFE_CONFIG_DIR || (BFE_HOME + '\\configs\\rtx4090-24gb');
+const BFE_PY = process.env.BFE_PYTHON || 'D:\\HarnessWork\\ComfyUI\\python\\python.exe';
+const BFE_ENGINE_PY = BFE_HOME + '\\tools\\bfe_engine.py';
+function engineList() {
+  const out = [];
+  let files = [];
+  try { files = fs.readdirSync(BFE_CFG_DIR).filter((f) => f.endsWith('.json')); } catch {}
+  for (const f of files) {
+    try {
+      const j = JSON.parse(fs.readFileSync(BFE_CFG_DIR + '\\' + f, 'utf8').replace(/^\uFEFF/, ''));
+      if (!j || !j.engine || out.some((x) => x.name === j.engine)) continue;
+      out.push({ name: j.engine, label: j.label || j.engine, context: j.context || null, vision: !!j.vision });
+    } catch {}
+  }
+  let active = '';
+  try { active = fs.readFileSync(BFE_CFG_DIR + '\\.active', 'utf8').trim(); } catch {}
+  return { engines: out, active };
+}
+function bfe(args) {
+  try {
+    const p = spawn(BFE_PY, [BFE_ENGINE_PY].concat(args), { windowsHide: true, stdio: 'ignore', detached: true });
+    p.on('error', () => {});
+    p.unref();
+    return true;
+  } catch { return false; }
+}
+
 function pathLabel(dir, firstName) {
   const seg = String(dir).split(/[\\/]/).filter(Boolean);
   const quant = seg[seg.length - 1] || '';
@@ -205,7 +234,7 @@ async function status() {
 }
 
 const PAGE = String.raw`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<title>大肥鱼引擎 · 8083 监控</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大肥鱼引擎 · 4090 特供版 · 8083 监控</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0b0e13;--panel:#131820;--panel2:#171d27;--line:#202834;--line2:#2a3442;--fg:#e8eef6;--fg2:#b6c2d2;--mut:#7d8b9e;--acc:#5b9dff;--acc2:#8b6bff;--ok:#39d98a;--warn:#ffb020;--bad:#ff5d5d}
 *{box-sizing:border-box}html,body{margin:0}
@@ -303,7 +332,7 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
 <div class="main">
 <header>
   <div class="logo">K</div>
-  <div class="ttl"><div class="t1">大肥鱼引擎 · Qwen4-35B-A3B</div><div class="t2" id="sub">BigFatFish Engine · 8083</div></div>
+  <div class="ttl"><div class="t1">大肥鱼引擎 · Qwen4-35B-A3B</div><div class="t2" id="sub">BigFatFish Engine · 4090 特供版 · 8083</div></div>
   <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">连接中</span></span>
   <span class="tag" id="upt">–</span><span class="tag" id="clock">–</span>
   <span class="spacer"></span>
@@ -416,7 +445,7 @@ async function tick(){
     const e=d.engine||{}, hw=d.hardware||{}, live=d.live||{}, tots=d.totals||{}, reqs=d.requests||[];
     $('pill').className='pill'+(d.up?' on':(d.starting?' wait':''));
     $('pillTxt').textContent=d.up?'运行中':(d.starting?'启动中':'已停止');
-    $('sub').textContent=(e.backend||'')+' · engine '+(e.engine||'')+' · '+(e.model||'');
+    $('sub').textContent='4090 特供版 · '+(e.backend||'')+' · engine '+(e.engine||'')+' · '+(e.model||'');
     $('clock').textContent=new Date(d.now).toLocaleTimeString('zh-CN',{hour12:false});
     $('upt').textContent='面板 '+d.panelUptimeSec+'s';
     const since=Number(tots.since)||0;
@@ -606,27 +635,23 @@ $('modeSpeed').onclick=function(){ setMode('speed') };
 $('modeQuality').onclick=function(){ setMode('quality') };
 loadMode(); setInterval(loadMode, 15000);
 $('engStop').onclick=function(){ if(confirm('终止引擎？推理与聊天会停，看门狗一并暂停；点“启动引擎”才恢复。')) engineAct('stop') };
-async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); const EN=[['native','native poly.15'],['kvmem','KVMem v0.20.poly1'],['seppia','sm75 seppia v0.6.4']]; const ei=EN.findIndex(x=>x[0]===j.mode); $('engMode').textContent = '引擎 '+(ei>=0?ei+1:0)+'/'+EN.length+' ▾：'+(ei>=0?EN[ei][1]:j.mode); $('engMode').title='点击切换（当前 '+j.mode+'）→ 写 .engine-mode 经调度器重启，约 1 分钟'; }catch(e){} }
+async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); const E=j.engines||[]; const ei=E.findIndex(x=>x.name===j.mode); $('engMode').textContent='4090 引擎 '+(ei>=0?ei+1:0)+'/'+E.length+' ▾：'+(ei>=0?(E[ei].label||E[ei].name):j.mode); $('engMode').title='4090 引擎模块（configs/rtx4090-24gb）：点击切换（bfe_engine.py use → 停旧 → 起新 → /health → smoke）'; }catch(e){} }
 $('engMode').onclick=function(){
   fetch('/api/engine-mode',{cache:'no-store'}).then(r=>r.json()).then(async j=>{
-    const ORDER=['native','kvmem','seppia'];
-    const INFO={
-      native:{n:'native PolyStrata poly.15',pro:'短上下文最快：128K m400 87.7；生产默认 128K',con:'默认 ctx 131072 上限；512K 要另配 BasinKV（512K 64.3 / 256K 69.7 / 1M 52.0）'},
-      kvmem:{n:'KVMem v0.20.poly1',pro:'1M 可用：真 1M decode 47.3；512K 57.2；有 hydration/rk4v4',con:'短上下文较慢：server timings 58.3（m400 64.5）；1M 掉速 -18.9%'},
-      seppia:{n:'sm75 seppia v0.6.4',pro:'支持 1M 上下文（ctx 1048576）、DFlash2 投机',con:'最慢：真 1M 14.86；1M ctx 短 prompt 37.8'}
-    };
-    const cur=j.mode||'kvmem';
-    let msg='可选引擎：共 '+ORDER.length+' 个\n';
-    ORDER.forEach((k,i)=>{ const o=INFO[k]; msg+='\n'+(i+1)+'. '+o.n+(k===cur?'   ← 当前':'')+'\n    优：'+o.pro+'\n    劣：'+o.con+'\n'; });
-    msg+='\n输入编号 1-'+ORDER.length+' 切换（引擎会重启，约 1 分钟）；取消返回。';
-    const pick=prompt(msg, String((ORDER.indexOf(cur)+1)||1));
+    const E=j.engines||[];
+    if(!E.length){ toast('没有找到 4090 引擎配置（configs/rtx4090-24gb）'); return; }
+    const cur=j.mode||'';
+    let msg='4090 引擎（configs/rtx4090-24gb）：共 '+E.length+' 个\n';
+    E.forEach((o,i)=>{ msg+='\n'+(i+1)+'. '+(o.label||o.name)+'   ['+o.name+']'+(o.name===cur?'   ← 当前':'')+'\n'; });
+    msg+='\n输入编号 1-'+E.length+' 切换（bfe_engine.py use：停旧 → 起新 → 等 /health → smoke）；取消返回。';
+    const pick=prompt(msg, String((E.findIndex(x=>x.name===cur)+1)||1));
     if(pick==null) return;
-    const want=ORDER[parseInt(pick,10)-1];
-    if(!want){ alert('没有这个编号（只有 1-'+ORDER.length+'）'); return; }
-    if(want===cur){ toast('已经是 '+INFO[want].n); return; }
-    if(!confirm('切换引擎到 '+INFO[want].n+'？引擎会重启，约 1 分钟不可用。')) return;
-    toast('正在切换并重启引擎…');
-    try{ const r2=await fetch('/api/engine-mode?m='+want,{method:'POST'}); const k=await r2.json(); toast(k.ok?'已写入 '+want+'，引擎重启中（约 1 分钟）':'切换失败：'+(k.error||'')); setTimeout(loadEngMode, 3000); }catch(e){ toast('切换失败：'+e.message); }
+    const want=E[parseInt(pick,10)-1];
+    if(!want){ alert('没有这个编号（只有 1-'+E.length+'）'); return; }
+    if(want.name===cur){ toast('已经是 '+want.name); return; }
+    if(!confirm('切换 4090 引擎到 '+(want.label||want.name)+'？会重启引擎，约 1 分钟不可用。')) return;
+    toast('正在切换 4090 引擎…');
+    try{ const r2=await fetch('/api/engine-mode?m='+encodeURIComponent(want.name),{method:'POST'}); const k=await r2.json(); toast(k.ok?('已切换 '+want.name+'，引擎重启中（约 1 分钟）'):('切换失败：'+(k.error||''))); setTimeout(loadEngMode, 3000); }catch(e){ toast('切换失败：'+e.message); }
   }).catch(()=>{});
 };
 $('benchBtn').onclick=async function(){
@@ -679,7 +704,12 @@ $('dyRecheck').onclick=dyTick;
 $('dyOpen').onclick=()=>{ fetch('/api/dayu/open',{method:'POST'}) };
 $('dyLive').onclick=()=>{ window.open('http://127.0.0.1:8787/','_blank') };
 dyTick();setInterval(dyTick,8000);
-</script></body></html>`;
+</script>
+<script>
+// 4090 特供版：隐藏 2060 专用按钮（一键优化 / 极速稳准档 / 预设 / 大肥鱼工作台）
+try { ['optBtn','modeSpeed','modeQuality','presetSel','presetSave'].forEach(function(id){ var el=document.getElementById(id); if (el) el.style.display='none'; }); var mb=document.querySelector('.modebar'); if(mb) mb.style.display='none'; var sd=document.querySelector('.side'); if(sd) sd.style.display='none'; } catch(e) {}
+</script>
+</body></html>`;
 
 const server = http.createServer(async (req, res) => {
   if (req.url.startsWith('/api/status')) {
@@ -689,40 +719,21 @@ const server = http.createServer(async (req, res) => {
     return;
   }
    if (req.url.startsWith('/api/engine/stop')) {
-        const steps = [];
-        try { fs.writeFileSync('D:\\HarnessWork\\kvmem\\.paused', new Date().toISOString()); steps.push('已写 .paused（看门狗暂停拉起）'); } catch (e) { steps.push('写 .paused 失败: ' + e.message); }
-        await new Promise((resolve) => {
-          const cmd = "Get-Process -Name 'strata-poly' -ErrorAction SilentlyContinue | Stop-Process -Force; " +
-            "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -like '*kvmem*server.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
-          const p = spawn('powershell.exe', ['-NoProfile','-ExecutionPolicy','Bypass','-Command', cmd], { windowsHide: true });
-          p.on('close', (c) => { steps.push('引擎进程已终止 (exit ' + c + ')'); resolve(); });
-          setTimeout(resolve, 15000);
-        });
+        const okSpawn = bfe(['stop']);
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: true, steps }));
+        res.end(JSON.stringify({ ok: okSpawn, steps: [okSpawn ? '已调用 bfe_engine.py stop：停 8083 的 4090 引擎' : 'spawn bfe_engine.py 失败'] }));
         return;
       }
       if (req.url.startsWith('/api/engine/start')) {
-        const steps = [];
-        try { fs.rmSync('D:\\HarnessWork\\kvmem\\.paused', { force: true }); steps.push('已清除 .paused'); } catch {}
-        let watchdog = null;
-        let already = false;
-        try { const h = await fetch('http://127.0.0.1:8083/health', { signal: AbortSignal.timeout(2000) }); already = h.ok; } catch (e) { already = false; }
-        if (already) {
-          res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify({ ok: true, already: true, steps: ['引擎已经在运行，无需启动（要重启请先点“终止引擎”）'] }));
-          return;
-        }
-        try {
-          const flag = 'D:\\HarnessWork\\kvmem\\.start-request';
-          fs.writeFileSync(flag, new Date().toISOString());
-          steps.push('已通知看门狗启动（约 5–20 s 内拉起，读权重另需 20–60 s）');
-          await new Promise(function(r){ setTimeout(r, 6000); });
-          watchdog = !fs.existsSync(flag);
-          steps.push(watchdog ? '看门狗已接单' : '⚠ .start-request 仍在，看门狗可能没在运行');
-        } catch (e) { steps.push('写 .start-request 失败: ' + e.message); }
+        const el = engineList();
+        let name = '';
+        if (el.active && el.engines.some((x) => x.name === el.active)) name = el.active;
+        if (!name && el.engines.some((x) => x.name === 'seppia070')) name = 'seppia070';
+        if (!name && el.engines[0]) name = el.engines[0].name;
+        if (!name) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, steps: ['没有可用的 4090 引擎配置: ' + BFE_CFG_DIR] })); return; }
+        const okSpawn = bfe(['use', name, '--no-smoke']);
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: true, steps, watchdog }));
+        res.end(JSON.stringify({ ok: okSpawn, steps: [okSpawn ? ('已调用 bfe_engine.py use ' + name + '（停旧 → 起新 → 等 /health → smoke）') : 'spawn bfe_engine.py 失败'] }));
         return;
       }
       if (req.url === '/api/presets' || req.url.startsWith('/api/presets?') || req.url.startsWith('/api/presets/')) {
@@ -785,29 +796,23 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/api/engine-mode' || req.url.startsWith('/api/engine-mode?')) {
-    const MF = 'D:\\HarnessWork\\kvmem\\.engine-mode';
+    const el = engineList();
     if (req.method === 'POST') {
       const want = new URL(req.url, 'http://x').searchParams.get('m');
-      if (want !== 'native' && want !== 'kvmem' && want !== 'seppia') { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'm must be native|kvmem|seppia' })); return; }
-      try { fs.writeFileSync(MF, want, 'utf8'); } catch (e) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'write failed: ' + e.message })); return; }
-      await new Promise((resolve) => {
-        const cmd = "Get-Process -Name 'strata-poly' -ErrorAction SilentlyContinue | Stop-Process -Force; " +
-          "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -like '*serve.server*' -or $_.CommandLine -like '*tools\\polystrata\\server.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
-        const p = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', cmd], { windowsHide: true });
-        p.on('close', () => resolve());
-        setTimeout(resolve, 15000);
-      });
-      await new Promise((resolve) => {
-        const p = spawn('schtasks.exe', ['/Run', '/TN', 'KVMem-Engine'], { windowsHide: true });
-        p.on('close', () => resolve());
-        setTimeout(resolve, 8000);
-      });
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: true, mode: want }));
+      if (!el.engines.some((x) => x.name === want)) { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '未知引擎（只列 configs/rtx4090-24gb 的 4090 引擎）' })); return; }
+      if (want === el.active) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: true, mode: want, already: true })); return; }
+      const okSpawn = bfe(['use', want, '--no-smoke']);
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: okSpawn, mode: want, switching: okSpawn }));
       return;
     }
-    let m = 'kvmem';
-    try { m = ((fs.readFileSync(MF, 'utf8') || 'kvmem').trim().toLowerCase()); } catch {}
-    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ ok: true, mode: m }));
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, mode: el.active, engines: el.engines }));
+    return;
+  }
+  if (req.url === '/api/optimize' || req.url.startsWith('/api/optimize?')) {
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: false, error: '4090 特供版：一键优化是 2060 的 KVMem 专用功能，已停用' }));
     return;
   }
   if (req.url === '/api/optimize' || req.url.startsWith('/api/optimize?')) {
@@ -828,15 +833,22 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/api/bench' || req.url.startsWith('/api/bench?')) {
-    const p = spawn(process.execPath, ['D:\\HarnessWork\\kvmem\\bench\\m400.mjs'], { windowsHide: true });
-    let out = '';
-    p.stdout.on('data', (c) => { out += c.toString('utf8'); });
-    p.stderr.on('data', (c) => { out += c.toString('utf8'); });
+    const BFE_BENCH = process.env.BFE_BENCH || 'D:\\dsh_work\\solo\\comfyui_researcher\\tools\\bench_fair.py';
+    const out = process.env.BFE_BENCH_OUT || 'D:\\dsh_work\\solo\\comfyui_researcher\\bench\\fair\\dashboard-last.json';
+    const p = spawn(BFE_PY, [BFE_BENCH, '--tag', 'dashboard-4090', '--rounds', '5', '--warmup', '2', '--max-tokens', '100', '--out', out], { windowsHide: true });
+    let so = '';
+    p.stdout.on('data', (c) => { so += c.toString('utf8'); });
+    p.stderr.on('data', (c) => { so += c.toString('utf8'); });
     p.on('close', (code) => {
       let j = null;
-      try { const lines = out.trim().split('\n'); j = JSON.parse(lines[lines.length - 1]); } catch {}
-      if (j && typeof j.median === 'number') { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: true, median: j.median, runs: j.runs || [] })); }
-      else { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, code, out: out.slice(-600) })); }
+      try { j = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {}
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      if (j && j.summary) {
+        const rows = (j.rows || []).filter((x) => x.ok && typeof x.decode_tps === 'number').map((x) => x.decode_tps.toFixed(1));
+        res.end(JSON.stringify({ ok: true, median: j.summary.median, mean: j.summary.mean, runs: rows, n: j.summary.n }));
+      } else {
+        res.end(JSON.stringify({ ok: false, code, out: so.slice(-600) }));
+      }
     });
     return;
   }
