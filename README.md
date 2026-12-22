@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.116** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.117** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -26,14 +26,13 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.117** | 2026-12-23 03:45 | **修正：版本表严格 5 条（v1.6.113–v1.6.117）；v1.6.111 移入归档** | — |
 | **v1.6.116** | 2026-12-23 03:44 | **文档瘦身：版本表只留最新 5 版（其余→ITERATIONS 完整名单）；CHANGELOG 5 节+归档；AGENTS §3.4 不上传垃圾；数字刷新** | — |
 | **v1.6.115** | 2026-12-23 03:43 | **UD-Q4_K_XL 混合精度真 256K：15.9 tok/s < IQ4_XS 69.7 → 不采用** | benchmarks §103 |
 | **v1.6.114** | 2026-12-23 00:59 | **QAQ(TRIP) 思路本地实测：L3_PF/L3_PF_TOP/ADAPT_LAG/STAGE_PIN 全部不涨** | benchmarks §102 |
 | **v1.6.113** | 2026-12-23 00:47 | **超 MFlashKV 尝试1：BasinKV block_size 16→32 重编 → 256K 65.4 < 69.7 回滚** | benchmarks §101 |
-| **v1.6.112** | 2026-12-23 00:01 | **目标改为「逼近 2060 现实上界」**（不再硬追 ≥80 / 1000 / 1 亿）| benchmarks §100 |
-| **v1.6.111** | 2026-12-22 23:58 | **256K 真 prompt dr2 60.3 / lookup2 60.9 < 69.7** | benchmarks §99 |
 
-> 版本表只列**最新 5 个**（其余 119 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
+> 版本表只列**最新 5 个**（其余 121 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
 **性能迭代一览（历史记录，12-19；当时 m400 基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**当时生产配置不变（默认（视频配方））。** **当前（v1.6.115）：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。**
 

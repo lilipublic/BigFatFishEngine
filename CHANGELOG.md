@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.117 — 2026-12-23 03:45
+
+### 修正：版本表严格 5 条（v1.6.113–v1.6.117）；v1.6.111 移入归档
+- README 版本表删 v1.6.111 行、加 v1.6.117 行 → 只剩 5 条；注里数字 119→120。
+- CHANGELOG：v1.6.111 原文移入 docs/CHANGELOG-ARCHIVE.md → CHANGELOG 只剩 5 节。
+
 ## v1.6.116 — 2026-12-23 03:44
 
 ### 文档瘦身 + 数字刷新：README 版本表只留最新 5 版；CHANGELOG 只留 5 节（其余进 docs/CHANGELOG-ARCHIVE.md）；AGENTS §3.4「不上传垃圾」
@@ -29,19 +35,6 @@
 - 重编成功（82,388,992 B）；真 263,283 prompt：decode 65.4（drafts 103/77）、prefill 318.3 → 比 69.7 差 → 还原 block16 源码+exe，8083 还原 native。
 - benchmarks §101。
 
-## v1.6.112 — 2026-12-23 00:01
-
-### 目标改为「逼近 2060 现实上界」（用户 00:20 定；不再硬追 ≥80 / 1000 / 1 亿 token/s）
-- 依据 docs/ROOFLINE.md：decode 理论 104 tok/s（现实 85–90）；1e8 prefill 需 ~760 PFLOPS（2060 的 1.5 万倍）→ 物理不可达。
-- 现有最好：128K 87.7 / 256K 69.7 / 512K 64.3 / 1M 52.0 / prefill 16K 922.4；继续逼近上界。
-- AGENTS §3.2 加注。benchmarks §100。
-
-## v1.6.111 — 2026-12-22 23:58
-
-### 256K 真 prompt：defer-rank 2 = 60.3、lookup 2 = 60.9（都 < 69.7）→ 不采用
-- batch84：dr2 60.3；lookup2 60.9；baseline 69.7。
-- 256K 最好仍 BasinKV int8 + sphere 69.7；batch83/84 无提升。benchmarks §99。
-
 ---
 
-> 更早的版本变更（119 个：v1.6.110 及以前）→ **[docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)**（原文照录）
+> 更早的版本变更（121 个：v1.6.112 及以前）→ **[docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)**（原文照录）

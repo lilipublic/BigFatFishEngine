@@ -1,6 +1,19 @@
-# 更新日志 · 历史归档（v1.6.110 及更早）
+# 更新日志 · 历史归档（v1.6.112 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
+
+## v1.6.112 — 2026-12-23 00:01
+
+### 目标改为「逼近 2060 现实上界」（用户 00:20 定；不再硬追 ≥80 / 1000 / 1 亿 token/s）
+- 依据 docs/ROOFLINE.md：decode 理论 104 tok/s（现实 85–90）；1e8 prefill 需 ~760 PFLOPS（2060 的 1.5 万倍）→ 物理不可达。
+- 现有最好：128K 87.7 / 256K 69.7 / 512K 64.3 / 1M 52.0 / prefill 16K 922.4；继续逼近上界。
+- AGENTS §3.2 加注。benchmarks §100。
+
+## v1.6.111 — 2026-12-22 23:58
+
+### 256K 真 prompt：defer-rank 2 = 60.3、lookup 2 = 60.9（都 < 69.7）→ 不采用
+- batch84：dr2 60.3；lookup2 60.9；baseline 69.7。
+- 256K 最好仍 BasinKV int8 + sphere 69.7；batch83/84 无提升。benchmarks §99。
 
 ## v1.6.110 — 2026-12-22 23:25
 
