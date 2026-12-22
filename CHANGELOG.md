@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.96 — 2026-12-22 15:04
+
+### 2060 dashboard 同样存在「≥150 token 阈值」bug → 改 ≥50（学 4090 v1.6.94 的修法）
+- 2060 的 qual / curLive / 文案把 ≥150 token 的回答才计入 → 100-token bench 被过滤。改为 ≥50。
+- 验证：node --check；8095 重启 PID 6540（BFE_DAYU=1）；page 含 ≥50 无 ≥150。
+- 4090 的「1M 后掉速 430→260」在 2060 未见证据（1M int8 后次日 m400 87.15 ≈ 基线）→ 未复现，记待办「1M 压测后先重启再测」。benchmarks §86。
+
 ## v1.6.95 — 2026-12-22 14:53
 
 ### 修「打开聊天」在仓库版用不了：chat.html 补进仓库 + CHAT_HTML 改相对路径（原写死作者机 D:\HarnessWork\kvmem\monitor\chat.html）
