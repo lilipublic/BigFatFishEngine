@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.115 — 2026-12-23 03:43
+
+### UD-Q4_K_XL 混合精度（Q6/Q4）真 256K 实测：15.9 tok/s（远慢于 IQ4_XS 69.7）→ 不采用
+- 自己补下载 UD-Q4_K_XL（shard1 sha a61b6957… 通过；shard2 复用）；batch87 同 256K int8 配置只换模型。
+- load 191.3s（load timeout 180→600）；1208 experts in VRAM；decode 15.9（96 tok/6056ms；drafts 58/50）prefill 309.1。
+- → 不采用。benchmarks §103。
+
 ## v1.6.114 — 2026-12-23 00:59
 
 ### QAQ(TRIP) 思路的本地实测：路由前瞻/专家预取 4 个开关（L3_PF / L3_PF_TOP / ADAPT_LAG / STAGE_PIN）256K int8 短屏全部不涨（<84.0）→ 不采用

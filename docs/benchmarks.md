@@ -1475,3 +1475,14 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   | STRATA_STAGE_PIN=1 | 82.81 | 83.05 / 82.68 / 82.81 |
   → 全部 < 84.0 base → **不采用**；这些机制在 2060（内存带宽已 90%+ 饱和）上没有收益（与 docs 的 0.91–0.98 B/A 一致）。
 - **混合精度部分**：本机 `C:\kvmem-models\qwen4-abliterated\UD-Q4_K_XL\` 目录存在但是空的（0 文件）→ 没有混合精度（Q6/Q4）权重；UD-IQ4_XS 是唯一可用。要做「编程专家 Q6/Q4 混合」需要重新量化/下载 UD-Q4_K_XL（约 40GB）→ 未做。
+
+## §103 UD-Q4_K_XL 混合精度（Q6/Q4）真 256K 实测：15.9 tok/s（远慢于 IQ4_XS 69.7）→ 不采用 — 2026-12-23 03:41
+
+- 用户转 QAQ(TRIP)：混合精度，编程专家保高精度、其他专家 Q6/Q4。本机原来 `C:\kvmem-models\qwen4-abliterated\UD-Q4_K_XL\` 是空的 → 自己补下载。
+- 来源：HF `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` → `UD-Q4_K_XL/`；shard1 24,719,106,144 B **sha256 a61b6957… ✅**；shard2 sha `419b9385…` 与 UD-IQ4_XS shard2 相同（复用）。落盘 `D:\kvmem-models\qwen4-abliterated\UD-Q4_K_XL\`。
+  - 下载坑（记录）：hf-mirror 限速一阵一阵；curl `--retry` 会把半截 tmp 截断、且 8-conn 分块边界混进 16-conn 的 part 会坏数据 → 第一次拼出的 sha 不对（b43494e7…）→ 删掉重下（16 块×每次 600s 截止→merge→续传，不用 --retry）→ 第二次 sha 通过。训练：硬件下载也要校验 sha。
+- batch87：同 256K BasinKV int8 sphere 配置，只换 `--model` 为 UD-Q4_K_XL。
+  - load 191.3 s（harness load timeout 180→600s 才能起来）；**1208 / 10496 experts in VRAM**（IQ4_XS 1235；差不多）
+  - **decode 15.9 tok/s**（96 tok / 6056.1 ms；drafts 58 accepted 50）| prefill 851.7 s @309.1（IQ4_XS 316.9）
+  - → 比 IQ4_XS 的 **69.7 慢 77%** → 不采用。
+- 猜测原因（未验证）：UD-Q4_K_XL 的专家是 Q4_K/Q6_K，PolyStrata 的 CPU 专家路径对这些 block 的吞吐远低于 IQ4_XS 的 IQ4 路径（非带宽可比，33.75GB vs 32.04GB 只大 5%）。
