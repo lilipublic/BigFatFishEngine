@@ -1434,3 +1434,14 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   | 去掉 draft-screen | 80.1 | 80.07 / 80.1 / 80.1 |
   → 唯一名义上略超的是 defer-rank 2（+0.4%，噪声级）→ 真 256K 复测（batch84）；其余都更差。
 - 附：短 m400 的 drafts accepted：183/252、198/260、167/229（≈73–76%）；256K int8 = 76/94（80.9%）→ **深度掉速不是 acceptance 变差**，是每 token 其他开销随深度增大。
+
+## §99 256K 真 prompt：defer-rank 2 = 60.3、lookup 2 = 60.9（都 < 69.7）→ 不采用 — 2026-12-23 00:00
+
+- batch84（真 263,283 prompt，BasinKV int8 256K）：
+  | variant | decode | 明细 |
+  |---|---:|---|
+  | baseline int8 sphere | **69.7** | 129 tok / 1849.8 ms；drafts 76/94 |
+  | defer-rank 2 | 60.3 | 125 tok / 2074.0 ms；drafts 89 accepted 62；prefill 317.0 |
+  | lookup 2 | 60.9 | 95 tok / 1559.2 ms；drafts 56 accepted 42；prefill 319.0 |
+- → 短 m400 的 dr2 名义 +0.4% 不成立；lookup2 也不行。256K 最好仍 BasinKV int8 + sphere 69.7。
+- 晚 23:00 后 batch83/84 也全无提升。BasinKV / draft / routing 的常见旋钮已扫完。

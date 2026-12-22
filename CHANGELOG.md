@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.111 — 2026-12-22 23:58
+
+### 256K 真 prompt：defer-rank 2 = 60.3、lookup 2 = 60.9（都 < 69.7）→ 不采用
+- batch84：dr2 60.3；lookup2 60.9；baseline 69.7。
+- 256K 最好仍 BasinKV int8 + sphere 69.7；batch83/84 无提升。benchmarks §99。
+
 ## v1.6.110 — 2026-12-22 23:25
 
 ### 256K int8 短屏 batch83：vram-reserve/expert-swaps/defer-rank/draft 开关 8 臂 → 只 defer-rank 2 名义 +0.4%（噪声级）

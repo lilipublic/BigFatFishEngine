@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.110** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
+> **版本：v1.6.111** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.111** | 2026-12-22 23:58 | **256K 真 prompt dr2 60.3 / lookup2 60.9 < 69.7** | benchmarks §99 |
 | **v1.6.110** | 2026-12-22 23:25 | **256K int8 短屏 batch83：只 defer-rank 2 名义 +0.4%** | benchmarks §98 |
 | **v1.6.109** | 2026-12-22 23:06 | **256K int8 最后 4 个 BasinKV 旋钮全 < 69.7** | benchmarks §97 |
 | **v1.6.108** | 2026-12-22 21:56 | **真 256K 验证 cb07/dcb40 = 66.8/61.5（<69.7）→ 短屏赢家不成立** | benchmarks §96 |
