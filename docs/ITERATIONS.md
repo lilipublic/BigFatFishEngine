@@ -217,3 +217,4 @@
 | **v1.6.136** | 2026-12-23 21:59 | **CANDIDATES §I：视频 BV1Z2UgzhEM6 → engine-tuning-kit 方法评估** | docs/CANDIDATES.md |
 | **v1.6.137** | 2026-12-23 22:03 | **24h 自升级流程 docs/SELF-UPGRADE.md（目标模式：Q4·256→512→1M·三套题 100%·实测）** | docs/SELF-UPGRADE.md |
 | **v1.6.138** | 2026-12-23 22:24 | **用户 22:25 改硬门：三套题 100% → 28 题全对（28/28✅）；三套题 fresh 基线（bench_v2 62/100）留参考** | docs/SELF-UPGRADE.md |
+| **v1.6.139** | 2026-12-23 22:31 | **上传纪律：只上传「提升」的部分（AGENTS §3.4）；已装 dsh-loop-guard 1.0.13** | AGENTS.md · docs/SELF-UPGRADE.md |

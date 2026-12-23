@@ -50,4 +50,5 @@
 - 换硬件 / 换权重（Q3 等）不在范围（用户：必须 Q4）。
 
 ## 6. 记录
+- **只上传提升**（用户 22:30）：没提升不上传（不写 §/四件套/不 push），负结果留本地。
 - 实测 → docs/benchmarks.md 新 § + docs/data/*.json；每日小结；四件套（VERSION/CHANGELOG/README/ITERATIONS）。
