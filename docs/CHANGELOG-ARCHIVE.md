@@ -1,6 +1,14 @@
-# 更新日志 · 历史归档（v1.6.131 及更早）
+# 更新日志 · 历史归档（v1.6.132 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
+
+## v1.6.132 — 2026-12-23 21:33
+
+### CANDIDATES §G：视频 BV1f6CnzmEwW → Qwen4-35B-A3B GSQ-RCO 量化（ISTA-DASLab）
+- 视频自报：GSQ-RCO 综合 100.2% BF16；IQ2_S≈13GB / IQ3_S≈16GB；LocMod(llama.cpp) + IQ3_XXS + ngram Q8_0；16GB 卡 90+ tok/s。
+- 旁证 Strata issue #10531：RTX A2000 4GB + GSQ-RCO-IQ2_S → tuned 35 tok/s（Strata 0.2.35）。→ GSQ-RCO GGUF 在 Strata 系引擎能跑，poly15 要实测。
+- 排队 G1 IQ3_XXS · G2 IQ3_S · G3 IQ2_S；3.25–3.5bpw vs UD-IQ4_XS ~4.25bpw → 权重流量 −20%（理论上限抬高）。
+- 注意：换权重 →「Q4 UD-IQ4_XS 必须」暂时放宽；该 repo 是 BF16 base（非 abliterated）；采纳前过 gate28。
 
 ## v1.6.131 — 2026-12-23 20:32
 

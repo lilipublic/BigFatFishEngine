@@ -215,3 +215,4 @@
 | **v1.6.134** | 2026-12-23 21:49 | **用户更正：几乎无损=掉速<5% → §H 线 256K 79.8 / 512K 79.8 / 1M 80.3** | docs/CANDIDATES.md |
 | **v1.6.135** | 2026-12-23 21:54 | **用户 21:56：不采用 Q3 权重；GSQ-RCO 只借方法造「自己的 Q4」→ G4** | docs/CANDIDATES.md |
 | **v1.6.136** | 2026-12-23 21:59 | **CANDIDATES §I：视频 BV1Z2UgzhEM6 → engine-tuning-kit 方法评估** | docs/CANDIDATES.md |
+| **v1.6.137** | 2026-12-23 22:03 | **24h 自升级流程 docs/SELF-UPGRADE.md（目标模式：Q4·256→512→1M·三套题 100%·实测）** | docs/SELF-UPGRADE.md |
