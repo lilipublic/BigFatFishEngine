@@ -1,0 +1,116 @@
+{
+ "schema": 1,
+ "updated": "2026-12-23",
+ "doc": "docs/CATALOG.md",
+ "notes": "统一上架登记。引擎/档位必须在这里登记才能被一键部署选中；数字必须本机实测（同口径），source 指 docs/benchmarks.md 的 §。",
+ "machines": {
+  "rtx2060-6gb": {
+   "name": "RTX 2060 6GB (desktop)",
+   "gpu_match": [
+    "RTX 2060"
+   ],
+   "vram_gb": 6,
+   "ram_gb": 48,
+   "cpu": "i7-10700",
+   "os": "Windows 11"
+  }
+ },
+ "engines": [
+  {
+   "id": "rtx2060-poly15-native-128k",
+   "machine": "rtx2060-6gb",
+   "label": "PolyStrata poly.15 native · 128K",
+   "config": "configs/rtx2060-6gb/native-8083.json",
+   "expert_profile": "configs/rtx2060-6gb/expert-profile-trained.bin",
+   "arg_override": {
+    "--max-context": "131072"
+   },
+   "ctx": 131072,
+   "quant": "UD-IQ4_XS",
+   "decode_median_tok_s": 87.7,
+   "decode_note": "m400 3×400 token median（128K native 生产）",
+   "prefill_16k_tok_s": null,
+   "evidence": "实测",
+   "source": "README 实测表 / docs/benchmarks.md",
+   "default": true
+  },
+  {
+   "id": "rtx2060-poly15-basinkv-int8",
+   "machine": "rtx2060-6gb",
+   "label": "PolyStrata poly.15 + BasinKV int8 · 256K–512K",
+   "config": "configs/rtx2060-6gb/preset-basinkv-int8.json",
+   "expert_profile": "configs/rtx2060-6gb/expert-profile-trained.bin",
+   "arg_override": {},
+   "ctx": 589824,
+   "quant": "UD-IQ4_XS",
+   "decode_median_tok_s": 69.7,
+   "decode_by_ctx": {
+    "262144": 69.7,
+    "524288": 64.3
+   },
+   "decode_note": "真 263,283 prompt → 69.7；真 532,501 prompt → 64.3",
+   "prefill_16k_tok_s": null,
+   "evidence": "实测",
+   "source": "docs/benchmarks.md §71 (256K 69.7) / §74 (512K 64.3)；gate28 28/28 §92"
+  },
+  {
+   "id": "rtx2060-poly15-basinkv-1m-wht4",
+   "machine": "rtx2060-6gb",
+   "label": "PolyStrata poly.15 + BasinKV wht_int4 · 1M",
+   "config": "configs/rtx2060-6gb/preset-basinkv-1m.json",
+   "expert_profile": "configs/rtx2060-6gb/expert-profile-work.bin",
+   "arg_override": {},
+   "ctx": 1048576,
+   "quant": "UD-IQ4_XS",
+   "decode_median_tok_s": 52.0,
+   "decode_note": "真 1,029,081 prompt → 52.0 (wht_int4)；int8 47.8",
+   "prefill_16k_tok_s": null,
+   "evidence": "实测",
+   "source": "docs/benchmarks.md §63 (52.0) / §75 (int8 47.8)"
+  }
+ ],
+ "other_machines": {
+  "rtx4090-24gb": {
+   "name": "RTX 4090 24GB（i9-13900KF / 63.8 GiB RAM / Windows 11）",
+   "source": "docs/BENCH-4090.md / README 引擎模块表",
+   "engines": [
+    {
+     "label": "seppia v0.7.0 · seppia070 · 1M+vision",
+     "decode_median_tok_s": 429.8,
+     "decode_note": "平均 546.9"
+    },
+    {
+     "label": "seppia v0.8.2 · seppia082 · 1M",
+     "decode_median_tok_s": 377.3,
+     "decode_note": "平均 487.0；4K prefill 14,618"
+    },
+    {
+     "label": "seppia_run40 · 524,288",
+     "decode_median_tok_s": 411.3,
+     "decode_note": "4K prefill 11,928"
+    },
+    {
+     "label": "seppia v0.7.0 Hybrid · 1M+vision",
+     "decode_median_tok_s": 386.5,
+     "decode_note": "4K prefill 15,873"
+    },
+    {
+     "label": "PolyStrata native strata · 1M",
+     "decode_median_tok_s": 283.8,
+     "decode_note": "4K prefill 7,853"
+    }
+   ]
+  },
+  "thinkbook-4060-8gb": {
+   "name": "ThinkBook RTX 4060 Laptop 8GB",
+   "source": "docs/ITERATIONS.md v1.6.121",
+   "engines": [
+    {
+     "label": "seppia run40 + BasinKV 512K cap4",
+     "decode_median_tok_s": 91.6,
+     "decode_note": "真 513,503 prompt；28q 27/28（仅存档）"
+    }
+   ]
+  }
+ }
+}

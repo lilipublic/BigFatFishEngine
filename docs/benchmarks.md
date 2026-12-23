@@ -1596,3 +1596,14 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - 验证 2：测试安装目录（hardlink exe、复制 terminal、-ModelPath 真模型）跑 `oneclick-2060.ps1 -SkipEngine -SkipModel -ModelPath … -NoStart` → 产出 config/native-8083.json（max_context 131072、无 vision、exe/cwd/log 都是测试目录）＋ 一键启动.cmd。
 - 验证 3：停 8083 后跑 `start-2060.ps1`：**第一次失败** exit 0xC0000135 «cublas64_13.dll not found» → 加 `python -m pip install nvidia-cublas==13.0.2.14 nvidia-cuda-runtime==13.0.96` + PATH 加 `nvidia\cu13\bin\x86_64` → **8083 loaded，max_context=131072，109 s**（含 pip 下 401.9MB 的 cublas wheel）→ 之后 `harness.py restore` 还原生产 8083。
 - **未验证**：从零下载链路（GitHub 121MB zip / 源码 zip / 模型 32GB）——本机到 GitHub 仅 ~20KB/s；干净机器首次一键的端到端未做。sha256 不符会 throw 停下。
+
+## §109 统一上架规则 + 一键部署设备扫描/引擎选择（catalog/engines.json）— 2026-12-23 16:3x
+
+- 用户 2026-12-23：统一上传规则；一键部署要「扫描设备 → 显示每个引擎在本机实测的速度 → 让用户选 → 下载启动」；引用 engine-tuning-kit 的证据分级。
+- 新增 `catalog/engines.json`（schema 1）：machines（gpu_match=RTX 2060→rtx2060-6gb）· engines 3 档（native 128K 87.7 / BasinKV int8 ctx 589824 69.7–64.3 / wht_int4 1M 52.0，evidence=实测，source=§71/§74/§63）· other_machines（4090 五引擎、ThinkBook 4060 参照）。
+- `deploy/oneclick-2060.ps1`：扫描 -> 匹配机型 -> 打印候选表（编号/ctx/decode 中位/evidence）-> Read-Host 选或 `-Engine <id>` -> 用该条目 config/expert_profile/arg_override 生成配置。
+- 验证（测试安装目录、-SkipEngine -SkipModel -NoStart）：
+  - `-Engine rtx2060-poly15-basinkv-int8` → config 含 --basinkv、max-context **589824**、profile expert-profile-trained.bin
+  - `-Engine rtx2060-poly15-basinkv-1m-wht4` → wht_int4、max-context **1048576**、profile expert-profile-work.bin（新入库 148,141 B sha C2DF5845…）
+  - `-Engine rtx2060-poly15-native-128k` → 回 131072 native
+  - Parser 语法 0 错

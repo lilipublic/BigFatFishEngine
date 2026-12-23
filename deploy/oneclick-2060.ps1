@@ -10,6 +10,7 @@
 param(
   [string]$InstallDir = (Join-Path $env:USERPROFILE 'BigFatFish2060'),
   [string]$Mirror = 'hf-mirror.com',
+  [string]$Engine = '',
   [string]$ModelPath = '',
   [switch]$SkipModel,
   [switch]$SkipEngine,
@@ -58,6 +59,40 @@ Say ('磁盘 ' + $drive + ' 空闲: ' + $freeGB + ' GB (需要 ~75GB: 引擎 0.2
 $dirs = @($InstallDir, (Join-Path $InstallDir 'downloads'), (Join-Path $InstallDir 'engine'), (Join-Path $InstallDir 'models\UD-IQ4_XS'), (Join-Path $InstallDir 'config'), (Join-Path $InstallDir 'logs'))
 foreach ($d in $dirs) { if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
 
+# ---- 设备扫描 → 按 catalog/engines.json 列出本机实测的引擎/档位，让用户选 ----
+$sel = $null
+$catPath = Join-Path $RepoRoot 'catalog\engines.json'
+if (Test-Path -LiteralPath $catPath) {
+  $cat = Get-Content -LiteralPath $catPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  $gpuName = (($sm | Select-Object -First 1) -split ',')[0].Trim()
+  $machineId = ''
+  foreach ($mp in $cat.machines.PSObject.Properties) {
+    foreach ($pat in $mp.Value.gpu_match) { if ($gpuName -match $pat) { $machineId = $mp.Name } }
+  }
+  if ($machineId) {
+    Say ('扫描: ' + $gpuName + ' -> 机型 ' + $machineId + ' · ' + $cat.machines.$machineId.name)
+    $opts = @($cat.engines | Where-Object { $_.machine -eq $machineId })
+    Write-Host ''
+    Write-Host '本机实测的引擎/档位 — 选一个下载并启动（decode = 中位 tok/s）:'
+    $i = 0
+    foreach ($o in $opts) { $i++; Write-Host ('  [' + $i + '] ' + $o.label + ' | ctx ' + $o.ctx + ' | decode ' + $o.decode_median_tok_s + ' | ' + $o.evidence) }
+    if ($Engine) {
+      $sel = $opts | Where-Object { $_.id -eq $Engine } | Select-Object -First 1
+      if (-not $sel) { throw ('catalog 里没有这个 engine id: ' + $Engine) }
+    } else {
+      $pick = Read-Host '输入编号选择要下载/启动的引擎（直接回车 = 1）'
+      if (-not $pick) { $pick = '1' }
+      $pi = 0
+      [void][int]::TryParse($pick, [ref]$pi)
+      if ($pi -lt 1 -or $pi -gt $opts.Count) { throw ('无效编号: ' + $pick) }
+      $sel = $opts[$pi - 1]
+    }
+    Say ('已选: ' + $sel.id + ' — ' + $sel.label)
+  } else {
+    Write-Warning ('catalog 没有 "' + $gpuName + '" 的实测档位。继续用默认 128K 配置（不保证）。')
+  }
+} else { Write-Warning '找不到 catalog/engines.json，用默认 128K 配置。' }
+
 $engineDir = Join-Path $InstallDir 'engine\poly15'
 if (-not $SkipEngine) {
   $zipUrl = 'https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.15/strata-poly-windows-x64-7a504812cb90b7e2.zip'
@@ -97,10 +132,13 @@ elseif (-not $SkipModel) {
   }
 } else { Say '跳过模型下载 (-SkipModel)' }
 
-$profileSrc = Join-Path $RepoRoot 'configs\rtx2060-6gb\expert-profile-trained.bin'
-$profileDest = Join-Path $InstallDir 'config\expert-profile-trained.bin'
+$tplRel = 'configs\rtx2060-6gb\native-8083.json'
+$profRel = 'configs\rtx2060-6gb\expert-profile-trained.bin'
+if ($sel) { $tplRel = $sel.config; if ($sel.expert_profile) { $profRel = $sel.expert_profile } }
+$profileSrc = Join-Path $RepoRoot $profRel
+$profileDest = Join-Path $InstallDir ('config\' + (Split-Path -Leaf $profileSrc))
 if (Test-Path -LiteralPath $profileSrc) { Copy-Item -LiteralPath $profileSrc -Destination $profileDest -Force }
-$tpl = Join-Path $RepoRoot 'configs\rtx2060-6gb\native-8083.json'
+$tpl = Join-Path $RepoRoot $tplRel
 $cfg = Get-Content -LiteralPath $tpl -Raw -Encoding UTF8 | ConvertFrom-Json
 $a = @($cfg.args)
 function Set-Arg([object[]]$arr, [string]$name, [string]$val) {
@@ -109,8 +147,9 @@ function Set-Arg([object[]]$arr, [string]$name, [string]$val) {
   $arr[$i + 1] = $val
 }
 Set-Arg $a '--model' $modelFile
-Set-Arg $a '--max-context' '131072'
 Set-Arg $a '--expert-profile' $profileDest
+if ($sel -and $sel.arg_override) { foreach ($pp in $sel.arg_override.PSObject.Properties) { Set-Arg $a $pp.Name ([string]$pp.Value) } }
+else { Set-Arg $a '--max-context' '131072' }
 $cfg.args = $a
 $cfg.exe = $exeFile.FullName
 $cfg.cwd = $terminal.FullName

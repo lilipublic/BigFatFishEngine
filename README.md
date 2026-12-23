@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.125** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.126** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## ⚡ 一键部署（Windows · RTX 2060 6GB）
 
-**双击 `一键部署.cmd`** → 机器检查 → 下 PolyStrata poly.15 引擎（官方 GitHub release）+ terminal 源码 → 下 **UD-IQ4_XS 模型 2 片 32.0GB（sha256 校验）** → 写 8083 配置 → 启动 → 等 `/health` loaded。以后每次双击 **`一键启动.cmd`** 即可。详见 [docs/ONECLICK.md](docs/ONECLICK.md)。
+**双击 `一键部署.cmd`** → **扫描本机**（`nvidia-smi`）→ 列出这台机器上**实测过的引擎/档位与速度**（`catalog/engines.json`：128K native 87.7 / BasinKV int8 256–512K 69.7–64.3 / 1M wht4 52.0）→ **你选一个** → 下 PolyStrata poly.15 引擎 + terminal 源码 + UD-IQ4_XS 模型 2 片 32.0GB（sha256）→ 写 8083 配置 → 启动 → 等 `/health` loaded。以后每次双击 **`一键启动.cmd`** 即可。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
 > 需要：Windows 10/11 x64 · NVIDIA 驱动 580+ · ≥6GB 显存 · ≥32GB 内存（48GB 推荐）· ≥75GB 空闲磁盘 · **Python 3.10+ 在 PATH**。
 
 ## 📋 版本迭代说明
@@ -31,13 +31,13 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.126** | 2026-12-23 16:17 | **统一上架规则：catalog/engines.json（设备扫描→列本机实测引擎速度→选引擎）；一键部署支持 -Engine 选档** | docs/CATALOG.md · benchmarks §109 |
 | **v1.6.125** | 2026-12-23 16:14 | **一键部署：`一键部署.cmd` → 下引擎+模型 32GB → 写配置 → 启动 8083；`一键启动.cmd`；版本表恢复严格 5 条** | docs/ONECLICK.md · benchmarks §108 |
 | **v1.6.124** | 2026-12-23 15:35 | **4090 面板「跑分」修 8083 残留：/api/bench 传 --url API（8080）→ 中位 402.5 / 平均 529.8 / 峰值 874.3（n=15）** | — |
 | **v1.6.123** | 2026-12-23 15:30 | **4090 面板：无 ≥50 token 样本时回退显示「最新单条」（标注 <50 不计中位），不再显示「–」** | — |
 | **v1.6.122** | 2026-12-23 12:55 | **4090 面板：前缀缓存命中率 7448%→98.7%（prompt=reused+prefilled）；旧记录归一；停引擎 LIVE 徽标「未连接」** | — |
-| **v1.6.121** | 2026-12-23 12:10 | **ThinkBook 4060 8GB · BasinKV 512K cap 8→4：真 513,503-token needle decode 68.2→91.6 tok/s（hit✓），prefill 162.5→198.6；28题 27/28 → 机型实测档案（未达推荐门槛）** | benchmarks §107 |
 
-> 版本表只列**最新 5 个**（其余 126 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
+> 版本表只列**最新 5 个**（其余 127 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
 **性能迭代一览（历史记录，12-19；当时 m400 基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**当时生产配置不变（默认（视频配方））。** **当前（v1.6.115）：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。**
 

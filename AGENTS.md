@@ -115,6 +115,15 @@
 - **版本列表瘦身**：README 的版本迭代表**只展示最新 5 个版本**，其余 → `docs/ITERATIONS.md` 完整名单；`CHANGELOG.md` 只保留最新 5 节，更早原文 → `docs/CHANGELOG-ARCHIVE.md`。
 - 新增「一键实验脚本」先问：别人拿到能不能复现？不能就留在本机，别进库。
 
+## 3.5 引擎/档位统一登记（用户 2026-12-23 要求：统一上传规则）
+
+**一键部署只读 `catalog/engines.json`。** 要让某个引擎/档位出现在一键部署的选项里，必须先在 catalog 登记（详见 docs/CATALOG.md）：
+- 必填：`id`（唯一）· `machine`（machines 的 key）· `label` · `config`（库内配置模板）· `expert_profile` · `ctx` · `quant` · `decode_median_tok_s` · `evidence`（实测/推算/设计）· `source`（benchmarks §）。
+- 数字必须**本机实测**同口径；`evidence` 写「实测」必须有 benchmarks § + 原始数据。推算/设计不许冒充实测。
+- 模型/引擎文件写 sha256 + size + URL；缺文件写「缺 → 不可复现」。
+- 新增机器先在 `machines` 加 `gpu_match` 等字段（一键部署靠它扫描匹配）。
+- 没登记 → 不会出现在一键部署的选择列表。
+
 ## 4. 提交流程（照做）
 
 ```powershell
