@@ -1,4 +1,11 @@
-# 更新日志 · 历史归档（v1.6.132 及更早）
+### v1.6.133 — 2026-12-23 21:47
+
+### 用户 21:50 新目标入档（§H）：256K 无损 → 512K → 1M（真 prompt 实测）+ 后台化
+- 无损 = 同配置短上下文 decode 的 ≥90%（掉速 ≤10%）且质量门过（28/28 + bench_v2 + acceptance）。
+- 差距：256K B84.0→线 75.6（现 69.7；drqhead 74.3 差 1.3）· 512K 线 75.6（现 64.3）· 1M 线 76.1（现 52.0）。
+- 后台化：实验全部 run_in_background；不再频繁 pwsh 轮询（每次 pwsh 起 powershell+conhost 闪终端）。
+
+ 更新日志 · 历史归档（v1.6.133 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
 

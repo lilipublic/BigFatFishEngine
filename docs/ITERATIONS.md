@@ -216,3 +216,4 @@
 | **v1.6.135** | 2026-12-23 21:54 | **用户 21:56：不采用 Q3 权重；GSQ-RCO 只借方法造「自己的 Q4」→ G4** | docs/CANDIDATES.md |
 | **v1.6.136** | 2026-12-23 21:59 | **CANDIDATES §I：视频 BV1Z2UgzhEM6 → engine-tuning-kit 方法评估** | docs/CANDIDATES.md |
 | **v1.6.137** | 2026-12-23 22:03 | **24h 自升级流程 docs/SELF-UPGRADE.md（目标模式：Q4·256→512→1M·三套题 100%·实测）** | docs/SELF-UPGRADE.md |
+| **v1.6.138** | 2026-12-23 22:24 | **用户 22:25 改硬门：三套题 100% → 28 题全对（28/28✅）；三套题 fresh 基线（bench_v2 62/100）留参考** | docs/SELF-UPGRADE.md |

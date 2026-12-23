@@ -1,0 +1,195 @@
+{
+  "model": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+  "results": [
+    {
+      "name": "中文提取",
+      "mode": "xhigh",
+      "answer": "下周一",
+      "expected": "下周一",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 2.312,
+      "first_answer_s": 2.312
+    },
+    {
+      "name": "中文判断",
+      "mode": "xhigh",
+      "answer": "小夏",
+      "expected": "小夏",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 2.125,
+      "first_answer_s": 2.125
+    },
+    {
+      "name": "信息不足",
+      "mode": "xhigh",
+      "answer": "信息不足",
+      "expected": "信息不足",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.797,
+      "first_answer_s": 1.781
+    },
+    {
+      "name": "指令遵循",
+      "mode": "xhigh",
+      "answer": "14|12",
+      "expected": "14|12",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.875,
+      "first_answer_s": 1.813
+    },
+    {
+      "name": "结构化",
+      "mode": "xhigh",
+      "answer": "```json\n{\n  \"id\": \"007\",\n  \"paid\": true,\n  \"note\": null\n}\n```",
+      "expected": {
+        "id": "007",
+        "paid": true,
+        "note": null
+      },
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.406,
+      "first_answer_s": 1.125
+    },
+    {
+      "name": "折扣",
+      "mode": "xhigh",
+      "answer": "342",
+      "expected": "342",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.531,
+      "first_answer_s": 1.531
+    },
+    {
+      "name": "最小公倍数",
+      "mode": "xhigh",
+      "answer": "**10:48**\n\n（LCM(18,24)=72 分钟，故同时发车时刻为 07:12、08:24、09:36、10:48……）",
+      "expected": "10:48",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 2.438,
+      "first_answer_s": 1.922
+    },
+    {
+      "name": "概率",
+      "mode": "xhigh",
+      "answer": "15/28",
+      "expected": "15/28",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.0,
+      "first_answer_s": 0.953
+    },
+    {
+      "name": "计数",
+      "mode": "xhigh",
+      "answer": "**260**",
+      "expected": "260",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.969,
+      "first_answer_s": 3.938
+    },
+    {
+      "name": "排序推理",
+      "mode": "xhigh",
+      "answer": "CBDAE",
+      "expected": "CBDAE",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 5.078,
+      "first_answer_s": 5.047
+    },
+    {
+      "name": "代码阅读",
+      "mode": "xhigh",
+      "answer": "```json\n[7, 4, 4]\n```\n\n**解释：**\n\n- `a=[[0]]*3` 创建 3 个**指向同一个** `[0]` 列表的引用。\n- `b=a[:]` 是浅拷贝，`b` 是一个新列表，但元素仍是同样的引用。\n- `a[1].append(4)` 修改的是那个共享的内层列表，变成 `[0, 4]`，三个引用都受影响。\n- `b[0]=[7]` 只是让 `b[0]` 指向一个新列表 `[7]`，不影响 `a` 和其他引用。\n\n所以 `b == [[7], [0, 4], [0, 4]]`，各元素求和得到 `[7, 4, 4]`。",
+      "expected": [
+        7,
+        4,
+        4
+      ],
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 4.422,
+      "first_answer_s": 2.578
+    },
+    {
+      "name": "算法",
+      "mode": "xhigh",
+      "answer": "```json\n{\"path\": \"ACBDE\", \"cost\": 7}\n```",
+      "expected": {
+        "path": "ACBDE",
+        "cost": 7
+      },
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.14,
+      "first_answer_s": 2.969
+    },
+    {
+      "name": "代码追踪",
+      "mode": "xhigh",
+      "answer": "**24**\n\n推导：列表推导式中的循环变量 `i` 属于推导式自身的作用域，所有 4 个 lambda 都闭包引用同一个 `i` 单元。推导式结束后 `i == 3`，因此每个 `g(x)` 都返回 `3*2 = 6`，总和为 `4*6 = 24`。",
+      "expected": "24",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 5.953,
+      "first_answer_s": 5.125
+    },
+    {
+      "name": "约束规划",
+      "mode": "xhigh",
+      "answer": "**18**\n\n（取 B(4,8) 与 D(6,10)：重量 10，价值 18；对比 A+C+E = 17 更优）",
+      "expected": "18",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 5.313,
+      "first_answer_s": 4.86
+    },
+    {
+      "name": "视觉",
+      "mode": "xhigh",
+      "answer": "3",
+      "expected": "3",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.844,
+      "first_answer_s": 1.844
+    },
+    {
+      "name": "工具调用",
+      "mode": "xhigh",
+      "answer": "lookup_stock{\"warehouse\":\"CN-03\",\"sku\":\"K71\"}",
+      "expected": {
+        "warehouse": "CN-03",
+        "sku": "K71"
+      },
+      "result": "ok",
+      "finish": "tool_calls",
+      "error": null,
+      "seconds": 1.578,
+      "first_answer_s": 1.203
+    }
+  ]
+}

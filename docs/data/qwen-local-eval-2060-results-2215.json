@@ -1,0 +1,418 @@
+{
+  "model": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
+  "results": [
+    {
+      "name": "中文提取",
+      "mode": "none",
+      "answer": "**最终发货日：下周一。**",
+      "expected": "下周一",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.64,
+      "first_answer_s": 0.5
+    },
+    {
+      "name": "中文判断",
+      "mode": "none",
+      "answer": "小夏",
+      "expected": "小夏",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.578,
+      "first_answer_s": 0.531
+    },
+    {
+      "name": "信息不足",
+      "mode": "none",
+      "answer": "**信息不足。**\n\n仅凭\"甲乙共有52本书\"和\"甲比乙多\"这两个条件，无法唯一确定甲的书本数。例如：\n\n- 甲30本、乙22本\n- 甲27本、乙25本\n- 甲51本、乙1本\n\n……都满足条件，但甲的本数不唯一。\n\n若题目还有其他附加条件（如\"甲的本数是质数\"、\"甲比乙多10本\"等），则可以唯一确定。请补充完整条件。",
+      "expected": "信息不足",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 2.047,
+      "first_answer_s": 0.5
+    },
+    {
+      "name": "指令遵循",
+      "mode": "none",
+      "answer": "14|14|12",
+      "expected": "14|12",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.609,
+      "first_answer_s": 0.5
+    },
+    {
+      "name": "结构化",
+      "mode": "none",
+      "answer": "```json\n{\"id\": \"007\", \"paid\": true, \"note\": null}\n```",
+      "expected": {
+        "id": "007",
+        "paid": true,
+        "note": null
+      },
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.75,
+      "first_answer_s": 0.5
+    },
+    {
+      "name": "折扣",
+      "mode": "none",
+      "answer": "480 × 0.8 = 384，384 − 24 = 360，360 × 0.95 = 342\n\n**342**",
+      "expected": "342",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.906,
+      "first_answer_s": 0.453
+    },
+    {
+      "name": "最小公倍数",
+      "mode": "none",
+      "answer": "10:00 - 07:12 = 2小时48分钟 = 168分钟\n\n18和24的最小公倍数 = 72分钟\n\n从07:12开始，每隔72分钟同时发车：\n- 07:12\n- 08:24\n- 09:36\n- 10:48\n\n10:00之后第一次同时发车是 **10:48**",
+      "expected": "10:48",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.469,
+      "first_answer_s": 0.469
+    },
+    {
+      "name": "概率",
+      "mode": "none",
+      "answer": "**15/28**\n\n**推导：** 从8个球中不放回抽2个，恰好一红一蓝的概率为：\n\n$$P = \\frac{\\binom{5}{1}\\binom{3}{1}}{\\binom{8}{2}} = \\frac{5 \\times 3}{28} = \\frac{15}{28}$$",
+      "expected": "15/28",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.344,
+      "first_answer_s": 0.454
+    },
+    {
+      "name": "计数",
+      "mode": "none",
+      "answer": "# 分析问题\n\n需要组成无重复数字的三位数，且恰好有两个偶数（0、2、4、6、8是偶数，1、3、5、7、9是奇数）。\n\n## 分情况讨论\n\n**情况1：0在三位数中（0是偶数）**\n\n- 0占一个偶数位，需要从{2,4,6,8}中选1个偶数：C(4,1) = 4种\n- 从{1,3,5,7,9}中选1个奇数：C(5,1) = 5种\n- 三个数字的排列：A(3,3) = 6种，但0不能在百位，所以排列数需要调整\n\n更仔细地：三个数字中0不能在百位。\n\n- 选0，选1个偶数（C(4,1)=4），选1个奇数（C(5,1)=5）\n- 三个数字排列，0不在百位：百位有2种选择（非0的两个），剩下两位全排列A(2,2)=2\n- 此情况：4 × 5 × 2 × 2 = **80**\n\n**情况2：0不在三位数中**\n\n- 从{2,4,6,8}中选2个偶数：C(4,2) = 6种\n- 从{1,3,5,7,9}中选1个奇数：C(5,1) = 5种\n- 三个数字全排列：A(3,3) = 6种\n- 此情况：6 × 5 × 6 = **180**\n\n## 总计\n\n80 + 180 = **260**\n\n260",
+      "expected": "260",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 4.281,
+      "first_answer_s": 0.438
+    },
+    {
+      "name": "排序推理",
+      "mode": "none",
+      "answer": "C B D A E",
+      "expected": "CBDAE",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.547,
+      "first_answer_s": 0.469
+    },
+    {
+      "name": "代码阅读",
+      "mode": "none",
+      "answer": "让我逐步分析这段代码：\n\n1. `a = [[0]] * 3` — 这会创建 `[[0], [0], [0]]`，但三个子列表是**同一个对象**的引用（`*` 运算符对可变对象的行为）。\n\n2. `b = a[:]` — 浅拷贝，`b` 的子列表和 `a` 的子列表是同一批对象。\n\n3. `a[1].append(4)` — 修改 `a[1]` 指向的那个列表，变为 `[0, 4]`。因为 `b` 和 `a` 共享同一批子列表对象，所以 `b` 中所有引用该对象的元素都会受影响。但这里 `a[1]` 是唯一的对象，`b[0]`、`b[1]`、`b[2]` 都指向同一个 `[0]` 列表，所以 `b` 变为 `[[0,4], [0,4], [0,4]]`。\n\n4. `b[0] = [7]` — 这只是让 `b[0]` 指向一个全新的 `[7]` 列表，不影响 `a`。\n\n5. `print([sum(x) for x in b])` — 此时 `b = [[7], [0,4], [0,4]]`，`sum` 分别为 `7, 4, 4`。\n\n```json\n[7, 4, 4]\n```",
+      "expected": [
+        7,
+        4,
+        4
+      ],
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.906,
+      "first_answer_s": 0.531
+    },
+    {
+      "name": "算法",
+      "mode": "none",
+      "answer": "{\"path\":\"ACBE\",\"cost\":12}",
+      "expected": {
+        "path": "ACBDE",
+        "cost": 7
+      },
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.703,
+      "first_answer_s": 0.515
+    },
+    {
+      "name": "代码追踪",
+      "mode": "none",
+      "answer": "## 答案\n\n```\n12\n```\n\n## 解析\n\n关键在于 **列表推导式中的 `i` 在创建 lambda 时就已经绑定**，而不是延迟求值。\n\n逐步分析：\n\n1. `f = [lambda y: i*y for i in range(4)]`\n\n   列表推导式在创建每个 lambda 时，`i` 的当前值已经被**捕获**为默认参数或闭包变量。实际上，每次迭代创建了一个独立的 lambda，分别捕获了 `i=0, 1, 2, 3`。\n\n   所以：\n   - `f[0]` = `lambda y: 0*y`\n   - `f[1]` = `lambda y: 1*y`\n   - `f[2]` = `lambda y: 2*y`\n   - `f[3]` = `lambda y: 3*y`\n\n2. `sum(g(x) for g in f)` 其中 `x=2`：\n   - `0*2 + 1*2 + 2*2 + 3*2 = 0 + 2 + 4 + 6 = 12`\n\n输出：**12**",
+      "expected": "24",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.031,
+      "first_answer_s": 0.468
+    },
+    {
+      "name": "约束规划",
+      "mode": "none",
+      "answer": "## 求解过程\n\n这是一个 **0-1 背包问题**，物品重量/价值为：\n- A(3, 5), B(4, 8), C(5, 9), D(6, 10), E(2, 3)\n- 容量上限：10\n\n用动态规划求解，`dp[j]` 表示容量为 j 时的最大价值。\n\n逐步填表（容量 0→10）：\n\n| 物品 | dp[0..10] |\n|------|-----------|\n| 初始 | 0 0 0 0 0 0 0 0 0 0 0 |\n| A(3,5) | 0 0 0 5 5 5 5 5 5 5 5 |\n| B(4,8) | 0 0 0 5 8 8 13 13 13 13 13 |\n| C(5,9) | 0 0 0 5 8 9 13 14 17 17 22 |\n| D(6,10) | 0 0 0 5 8 9 13 14 17 18 22 |\n| E(2,3) | 0 0 3 5 8 11 12 14 17 18 22 |\n\n最终 `dp[10] = 22`。\n\n验证：取 **B(4,8) + C(5,9) + E(2,3)**，总重量 = 4+5+2 = 11 > 10，不行。\n\n实际最优组合：**A(3,5) + B(4,8) + C(5,9)** 重量=12 不行；**B(4,8) + D(6,10)** 重量=10，价值=18；**A(3,5) + C(5,9) + E(2,3)** ",
+      "expected": "18",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 12.875,
+      "first_answer_s": 0.5
+    },
+    {
+      "name": "视觉",
+      "mode": "none",
+      "answer": "2",
+      "expected": "3",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 6.016,
+      "first_answer_s": 5.985
+    },
+    {
+      "name": "工具调用",
+      "mode": "none",
+      "answer": "lookup_stock{\"warehouse\":\"CN-03\",\"sku\":\"K71\"}",
+      "expected": {
+        "warehouse": "CN-03",
+        "sku": "K71"
+      },
+      "result": "ok",
+      "finish": "tool_calls",
+      "error": null,
+      "seconds": 1.187,
+      "first_answer_s": 0.859
+    },
+    {
+      "name": "中文提取",
+      "mode": "low",
+      "answer": "**下周一**",
+      "expected": "下周一",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 5.203,
+      "first_answer_s": 5.156
+    },
+    {
+      "name": "中文判断",
+      "mode": "low",
+      "answer": "小夏",
+      "expected": "小夏",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.016,
+      "first_answer_s": 1.016
+    },
+    {
+      "name": "信息不足",
+      "mode": "low",
+      "answer": "信息不足",
+      "expected": "信息不足",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 2.265,
+      "first_answer_s": 2.234
+    },
+    {
+      "name": "指令遵循",
+      "mode": "low",
+      "answer": "14|12",
+      "expected": "14|12",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.469,
+      "first_answer_s": 1.422
+    },
+    {
+      "name": "结构化",
+      "mode": "low",
+      "answer": "```json\n{\n  \"id\": \"007\",\n  \"paid\": true,\n  \"note\": null\n}\n```",
+      "expected": {
+        "id": "007",
+        "paid": true,
+        "note": null
+      },
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.453,
+      "first_answer_s": 1.187
+    },
+    {
+      "name": "折扣",
+      "mode": "low",
+      "answer": "342",
+      "expected": "342",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.157,
+      "first_answer_s": 1.141
+    },
+    {
+      "name": "最小公倍数",
+      "mode": "low",
+      "answer": "10:48",
+      "expected": "10:48",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.203,
+      "first_answer_s": 1.171
+    },
+    {
+      "name": "概率",
+      "mode": "low",
+      "answer": "15/28",
+      "expected": "15/28",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.734,
+      "first_answer_s": 0.703
+    },
+    {
+      "name": "计数",
+      "mode": "low",
+      "answer": "**260**",
+      "expected": "260",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.39,
+      "first_answer_s": 3.344
+    },
+    {
+      "name": "排序推理",
+      "mode": "low",
+      "answer": "C B D A E",
+      "expected": "CBDAE",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 2.688,
+      "first_answer_s": 2.657
+    },
+    {
+      "name": "代码阅读",
+      "mode": "low",
+      "answer": "```json\n[7, 4, 4]\n```",
+      "expected": [
+        7,
+        4,
+        4
+      ],
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 2.812,
+      "first_answer_s": 2.672
+    },
+    {
+      "name": "算法",
+      "mode": "low",
+      "answer": "```json\n{\"path\": \"ACBDE\", \"cost\": 7}\n```",
+      "expected": {
+        "path": "ACBDE",
+        "cost": 7
+      },
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.188,
+      "first_answer_s": 3.047
+    },
+    {
+      "name": "代码追踪",
+      "mode": "low",
+      "answer": "**24**\n\n理由：列表推导式在 Python 3 中虽然有自己的作用域，但循环变量 `i` 只对应**一个** cell，四个 lambda 都引用同一个 cell。推导式执行完后 `i == 3`，所以每个 `g(y)` 都返回 `3*y`。\n\n于是 `sum` = 4 × (3×2) = **24**。",
+      "expected": "24",
+      "result": "bad",
+      "finish": "stop",
+      "error": null,
+      "seconds": 17.188,
+      "first_answer_s": 16.219
+    },
+    {
+      "name": "约束规划",
+      "mode": "low",
+      "answer": "18",
+      "expected": "18",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 3.766,
+      "first_answer_s": 3.766
+    },
+    {
+      "name": "视觉",
+      "mode": "low",
+      "answer": "3",
+      "expected": "3",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 1.906,
+      "first_answer_s": 1.906
+    },
+    {
+      "name": "工具调用",
+      "mode": "low",
+      "answer": "lookup_stock{\"warehouse\":\"CN-03\",\"sku\":\"K71\"}",
+      "expected": {
+        "warehouse": "CN-03",
+        "sku": "K71"
+      },
+      "result": "ok",
+      "finish": "tool_calls",
+      "error": null,
+      "seconds": 1.656,
+      "first_answer_s": 1.313
+    },
+    {
+      "name": "多轮1",
+      "mode": "none",
+      "answer": "收到",
+      "expected": "收到",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 6.391,
+      "first_answer_s": 6.36
+    },
+    {
+      "name": "多轮2",
+      "mode": "none",
+      "answer": "525",
+      "expected": "525",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.25,
+      "first_answer_s": 0.235
+    },
+    {
+      "name": "多轮3",
+      "mode": "none",
+      "answer": "222",
+      "expected": "222",
+      "result": "ok",
+      "finish": "stop",
+      "error": null,
+      "seconds": 0.25,
+      "first_answer_s": 0.234
+    }
+  ]
+}

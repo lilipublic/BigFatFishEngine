@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.138 — 2026-12-23 22:24
+
+### 用户 22:25 改硬门：三套题 100% → **28 题全对**；三套题基线 fresh 留参考
+- 硬门：tools/bench28_effort.mjs（thinking on, maxtok 1200）→ 28/28。22:14 fresh 生产 8083：**28/28 ✅**。
+- 三套题 100% 以后再做暴力测试（参考 fresh：bench_v2 62/100 thinking off macro 62.3%; qwen-local-eval none/low/xhigh 见 docs/data/*2215.json）。
+- docs/SELF-UPGRADE.md §3/§4 改写。
+
 ## v1.6.137 — 2026-12-23 22:03
 
 ### 新增 docs/SELF-UPGRADE.md：24 小时自升级流程（目标模式）
@@ -26,10 +33,3 @@
 ### 用户更正：**「几乎无损」= 掉速 <5%**（D≥0.95·B）→ §H 线重算
 - 256K 线 ≥79.8（B84.0；drqhead 74.3 差 5.5）· 512K ≥79.8（现64.3）· 1M ≥80.3（B84.55；现52.0）。
 - 标准仍要：真 prompt 实测 + 质量门（28/28、bench_v2、acceptance）。
-
-## v1.6.133 — 2026-12-23 21:47
-
-### 用户 21:50 新目标入档（§H）：256K 无损 → 512K → 1M（真 prompt 实测）+ 后台化
-- 无损 = 同配置短上下文 decode 的 ≥90%（掉速 ≤10%）且质量门过（28/28 + bench_v2 + acceptance）。
-- 差距：256K B84.0→线 75.6（现 69.7；drqhead 74.3 差 1.3）· 512K 线 75.6（现 64.3）· 1M 线 76.1（现 52.0）。
-- 后台化：实验全部 run_in_background；不再频繁 pwsh 轮询（每次 pwsh 起 powershell+conhost 闪终端）。
