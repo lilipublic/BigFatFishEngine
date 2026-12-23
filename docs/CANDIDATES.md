@@ -46,3 +46,13 @@
 - UD-Q4_K_XL 15.9 tok/s · native 256K `--kv q4_0` OOM 于 135,168 行 · `--basinkv-qsa` 62.1 · kv-block-cache · qsa
 - prefill 组合（threads16/pb2560/ahead2048/vphys）无超 922.4
 - 其它见 docs/benchmarks.md §94–§109
+
+## E. 用户 2026-12-23 20:10 新指令：往理论极限逼 + 多路并发 + 大胆试
+
+1. **「只要没到理论上限，就是优化有问题」→ 往 roofline 逼**
+   - decode 理论上限 ~104 tok/s（CPU DDR4-2933 46.9 GB/s ÷ 0.449 GB/token；现实 85–90；GPU 336÷2.2=153）
+   - 128K 87.7 已贴近现实墙；**256K / 512K / 1M 离 104 还远**（dr1 真 256K 75.6 = 73% 理论 → 还有空间）
+   - prefill 16K 922.4 → 看 docs/PREFILL.md 的 roofline，往 1000 逼
+2. **「理论上无损」不能假设** —— 任何提速都要过 gate（28/28 + bench_v2 + acceptance）；有损的（defer-rank / q4_0 KV / 低比特专家）必须证明不掉质量。
+3. **多路并发（新指标）**：N 个并发请求（1 / 2 / 4 / 8 …）下的**总吞吐 aggregate tok/s**、per-stream tok/s、p95 延迟 —— 能提越高越好。现在 tools 只有单流 m400，要先写并发测速脚本。
+4. **大胆试**：候选不设限（A 表 + 新想法），但一次一变、同口径对比、有苗头就真 prompt + gate。
