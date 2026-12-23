@@ -1567,3 +1567,24 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - → 「KV 全驻显存」在 6GB 上装不下 256K（即使 q4_0 也只能 ~135K 行）；**BasinKV 的 host KV（69.7）仍是 256K 最好**。
 - 结论：带宽上限 104 不变、256K 69.7 仍有优化空间；但这条来自 4070m（8GB Ada、且那组数在 96GB RAM 机器上）的方法搬到 2060 容量不成立。
 - ledger 142–147；cfg 在 tune2/ batch88/89。
+
+
+## §107 ThinkBook RTX 4060 Laptop 8GB · BasinKV 512K `--basinkv-cap` 8→4：真 513,503-token needle decode 91.6 tok/s（68.2→91.6，hit ✓）— 2026-12-23 12:10
+
+- 机器：LENOVO 21LE / Core Ultra 5 125H（14C/18T）/ 31.6GB DDR5-5600 / **RTX 4060 Laptop 8GB (sm_89)** / Windows 10 Pro 19045 / NVIDIA **610.82**（原 566.24 的 CUDA 最高 12.7；用 CUDA13 poly.15 报 `cudaStreamCreate: unknown error` → 升级 610.82；CUDA13 运行库 = NVIDIA redist cudart 13.0.48 + libcublas 13.0.0.19）
+- 引擎：PolyStrata v0.2.20-poly.15 官方 Windows zip（strata-poly.exe 287,815,168 B）+ 源码 zip 的 `terminal` serve.server（python 3.12 venv）；模型 `unsloth/Qwen4-35B-A3B-GGUF` UD-IQ4_XS（hf-mirror 下载，非 abliterated）
+- 配置：`configs/thinkbook-16-g6-plus-4060-8gb/native-8083-basinkv-512k-cap4.json`（= 归档 `native-8083-basinkv-512k.json` 的三处改动）：
+  - **`--basinkv-cap` 8 → 4**
+  - `--vram-reserve-mib` 512 → 256（驱动 610.82 下 512 载入后 `cudaMemGetInfo: out of memory`；256 可 loaded：49.3 s / 3244 experts）
+  - 顶层 `"engine_silence_s": 0`（不设时：一次 513K prefill 到 404,405 tok 后静默 897 s → serve.server 按 engine_silence_s 结束引擎，`done: 0 tokens`——不算成功；设 0 后跑完）
+- 测试命令：`node tools/needle.mjs 8083 390000 300`（needle 在 ~50% 深度，埋 `7Q4-棒槌-9157`）
+
+| 配置 | prompt tokens（usage） | hit | prefill（client） | decode（engine `generated in`） | drafts | expert cache |
+|---|---:|---|---:|---:|---:|---:|
+| **cap=4** | **513,503** | ✓ | 2585.1 s / 198.6 tok/s | **91.6 tok/s**（60 tok / 655 ms） | 43/57 | 94.8% |
+| cap=8 | 513,503 | ✓ | 3160.6 s / 162.5 tok/s | 68.2 tok/s（40 tok / 587 ms） | 28/33 | 94.0% |
+
+- 短上下文同配置（同 server 口径，m400 的 3 个 prompt，400 tok）：**75.8 / 83.7 / 77.0 tok/s（中位 77.0）** → 513K 的 91.6 **不低于**短上下文（未掉速）；client m400 口径中位 **76.94**（流式块数口径，不与 engine 口径混比）
+- **28 题** `bench28_effort.mjs --port 8083 --maxtok 400` → **27/28**（数学 9/9 · 逻辑 4/4 · 代码 5/6 · 知识 6/6 · 指令 3/3），genTps 93.01，avgTok 105.1（错题 co4）。**< 28/28 硬门槛 → 不称推荐配置；bench_v2 / acceptance 三类 / qwen-local-eval 未跑。**
+- 同机其它引擎（真 513K needle）：**Qwen4-8G-Turbo v1.1.1**（Heretic-v3 Q4_K_Pure；threads 8、expert-swaps 128、reasoning off）：prompt 513,504 → prefill 1988.8 s / 258.2 tok/s，decode **29.6 tok/s**（13 tok / 439 ms，drafts 7/11），hit ✓ → 慢于 PolyStrata。Turbo 自身调优：128K 短 prompt threads 24→8（47.5→59.3）、swaps 256→128（→62.2）、ctx 512K 短 prompt 21.5→59.0；`--expert-swaps` 上限 256（512/1024 被拒）；Turbo 原样 1M ctx 7.8 → 高性能电源 10.6 → 128K 11.1
+- 其它机器（2060/4090/3080）的配置与推荐未动。

@@ -199,3 +199,4 @@
 | **v1.6.118** | 2026-12-23 08:50 | **08:50 收尾：夜间 batch79–87 全部无新最好；补 raw JSON；目标「逼近 2060 现实上界」** | benchmarks §104 |
 | **v1.6.119** | 2026-12-23 10:22 | **RTX 3080 Laptop 16GB Seppia run40 1M+vision 档案：真 1,008,073 token 检索通过，但 decode 41.82 vs 短基线 180.874（掉 76.88% > 10% 未达 1M 可用线）；官方 0.8.2 隔离对照 118.90–128.96 未超基线不升级** | 库内 `configs/rtx3080-laptop-16gb/run40/` + README/SHA256；不称推荐/headline；未跑质量门 | benchmarks §105 |
 | **v1.6.120** | 2026-12-23 11:59 | **「KV 全驻显存」搬 2060 实测：native 256K + q4_0 KV → 135,168 行 OOM，不采用** | benchmarks §106 |
+| **v1.6.121** | 2026-12-23 12:10 | **ThinkBook 4060 8GB · BasinKV 512K cap 8→4：真 513,503-token needle decode 68.2→91.6 tok/s（hit✓），prefill 162.5→198.6 tok/s；28题 27/28 → 实测档案（未达推荐门槛）** | benchmarks §107 |

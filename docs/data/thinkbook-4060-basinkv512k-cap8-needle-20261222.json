@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-22",
+ "machine": "LENOVO 21LE / Core Ultra 5 125H / 31.6GB / RTX 4060 Laptop 8GB / Win10 19045 / driver 610.82",
+ "engine": "PolyStrata v0.2.20-poly.15",
+ "model": "Qwen4-35B-A3B-UD-IQ4_XS (unsloth official)",
+ "config": "D:\\HarnessWork\\kvmem\\native-8083.json before cap change (cap=8, reserve=256, engine_silence_s=0) — archived style config configs/thinkbook-16-g6-plus-4060-8gb/native-8083-basinkv-512k.json + reserve 256",
+ "command": "node tools/needle.mjs 8083 390000 300",
+ "max_context": 524288,
+ "client": {
+  "prompt_approx_tokens": 390000,
+  "prompt_chars": 1601733,
+  "http": 200,
+  "prompt_tokens": 513503,
+  "completion_tokens": 40,
+  "prefill_s": 3160.6,
+  "prefill_tok_s": 162.5,
+  "total_s": 3161.1,
+  "hit": true,
+  "answer": "The user wants the secret access code. It was stated: 7Q4-棒槌-9157.7Q4-棒槌-9157"
+ },
+ "engine_log": {
+  "line": "strata serve: prompt 513503 tokens = 0 reused + 513503 read in 3160233 ms (162.5 tok/s), 40 generated in 587 ms (68.2 tok/s), drafts accepted 28 of 33",
+  "expert_cache_hit_pct": 94.0,
+  "decode_tps": 68.2,
+  "decode_tokens": 40,
+  "decode_ms": 587
+ }
+}

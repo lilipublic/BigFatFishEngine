@@ -1,6 +1,15 @@
-# 更新日志 · 历史归档（v1.6.115 及更早）
+# 更新日志 · 历史归档（v1.6.116 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
+
+## v1.6.116 — 2026-12-23 03:44
+
+### 文档瘦身 + 数字刷新：README 版本表只留最新 5 版；CHANGELOG 只留 5 节（其余进 docs/CHANGELOG-ARCHIVE.md）；AGENTS §3.4「不上传垃圾」
+- README 版本表：只留 v1.6.111–v1.6.115 五行，其余 → [docs/ITERATIONS.md](docs/ITERATIONS.md) 完整名单。
+- CHANGELOG：顶部 5 节留，其余原文 → docs/CHANGELOG-ARCHIVE.md。
+- 数字刷新：徽章 128K-87.7、两种运行模式表 87.7、我们做了什么 87.7、本机现状 v1.6.115；28 题加注 256K BasinKV int8 亦 28/28；上下文一节加 2026-12-23 最新注（256K 69.7 / 512K 64.3 / 1M 52.0）。
+- docs/VERIFICATION.md、docs/PREFILL.md、docs/ROOFLINE.md 顶部加最新实测注（prefill 16K 922.4）。
+- AGENTS §3.4：日志/缓存/大二进制/草稿不上传；版本表瘦身规则。
 
 ## v1.6.115 — 2026-12-23 03:43
 

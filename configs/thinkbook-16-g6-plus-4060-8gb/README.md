@@ -3,6 +3,8 @@
 > ✅ **状态：已在实机跑通（2026-12-20）**。LENOVO 21LE / Core Ultra 5 125H / 31.6GB DDR5-5600 / RTX 4060 Laptop 8GB / Win11 26H2 / 驱动 621.40；官方 poly.15 Windows exe（sm_89）+ CUDA 13 DLL + 源码 zip 的 terminal；模型 = `unsloth/Qwen4-35B-A3B-GGUF` UD-IQ4_XS（官方版，非 abliterated）。
 > **实测：启动 59.9 s；3276/10496 专家在 VRAM（5.2 GiB）；m400 刚启动 79.57 → 稳定后 84.98 / 85.49 / 86.31；hit_rate 0.985；preflight 15/15（EXPECT_CTX=131072）**。详见 docs/benchmarks.md §31。
 
+> ⚡ **2026-12-23 更新 · 512K 实测**：新配置 `native-8083-basinkv-512k-cap4.json`（cap 8→4、reserve 256、`engine_silence_s: 0`）→ 真 513,503-token needle **decode 91.6 tok/s**（hit ✓，prefill 198.6 tok/s）；28 题 27/28（未达 28/28 硬门 → 仅机型实测档案，不称推荐配置）。详见 docs/benchmarks.md §107。
+
 ## 这台机器（用户读取的实机配置）
 
 | 项 | 配置 | 对参数的影响 |
