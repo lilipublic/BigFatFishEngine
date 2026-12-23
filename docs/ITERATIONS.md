@@ -200,4 +200,5 @@
 | **v1.6.119** | 2026-12-23 10:22 | **RTX 3080 Laptop 16GB Seppia run40 1M+vision 档案：真 1,008,073 token 检索通过，但 decode 41.82 vs 短基线 180.874（掉 76.88% > 10% 未达 1M 可用线）；官方 0.8.2 隔离对照 118.90–128.96 未超基线不升级** | 库内 `configs/rtx3080-laptop-16gb/run40/` + README/SHA256；不称推荐/headline；未跑质量门 | benchmarks §105 |
 | **v1.6.120** | 2026-12-23 11:59 | **「KV 全驻显存」搬 2060 实测：native 256K + q4_0 KV → 135,168 行 OOM，不采用** | benchmarks §106 |
 | **v1.6.121** | 2026-12-23 12:10 | **ThinkBook 4060 8GB · BasinKV 512K cap 8→4：真 513,503-token needle decode 68.2→91.6 tok/s（hit✓），prefill 162.5→198.6 tok/s；28题 27/28 → 实测档案（未达推荐门槛）** | benchmarks §107 |
+| **v1.6.123** | 2026-12-23 15:30 | **4090 面板：无 ≥50 token 样本时回退显示「最新单条」并标 <50 不计中位** | dashboard/dashboard-v3.mjs | 重启后 1 条 10-token 请求 → 大数字恢复显示 175 tok/s |
 | **v1.6.122** | 2026-12-23 12:55 | **4090 面板修数：前缀缓存命中率 7448% → 98.7%；旧请求记录归一；停引擎时 LIVE 徽标「未连接」** | prompt=reused+prefilled；hit=reused/prompt；dashboard/dashboard-v3.mjs |
