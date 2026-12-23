@@ -1,4 +1,10 @@
-### v1.6.135 — 2026-12-23 21:54
+### v1.6.136 — 2026-12-23 21:59
+
+### CANDIDATES §I：视频 BV1Z2UgzhEM6（沈三殊 · 1394t/s）→ engine-tuning-kit 方法评估
+- kernel-iteration 可试（有源码/编过 sm75；GPU util 91–93%、UP 自说 ~10%）；rk4v4 4.375bit KV 低优先（我们 128K 是权重带宽墙）；session-hydration可借；1394 数字是别人机器不可搬。
+- UP 原话：strata/basalt 已非常极限，收益大约 10%。
+
+## v1.6.135 — 2026-12-23 21:54
 
 ### 用户 21:56：**不采用 Q3 权重** —「不要不能 Q3，除非你用它制造我自己的 Q4」
 - §G：G1/G2/G3（直接下 GSQ-RCO Q3 权重）取消。
@@ -18,7 +24,7 @@
 - 差距：256K B84.0→线 75.6（现 69.7；drqhead 74.3 差 1.3）· 512K 线 75.6（现 64.3）· 1M 线 76.1（现 52.0）。
 - 后台化：实验全部 run_in_background；不再频繁 pwsh 轮询（每次 pwsh 起 powershell+conhost 闪终端）。
 
- 更新日志 · 历史归档（v1.6.135 及更早）
+ 更新日志 · 历史归档（v1.6.136 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
 

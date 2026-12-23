@@ -37,7 +37,9 @@
   "--draft-head-q4",
   "--draft-screen",
   "--expert-profile",
-  "D:\\HarnessWork\\_upstream\\poly15\\experts-trained.bin"
+  "D:\\HarnessWork\\_upstream\\poly15\\experts-trained.bin",
+  "--batch",
+  "2"
  ],
  "cwd": "D:\\HarnessWork\\_upstream\\poly15",
  "display_name": "Qwen4-35B-A3B abliterated IQ4_XS (native poly15)",

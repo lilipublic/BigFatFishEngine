@@ -219,3 +219,4 @@
 | **v1.6.138** | 2026-12-23 22:24 | **用户 22:25 改硬门：三套题 100% → 28 题全对（28/28✅）；三套题 fresh 基线（bench_v2 62/100）留参考** | docs/SELF-UPGRADE.md |
 | **v1.6.139** | 2026-12-23 22:31 | **上传纪律：只上传「提升」的部分（AGENTS §3.4）；已装 dsh-loop-guard 1.0.13** | AGENTS.md · docs/SELF-UPGRADE.md |
 | **v1.6.140** | 2026-12-24 00:22 | **用户 00:20：能同时开工的就同时开工（Qwen4 24h 可并行 → SELF-UPGRADE §2 并行原则）** | docs/SELF-UPGRADE.md |
+| **v1.6.141** | 2026-12-24 00:52 | **多路并发 --batch 2 采纳：aggregate 86→107（+25%），单流 86 不掉；gate28 28/28 ✅** | docs/benchmarks.md §110 |

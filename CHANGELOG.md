@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.141 — 2026-12-24 00:52
+
+### 多路并发 `--batch 2` 采纳（gate28 28/28 ✅）：aggregate 86→107 tok/s（+25%）
+- 新指标 多路并发（concbench.mjs）：N=1/2/4/8/16。默认串行 ~85–88；`--batch 2` 单流 86 不掉、aggregate 107 到 N=16（+25%）；batch4/8 可到 115/127.5 但 single-stream −5~8%；batch12 无优势。
+- 生产 native 模板加 `--batch 2` → 8083 loaded 131072 确认；gate28 28/28（genTps 94.03）。
+- 原始 docs/data/concurrency-2060-20261224.json；benchmarks §110。
 ## v1.6.140 — 2026-12-24 00:22
 
 ### 用户 00:20 改：**能同时开工的就同时开工**（并行原则）
@@ -25,9 +31,3 @@
 - 24h 循环：谷时主控（00-09/12-14/18-24）· 峰时 Qwen4 值班（09-12/14-18）；后台 job 不 poll；每班：看板→选一缺口→设计→后台跑→判读（slots/draft/A-B）→gate→入库。
 - 带宽到顶（≥现实上限 95% 且连续 3 方向无收益）→ 交给 395 Qwen4 它搞、向主控汇报。
 - 先拿现在这一套（三套题）跑基线确认。
-
-## v1.6.136 — 2026-12-23 21:59
-
-### CANDIDATES §I：视频 BV1Z2UgzhEM6（沈三殊 · 1394t/s）→ engine-tuning-kit 方法评估
-- kernel-iteration 可试（有源码/编过 sm75；GPU util 91–93%、UP 自说 ~10%）；rk4v4 4.375bit KV 低优先（我们 128K 是权重带宽墙）；session-hydration可借；1394 数字是别人机器不可搬。
-- UP 原话：strata/basalt 已非常极限，收益大约 10%。
