@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.132 — 2026-12-23 21:33
+
+### CANDIDATES §G：视频 BV1f6CnzmEwW → Qwen4-35B-A3B GSQ-RCO 量化（ISTA-DASLab）
+- 视频自报：GSQ-RCO 综合 100.2% BF16；IQ2_S≈13GB / IQ3_S≈16GB；LocMod(llama.cpp) + IQ3_XXS + ngram Q8_0；16GB 卡 90+ tok/s。
+- 旁证 Strata issue #10531：RTX A2000 4GB + GSQ-RCO-IQ2_S → tuned 35 tok/s（Strata 0.2.35）。→ GSQ-RCO GGUF 在 Strata 系引擎能跑，poly15 要实测。
+- 排队 G1 IQ3_XXS · G2 IQ3_S · G3 IQ2_S；3.25–3.5bpw vs UD-IQ4_XS ~4.25bpw → 权重流量 −20%（理论上限抬高）。
+- 注意：换权重 →「Q4 UD-IQ4_XS 必须」暂时放宽；该 repo 是 BF16 base（非 abliterated）；采纳前过 gate28。
+
 ## v1.6.131 — 2026-12-23 20:32
 
 ### ThinkBook 4060 8GB depth curve + A 组旋钮 OOM 记录：128K acceptance overall 60.92，256K/512K A 组全 OOM
@@ -33,10 +41,3 @@
 - 12-23 引擎迁到 8080 后，面板 `/api/engine/stop` 仍调 `bfe_engine.py stop`（CLI `--port` 默认 8083）→ 点了没反应（只去停了已空的 8083）。`/api/engine/start` 走 `use <active>`，用配置里的 port，没这条问题。
 - 修：`const okSpawn = bfe(['--port', (new URL(API).port || '80'), 'stop']);` — 跟随 `BFE_API` 的端口（默认 8080）。
 - 文件：`dashboard/dashboard-v3.mjs`。本会话在 DSH 沙箱里 python 子进程 taskkill 受限（停完仍被占），端口参数已确认传到（返回「停 8080 的 4090 引擎」）；真实环境待终验。
-
-## v1.6.127 — 2026-12-23 16:46
-
-### 候选后选项 docs/CANDIDATES.md：2060 未试旋钮 A1–A11 + 同标准引擎对比表（给 395 Qwen4 执行代理的排队清单）
-- A1 defer-rank 1 · A2 stage-ahead 512 · A3 DFlash2 窗口 6 · A4 dense-requant q4_k+head · A5 READ_MIB 2048 · A6 关思考+采样 · A7 128K --kv q4_0（新）· A8 128K kv int8/int8k · A9 1M 深上下文旋钮 · A10 basinkv-cap 7/9/10 · A11 若 A7 好再上。
-- 用户 16:50：这些想法全保留作后选项，让 395 的 Qwen4 直接去干；**24h 不用停（免费）**；主控只验收。
-- B 引擎同标准对比表（native / BasinKV int8 / wht4 / KVMem / seppia sm75 / appergb prefill 变体）；C 质量门；D 已否清单。

@@ -1,6 +1,13 @@
-# 更新日志 · 历史归档（v1.6.126 及更早）
+# 更新日志 · 历史归档（v1.6.127 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
+
+## v1.6.127 — 2026-12-23 16:46
+
+### 候选后选项 docs/CANDIDATES.md：2060 未试旋钮 A1–A11 + 同标准引擎对比表（给 395 Qwen4 执行代理的排队清单）
+- A1 defer-rank 1 · A2 stage-ahead 512 · A3 DFlash2 窗口 6 · A4 dense-requant q4_k+head · A5 READ_MIB 2048 · A6 关思考+采样 · A7 128K --kv q4_0（新）· A8 128K kv int8/int8k · A9 1M 深上下文旋钮 · A10 basinkv-cap 7/9/10 · A11 若 A7 好再上。
+- 用户 16:50：这些想法全保留作后选项，让 395 的 Qwen4 直接去干；**24h 不用停（免费）**；主控只验收。
+- B 引擎同标准对比表（native / BasinKV int8 / wht4 / KVMem / seppia sm75 / appergb prefill 变体）；C 质量门；D 已否清单。
 
 ## v1.6.126 — 2026-12-23 16:17
 

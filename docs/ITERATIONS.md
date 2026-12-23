@@ -210,3 +210,4 @@
 | **v1.6.129** | 2026-12-23 20:11 | **CANDIDATES §E 用户新指令：往理论极限逼 + 无损过 gate + 多路并发指标 + 大胆试** | docs/CANDIDATES.md |
 | **v1.6.130** | 2026-12-23 20:12 | **CANDIDATES §F：Hexue3/qwen4-basalt-optimized 思路 → F1 tail-skip 5/6/8 · F2 swap-adaptive · F3 prompt-cache 排队** | docs/CANDIDATES.md |
 | **v1.6.131** | 2026-12-23 20:32 | **ThinkBook 4060 8GB depth curve：128K acceptance 60.92 / 256K m400 39.62 / A 组旋钮 256K/512K 全 OOM** | benchmarks §110 | 128K acceptance overall median 60.92；256K m400 39.62；defer-rank1/stage-ahead512/q4_k+head/int8 256K 全 OOM |
+| **v1.6.132** | 2026-12-23 21:33 | **CANDIDATES §G：视频 BV1f6CnzmEwW → GSQ-RCO 量化 IQ3_XXS/IQ3_S + ngram Q8_0 排队试** | docs/CANDIDATES.md |

@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.131** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.132** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -31,13 +31,13 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.132** | 2026-12-23 21:33 | **CANDIDATES §G：视频 BV1f6CnzmEwW → GSQ-RCO 量化（IQ3_XXS/IQ3_S + ngram Q8_0）3.25–3.5bpw 可试；Strata #10531 4GB 35 tok/s 旁证** | docs/CANDIDATES.md |
 | **v1.6.131** | 2026-12-23 20:32 | **ThinkBook 4060 8GB depth curve：128K acceptance 60.92 / 256K m400 39.62 / A 组旋钮 256K/512K 全 OOM** | benchmarks §110 |
 | **v1.6.130** | 2026-12-23 20:12 | **CANDIDATES §F Hexue3/qwen4-basalt-optimized（暖雪思路）：只借思路（sm120 exe 跑不了）→ 新增 F1 tail-skip 5/6/8 · F2 swap-adaptive · F3 prompt-cache** | docs/CANDIDATES.md |
 | **v1.6.129** | 2026-12-23 20:11 | **CANDIDATES §E 用户新指令：往理论极限逼（104 tok/s）+ 理论无损必须过 gate + 新增多路并发指标** | docs/CANDIDATES.md |
 | **v1.6.128** | 2026-12-23 19:50 | **4090 面板「终止引擎」跟 BFE_API 端口走：8080 迁移后 CLI stop 默认 8083 空转** | dashboard/dashboard-v3.mjs |
-| **v1.6.127** | 2026-12-23 16:46 | **候选后选项 docs/CANDIDATES.md：未试旋钮 A1–A11（defer-rank1/stage-ahead512/DFlash2 w6/q4_k+head/READ_MIB2048/128K q4_0 KV…）+ 引擎同标准对比表** | docs/CANDIDATES.md |
 
-> 版本表只列**最新 5 个**（其余 131 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
+> 版本表只列**最新 5 个**（其余 132 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
 **性能迭代一览（历史记录，12-19；当时 m400 基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**当时生产配置不变（默认（视频配方））。** **当前（v1.6.115）：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。**
 

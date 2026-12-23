@@ -79,3 +79,20 @@ repo: https://github.com/Hexue3/qwen4-basalt-optimized （★1 · text-only repo
 - **F2 `--swap-adaptive`**（on/off）—— host RAM 压力时 throttle swap（今天 drqhead 的 RAM pressure 事故正相关）。
 - **F3 `--prompt-cache-every` / `--prompt-cache` 调**（会话水合方向）。
 - F4 dflash2 不追（我们的 256K 真测已否）。
+
+## G. 视频 BV1f6CnzmEwW（X超哥来了 · 2026-12-11）· Qwen4-35B-A3B **GSQ-RCO** 量化（ISTA-DASLab）
+
+用户 12-23 21:30 转来：https://www.bilibili.com/video/BV1f6CnzmEwW/
+- 视频说：4GB 显卡就能跑 Qwen4-35B-A3B **GSQ-RCO** · 35B/3B active · 1M ctx · 多模态 ·「综合成绩达到原版 BF16 的 **100.2%**，近乎零精度损失」（**视频自报，不是我们的实测**）。
+- 权重：**ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF**（HF，hf-mirror 可镜像）→ 文件：**IQ2_S / Q2_K_XL / IQ3_XXS / IQ3_S / Q3_K / Q3_K_XL / Q3_K_XXS / Q4_K_S**（各 2 片）+ **ngram Q8_0 / BF16**（PLE 表）+ mmproj BF16。视频里 IQ2_S≈13GB、IQ3_S≈16GB。
+- 视频的做法：LocMod（llama.cpp 一键 app，端口 9931，CUDA12/13）→ IQ3_XXS + ngram Q8_0 + 多模态 BF16；16GB 卡 ~90+ tok/s；ctx 16K（建议 32K+）。
+- **旁证**：Strata issue **#10531**（Niko1221/Strata）RTX A2000 Laptop 4GB + 32GB RAM → GSQ-RCO-IQ2_S 在 **Strata 0.2.35**（qwen4 engine q4_lite 0.1.84）上 5.5→**35 tok/s**（tuned `--max-context 32768 --prefill 2048 --vram-reserve-mib 400` → 151 slots）。→ **GSQ-RCO GGUF 在 Strata 系引擎能跑**（我们 poly15 是 0.2.20 分支，要实测能不能 load）。
+
+### 为什么试它（往理论极限逼）
+GSQ-RCO ~3.25–3.5 bpw vs 我们 UD-IQ4_XS ~4.25 bpw → **每 token 权重少 ~20%** → 带宽墙（104 tok/s @4bit）会抬高。
+
+### 排队（G）
+- **G1** 下 **IQ3_XXS**（3.25bpw，2 片）+ **ngram Q8_0** → poly15 load → m400 → 真 256K needle → gate28。
+- **G2** **IQ3_S**（3.5bpw）同。
+- **G3** IQ2_S（2.75bpw）只当 4GB 档参考，质量可能掉。
+- 注意：① **换权重 → 用户 12-23 12:10 的「Q4 UD-IQ4_XS 必须」暂时放宽**（用户发视频=让试；采纳前先过 gate）。② 该 repo 是 **BF16 base（未 abliterated）**；要无审查可看 abliterated 镜像（aimlapi/Qwen4-35B-A3B-Uncensored-Abliterated-GSQ-RCO-GGUF）。③ 下载前先记录 sha256/size。
