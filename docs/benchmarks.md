@@ -1607,3 +1607,75 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   - `-Engine rtx2060-poly15-basinkv-1m-wht4` → wht_int4、max-context **1048576**、profile expert-profile-work.bin（新入库 148,141 B sha C2DF5845…）
   - `-Engine rtx2060-poly15-native-128k` → 回 131072 native
   - Parser 语法 0 错
+
+## §110 ThinkBook RTX 4060 Laptop 8GB · 128K/256K/512K depth curve + A 组旋钮 OOM 记录 — 2026-12-23 20:10
+
+> **机型实测档案 / 负结果记录。** 只在这台 LENOVO 21LE / Core Ultra 5 125H / 31.6GB DDR5-5600 / **RTX 4060 Laptop 8GB (sm_89)** / Windows 10 Pro 19045 / NVIDIA 610.82 上跑过。未跑 28 题、`bench_v2`、`qwen-local-eval`，不能进 headline/推荐表。
+
+### 配置与可复现入口
+
+- 引擎：PolyStrata v0.2.20-poly.15（`D:\HarnessWork\poly15\strata-poly.exe`）+ `terminal` serve.server（python 3.12 venv）
+- 模型：`C:\kvmem-models\qwen4-unsloth\UD-IQ4_XS\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf`
+- 128K 基线配置：`configs/thinkbook-16-g6-plus-4060-8gb/native-8083-128k.json`（`--max-context 131072 --kv q8_0 --vram-reserve-mib 256`，无 BasinKV）
+- 256K 基线配置：`configs/thinkbook-16-g6-plus-4060-8gb/native-8083-256k-base.json`（`--max-context 262144 --basinkv-cap 4 --vram-reserve-mib 512`）
+- 512K cap4 配置：`configs/thinkbook-16-g6-plus-4060-8gb/native-8083-basinkv-512k-cap4.json`（`--max-context 524288 --basinkv-cap 4 --vram-reserve-mib 256`）
+
+### A 组旋钮 OOM 记录（CANDIDATES.md A1–A4）
+
+| 旋钮 | 配置 | 结果 | 日志 |
+|---|---|---|---|
+| A1 `--defer-rank 1` | 512K cap4 | loaded 42.2s，3004/10496 experts (4.8 GiB) → `cudaMemGetInfo: out of memory` | `kvmem/native-8083-defer1.err.log` |
+| A2 `--stage-ahead 512` | 512K cap4 | loaded 41.9s，3017/10496 experts (4.8 GiB) → OOM | `kvmem/native-8083-stage512.err.log` |
+| A4 `--dense-requant q4_k+head` | 512K cap4 | loaded 47.1s，3103/10496 experts (5.0 GiB) → OOM | `kvmem/native-8083-q4khead.err.log` |
+| A1 `--defer-rank 1` | 256K cap4 | loaded 43.1s，2828/10496 experts (4.5 GiB) → OOM | `kvmem/_256kdefer1.err.log` |
+| BasinKV int8 256K | 256K cap8 | loaded 39.8s，2828/10496 experts (4.5 GiB) → OOM（pinned RAM 2860 MiB，VRAM pool 4638 MiB） | `kvmem/ctx256k-int8.log` |
+
+**结论**：4060 8GB 上 512K BasinKV cap4 已显存饱和（3004 experts / 4.8 GiB），任何让 VRAM 略增的旋钮（defer-rank1 / stage-ahead512 / q4_k+head / int8 KV）都在加载完成后 `cudaMemGetInfo` OOM。A 组旋钮是 2060 6GB 清单，在 4060 8GB 的 256K/512K 档位不成立。
+
+### 128K 基线实测（native q8_0 KV，无 BasinKV）
+
+| 口径 | 数值 | 命令/工具 | 数据文件 |
+|---|---|---|---|
+| m400 client-side | 55.42 / 54.43 / 49.99 → **median 54.43** | `node tools/m400.mjs 8083` | — |
+| needle（真 128K prompt） | prompt 128,403 tokens，prefill 188.2 s → **682.4 tok/s**，hit ✓ | `node tools/needle.mjs 8083 97500 300` | `kvmem/_needle-128k-20261223.txt` |
+| prefill_bench 1K | **311.05 tok/s**（log_read） | `node tools/prefill_bench.mjs --tiers 1024 --repeat 2` | `docs/data/prefill-128k-base.json` |
+| prefill_bench 4K | **541.2 tok/s**（log_read） | 同上 | 同上 |
+| prefill_bench 16K | **777.2 tok/s**（log_read，n=1；1 个 ERROR：response has no usage.prompt_tokens） | 同上 | 同上 |
+| acceptance predictable | **median 76.41 / min 59.83** | `node tools/acceptance.mjs --repeat 1 --max-tokens 400` | `docs/data/acceptance-128k-base.json` |
+| acceptance general | **median 56.20 / min 53.47** | 同上 | 同上 |
+| acceptance complex_code | **median 62.00 / min 56.82** | 同上 | 同上 |
+| acceptance overall | **median 60.92 / min 53.47** | 同上 | 同上 |
+
+- acceptance 所有 run `finish_reason=length`（400 max_tokens 打满），suite valid=true，total runtime 119.51 s。
+- m400 日志显示每次都在 thinking 中达到 max_tokens（"reply reached max tokens while still thinking"），说明思考预算挤占回答空间。
+
+### 256K 基线实测（BasinKV cap4）
+
+| 口径 | 数值 | 备注 |
+|---|---|---|
+| m400 client-side | 31.14 / 39.62 / 48.46 → **median 39.62** | 远低于 128K 的 54.43 和 §107 的 77.0 |
+| defer-rank=1 | OOM | 见上表 |
+
+### 512K cap4 现状（§107 已记录）
+
+- §107：真 513,503-token needle decode 91.6 tok/s（engine 口径），短上下文 m400 中位 77.0（engine）/ 76.94（client）。
+- 本轮未重跑 512K needle/acceptance（显存饱和，A 组旋钮全 OOM）。
+
+### depth curve 小结（client-side m400 口径）
+
+| 上下文 | 配置 | m400 median | 备注 |
+|---|---|---|---|
+| 128K | native q8_0 | **54.43** | acceptance overall 60.92 |
+| 256K | BasinKV cap4 | **39.62** | defer-rank1 OOM |
+| 512K | BasinKV cap4 | — | §107 engine 口径 91.6（needle），client 未测 |
+| 1M | — | — | 未测 |
+
+- **掉速台阶**：128K → 256K 掉 27.2%（54.43 → 39.62）。256K → 512K 无法用同一口径比较（512K 只有 engine 口径 needle 数据）。
+- **prefill 口径**：128K needle 682.4 tok/s；prefill_bench 1K/4K/16K = 311.05 / 541.2 / 777.2 tok/s（log_read）。16K 未达 1000 tok/s 目标。
+
+### 原始证据
+
+- `docs/data/acceptance-128k-base.json`（128K acceptance 完整 JSON）
+- `docs/data/prefill-128k-base.json`（128K prefill_bench 完整 JSON）
+- `kvmem/native-8083-defer1.err.log` / `native-8083-stage512.err.log` / `native-8083-q4khead.err.log` / `_256kdefer1.err.log` / `ctx256k-int8.log`（OOM 日志）
+- `kvmem/_needle-128k-20261223.txt`（128K needle 原始输出）

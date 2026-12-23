@@ -1,0 +1,786 @@
+{
+  "meta": {
+    "benchmark": "acceptance",
+    "schema": 1,
+    "label": "128k-acceptance",
+    "started_at": "2026-12-23T12:04:53.470Z",
+    "ended_at": "2026-12-23T12:06:52.984Z",
+    "at": "2026-12-23T12:06:52.984Z",
+    "timezone_offset_min": -480,
+    "timezone": "Asia/Singapore",
+    "total_runtime_s": 119.51,
+    "argv": [
+      "--port",
+      "8083",
+      "--repeat",
+      "1",
+      "--max-tokens",
+      "400",
+      "--warmup-rounds",
+      "1",
+      "--label",
+      "128k-acceptance",
+      "--out",
+      "D:\\HarnessWork\\dafeiyu-engine-remote2\\docs\\data\\acceptance-128k-base.json"
+    ],
+    "command": "node tools/acceptance.mjs --port 8083 --repeat 1 --max-tokens 400 --warmup-rounds 1 --label 128k-acceptance --out D:\\HarnessWork\\dafeiyu-engine-remote2\\docs\\data\\acceptance-128k-base.json",
+    "node": "v24.22.3",
+    "platform": "win32",
+    "host": "127.0.0.1",
+    "port": 8083,
+    "base": "http://127.0.0.1:8083",
+    "endpoint": "/v1/chat/completions",
+    "url": "http://127.0.0.1:8083/v1/chat/completions",
+    "model": "qwen4-35b-a3b-ud-iq4_xs",
+    "health": {
+      "status": "ok",
+      "max_context": 131072,
+      "model": "qwen4-35b-a3b-ud-iq4_xs",
+      "images": true,
+      "api_key": false,
+      "image_generation": false,
+      "api_monitor": false,
+      "cvec": {
+        "loaded": false,
+        "enabled": false
+      },
+      "loaded": true,
+      "service": "strata"
+    },
+    "health_check": {
+      "ok": true,
+      "status": 200,
+      "ms": 43,
+      "error": null
+    },
+    "cases_file": "D:\\HarnessWork\\dafeiyu-engine-remote2\\tools\\acceptance_cases.json",
+    "cases_file_rel": "tools/acceptance_cases.json",
+    "cases_count": 8,
+    "categories": [
+      "predictable",
+      "general",
+      "complex_code"
+    ],
+    "category_counts": {
+      "predictable": 3,
+      "general": 2,
+      "complex_code": 3
+    },
+    "repeat": 1,
+    "max_tokens": 400,
+    "temperature": 0.4,
+    "reasoning_effort": null,
+    "reasoning_effort_sent": false,
+    "timeout_ms": 180000,
+    "stream": true,
+    "request_body_fields": [
+      "messages",
+      "max_tokens",
+      "temperature",
+      "stream"
+    ],
+    "model_field_sent": false,
+    "concurrency": 1,
+    "order": "for rep in 1..repeat: for case in cases file order; one request fully consumed before the next starts",
+    "warming": "one unrecorded full pass over all case prompts happens before runs[] unless --warmup-rounds 0; meta.warmup.runs holds it",
+    "token_count": "one count per non-empty SSE delta chunk, piece = delta.content || delta.reasoning_content (tools/m400.mjs convention); includes reasoning tokens; chunk count, not server tokenizer count",
+    "tok_s_formula": "(tokens - 1) / (t_last_token - t_first_token) seconds; tokens == 1 falls back to tokens / wall_s (rate_method \"wall-fallback\"); tokens == 0 -> null",
+    "wall_s_definition": "request start -> response stream fully consumed (includes prefill/TTFT)",
+    "ttft_s_definition": "request start -> first non-empty token delta",
+    "decode_s_definition": "first token delta -> last token delta",
+    "units": {
+      "median": "tok/s",
+      "min": "tok/s",
+      "max": "tok/s",
+      "mean": "tok/s",
+      "median_wall_s": "s",
+      "median_tokens": "tokens",
+      "total_wall_s": "s",
+      "ttft_s": "s",
+      "decode_s": "s"
+    },
+    "median_rule": "median of per-run tok_s over valid runs (even count: mean of the two middle values)",
+    "warmup": {
+      "enabled": true,
+      "recorded": false,
+      "rounds": 1,
+      "kind": "full pass over all case prompts (same max_tokens/temperature), discarded from runs[]",
+      "max_tokens": 400,
+      "reasoning_effort": null,
+      "prompt_source": "same case prompts, file order",
+      "n": 8,
+      "ok": 8,
+      "errors": 0,
+      "total_wall_s": 63.044,
+      "median": 56.95,
+      "runs": [
+        {
+          "round": 1,
+          "id": "predictable-prime-table",
+          "category": "predictable",
+          "tokens": 400,
+          "tok_s": 87.63,
+          "wall_s": 8.666,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "predictable-countdown-7",
+          "category": "predictable",
+          "tokens": 400,
+          "tok_s": 82.23,
+          "wall_s": 6.276,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "predictable-recipe-steps",
+          "category": "predictable",
+          "tokens": 398,
+          "tok_s": 58.43,
+          "wall_s": 7.577,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "general-ice-float",
+          "category": "general",
+          "tokens": 400,
+          "tok_s": 54.04,
+          "wall_s": 8.155,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "general-email-zh",
+          "category": "general",
+          "tokens": 398,
+          "tok_s": 55.46,
+          "wall_s": 8.005,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "complex-code-lru",
+          "category": "complex_code",
+          "tokens": 400,
+          "tok_s": 53.2,
+          "wall_s": 8.372,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "complex-code-debug-intervals",
+          "category": "complex_code",
+          "tokens": 400,
+          "tok_s": 53.8,
+          "wall_s": 8.391,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        },
+        {
+          "round": 1,
+          "id": "complex-code-dijkstra",
+          "category": "complex_code",
+          "tokens": 400,
+          "tok_s": 58.84,
+          "wall_s": 7.602,
+          "finish_reason": "length",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "engine_log": null,
+    "validity": {
+      "scope": "client-side only (no engine log scanned)",
+      "client_side": "ok = HTTP 2xx, stream consumed without error, tokens >= 1; valid = ok and no invalid_reasons; finish_reason \"length\" is a normal capped sample",
+      "excluded": "runs with ok=false or valid=false are listed in summary.excluded_runs and are excluded from all median/min/max/mean stats",
+      "engine_log_scan": null,
+      "note": "The runner never reads engine-side rejected counters except via the optional --engine-log text scan; without it, engine rejections are not detected."
+    },
+    "git": null,
+    "git_commit": null,
+    "git_branch": null,
+    "git_dirty": null
+  },
+  "runs": [
+    {
+      "id": "predictable-prime-table",
+      "category": "predictable",
+      "repeat": 1,
+      "at": "2026-12-23T12:05:56.566Z",
+      "prompt_chars": 259,
+      "tokens": 400,
+      "tok_s": 91.2,
+      "rate_method": "inter-token",
+      "wall_s": 5.199,
+      "ttft_s": 0.824,
+      "decode_s": 4.375,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 86,
+        "completion_tokens": 400,
+        "total_tokens": 486,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "predictable-countdown-7",
+      "category": "predictable",
+      "repeat": 1,
+      "at": "2026-12-23T12:06:01.765Z",
+      "prompt_chars": 285,
+      "tokens": 400,
+      "tok_s": 76.41,
+      "rate_method": "inter-token",
+      "wall_s": 6.119,
+      "ttft_s": 0.897,
+      "decode_s": 5.222,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 104,
+        "completion_tokens": 400,
+        "total_tokens": 504,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "predictable-recipe-steps",
+      "category": "predictable",
+      "repeat": 1,
+      "at": "2026-12-23T12:06:07.885Z",
+      "prompt_chars": 275,
+      "tokens": 397,
+      "tok_s": 59.83,
+      "rate_method": "inter-token",
+      "wall_s": 7.425,
+      "ttft_s": 0.805,
+      "decode_s": 6.619,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": true,
+      "has_reasoning": true,
+      "content_chunks": 92,
+      "reasoning_chunks": 305,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 79,
+        "completion_tokens": 400,
+        "total_tokens": 479,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "general-ice-float",
+      "category": "general",
+      "repeat": 1,
+      "at": "2026-12-23T12:06:15.310Z",
+      "prompt_chars": 149,
+      "tokens": 400,
+      "tok_s": 53.47,
+      "rate_method": "inter-token",
+      "wall_s": 8.243,
+      "ttft_s": 0.78,
+      "decode_s": 7.462,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 60,
+        "completion_tokens": 400,
+        "total_tokens": 460,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "general-email-zh",
+      "category": "general",
+      "repeat": 1,
+      "at": "2026-12-23T12:06:23.553Z",
+      "prompt_chars": 109,
+      "tokens": 400,
+      "tok_s": 58.92,
+      "rate_method": "inter-token",
+      "wall_s": 7.652,
+      "ttft_s": 0.879,
+      "decode_s": 6.772,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 93,
+        "completion_tokens": 400,
+        "total_tokens": 493,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "complex-code-lru",
+      "category": "complex_code",
+      "repeat": 1,
+      "at": "2026-12-23T12:06:31.205Z",
+      "prompt_chars": 390,
+      "tokens": 400,
+      "tok_s": 56.82,
+      "rate_method": "inter-token",
+      "wall_s": 7.936,
+      "ttft_s": 0.914,
+      "decode_s": 7.022,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 107,
+        "completion_tokens": 400,
+        "total_tokens": 507,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "complex-code-debug-intervals",
+      "category": "complex_code",
+      "repeat": 1,
+      "at": "2026-12-23T12:06:39.141Z",
+      "prompt_chars": 697,
+      "tokens": 400,
+      "tok_s": 62,
+      "rate_method": "inter-token",
+      "wall_s": 7.408,
+      "ttft_s": 0.972,
+      "decode_s": 6.436,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 189,
+        "completion_tokens": 400,
+        "total_tokens": 589,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "complex-code-dijkstra",
+      "category": "complex_code",
+      "repeat": 1,
+      "at": "2026-12-23T12:06:46.549Z",
+      "prompt_chars": 491,
+      "tokens": 400,
+      "tok_s": 71.29,
+      "rate_method": "inter-token",
+      "wall_s": 6.431,
+      "ttft_s": 0.833,
+      "decode_s": 5.597,
+      "finish_reason": "length",
+      "ok": true,
+      "valid": true,
+      "error": null,
+      "invalid_reasons": [],
+      "http_status": 200,
+      "has_content": false,
+      "has_reasoning": true,
+      "content_chunks": 0,
+      "reasoning_chunks": 400,
+      "parse_errors": 0,
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 124,
+        "completion_tokens": 400,
+        "total_tokens": 524,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  ],
+  "summary": {
+    "n": 8,
+    "ok": 8,
+    "errors": 0,
+    "invalid": 0,
+    "used": 8,
+    "valid": true,
+    "median": 60.92,
+    "min": 53.47,
+    "max": 91.2,
+    "mean": 66.24,
+    "per_category": {
+      "predictable": {
+        "n": 3,
+        "ok": 3,
+        "errors": 0,
+        "invalid": 0,
+        "used": 3,
+        "median": 76.41,
+        "min": 59.83,
+        "max": 91.2,
+        "mean": 75.81,
+        "tok_per_s": [
+          91.2,
+          76.41,
+          59.83
+        ],
+        "median_wall_s": 6.119,
+        "median_tokens": 400,
+        "total_wall_s": 18.743,
+        "finish_reasons": {
+          "length": 3
+        }
+      },
+      "general": {
+        "n": 2,
+        "ok": 2,
+        "errors": 0,
+        "invalid": 0,
+        "used": 2,
+        "median": 56.2,
+        "min": 53.47,
+        "max": 58.92,
+        "mean": 56.2,
+        "tok_per_s": [
+          53.47,
+          58.92
+        ],
+        "median_wall_s": 7.948,
+        "median_tokens": 400,
+        "total_wall_s": 15.895,
+        "finish_reasons": {
+          "length": 2
+        }
+      },
+      "complex_code": {
+        "n": 3,
+        "ok": 3,
+        "errors": 0,
+        "invalid": 0,
+        "used": 3,
+        "median": 62,
+        "min": 56.82,
+        "max": 71.29,
+        "mean": 63.37,
+        "tok_per_s": [
+          56.82,
+          62,
+          71.29
+        ],
+        "median_wall_s": 7.408,
+        "median_tokens": 400,
+        "total_wall_s": 21.775,
+        "finish_reasons": {
+          "length": 3
+        }
+      }
+    },
+    "per_case": {
+      "predictable-prime-table": {
+        "category": "predictable",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 91.2,
+        "min": 91.2,
+        "max": 91.2,
+        "mean": 91.2,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          91.2
+        ],
+        "wall_s": [
+          5.199
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "predictable-countdown-7": {
+        "category": "predictable",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 76.41,
+        "min": 76.41,
+        "max": 76.41,
+        "mean": 76.41,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          76.41
+        ],
+        "wall_s": [
+          6.119
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "predictable-recipe-steps": {
+        "category": "predictable",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 59.83,
+        "min": 59.83,
+        "max": 59.83,
+        "mean": 59.83,
+        "tokens": [
+          397
+        ],
+        "tok_s": [
+          59.83
+        ],
+        "wall_s": [
+          7.425
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "general-ice-float": {
+        "category": "general",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 53.47,
+        "min": 53.47,
+        "max": 53.47,
+        "mean": 53.47,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          53.47
+        ],
+        "wall_s": [
+          8.243
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "general-email-zh": {
+        "category": "general",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 58.92,
+        "min": 58.92,
+        "max": 58.92,
+        "mean": 58.92,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          58.92
+        ],
+        "wall_s": [
+          7.652
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "complex-code-lru": {
+        "category": "complex_code",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 56.82,
+        "min": 56.82,
+        "max": 56.82,
+        "mean": 56.82,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          56.82
+        ],
+        "wall_s": [
+          7.936
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "complex-code-debug-intervals": {
+        "category": "complex_code",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 62,
+        "min": 62,
+        "max": 62,
+        "mean": 62,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          62
+        ],
+        "wall_s": [
+          7.408
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      },
+      "complex-code-dijkstra": {
+        "category": "complex_code",
+        "n": 1,
+        "ok": 1,
+        "errors": 0,
+        "invalid": 0,
+        "used": 1,
+        "median": 71.29,
+        "min": 71.29,
+        "max": 71.29,
+        "mean": 71.29,
+        "tokens": [
+          400
+        ],
+        "tok_s": [
+          71.29
+        ],
+        "wall_s": [
+          6.431
+        ],
+        "finish_reasons": {
+          "length": 1
+        }
+      }
+    },
+    "overall": {
+      "n": 8,
+      "ok": 8,
+      "errors": 0,
+      "invalid": 0,
+      "used": 8,
+      "median": 60.92,
+      "min": 53.47,
+      "max": 91.2,
+      "mean": 66.24,
+      "median_wall_s": 7.417,
+      "median_tokens": 400,
+      "total_wall_s": 56.413,
+      "finish_reasons": {
+        "length": 8
+      }
+    },
+    "worst_category": "general",
+    "fastest_category": "predictable",
+    "spread": {
+      "fastest_median": 76.41,
+      "slowest_median": 56.2,
+      "ratio": 1.36,
+      "delta_tok_s": 20.21
+    },
+    "excluded_runs": [],
+    "invalid_reasons": []
+  }
+}
