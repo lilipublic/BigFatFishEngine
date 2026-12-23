@@ -56,3 +56,26 @@
 2. **「理论上无损」不能假设** —— 任何提速都要过 gate（28/28 + bench_v2 + acceptance）；有损的（defer-rank / q4_0 KV / 低比特专家）必须证明不掉质量。
 3. **多路并发（新指标）**：N 个并发请求（1 / 2 / 4 / 8 …）下的**总吞吐 aggregate tok/s**、per-stream tok/s、p95 延迟 —— 能提越高越好。现在 tools 只有单流 m400，要先写并发测速脚本。
 4. **大胆试**：候选不设限（A 表 + 新想法），但一次一变、同口径对比、有苗头就真 prompt + gate。
+
+## F. Hexue3/qwen4-basalt-optimized（用户 2026-12-23 转来，暖雪的思路）— 可借什么、不能借什么
+
+repo: https://github.com/Hexue3/qwen4-basalt-optimized （★1 · text-only repo；release v1.1.0 的 `basalt-optimized-share.zip` 0.93GB 带 exe）
+他们机器：**RTX 5060 Ti 8GB / i5-14600K / 32GB DDR4**；**自编译 exe 只编了 sm_120（50 系 Blackwell）→ 2060 sm75 跑不了**；模型是 Swift-Heretic **Basalt NVFP4**（不是我们的 UD-IQ4_XS）。
+→ **只借思路，不拿他们的数字当自己的。**
+
+| 他们的旋钮 | 他们实测 | poly15 有没有 | 2060 可试？ |
+|---|---|---|---|
+| gu8 AVX-VNNI 算子融合（自编译 CPU 内核）| +1~2% | 无（源码级）| ❌ i7-10700 无 AVX-VNNI |
+| pool-affinity P 核 + pool-workers 0 | CPU 11→5.5 核，速度 −2% | 无 | ❌ |
+| drafter dflash2 | 比 mtp +7.7% | 有 --dflash2 | 已试：256K 真 63.4 vs base 67.4 ❌ |
+| **suffix-draft 6（默认 3）** | +4~5% | poly15 --help 没有 | ❌ 无对应开关 |
+| **route-tail-skip 6**（借 PolyStrata tail-skip 思路）| **+18~23%，质量 −2 题（有损）** | **有 --tail-skip**（我们生产设 4）| ✅ **可试 5/6/8**（必须过 gate）|
+| adapt-swaps 16 / adapt-decay 0.98 | 短 +4.9% / 长 −1.3% | 无 adapt-* | ❌ |
+| 磁盘会话缓存 conv-cache（水合，16GiB）| 105K token 恢复 425 ms | 无磁盘缓存（有 --prompt-cache 4 / --prompt-cache-every N）| 只能借：prompt-cache 数量/间隔 |
+| --swap-adaptive | （他们无）| poly15 有 `--swap-adaptive` | ✅ 可试 |
+
+**排队（未试）**
+- **F1 `--tail-skip 5/6/8`** —— 他们最大的单项（route-tail-skip 6：+18~23%，代价质量 −2 题，有损）→ 我们生产 tail-skip 4，先短屏再真 256K，必过 28/28 + bench_v2。
+- **F2 `--swap-adaptive`**（on/off）—— host RAM 压力时 throttle swap（今天 drqhead 的 RAM pressure 事故正相关）。
+- **F3 `--prompt-cache-every` / `--prompt-cache` 调**（会话水合方向）。
+- F4 dflash2 不追（我们的 256K 真测已否）。

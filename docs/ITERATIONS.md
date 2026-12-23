@@ -208,3 +208,4 @@
 | **v1.6.127** | 2026-12-23 16:46 | **候选后选项 docs/CANDIDATES.md：未试旋钮 A1–A11 + 同标准引擎对比表（395 Qwen4 排队清单；24h 不停）** | docs/CANDIDATES.md |
 | **v1.6.128** | 2026-12-23 19:50 | **4090 面板「终止引擎」跟 BFE_API 端口走：/api/engine/stop 传 --port 8080** | dashboard/dashboard-v3.mjs | 端口参数随 BFE_API（沙箱内带参消息确认） |
 | **v1.6.129** | 2026-12-23 20:11 | **CANDIDATES §E 用户新指令：往理论极限逼 + 无损过 gate + 多路并发指标 + 大胆试** | docs/CANDIDATES.md |
+| **v1.6.130** | 2026-12-23 20:12 | **CANDIDATES §F：Hexue3/qwen4-basalt-optimized 思路 → F1 tail-skip 5/6/8 · F2 swap-adaptive · F3 prompt-cache 排队** | docs/CANDIDATES.md |
