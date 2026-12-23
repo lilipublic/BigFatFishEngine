@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.125 — 2026-12-23 16:14
+
+### 一键部署：`一键部署.cmd`（下引擎+模型 32GB → 写配置 → 启动 8083）；`一键启动.cmd`；版本表恢复严格 5 条
+- 新增 deploy/oneclick-2060.ps1 + deploy/start-2060.ps1 + 根 一键部署.cmd / 一键启动.cmd + docs/ONECLICK.md + configs/rtx2060-6gb/expert-profile-trained.bin。
+- 下载：PolyStrata v0.2.20-poly.15 Windows zip (121,144,848 B) + 源码 zip → terminal；模型 UD-IQ4_XS 两片（20,516,282,464 / 11,520,258,240 B，sha256 7cfc30e5… / 419b9385…）；curl -C - 断点续传 + sha 校验。
+- 修：启动缺 cublas64_13.dll → pip install nvidia-cublas==13.0.2.14 nvidia-cuda-runtime==13.0.96 + PATH 加 nvidia\cu13\bin\x86_64。
+- 验证：测试安装目录（hardlink exe + 复制 terminal + 真模型）跑 start-2060.ps1 → 8083 loaded max_context 131072（109 s 含 pip 401.9MB 下载）。全新从零下载链路未在干净机器端到端验证。
+- 版本表恢复严格 5 条（v1.6.121–v1.6.125）：把 v1.6.120 / 119 / 118 / 117 的 README 行删掉、CHANGELOG 段落原文搬到 docs/CHANGELOG-ARCHIVE.md。benchmarks §108。
+
 ## v1.6.124 — 2026-12-23 15:35
 
 ### 4090 面板「跑分」修 8083 残留：`/api/bench` 的 spawn 加 `--url API`（默认 8080）→ 跑分恢复（中位 402.5 / 平均 529.8 / 峰 874.3，n=15）
@@ -47,37 +56,3 @@
 - 原始证据：`docs/data/thinkbook-4060-basinkv512k-cap4-needle-20261222.json`、`docs/data/thinkbook-4060-basinkv512k-cap8-needle-20261222.json`、`docs/data/thinkbook-4060-basinkv512k-cap4-28q-20261222.json`、`docs/data/thinkbook-4060-basinkv512k-cap4-m400-20261222.json`；详见 `docs/benchmarks.md §107`
 - 同机其它引擎（真 513K needle）：**Qwen4-8G-Turbo v1.1.1** 基线（Heretic-v3 Q4_K_Pure；threads 8 / expert-swaps 128 / reasoning off）：prompt 513,504 → prefill 1988.8 s（258.2 tok/s），decode **29.6 tok/s**（13 tok / 439 ms，drafts 7/11），hit ✓ → 慢于 PolyStrata，不采用。Turbo 自身调优：128K 短 prompt threads 24→8 47.5→59.3、swaps 256→128 →62.2；ctx 512K 短 prompt 21.5→59.0；swaps 上限 256（512/1024 被引擎拒绝）；原样 1M ctx 7.8 → 高性能电源 10.6 → 128K 11.1
 - 未动其它机型（2060 / 4090 / 3080 Laptop）的推荐与生产默认。
-
-## v1.6.120 — 2026-12-23 11:59
-
-### 「KV 全驻显存」搬 2060 实测：native 256K + q4_0 KV → prefill 到 135,168 行 OOM（6GB 装不下）→ 不采用
-- batch88：--kv q4_0 load OK（1591 experts）；但 ctx 262144 装不下 263,283 prompt（400）。
-- batch89（ctx 294912）：prefill 到 135,168 行时 OOM «not enough VRAM to grow the attention cache to 135168 rows（1232 MiB more）»；reserve512 同样 OOM。
-- 256K 最好仍 BasinKV int8 host KV 69.7。bandwidth 104 上限不变；benchmarks §106。
-
-## v1.6.119 — 2026-12-23 10:22
-
-### RTX 3080 Laptop 16GB · Seppia run40 1M+vision 机型档案：真 1,008,073 token 检索通过，但 decode 掉 76.88% 未达 1M ≤10% 线；官方 0.8.2 未超基线不升级
-
-- 库内可复现入口 `configs/rtx3080-laptop-16gb/run40/`：1M+视觉启动脚本、DFlash2 双路与采样脚本、`source.patch`、expert profile、README（模型/二进制 SHA256、库外来源、host-KV/内存限制）。**只作机型实测档案，不称推荐/通用配置。**
-- 同配置（ctx 1M + vision on，fp8 KV + DFlash2 hybrid int8）短文本基线三轮均值 **180.874 tok/s**（12 点中位 179.453，min 134.64 / max 230.99；原始数据 `docs/data/3080-seppia-run40-1m-vision-baseline.json`；不是质量门）。
-- 真 ≥1M prompt：**1,008,073 tokens → HTTP 200 / `ZEBRA-2718` / finish stop**；prefill **2,783.671 s @ 362.14 tok/s**，decode **0.550 s / 23 tokens = 41.82 tok/s**，总 **2,784.221 s**（客户端 2,784.31 s）。同口径相对短基线 **掉速 76.88% > 10%**，所以只能写「真 1M 能检索但未达 1M 可用/不掉速线」，不进 headline/推荐表；未跑 28 题、bench_v2 或 acceptance 质量门。
-- 视觉 smoke 通过：同一实例发黄底蓝字 `VISION 1M` PNG → HTTP 200，内容 `VISION 1M`（1.79 s，prompt 339 / completion 51 / reasoning 45）；证据 `docs/data/3080-seppia-run40-1m-vision-image-smoke-response.json`。
-- 失败记录：首轮超时 3600 s（客户端无响应/0 completion；服务端后来 43509.493 s prefill 被 `client_disconnected` 取消）保留为证据，不计成功；第二次 86400 s 超时参数下完成。
-- 官方 Seppia v0.8.2 隔离对照（同 UD-IQ4_XS、1M+vision、端口 8004）：官方用 kv=seal2 而生产用 fp8+host spill（KV 精度不同，需明示）；同口径官方各轮均值 **118.90–128.96 tok/s**，全部低于 180.874（最好单轮仍低约 28.7%），且 doctor 把本机 sm86 标 untested → **不升级，生产继续社区 v0.6.4 run40**。官方隔离测试原始日志未进仓。
-- 详见 `docs/benchmarks.md §105` 与 `configs/rtx3080-laptop-16gb/run40/README.md`；证据 JSON `docs/data/3080-seppia-run40-1m-vision-1m-needle-evidence.json`、原始响应 `docs/data/3080-seppia-run40-1m-vision-1m-needle-response.json`。没有改其它机型推荐/生产默认（2060/4090 原配置不动）。
-
-## v1.6.118 — 2026-12-23 08:50
-
-### 08:50 收尾：夜间（12-22 18:00 → 12-23 08:50）新实验全部无新最好；补 raw JSON；目标「逼近 2060 现实上界」
-- 夜间 batch79–87：threads14/window6/lookup0/lookup2/cb07/dcb40/beta/cap/defer-rank2/vram-reserve/expert-swaps/L3_PF/ADAPT_LAG/STAGE_PIN 全输；
-  block_size 16→32 重编 65.4 < 69.7（已还原）；UD-Q4_K_XL 混合精度 15.9 tok/s（更慢）→ 不采用。
-- 最终最好没变：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4（benchmarks §104）。
-- 新增 docs/data/night-20261222-23-ledger-entries.json（58 条原始记录）。
-- 版本表/CHANGELOG 仍严格 5 条（v1.6.114–v1.6.118）；v1.6.113 原文入归档。
-
-## v1.6.117 — 2026-12-23 03:45
-
-### 修正：版本表严格 5 条（v1.6.113–v1.6.117）；v1.6.111 移入归档
-- README 版本表删 v1.6.111 行、加 v1.6.117 行 → 只剩 5 条；注里数字 119→120。
-- CHANGELOG：v1.6.111 原文移入 docs/CHANGELOG-ARCHIVE.md → CHANGELOG 只剩 5 节。

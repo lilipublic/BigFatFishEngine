@@ -1588,3 +1588,11 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - **28 题** `bench28_effort.mjs --port 8083 --maxtok 400` → **27/28**（数学 9/9 · 逻辑 4/4 · 代码 5/6 · 知识 6/6 · 指令 3/3），genTps 93.01，avgTok 105.1（错题 co4）。**< 28/28 硬门槛 → 不称推荐配置；bench_v2 / acceptance 三类 / qwen-local-eval 未跑。**
 - 同机其它引擎（真 513K needle）：**Qwen4-8G-Turbo v1.1.1**（Heretic-v3 Q4_K_Pure；threads 8、expert-swaps 128、reasoning off）：prompt 513,504 → prefill 1988.8 s / 258.2 tok/s，decode **29.6 tok/s**（13 tok / 439 ms，drafts 7/11），hit ✓ → 慢于 PolyStrata。Turbo 自身调优：128K 短 prompt threads 24→8（47.5→59.3）、swaps 256→128（→62.2）、ctx 512K 短 prompt 21.5→59.0；`--expert-swaps` 上限 256（512/1024 被拒）；Turbo 原样 1M ctx 7.8 → 高性能电源 10.6 → 128K 11.1
 - 其它机器（2060/4090/3080）的配置与推荐未动。
+
+## §108 一键部署脚本（deploy/oneclick-2060.ps1 + start-2060.ps1）实测 — 2026-12-23 16:20
+
+- 新增 `deploy/oneclick-2060.ps1`（一键部署：检查机器 → 下 PolyStrata v0.2.20-poly.15 Windows release zip 121,144,848 B + 源码 zip → 下 UD-IQ4_XS 两片 20,516,282,464 / 11,520,258,240 B（sha256 校验）→ 写 config → 启动）＋ `deploy/start-2060.ps1`（一键启动）＋ 根 `一键部署.cmd` / `一键启动.cmd` + `docs/ONECLICK.md` + `configs/rtx2060-6gb/expert-profile-trained.bin`（148,317 B, sha256 C26AF402…）。
+- 验证 1：Parser 语法 0 错。
+- 验证 2：测试安装目录（hardlink exe、复制 terminal、-ModelPath 真模型）跑 `oneclick-2060.ps1 -SkipEngine -SkipModel -ModelPath … -NoStart` → 产出 config/native-8083.json（max_context 131072、无 vision、exe/cwd/log 都是测试目录）＋ 一键启动.cmd。
+- 验证 3：停 8083 后跑 `start-2060.ps1`：**第一次失败** exit 0xC0000135 «cublas64_13.dll not found» → 加 `python -m pip install nvidia-cublas==13.0.2.14 nvidia-cuda-runtime==13.0.96` + PATH 加 `nvidia\cu13\bin\x86_64` → **8083 loaded，max_context=131072，109 s**（含 pip 下 401.9MB 的 cublas wheel）→ 之后 `harness.py restore` 还原生产 8083。
+- **未验证**：从零下载链路（GitHub 121MB zip / 源码 zip / 模型 32GB）——本机到 GitHub 仅 ~20KB/s；干净机器首次一键的端到端未做。sha256 不符会 throw 停下。

@@ -203,3 +203,4 @@
 | **v1.6.123** | 2026-12-23 15:30 | **4090 面板：无 ≥50 token 样本时回退显示「最新单条」并标 <50 不计中位** | dashboard/dashboard-v3.mjs | 重启后 1 条 10-token 请求 → 大数字恢复显示 175 tok/s |
 | **v1.6.122** | 2026-12-23 12:55 | **4090 面板修数：前缀缓存命中率 7448% → 98.7%；旧请求记录归一；停引擎时 LIVE 徽标「未连接」** | prompt=reused+prefilled；hit=reused/prompt；dashboard/dashboard-v3.mjs |
 | **v1.6.124** | 2026-12-23 15:35 | **4090 面板「跑分」修 8083 残留：/api/bench 的 spawn 加 --url API（8080）→ 中位 402.5 / 平均 529.8 / 峰 874.3，n=15** | dashboard/dashboard-v3.mjs | /api/bench median 402.5（分题 831.6 / 402.5 / 350.6），TTFT 31.3 ms |
+| **v1.6.125** | 2026-12-23 16:14 | **一键部署：一键部署.cmd 下引擎+模型 32GB → 写配置 → 启动 8083；一键启动.cmd（脚本实测 loaded）；版本表恢复严格 5 条** | docs/ONECLICK.md · benchmarks §108 |
