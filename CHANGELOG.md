@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.127 — 2026-12-23 16:46
+
+### 候选后选项 docs/CANDIDATES.md：2060 未试旋钮 A1–A11 + 同标准引擎对比表（给 395 Qwen4 执行代理的排队清单）
+- A1 defer-rank 1 · A2 stage-ahead 512 · A3 DFlash2 窗口 6 · A4 dense-requant q4_k+head · A5 READ_MIB 2048 · A6 关思考+采样 · A7 128K --kv q4_0（新）· A8 128K kv int8/int8k · A9 1M 深上下文旋钮 · A10 basinkv-cap 7/9/10 · A11 若 A7 好再上。
+- 用户 16:50：这些想法全保留作后选项，让 395 的 Qwen4 直接去干；**24h 不用停（免费）**；主控只验收。
+- B 引擎同标准对比表（native / BasinKV int8 / wht4 / KVMem / seppia sm75 / appergb prefill 变体）；C 质量门；D 已否清单。
+
 ## v1.6.126 — 2026-12-23 16:17
 
 ### 统一上架规则：catalog/engines.json；一键部署 = 扫描设备 → 列本机实测引擎/速度 → 用户选择 → 下载启动
@@ -31,13 +38,3 @@
 
 - 重启后只有 1 条 10-token 短请求 → v1.6.122 改成 cur=null 后大数字是「–」，用户问「为啥不显示速度」。现在 `cur = curLive>0 ? curLive : (med8!=null ? med8 : latestV)`，文案写清「最新单条 10 token · <50 不参与中位 · 点「跑分」测」；有 ≥50 样本时照旧显示近 8 次中位。
 - 文件：`dashboard/dashboard-v3.mjs`。
-
-## v1.6.122 — 2026-12-23 12:55
-
-### 4090 面板修数：前缀缓存命中率 7448% → 98.7%；旧记录归一；停引擎时 LIVE 徽标改「未连接」
-
-- **根因**：`statsAsMetrics()` 把 seppia 0.7.0 日志的 `prefilled` 当 prompt_tokens，`hit_rate = reused / prefilled` → 1M 上下文 reused 105,842 ÷ prefilled 1,421 = **7448%**。seppia 日志里 `reused + prefilled = prompt`（109,372 + 59 = 109,431），正确分母 = reused + prefilled。
-- **修**：`prompt_tokens = prefilled + reused`；`hit_rate = reused / (prefilled + reused)`；`loadReqLog()` / `pushReqs()` 对旧 `requests.jsonl` 行归一（hit_rate>1 → prompt_tokens += reused 后重算）；卡片标题「专家缓存命中」→「前缀缓存命中」（这是 KV 前缀复用，不是专家缓存）。
-- **顺带**：无 ≥50 token 样本时 `cur=null` 显示「–」（不再把 latestV 当「近 8 次中位」）；`up=false` 时 LIVE 徽标显示「未连接」。
-- 文件：`dashboard/dashboard-v3.mjs`（4090 特供版）。无需重测速度。
-- **12-23 部署到 `D:\seppia` 后（8080）**：面板默认 API `8083→8080`、默认 WLOG → `D:\seppia\logs\serve.err`、标题/接口 chip 的 8083→8080；`configs/rtx4090-24gb/seppia070.json` port→8080 / exe→`D:\seppia\bin\bin\seppia.exe` / cwd→`D:\seppia` / log→`D:\seppia\logs\serve.err`；`dashboard/open-dashboard-4090.ps1` 默认 `BFE_API=http://127.0.0.1:8080`。引擎没动；395 网关节点已指 8080。

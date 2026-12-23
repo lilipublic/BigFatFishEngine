@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.126** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.127** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -31,13 +31,13 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.127** | 2026-12-23 16:46 | **候选后选项 docs/CANDIDATES.md：未试旋钮 A1–A11（defer-rank1/stage-ahead512/DFlash2 w6/q4_k+head/READ_MIB2048/128K q4_0 KV…）+ 引擎同标准对比表** | docs/CANDIDATES.md |
 | **v1.6.126** | 2026-12-23 16:17 | **统一上架规则：catalog/engines.json（设备扫描→列本机实测引擎速度→选引擎）；一键部署支持 -Engine 选档** | docs/CATALOG.md · benchmarks §109 |
 | **v1.6.125** | 2026-12-23 16:14 | **一键部署：`一键部署.cmd` → 下引擎+模型 32GB → 写配置 → 启动 8083；`一键启动.cmd`；版本表恢复严格 5 条** | docs/ONECLICK.md · benchmarks §108 |
 | **v1.6.124** | 2026-12-23 15:35 | **4090 面板「跑分」修 8083 残留：/api/bench 传 --url API（8080）→ 中位 402.5 / 平均 529.8 / 峰值 874.3（n=15）** | — |
 | **v1.6.123** | 2026-12-23 15:30 | **4090 面板：无 ≥50 token 样本时回退显示「最新单条」（标注 <50 不计中位），不再显示「–」** | — |
-| **v1.6.122** | 2026-12-23 12:55 | **4090 面板：前缀缓存命中率 7448%→98.7%（prompt=reused+prefilled）；旧记录归一；停引擎 LIVE 徽标「未连接」** | — |
 
-> 版本表只列**最新 5 个**（其余 127 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
+> 版本表只列**最新 5 个**（其余 128 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
 **性能迭代一览（历史记录，12-19；当时 m400 基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**当时生产配置不变（默认（视频配方））。** **当前（v1.6.115）：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。**
 
