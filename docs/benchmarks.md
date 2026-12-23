@@ -1486,3 +1486,23 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
   - **decode 15.9 tok/s**（96 tok / 6056.1 ms；drafts 58 accepted 50）| prefill 851.7 s @309.1（IQ4_XS 316.9）
   - → 比 IQ4_XS 的 **69.7 慢 77%** → 不采用。
 - 猜测原因（未验证）：UD-Q4_K_XL 的专家是 Q4_K/Q6_K，PolyStrata 的 CPU 专家路径对这些 block 的吞吐远低于 IQ4_XS 的 IQ4 路径（非带宽可比，33.75GB vs 32.04GB 只大 5%）。
+
+## §104 夜间收尾（2026-12-22 18:00 → 12-23 08:50）：新实验全部无新最好；目标改为「逼近 2060 现实上界」— 2026-12-23 08:50
+
+- **窗口**：用户 12-22 22:05 把开始时间 00:00 → 18:00，本夜从 18:32 起跑到 03:41（之后 08:50 收尾，无新实验）。
+- **最好成绩没变**：128K 87.7 · 256K 69.7（BasinKV int8 sphere）· 512K 64.3 · 1M 52.0（wht_int4）· prefill 16K 922.4。
+- 夜间批次（全部原始记录：`docs/data/night-20261222-23-ledger-entries.json`，58 条；ledger 在 `D:\HarnessWork\kvmem\tune2\ledger.json` 游标 58→142）：
+  | 批次 | 内容 | 结果（vs 69.7 / 短屏 84.0）|
+  |---|---|---|
+  | batch79 | 256K int8 真 prompt：threads14 / window12 / window6 / lookup0 | 63.5 / invalid（window 1–8）/ 59.0 / 61.2 → 全输 |
+  | batch80 | 256K int8 短 m400 屏 7 臂 | base 84.0；cb03 77.85、cb07 85.14、dcb10 82.54、dcb40 85.4、ts0 76.36、ts8 73.86 |
+  | batch81 | 真 256K：cache-bias 0.7 / draft-cache-boost 4.0 | 66.8 / 61.5 → 短屏赢家不成立 |
+  | batch82 | 真 256K：basinkv-beta 0.05/0.20、cap6/12 | 68.6 / 65.4 / 57.1 / 62.1 → 全输 |
+  | batch83 | 短 m400 8 臂：vram-reserve 384/768、expert-swaps 128/512、defer-rank 2/4、去 draft-head-q4、去 draft-screen | 82.95 / 80.41 / 81.65 / invalid / 84.32 / 77.95 / 81.32 / 80.1 → 只 dr2 名义 +0.4% |
+  | batch84 | 真 256K：defer-rank 2 / lookup 2 | 60.3 / 60.9 → 全输 |
+  | batch85 | 源码改 BasinKV block_size 16→32，sm75 重编 | 65.4 → 输（已还原 block16）|
+  | batch86 | 短 m400：STRATA_L3_PF=1、L3_PF_TOP=8、ADAPT_LAG=2、STAGE_PIN=1 | 80.42 / 79.2 / 79.47 / 82.81 → 全输 |
+  | batch87 | 下载 UD-Q4_K_XL 混合精度（Q6/Q4），真 256K | **15.9** → 大输（prefill 309.1；load 191.3s；1208 experts in VRAM）|
+- **目标变更**：用户 00:20 定 → 「逼近 2060 现实上界」（v1.6.112；1e8 prefill 需 ~760 PFLOPS、1000 decode 需 2.66 TB/s → 物理不可达）。
+- **质量门**：256K BasinKV int8 配置 28/28（v1.6.104）；本轮未重跑。
+- **数据卫生**：README 版本表/CHANGELOG 只留最新 5 条（其余 122 条 → ITERATIONS 完整名单 / docs/CHANGELOG-ARCHIVE.md）；AGENTS §3.4 不上传垃圾。

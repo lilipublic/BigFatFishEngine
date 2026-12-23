@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.118 — 2026-12-23 08:50
+
+### 08:50 收尾：夜间（12-22 18:00 → 12-23 08:50）新实验全部无新最好；补 raw JSON；目标「逼近 2060 现实上界」
+- 夜间 batch79–87：threads14/window6/lookup0/lookup2/cb07/dcb40/beta/cap/defer-rank2/vram-reserve/expert-swaps/L3_PF/ADAPT_LAG/STAGE_PIN 全输；
+  block_size 16→32 重编 65.4 < 69.7（已还原）；UD-Q4_K_XL 混合精度 15.9 tok/s（更慢）→ 不采用。
+- 最终最好没变：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4（benchmarks §104）。
+- 新增 docs/data/night-20261222-23-ledger-entries.json（58 条原始记录）。
+- 版本表/CHANGELOG 仍严格 5 条（v1.6.114–v1.6.118）；v1.6.113 原文入归档。
+
 ## v1.6.117 — 2026-12-23 03:45
 
 ### 修正：版本表严格 5 条（v1.6.113–v1.6.117）；v1.6.111 移入归档
@@ -28,13 +37,6 @@
 - l3pf 80.42 / l3pf8 79.2 / adaptlag 79.47 / stagepin 82.81 vs base 84.0；docs DETAILS 里这些开关本来就是 B/A <1。
 - 混合精度权重要 UD-Q4_K_XL（目录空）→ 本机没有；UD-IQ4_XS 唯一可用。benchmarks §102。
 
-## v1.6.113 — 2026-12-23 00:47
-
-### 「超 MFlashKV」尝试 1：BasinKV block_size 16→32 源码改动+sm75 重编，256K 65.4 < 69.7 → 回滚
-- MFlashKV 本体（Linux/SM80+/NVMe 内核模块）2060 Windows 跑不了；借其 block-sparse 思路改 BasinKV 的 block_size 16→32。
-- 重编成功（82,388,992 B）；真 263,283 prompt：decode 65.4（drafts 103/77）、prefill 318.3 → 比 69.7 差 → 还原 block16 源码+exe，8083 还原 native。
-- benchmarks §101。
-
 ---
 
-> 更早的版本变更（121 个：v1.6.112 及以前）→ **[docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)**（原文照录）
+> 更早的版本变更（122 个：v1.6.113 及以前）→ **[docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)**（原文照录）

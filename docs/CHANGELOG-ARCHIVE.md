@@ -1,6 +1,13 @@
-# 更新日志 · 历史归档（v1.6.112 及更早）
+# 更新日志 · 历史归档（v1.6.113 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
+
+## v1.6.113 — 2026-12-23 00:47
+
+### 「超 MFlashKV」尝试 1：BasinKV block_size 16→32 源码改动+sm75 重编，256K 65.4 < 69.7 → 回滚
+- MFlashKV 本体（Linux/SM80+/NVMe 内核模块）2060 Windows 跑不了；借其 block-sparse 思路改 BasinKV 的 block_size 16→32。
+- 重编成功（82,388,992 B）；真 263,283 prompt：decode 65.4（drafts 103/77）、prefill 318.3 → 比 69.7 差 → 还原 block16 源码+exe，8083 还原 native。
+- benchmarks §101。
 
 ## v1.6.112 — 2026-12-23 00:01
 
