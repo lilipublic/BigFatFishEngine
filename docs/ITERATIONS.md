@@ -212,3 +212,4 @@
 | **v1.6.131** | 2026-12-23 20:32 | **ThinkBook 4060 8GB depth curve：128K acceptance 60.92 / 256K m400 39.62 / A 组旋钮 256K/512K 全 OOM** | benchmarks §110 | 128K acceptance overall median 60.92；256K m400 39.62；defer-rank1/stage-ahead512/q4_k+head/int8 256K 全 OOM |
 | **v1.6.132** | 2026-12-23 21:33 | **CANDIDATES §G：视频 BV1f6CnzmEwW → GSQ-RCO 量化 IQ3_XXS/IQ3_S + ngram Q8_0 排队试** | docs/CANDIDATES.md |
 | **v1.6.133** | 2026-12-23 21:47 | **CANDIDATES §H：256K 无损 → 512K → 1M（真 prompt 实测）+ 实验后台化** | docs/CANDIDATES.md |
+| **v1.6.134** | 2026-12-23 21:49 | **用户更正：几乎无损=掉速<5% → §H 线 256K 79.8 / 512K 79.8 / 1M 80.3** | docs/CANDIDATES.md |
