@@ -206,3 +206,4 @@
 | **v1.6.125** | 2026-12-23 16:14 | **一键部署：一键部署.cmd 下引擎+模型 32GB → 写配置 → 启动 8083；一键启动.cmd（脚本实测 loaded）；版本表恢复严格 5 条** | docs/ONECLICK.md · benchmarks §108 |
 | **v1.6.126** | 2026-12-23 16:17 | **统一上架规则：catalog/engines.json；一键部署扫描设备→列本机实测引擎速度→用户选→下载启动** | docs/CATALOG.md · benchmarks §109 |
 | **v1.6.127** | 2026-12-23 16:46 | **候选后选项 docs/CANDIDATES.md：未试旋钮 A1–A11 + 同标准引擎对比表（395 Qwen4 排队清单；24h 不停）** | docs/CANDIDATES.md |
+| **v1.6.128** | 2026-12-23 19:50 | **4090 面板「终止引擎」跟 BFE_API 端口走：/api/engine/stop 传 --port 8080** | dashboard/dashboard-v3.mjs | 端口参数随 BFE_API（沙箱内带参消息确认） |

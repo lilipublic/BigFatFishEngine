@@ -734,7 +734,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
    if (req.url.startsWith('/api/engine/stop')) {
-        const okSpawn = bfe(['stop']);
+        const okSpawn = bfe(['--port', (new URL(API).port || '80'), 'stop']);
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ ok: okSpawn, steps: [okSpawn ? '已调用 bfe_engine.py stop：停 8080 的 4090 引擎' : 'spawn bfe_engine.py 失败'] }));
         return;
