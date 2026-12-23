@@ -850,7 +850,7 @@ const server = http.createServer(async (req, res) => {
   if (req.url === '/api/bench' || req.url.startsWith('/api/bench?')) {
     const BFE_BENCH = process.env.BFE_BENCH || 'D:\\dsh_work\\solo\\comfyui_researcher\\tools\\bench_fair.py';
     const out = process.env.BFE_BENCH_OUT || 'D:\\dsh_work\\solo\\comfyui_researcher\\bench\\fair\\dashboard-last.json';
-    const p = spawn(BFE_PY, [BFE_BENCH, '--tag', 'dashboard-4090', '--rounds', '5', '--warmup', '2', '--max-tokens', '100', '--out', out], { windowsHide: true });
+    const p = spawn(BFE_PY, [BFE_BENCH, '--url', API, '--tag', 'dashboard-4090', '--rounds', '5', '--warmup', '2', '--max-tokens', '100', '--out', out], { windowsHide: true });
     let so = '';
     p.stdout.on('data', (c) => { so += c.toString('utf8'); });
     p.stderr.on('data', (c) => { so += c.toString('utf8'); });
