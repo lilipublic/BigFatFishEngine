@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "date": "2026-12-23",
+  "machine": {
+    "host": "CHINAMI-345ASQ5",
+    "os": "Windows 11 Pro build 28000",
+    "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU 16384 MiB (GA104 sm86, 85W)",
+    "driver": "621.47",
+    "cpu": "12th Gen Intel Core i7-12700H, 14 cores / 20 threads",
+    "ram_gb": 63.7
+  },
+  "config": {
+    "engine": "Seppia v0.6.4, community run40 portable package",
+    "engine_binary": "seppia_run40.scr",
+    "engine_binary_sha256": "32615C159FA24320193029BCCD0635BACE97FE0F38394B52B2548F1C977F0A49",
+    "model": "Unsloth Qwen4-35B-A3B-UD-IQ4_XS GGUF (2 shards)",
+    "drafter": "Qwen4-35B-A3B-DFlash2",
+    "drafter_mode": "hybrid + DFlash2, draft=int8",
+    "context_size": 1048576,
+    "vision": "on",
+    "kv": "fp8 + host spill; kv-vram-tokens=131072, kv-host-budget=10gb",
+    "vram_budget": "11gb",
+    "tier": "16",
+    "embed_host": "off",
+    "host_ram_mb": 51200,
+    "host_pin_limit_mb": 40960,
+    "seed": 42,
+    "launch": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\\ai\\seppia\\start-seppia.ps1"
+  },
+  "test": "true >=1M token needle retrieval with vision enabled",
+  "probe": {
+    "script": "configs/rtx3080-laptop-16gb/run40/longctx_probe.py",
+    "repeats": 72000,
+    "needle_at": 71500,
+    "needle": "ARCHIVE REFERENCE: ZEBRA-2718.",
+    "question": "What is the ARCHIVE REFERENCE? Reply with only the reference.",
+    "local_chars": 4464183,
+    "local_approx_words": 720027,
+    "max_tokens": 40,
+    "temperature": 0,
+    "timeout_s": 86400,
+    "client_elapsed_s": 2784.31,
+    "client_http_status": 200,
+    "client_exit_code": 0
+  },
+  "raw_response_file": "docs/data/3080-seppia-run40-1m-vision-1m-needle-response.json",
+  "answer": "ZEBRA-2718",
+  "correct": true,
+  "finish_reason": "stop",
+  "server_usage": {
+    "prompt_tokens": 1008073,
+    "completion_tokens": 23,
+    "total_tokens": 1008096,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 13
+    }
+  },
+  "engine_log_line": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=1008073 generated=23 accept=3.00/rnd prefill=2783.671s decode=0.550s ttft=2783.671s total=2784.221s",
+  "engine_metrics": {
+    "prefilled_tokens": 1008073,
+    "generated_tokens": 23,
+    "accept_per_round": 3.0,
+    "prefill_s": 2783.671,
+    "decode_s": 0.55,
+    "ttft_s": 2783.671,
+    "total_s": 2784.221,
+    "prefill_tok_s": 362.14,
+    "decode_tok_s": 41.82
+  },
+  "baseline": {
+    "metric": "same 4-request round-mean, usage_tokens/decode_s",
+    "three_round_mean_tps": 180.874,
+    "all_12_points_median_tps": 179.453
+  },
+  "slowdown_vs_same_config_short_mean_pct": 76.88,
+  "verdict": "true >=1M prompt returned HTTP 200 with correct content; decode fell far more than 10% vs same-config short-text baseline -> does NOT meet the <=10% 1M no-slowdown acceptance line and must not be called 1M available/no-drop",
+  "notes": [
+    "A first attempt used timeout=3600s. The client timed out at 1h with generated=0 and no HTTP response; the server finished its synchronous prefill only later (log prefill_s=43509.493, then cancel/client_disconnected). That attempt is not counted as success. Client stdout and key server log tail lines are preserved in attempt1_timeout in this JSON.",
+    "Response timings.predicted_per_second is 40.03 (predicted_ms includes runtime overhead); this report uses the same engine [seppia:perf] decode_s metric as the short-text baseline: 23/0.550s = 41.82 tok/s.",
+    "The prompt is synthetic repeated English tokens (720,027 words) with one needle; it tests retrieval/usage length, not general quality. No 28-question or bench_v2 quality gate was run."
+  ],
+  "attempt1_timeout": {
+    "attempt": 1,
+    "timeout_s": 3600,
+    "client_stdout": "chars 4464183 approx_words 720027\r\nERR TimeoutError timed out",
+    "client_outcome": "TimeoutError; no HTTP response; no completion tokens; not counted as success",
+    "server_start_line": "start id=chatcmpl-afd3f1c447063a4e51100997cd457bba prompt=1008073",
+    "server_cancel_line": "cancel id=chatcmpl-afd3f1c447063a4e51100997cd457bba tokens=0 reason=client_disconnected",
+    "server_kv_shrink_line": "[09:30:55.798] [info] qwen4: kv-shrink 376832 -> 16384 tokens, moe-cache 102 -> 112/256 slots",
+    "server_perf_line": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=1008073 generated=0 accept=0.00/rnd prefill=43509.493s decode=0.000s ttft=43509.493s total=43509.493s",
+    "server_request_line": "request id=chatcmpl-afd3f1c447063a4e51100997cd457bba reuse=none reused=0 prefilled=1008073 generated=0 prefill_s=43509.493 decode_s=0.000"
+  }
+}

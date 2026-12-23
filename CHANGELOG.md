@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.6.119 — 2026-12-23 10:22
+
+### RTX 3080 Laptop 16GB · Seppia run40 1M+vision 机型档案：真 1,008,073 token 检索通过，但 decode 掉 76.88% 未达 1M ≤10% 线；官方 0.8.2 未超基线不升级
+
+- 库内可复现入口 `configs/rtx3080-laptop-16gb/run40/`：1M+视觉启动脚本、DFlash2 双路与采样脚本、`source.patch`、expert profile、README（模型/二进制 SHA256、库外来源、host-KV/内存限制）。**只作机型实测档案，不称推荐/通用配置。**
+- 同配置（ctx 1M + vision on，fp8 KV + DFlash2 hybrid int8）短文本基线三轮均值 **180.874 tok/s**（12 点中位 179.453，min 134.64 / max 230.99；原始数据 `docs/data/3080-seppia-run40-1m-vision-baseline.json`；不是质量门）。
+- 真 ≥1M prompt：**1,008,073 tokens → HTTP 200 / `ZEBRA-2718` / finish stop**；prefill **2,783.671 s @ 362.14 tok/s**，decode **0.550 s / 23 tokens = 41.82 tok/s**，总 **2,784.221 s**（客户端 2,784.31 s）。同口径相对短基线 **掉速 76.88% > 10%**，所以只能写「真 1M 能检索但未达 1M 可用/不掉速线」，不进 headline/推荐表；未跑 28 题、bench_v2 或 acceptance 质量门。
+- 视觉 smoke 通过：同一实例发黄底蓝字 `VISION 1M` PNG → HTTP 200，内容 `VISION 1M`（1.79 s，prompt 339 / completion 51 / reasoning 45）；证据 `docs/data/3080-seppia-run40-1m-vision-image-smoke-response.json`。
+- 失败记录：首轮超时 3600 s（客户端无响应/0 completion；服务端后来 43509.493 s prefill 被 `client_disconnected` 取消）保留为证据，不计成功；第二次 86400 s 超时参数下完成。
+- 官方 Seppia v0.8.2 隔离对照（同 UD-IQ4_XS、1M+vision、端口 8004）：官方用 kv=seal2 而生产用 fp8+host spill（KV 精度不同，需明示）；同口径官方各轮均值 **118.90–128.96 tok/s**，全部低于 180.874（最好单轮仍低约 28.7%），且 doctor 把本机 sm86 标 untested → **不升级，生产继续社区 v0.6.4 run40**。官方隔离测试原始日志未进仓。
+- 详见 `docs/benchmarks.md §105` 与 `configs/rtx3080-laptop-16gb/run40/README.md`；证据 JSON `docs/data/3080-seppia-run40-1m-vision-1m-needle-evidence.json`、原始响应 `docs/data/3080-seppia-run40-1m-vision-1m-needle-response.json`。没有改其它机型推荐/生产默认（2060/4090 原配置不动）。
+
 ## v1.6.118 — 2026-12-23 08:50
 
 ### 08:50 收尾：夜间（12-22 18:00 → 12-23 08:50）新实验全部无新最好；补 raw JSON；目标「逼近 2060 现实上界」
@@ -30,13 +42,3 @@
 - 自己补下载 UD-Q4_K_XL（shard1 sha a61b6957… 通过；shard2 复用）；batch87 同 256K int8 配置只换模型。
 - load 191.3s（load timeout 180→600）；1208 experts in VRAM；decode 15.9（96 tok/6056ms；drafts 58/50）prefill 309.1。
 - → 不采用。benchmarks §103。
-
-## v1.6.114 — 2026-12-23 00:59
-
-### QAQ(TRIP) 思路的本地实测：路由前瞻/专家预取 4 个开关（L3_PF / L3_PF_TOP / ADAPT_LAG / STAGE_PIN）256K int8 短屏全部不涨（<84.0）→ 不采用
-- l3pf 80.42 / l3pf8 79.2 / adaptlag 79.47 / stagepin 82.81 vs base 84.0；docs DETAILS 里这些开关本来就是 B/A <1。
-- 混合精度权重要 UD-Q4_K_XL（目录空）→ 本机没有；UD-IQ4_XS 唯一可用。benchmarks §102。
-
----
-
-> 更早的版本变更（122 个：v1.6.113 及以前）→ **[docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)**（原文照录）

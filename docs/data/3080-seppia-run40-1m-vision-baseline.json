@@ -1,0 +1,370 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "machine": {
+    "host": "CHINAMI-345ASQ5",
+    "os": "Windows 11 Pro build 28000",
+    "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU 16384 MiB (GA104 sm86, 85W)",
+    "driver": "621.47",
+    "cpu": "12th Gen Intel Core i7-12700H, 14 cores / 20 threads",
+    "ram_gb": 63.7
+  },
+  "config": {
+    "engine": "Seppia v0.6.4, community run40 portable package",
+    "engine_binary": "seppia_run40.scr",
+    "engine_binary_sha256": "32615C159FA24320193029BCCD0635BACE97FE0F38394B52B2548F1C977F0A49",
+    "model": "Unsloth Qwen4-35B-A3B-UD-IQ4_XS GGUF (2 shards)",
+    "drafter": "Qwen4-35B-A3B-DFlash2",
+    "drafter_mode": "hybrid + DFlash2, draft=int8",
+    "context_size": 1048576,
+    "vision": "on",
+    "kv": "fp8 + host spill; kv-vram-tokens=131072, kv-host-budget=10gb",
+    "vram_budget": "11gb",
+    "tier": "16",
+    "embed_host": "off",
+    "host_ram_mb": 51200,
+    "host_pin_limit_mb": 40960,
+    "seed": 42,
+    "launch": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\\ai\\seppia\\start-seppia.ps1"
+  },
+  "protocol": {
+    "client": "configs/rtx3080-laptop-16gb/run40/bench_two_prompts.py",
+    "requests_per_round": 4,
+    "cases": [
+      "fdm x2",
+      "code x2"
+    ],
+    "max_tokens": 480,
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "seed": 42,
+    "thinking": false,
+    "tps_metric": "usage.completion_tokens / engine [seppia:perf] decode_s",
+    "warmup": "production instance was started after restoring the 1M+vision config; an initial un-saved pass preceded the three saved rounds on the same instance"
+  },
+  "rounds": [
+    {
+      "tag": "baseline1",
+      "round_mean_tps": 183.27,
+      "points": [
+        {
+          "tag": "baseline1",
+          "case": "fdm",
+          "run": 1,
+          "wall_s": 4.153396129608154,
+          "usage": {
+            "prompt_tokens": 47,
+            "completion_tokens": 480,
+            "total_tokens": 527,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 3.565,
+          "tps": 134.6423562412342,
+          "finish": "length",
+          "chars": 800,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=47 generated=480 accept=1.35/rnd prefill=0.572s decode=3.565s ttft=0.572s total=4.138s",
+          "moe_hit": "[09:30:15.308] [info] qwen4: moe-cache hit rate 99.3% (157272 hits, 1162 misses, 0 rejected, max_active=52, 40 layers)",
+          "text_preview": "# 3D打印FDM工艺：步骤、常见问题与解决办法\n\n## 一、主要步骤\n\n1. **建模设计**：使用CAD软件（如SolidWorks、Blender）创建三维模型，导出为STL格式文件。\n2. **切片处理**：将STL文件导入切片软件（如Cura、PrusaSlicer），设置层厚、填充密度、打印速度、支撑结构等参数，生成G代码。\n3. **材料装填与"
+        },
+        {
+          "tag": "baseline1",
+          "case": "fdm",
+          "run": 2,
+          "wall_s": 3.2207977771759033,
+          "usage": {
+            "prompt_tokens": 47,
+            "completion_tokens": 480,
+            "total_tokens": 527,
+            "prompt_tokens_details": {
+              "cached_tokens": 47
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 3.217,
+          "tps": 149.20733602735467,
+          "finish": "length",
+          "chars": 731,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=checkpoint reused=47 prefilled=0 generated=480 accept=1.68/rnd prefill=0.001s decode=3.217s ttft=0.001s total=3.218s",
+          "moe_hit": "[09:30:18.940] [info] qwen4: moe-cache hit rate 99.9% (141337 hits, 201 misses, 0 rejected, max_active=51, 40 layers)",
+          "text_preview": "# 3D打印FDM工艺：步骤、常见问题与解决办法\n\n## 一、主要步骤\n\n1. **三维建模**：使用CAD软件（如SolidWorks、Blender）创建模型，导出为STL格式文件。\n2. **切片处理**：将STL文件导入切片软件（如Cura、PrusaSlicer），设置层高（通常0.1–0.3mm）、打印速度、填充密度、支撑结构等参数，生成G代码。"
+        },
+        {
+          "tag": "baseline1",
+          "case": "code",
+          "run": 1,
+          "wall_s": 2.4966371059417725,
+          "usage": {
+            "prompt_tokens": 34,
+            "completion_tokens": 480,
+            "total_tokens": 514,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 2.14,
+          "tps": 224.29906542056074,
+          "finish": "length",
+          "chars": 963,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=34 generated=480 accept=3.65/rnd prefill=0.355s decode=2.140s ttft=0.355s total=2.494s",
+          "moe_hit": "[09:30:21.853] [info] qwen4: moe-cache hit rate 98.9% (101896 hits, 1176 misses, 0 rejected, max_active=52, 40 layers)",
+          "text_preview": "# Python 快速排序实现\n\n## 代码\n\n```python\ndef quick_sort(arr):\n    \"\"\"快速排序：递归实现\"\"\"\n    # 递归终止条件：长度 <= 1 时直接返回\n    if len(arr) <= 1:\n        return arr\n\n    # 1. 选取基准值（pivot），这里取中间元素\n    pi"
+        },
+        {
+          "tag": "baseline1",
+          "case": "code",
+          "run": 2,
+          "wall_s": 2.138089179992676,
+          "usage": {
+            "prompt_tokens": 34,
+            "completion_tokens": 480,
+            "total_tokens": 514,
+            "prompt_tokens_details": {
+              "cached_tokens": 34
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 2.134,
+          "tps": 224.92970946579194,
+          "finish": "length",
+          "chars": 1218,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=checkpoint reused=34 prefilled=0 generated=480 accept=3.87/rnd prefill=0.002s decode=2.134s ttft=0.002s total=2.136s",
+          "moe_hit": "[09:30:24.397] [info] qwen4: moe-cache hit rate 99.6% (101447 hits, 362 misses, 0 rejected, max_active=54, 40 layers)",
+          "text_preview": "# Python 快速排序实现\n\n## 代码\n\n```python\ndef quick_sort(arr):\n    \"\"\"快速排序：递归实现\"\"\"\n    # 递归终止条件：长度 <= 1 时直接返回\n    if len(arr) <= 1:\n        return arr\n\n    # 1. 选取基准值（这里选中间元素，避免最坏情况）\n    p"
+        }
+      ]
+    },
+    {
+      "tag": "baseline2",
+      "round_mean_tps": 176.74,
+      "points": [
+        {
+          "tag": "baseline2",
+          "case": "fdm",
+          "run": 1,
+          "wall_s": 3.9304025173187256,
+          "usage": {
+            "prompt_tokens": 47,
+            "completion_tokens": 480,
+            "total_tokens": 527,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 3.492,
+          "tps": 137.4570446735395,
+          "finish": "length",
+          "chars": 784,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=47 generated=480 accept=1.39/rnd prefill=0.425s decode=3.492s ttft=0.425s total=3.917s",
+          "moe_hit": "[09:30:28.862] [info] qwen4: moe-cache hit rate 99.3% (157013 hits, 1096 misses, 0 rejected, max_active=48, 40 layers)",
+          "text_preview": "# 3D打印FDM工艺：步骤、常见问题与解决办法\n\n## 一、主要步骤\n\n1. **三维建模**：使用CAD软件（如SolidWorks、Blender）设计模型，导出为STL格式文件。\n2. **切片处理**：将STL文件导入切片软件（如Cura、PrusaSlicer），设置层高、填充密度、打印速度、支撑结构等参数，生成G代码。\n3. **耗材装填与平台"
+        },
+        {
+          "tag": "baseline2",
+          "case": "fdm",
+          "run": 2,
+          "wall_s": 3.409609317779541,
+          "usage": {
+            "prompt_tokens": 47,
+            "completion_tokens": 480,
+            "total_tokens": 527,
+            "prompt_tokens_details": {
+              "cached_tokens": 47
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 3.406,
+          "tps": 140.92777451556077,
+          "finish": "length",
+          "chars": 781,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=checkpoint reused=47 prefilled=0 generated=480 accept=1.50/rnd prefill=0.002s decode=3.406s ttft=0.002s total=3.408s",
+          "moe_hit": "[09:30:32.690] [info] qwen4: moe-cache hit rate 99.9% (147410 hits, 204 misses, 0 rejected, max_active=46, 40 layers)",
+          "text_preview": "# 3D打印FDM工艺：步骤、常见问题与解决办法\n\n## 一、主要步骤\n\n1. **建模设计**：使用CAD软件（如SolidWorks、Fusion 360）创建三维模型，导出为STL格式文件。\n2. **切片处理**：将STL文件导入切片软件（如Cura、PrusaSlicer），设置层高、打印速度、填充密度、支撑结构等参数，生成G代码。\n3. **耗材"
+        },
+        {
+          "tag": "baseline2",
+          "case": "code",
+          "run": 1,
+          "wall_s": 2.5575103759765625,
+          "usage": {
+            "prompt_tokens": 34,
+            "completion_tokens": 480,
+            "total_tokens": 514,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 2.193,
+          "tps": 218.87824897400822,
+          "finish": "length",
+          "chars": 1145,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=34 generated=480 accept=3.45/rnd prefill=0.344s decode=2.193s ttft=0.344s total=2.537s",
+          "moe_hit": "[09:30:35.642] [info] qwen4: moe-cache hit rate 99.0% (107322 hits, 1033 misses, 0 rejected, max_active=52, 40 layers)",
+          "text_preview": "# Python 快速排序实现\n\n## 代码\n\n```python\ndef quicksort(arr):\n    \"\"\"快速排序：递归实现\"\"\"\n    # 递归终止条件：长度 <= 1 时无需排序\n    if len(arr) <= 1:\n        return arr\n\n    # 1. 选取基准值（pivot），这里选中间元素\n    piv"
+        },
+        {
+          "tag": "baseline2",
+          "case": "code",
+          "run": 2,
+          "wall_s": 2.2931244373321533,
+          "usage": {
+            "prompt_tokens": 34,
+            "completion_tokens": 480,
+            "total_tokens": 514,
+            "prompt_tokens_details": {
+              "cached_tokens": 34
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 2.289,
+          "tps": 209.69855832241151,
+          "finish": "length",
+          "chars": 1058,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=checkpoint reused=34 prefilled=0 generated=480 accept=3.32/rnd prefill=0.002s decode=2.289s ttft=0.002s total=2.291s",
+          "moe_hit": "[09:30:38.342] [info] qwen4: moe-cache hit rate 99.8% (108930 hits, 251 misses, 0 rejected, max_active=52, 40 layers)",
+          "text_preview": "# 快速排序（Quick Sort）Python 实现\n\n```python\ndef quick_sort(arr):\n    \"\"\"快速排序：递归实现\"\"\"\n    # 递归终止条件：长度 <= 1 时直接返回\n    if len(arr) <= 1:\n        return arr\n\n    # 1. 选取基准值（pivot），这里选中间元素\n "
+        }
+      ]
+    },
+    {
+      "tag": "baseline3",
+      "round_mean_tps": 182.613,
+      "points": [
+        {
+          "tag": "baseline3",
+          "case": "fdm",
+          "run": 1,
+          "wall_s": 3.8029539585113525,
+          "usage": {
+            "prompt_tokens": 47,
+            "completion_tokens": 480,
+            "total_tokens": 527,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 3.367,
+          "tps": 142.56014256014257,
+          "finish": "length",
+          "chars": 763,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=47 generated=480 accept=1.44/rnd prefill=0.411s decode=3.367s ttft=0.411s total=3.778s",
+          "moe_hit": "[09:30:42.689] [info] qwen4: moe-cache hit rate 99.4% (148865 hits, 962 misses, 0 rejected, max_active=51, 40 layers)",
+          "text_preview": "# 3D打印FDM工艺：步骤、常见问题与解决办法\n\n## 一、主要步骤\n\n1. **建模设计**：使用CAD软件（如SolidWorks、Blender）创建三维模型，导出为STL格式文件。\n2. **切片处理**：将STL文件导入切片软件（如Cura、Simplify3D），设置层厚、填充密度、打印速度等参数，生成G代码。\n3. **装料与调平**：安装耗"
+        },
+        {
+          "tag": "baseline3",
+          "case": "fdm",
+          "run": 2,
+          "wall_s": 3.2866897583007812,
+          "usage": {
+            "prompt_tokens": 47,
+            "completion_tokens": 480,
+            "total_tokens": 527,
+            "prompt_tokens_details": {
+              "cached_tokens": 47
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 3.271,
+          "tps": 146.74411494955672,
+          "finish": "length",
+          "chars": 774,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=checkpoint reused=47 prefilled=0 generated=480 accept=1.64/rnd prefill=0.002s decode=3.271s ttft=0.002s total=3.272s",
+          "moe_hit": "[09:30:46.371] [info] qwen4: moe-cache hit rate 99.9% (143300 hits, 181 misses, 0 rejected, max_active=49, 40 layers)",
+          "text_preview": "# 3D打印FDM工艺：步骤、常见问题与解决办法\n\n## 一、主要步骤\n\n1. **模型设计**：使用CAD软件（如SolidWorks、Fusion 360）建模，导出STL格式文件。\n2. **切片处理**：将STL文件导入切片软件（如Cura、Simplify3D），设置层高、填充密度、打印速度等参数，生成G代码。\n3. **平台调平与装料**：调整热"
+        },
+        {
+          "tag": "baseline3",
+          "case": "code",
+          "run": 1,
+          "wall_s": 2.6319072246551514,
+          "usage": {
+            "prompt_tokens": 34,
+            "completion_tokens": 480,
+            "total_tokens": 514,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 2.284,
+          "tps": 210.15761821366027,
+          "finish": "length",
+          "chars": 1044,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=34 generated=480 accept=3.23/rnd prefill=0.346s decode=2.284s ttft=0.346s total=2.629s",
+          "moe_hit": "[09:30:49.412] [info] qwen4: moe-cache hit rate 99.0% (108451 hits, 1070 misses, 0 rejected, max_active=53, 40 layers)",
+          "text_preview": "# 快速排序（Quick Sort）Python 实现\n\n```python\ndef quick_sort(arr):\n    \"\"\"快速排序\"\"\"\n    # 递归终止条件：长度 <= 1 时直接返回\n    if len(arr) <= 1:\n        return arr\n\n    # 1. 选取基准值（pivot），这里选中间元素\n    pi"
+        },
+        {
+          "tag": "baseline3",
+          "case": "code",
+          "run": 2,
+          "wall_s": 2.0997984409332275,
+          "usage": {
+            "prompt_tokens": 34,
+            "completion_tokens": 480,
+            "total_tokens": 514,
+            "prompt_tokens_details": {
+              "cached_tokens": 34
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "decode_s": 2.078,
+          "tps": 230.9913378248316,
+          "finish": "length",
+          "chars": 1158,
+          "perf": "[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=ON prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=checkpoint reused=34 prefilled=0 generated=480 accept=3.79/rnd prefill=0.001s decode=2.078s ttft=0.001s total=2.079s",
+          "moe_hit": "[09:30:51.918] [info] qwen4: moe-cache hit rate 99.8% (97311 hits, 216 misses, 0 rejected, max_active=52, 40 layers)",
+          "text_preview": "# Python 快速排序实现\n\n## 代码\n\n```python\ndef quick_sort(arr):\n    \"\"\"快速排序\"\"\"\n    # 递归终止条件：长度 <= 1 时直接返回\n    if len(arr) <= 1:\n        return arr\n\n    # 选取基准值（这里选中间元素，避免最坏情况）\n    pivot = a"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "round_mean_tps": [
+      183.27,
+      176.74,
+      182.613
+    ],
+    "three_round_mean_tps": 180.874,
+    "all_12_points_mean_tps": 180.874,
+    "all_12_points_median_tps": 179.453,
+    "all_12_points_min_tps": 134.6423562412342,
+    "all_12_points_max_tps": 230.9913378248316
+  },
+  "notes": [
+    "All 12 saved points returned finish_reason=length and a numeric tok/s. The saved report rows contain no error entries; no broader quality gate was run.",
+    "This 4-request round-mean protocol is the same one used for the legacy 208.36 figure. It is not the new acceptance-suite median and is not a universal speed claim.",
+    "The previous 208.36 tok/s run was at ctx 524288 with vision off; it must not be compared as if it were this 1M+vision config."
+  ]
+}

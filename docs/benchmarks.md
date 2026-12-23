@@ -1506,3 +1506,51 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - **目标变更**：用户 00:20 定 → 「逼近 2060 现实上界」（v1.6.112；1e8 prefill 需 ~760 PFLOPS、1000 decode 需 2.66 TB/s → 物理不可达）。
 - **质量门**：256K BasinKV int8 配置 28/28（v1.6.104）；本轮未重跑。
 - **数据卫生**：README 版本表/CHANGELOG 只留最新 5 条（其余 122 条 → ITERATIONS 完整名单 / docs/CHANGELOG-ARCHIVE.md）；AGENTS §3.4 不上传垃圾。
+
+## §105 RTX 3080 Laptop 16GB · Seppia run40 1M+vision：真 1,008,073 token 检索正确，但 decode 掉 76.88%（未达 1M ≤10% 线）；官方 0.8.2 未超基线 — 2026-12-23 10:22
+
+> **机型实测档案 / 负结果，不是推荐配置。** 只在这台 RTX 3080 **Laptop** 16GB（GA104 sm86）+ i7-12700H + 64GB RAM + Windows 11 Pro build 28000 + 驱动 621.47 上跑过。未跑 28 题、`bench_v2`、`qwen-local-eval` 或 `tools/acceptance.mjs`，不能进 headline/推荐表，也不能称「通用 80+」。
+
+### 配置与可复现入口
+
+- 生产：社区便携版 **Seppia v0.6.4 run40**（`seppia_run40.scr`，SHA256 `32615C…F0A49`），模型 Unsloth `Qwen4-35B-A3B-UD-IQ4_XS` 两 GGUF 分片 + `mmproj-BF16.gguf`，DFlash2 drafter（`--drafter hybrid --drafter-path ...\Qwen4-35B-A3B-DFlash2 --quant draft=int8 --draft-tokens 7`）。
+- `--ctx 1048576 --vision on`；`--quant kv=fp8`；`--vram-budget 11gb --embed-host off --kv-grow on --kv-vram-tokens 131072 --kv-host-budget 10gb`；uniform 16G 专家档（不设旧 `SEPPIA_MOE_LAYER_WEIGHTS`）；host RAM 51200 MiB / pin 40960 MiB。
+- 库内脚本/配置：`configs/rtx3080-laptop-16gb/run40/start_run40.ps1`、同目录 `README.md`（逐文件来源、SHA256、库缺的二进制/权重）、`bench_two_prompts.py`、`longctx_probe.py`。库外二进制/模型不在本仓；**不是自包含可下载即跑**，请按该 README 核对/提供原包与权重。
+- 本机入口 `D:\ai\seppia\start-seppia.ps1`（LAN 仅 `192.168.1.0/24` + Bearer key），端口 8003；`/v1/models` 返回 `qwen4-35b-a3b`、`max_model_len=1048576`、`input_modalities=["text","image"]`。旧 512K/no-vision 的 208.36（§38）**不能当本配置基线**。
+
+### 同配置短文本基线（1M+vision；不是质量门）
+
+- 4 请求/轮（fdm×2、code×2），`max_tokens=480, temperature=0.8, top_p=0.95, seed=42`，`chat_template_kwargs.enable_thinking=false`。**tok/s = usage.completion_tokens ÷ 引擎 `[seppia:perf] decode_s`**。同一次启动，先有一个未保存热身轮，再三轮连续保存：
+
+| 轮 | fdm#1 | fdm#2 | code#1 | code#2 | 轮均值 |
+|---|---:|---:|---:|---:|---:|
+| baseline1 | 134.64 | 149.21 | 224.30 | 224.93 | 183.27 |
+| baseline2 | 137.46 | 140.93 | 218.88 | 209.70 | 176.74 |
+| baseline3 | 142.56 | 146.74 | 210.16 | 230.99 | 182.61 |
+| **三轮合计均值** | | | | | **180.874 tok/s** |
+
+- 12 个保存点全为 `finish_reason=length`；12 点中位 **179.453**、min **134.64**、max **230.99**。四类小样本，非多类验收；原始 per-sample 在 `docs/data/3080-seppia-run40-1m-vision-baseline.json`。
+
+### 真 ≥1M prompt 检索（实测成功）与 1M 验收判断
+
+- `python -X utf8 configs\rtx3080-laptop-16gb\run40\longctx_probe.py --repeats 72000 --needle-at 71500 --timeout 86400 --out tmp\seppia_longctx_1m_response.json`；生产实例 PID 8624，`max_tokens=40, temperature=0`。合成英文重复文本，中间 needle `ARCHIVE REFERENCE: ZEBRA-2718.`，末尾问 reference；本地 4,464,183 字符 / 720,027 words。
+- **结果：HTTP 200，content `ZEBRA-2718`，`finish_reason=stop`，答案正确。** 服务端 usage **prompt_tokens=1,008,073**（>1,000,000）、completion_tokens=23（reasoning 13）、total 1,008,096、cached 0。
+- 引擎 `[seppia:perf]` 原行：`kv_format=fp8 reuse=none reused=0 prefilled=1008073 generated=23 accept=3.00/rnd prefill=2783.671s decode=0.550s ttft=2783.671s total=2784.221s`。故 **prefill 2,783.671 s（46.39 min）@362.14 tok/s；decode 0.550 s / 23 tokens = 41.82 tok/s；TTFT 2,783.671 s；总 2,784.221 s**（客户端 HTTP 2,784.31 s）。raw `timings.predicted_per_second=40.03` 含运行时开销，不与上面引擎 `decode_s` 口径混用。
+- KV 随请求增长到 **1,015,808 tokens**（GPU 1,320 MiB + host 8,920 MiB；prefill 时 MoE hit 37.2%、decode 91.1%）。这是 64GB 主机内存 + host KV spill 的特定配方，不能外推未配足内存的机器。
+- **验收：满足「真 ≥1M prompt 端到端、有正确 content」，但不满足「1M 掉速 ≤10%」。** 同配置短文本三轮均值 180.874 → decode 41.818：`(180.874 − 41.818) / 180.874 = 76.88%` 掉速（>10%）。必须写 **1M 掉速 76.88%，未达标**，不得写「1M 可用 / 1M 不掉速」，不得进 headline。口径与限制：均用引擎 `decode_s`，但短基线 `max_tokens=480`、长探针 `max_tokens=40`（23 completion tokens）；这是一个合成 needle 检索，不是通用质量评测。
+- **失败也保留**：第一次探针 `timeout=3600 s` 约 1 小时后客户端 `TimeoutError`、无 HTTP 响应、0 completion；服务端仍同步 prefill 约 11 小时后到 `prefill_s=43509.493` 并以 `client_disconnected` 取消（随后 kv-shrink）。不计为成功。原始客户端输出与引擎关键日志尾见下方 evidence JSON 的 `attempt1_timeout`。引擎没崩；09:31 以 86400 s 超时重跑同配置才得到上述成功结果。
+- **视觉 smoke**：同一 1M+vision 实例，发送 960×320 黄底蓝字 `VISION 1M` PNG，HTTP 200 / 1.79 s，回答 `VISION 1M`；usage prompt 339 / completion 51 / reasoning 45。`docs/data/3080-seppia-run40-1m-vision-image-smoke-response.json` 与 `docs/data/3080-seppia-run40-1m-vision-image-smoke-input.png`。只是接口/识别 smoke，不是视觉质量评测。
+
+### 官方 Seppia v0.8.2 隔离对照（同模型/同一 1M+vision 目标；未采用）
+
+- 官方 GitHub 最新 release v0.8.2（<https://github.com/sfumato-ai/seppia/releases/tag/v0.8.2>）的 Windows CUDA 13.4 包（785,592,179 B，SHA256 `2ff57e4ec14b6fbf325f3ea855e8d1b85c56a570aa71e2813d0c89f3d2747ad3`）只解到 `D:\ai\seppia-0.8.2-test\app`，未覆写生产；`seppia.exe --version` 为 v0.8.2；doctor 报 sm86 `untested`。
+- 用同一 UD-IQ4_XS 权重、DFlash2、mmproj、`--ctx 1048576 --vision resident` 在端口 8004 隔离实例，脚本 `start-v082.ps1`；官方 CLI 无旧定制的 `--kv-vram-tokens`，自动配置/日志提示 GGUF MoE 不支持 CPU-in-place miss（`spill_mode_gpu_fallback`）；实际用 `--quant kv=seal2,drafter=int8 --vram-budget auto --drafter hybrid --draft-tokens 7 --embed-host off`。**KV 量化是 seal2，不是生产 fp8+host spill，两者 KV 精度不同，不能把差异全归因版本。**
+- 同口径四点（fdm/code×2）均低于本机基线：v0.8.2 auto/resident/embed-host off **127.95**（106.8/111.4/144.8/148.8）；dynamic-only **118.90**；dynamic+lm-head-q6+embed-host on **122.20**；embed-host on 两轮 **106.20**（该轮含 code1 异常 54.9 tok/s）与 **128.96**。所有官方轮均值 **118.90–128.96**，最好的单轮 128.96 也低于 180.874 约 28.7%。→ **未超基线，生产继续 run40，不升级 v0.8.2。** 官方文档的 24GB 4090/3090 高数值不是这台 16GB Laptop 的结果；官方 doctor 也将此 sm86 标为 untested。
+
+### 原始证据
+
+- `docs/data/3080-seppia-run40-1m-vision-baseline.json`（短文本 3 轮原始 usage/perf）；
+- `docs/data/3080-seppia-run40-1m-vision-1m-needle-response.json`（成功请求的精确原始响应），`docs/data/3080-seppia-run40-1m-vision-1m-needle-evidence.json`（probe 参数/引擎 perf/派生指标/掉速判定/失败说明）；
+- `docs/data/3080-seppia-run40-1m-vision-1m-needle-evidence.json` 的 `attempt1_timeout`（第一次客户端超时输出 + 原引擎日志的关键尾行；不作为成功）；
+- `docs/data/3080-seppia-run40-1m-vision-image-smoke-response.json`、`docs/data/3080-seppia-run40-1m-vision-image-smoke-input.png`（视觉 smoke）；
+- 官方 v0.8.2 隔离测试原始每轮 JSON/日志在本机 `work/2026-12-20-seppia-optimized/v082-bench-summary.json` 与 `D:\ai\seppia-0.8.2-test\logs\`（未复制进本仓；不用于推荐/headline）。
