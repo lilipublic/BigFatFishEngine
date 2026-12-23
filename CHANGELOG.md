@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.136 — 2026-12-23 21:59
+
+### CANDIDATES §I：视频 BV1Z2UgzhEM6（沈三殊 · 1394t/s）→ engine-tuning-kit 方法评估
+- kernel-iteration 可试（有源码/编过 sm75；GPU util 91–93%、UP 自说 ~10%）；rk4v4 4.375bit KV 低优先（我们 128K 是权重带宽墙）；session-hydration可借；1394 数字是别人机器不可搬。
+- UP 原话：strata/basalt 已非常极限，收益大约 10%。
+
 ## v1.6.135 — 2026-12-23 21:54
 
 ### 用户 21:56：**不采用 Q3 权重** —「不要不能 Q3，除非你用它制造我自己的 Q4」
@@ -27,12 +33,3 @@
 - 旁证 Strata issue #10531：RTX A2000 4GB + GSQ-RCO-IQ2_S → tuned 35 tok/s（Strata 0.2.35）。→ GSQ-RCO GGUF 在 Strata 系引擎能跑，poly15 要实测。
 - 排队 G1 IQ3_XXS · G2 IQ3_S · G3 IQ2_S；3.25–3.5bpw vs UD-IQ4_XS ~4.25bpw → 权重流量 −20%（理论上限抬高）。
 - 注意：换权重 →「Q4 UD-IQ4_XS 必须」暂时放宽；该 repo 是 BF16 base（非 abliterated）；采纳前过 gate28。
-
-## v1.6.131 — 2026-12-23 20:32
-
-### ThinkBook 4060 8GB depth curve + A 组旋钮 OOM 记录：128K acceptance overall 60.92，256K/512K A 组全 OOM
-- 128K 基线（native q8_0 KV）：acceptance predictable 76.41 / general 56.20 / complex_code 62.00 / overall 60.92 median；needle 128K prefill 682.4 tok/s；prefill_bench 1K/4K/16K = 311.05 / 541.2 / 777.2 tok/s（log_read）；m400 client-side 54.43 median。
-- 256K BasinKV cap4：m400 39.62 median；defer-rank=1 OOM。
-- 512K cap4：defer-rank=1 / stage-ahead=512 / dense-requant q4_k+head 全 OOM（§107 已记录 91.6 engine needle）。
-- 结论：4060 8GB 上 512K BasinKV cap4 已显存饱和，A 组旋钮（2060 6GB 清单）在 256K/512K 不成立。
-- benchmarks §110。

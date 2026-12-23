@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.135** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.136** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -31,13 +31,13 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.136** | 2026-12-23 21:59 | **CANDIDATES §I：视频 BV1Z2UgzhEM6 → engine-tuning-kit 方法评估（kernel-iteration 可试 ~10%；rk4v4 1M 再谈）** | docs/CANDIDATES.md |
 | **v1.6.135** | 2026-12-23 21:54 | **用户在 21:56 定：不采用 Q3 权重（GSQ-RCO 只借方法造「自己的 Q4」）；G1–G3 取消 → G4 方法调研** | docs/CANDIDATES.md |
 | **v1.6.134** | 2026-12-23 21:49 | **§H 更正：几乎无损 = 掉速 <5%（D≥0.95B）→ 256K 线 79.8 / 512K 79.8 / 1M 80.3** | docs/CANDIDATES.md |
 | **v1.6.133** | 2026-12-23 21:47 | **CANDIDATES §H：新目标 256K 无损→512K→1M（真 prompt 实测，掉速≤10%+质量门）；实验后台化少弹终端** | docs/CANDIDATES.md |
 | **v1.6.132** | 2026-12-23 21:33 | **CANDIDATES §G：视频 BV1f6CnzmEwW → GSQ-RCO 量化（IQ3_XXS/IQ3_S + ngram Q8_0）3.25–3.5bpw 可试；Strata #10531 4GB 35 tok/s 旁证** | docs/CANDIDATES.md |
-| **v1.6.131** | 2026-12-23 20:32 | **ThinkBook 4060 8GB depth curve：128K acceptance 60.92 / 256K m400 39.62 / A 组旋钮 256K/512K 全 OOM** | benchmarks §110 |
 
-> 版本表只列**最新 5 个**（其余 135 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
+> 版本表只列**最新 5 个**（其余 136 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
 **性能迭代一览（历史记录，12-19；当时 m400 基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**当时生产配置不变（默认（视频配方））。** **当前（v1.6.115）：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。**
 

@@ -1,6 +1,15 @@
-# 更新日志 · 历史归档（v1.6.130 及更早）
+# 更新日志 · 历史归档（v1.6.131 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
+
+## v1.6.131 — 2026-12-23 20:32
+
+### ThinkBook 4060 8GB depth curve + A 组旋钮 OOM 记录：128K acceptance overall 60.92，256K/512K A 组全 OOM
+- 128K 基线（native q8_0 KV）：acceptance predictable 76.41 / general 56.20 / complex_code 62.00 / overall 60.92 median；needle 128K prefill 682.4 tok/s；prefill_bench 1K/4K/16K = 311.05 / 541.2 / 777.2 tok/s（log_read）；m400 client-side 54.43 median。
+- 256K BasinKV cap4：m400 39.62 median；defer-rank=1 OOM。
+- 512K cap4：defer-rank=1 / stage-ahead=512 / dense-requant q4_k+head 全 OOM（§107 已记录 91.6 engine needle）。
+- 结论：4060 8GB 上 512K BasinKV cap4 已显存饱和，A 组旋钮（2060 6GB 清单）在 256K/512K 不成立。
+- benchmarks §110。
 
 ## v1.6.130 — 2026-12-23 20:12
 

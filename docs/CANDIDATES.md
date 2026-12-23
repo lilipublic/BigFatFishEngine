@@ -119,3 +119,21 @@ GSQ-RCO ~3.25–3.5 bpw vs 我们 UD-IQ4_XS ~4.25 bpw → **每 token 权重少 
 ### ⚠️ 用户 2026-12-23 21:56：**不采用 Q3 权重** —「不要不能 Q3，除非你用它制造我自己的 Q4」
 - **G1/G2/G3（直接下 GSQ-RCO Q3 权重）取消**：不用外部 Q3 权重替换我们的 UD-IQ4_XS abliterated。
 - 改为 **G4：借 GSQ-RCO 的方法（GSQ 量化 + RCO 每张量预算分配）对我们自己的 abliterated 权重制造「自己的 Q4」**（~4.25bpw 预算 → 非均匀分配）—— 先只读调研 GSQ/RCO 代码可行性（calibration、算力、时间）。
+
+## I. 视频 BV1Z2UgzhEM6（沈三殊 · 12-16）「1394t/s？！压榨显卡极限，千问4引擎调优黑科技」= engine-tuning-kit 方法
+
+用户 22:0x 问「这个方法我们可以用上吗」。
+- 同一个 repo：github.com/1314521gjy/engine-tuning-kit（视频描述给的）；章节：1394t/s · 高性能算子 · 先进 kv 压缩 · MFlash kv · 鹈鹕测试
+- UP 置顶：**「strata 和 basalt 已经非常极限了，优化的收益看卡大概在百分之十左右，不必期待大幅跃升，嫌麻烦的开箱即用就好不用折腾这个」**；他们按本机显卡+CPU 定制引擎不通用 → 只给优化工具/skill；全程用 ds 推进。
+- 内容：`skills/` 5 个（inference-tuning-playbook · kernel-iteration · rk4v4-kv-quantization · session-hydration · host-memory-tiering）+ `tools/kernel-iter/`（measure.py · screen.py · loop.py）。
+
+| 模块 | 对我们（2060 poly15）| 判断 |
+|---|---|---|
+| **kernel-iteration**（单进程多臂探针 · ABBA · 逐位一致硬门 · 快慢两级筛）| 有 PolyStrata 源码；我们编过 appergb sm75 exe → 工具有 | ✅ 能试；但 GPU util 91–93%、UP 说 ~10% → 预期小，先搭 probe |
+| rk4v4 KV 量化（Hadamard 旋转 + Lloyd-Max → 4.375 bits/值）| 我们 KV 走 BasinKV int8 住主机；128K 是**权重带宽墙**不是 KV 墙（它自己写「不适用：瓶颈是权重带宽」）| ⚠️ 低优先；1M 阶段再谈 |
+| session-hydration / MFlashKV | poly15 有 prompt-cache / snap-dtype / conversation-cache-slots → 借「会话水合/停车」思路 | 🔵 可看 |
+| host-memory-tiering | 已在做（专家 cache、BasinKV）| ✅ 对齐，查漏 |
+| speculative-decoding | 已有 MTP / DFlash2（已测）| ✅ 对齐 |
+| 1394 t/s | 别人机器 + NInfer 案例（4080S）| ❌ 不可搬数字 |
+
+**结论**：能用（方法论+工具），但不是一键 1394。最高价值 = kernel-iteration（要自己搭 probe）与 rk4v4（1M 再谈）；当前瓶颈是带宽 → 先继续 drqhead/tail-skip，kernel 迭代排后。
