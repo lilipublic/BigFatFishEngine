@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.133 — 2026-12-23 21:47
+
+### 用户 21:50 新目标入档（§H）：256K 无损 → 512K → 1M（真 prompt 实测）+ 后台化
+- 无损 = 同配置短上下文 decode 的 ≥90%（掉速 ≤10%）且质量门过（28/28 + bench_v2 + acceptance）。
+- 差距：256K B84.0→线 75.6（现 69.7；drqhead 74.3 差 1.3）· 512K 线 75.6（现 64.3）· 1M 线 76.1（现 52.0）。
+- 后台化：实验全部 run_in_background；不再频繁 pwsh 轮询（每次 pwsh 起 powershell+conhost 闪终端）。
+
 ## v1.6.132 — 2026-12-23 21:33
 
 ### CANDIDATES §G：视频 BV1f6CnzmEwW → Qwen4-35B-A3B GSQ-RCO 量化（ISTA-DASLab）
@@ -33,11 +40,3 @@
 - 新增多路并发指标（N=1/2/4/8 并发 → aggregate tok/s、per-stream、p95）—— tools 只有单流 m400，需新写并发测速脚本。
 - 大胆试；一次一变、同口径对比。
 - 顺手把版本表/CHANGELOG 恢复严格 5 条（v1.6.124/123 移入归档）。
-
-## v1.6.128 — 2026-12-23 19:50
-
-### 4090 面板「终止引擎」跟着 BFE_API 的端口走：8080 迁移后 CLI `stop` 默认 --port 8083 空转
-
-- 12-23 引擎迁到 8080 后，面板 `/api/engine/stop` 仍调 `bfe_engine.py stop`（CLI `--port` 默认 8083）→ 点了没反应（只去停了已空的 8083）。`/api/engine/start` 走 `use <active>`，用配置里的 port，没这条问题。
-- 修：`const okSpawn = bfe(['--port', (new URL(API).port || '80'), 'stop']);` — 跟随 `BFE_API` 的端口（默认 8080）。
-- 文件：`dashboard/dashboard-v3.mjs`。本会话在 DSH 沙箱里 python 子进程 taskkill 受限（停完仍被占），端口参数已确认传到（返回「停 8080 的 4090 引擎」）；真实环境待终验。
