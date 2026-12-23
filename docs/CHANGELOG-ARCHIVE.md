@@ -1,6 +1,14 @@
-# 更新日志 · 历史归档（v1.6.129 及更早）
+# 更新日志 · 历史归档（v1.6.130 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
+
+## v1.6.130 — 2026-12-23 20:12
+
+### CANDIDATES §F：Hexue3/qwen4-basalt-optimized（用户转来，暖雪的思路）→ 只借思路，安排 3 项测试
+- 他们：RTX 5060 Ti 8GB / i5-14600K；自编译 exe 只编 sm_120（50 系）→ 2060 sm75 跑不了；模型 Swift-Heretic Basalt NVFP4。数字不当自己的。
+- 新排队：**F1 --tail-skip 5/6/8**（他们的 route-tail-skip 6：+18~23% 但质量 −2 题、有损 → 必过 gate）· **F2 --swap-adaptive** · **F3 --prompt-cache-every/--prompt-cache**。
+- 不可借：gu8 AVX-VNNI（i7-10700 无）、pool-affinity/pool-workers、adapt-*、suffix-draft（poly15 无此开关）、conv-cache 磁盘水合（无）。
+- dflash2 已否（256K 真 63.4）。
 
 ## v1.6.129 — 2026-12-23 20:11
 

@@ -115,3 +115,7 @@ GSQ-RCO ~3.25–3.5 bpw vs 我们 UD-IQ4_XS ~4.25 bpw → **每 token 权重少 
 ### 后台化（用户：一直弹终端 → 想办法变成后台任务）
 - 实验全部 `run_in_background` 后台 job 跑，靠完成通知拿结果；**不再每几分钟 pwsh 轮询**（每次 pwsh 调用会起 powershell+conhost → 闪终端窗口）。
 - 检查合并；一轮只发必要的命令。
+
+### ⚠️ 用户 2026-12-23 21:56：**不采用 Q3 权重** —「不要不能 Q3，除非你用它制造我自己的 Q4」
+- **G1/G2/G3（直接下 GSQ-RCO Q3 权重）取消**：不用外部 Q3 权重替换我们的 UD-IQ4_XS abliterated。
+- 改为 **G4：借 GSQ-RCO 的方法（GSQ 量化 + RCO 每张量预算分配）对我们自己的 abliterated 权重制造「自己的 Q4」**（~4.25bpw 预算 → 非均匀分配）—— 先只读调研 GSQ/RCO 代码可行性（calibration、算力、时间）。
