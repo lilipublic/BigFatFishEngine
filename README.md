@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.119** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.120** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -26,13 +26,13 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.120** | 2026-12-23 11:59 | **「KV 全驻显存」搬 2060 实测：native 256K + q4_0 KV → 135,168 行 OOM，不采用** | benchmarks §106 |
 | **v1.6.119** | 2026-12-23 10:22 | **3080 Laptop 16GB Seppia run40 1M+vision 档案：真 1,008,073 token 检索通过，但 decode 掉 76.88% 未达 1M 线；官方 0.8.2 未超基线不升级** | benchmarks §105 |
 | **v1.6.118** | 2026-12-23 08:50 | **08:50 收尾：夜间 batch79–87 全部无新最好；补 58 条 raw JSON；目标「逼近 2060 现实上界」** | benchmarks §104 |
 | **v1.6.117** | 2026-12-23 03:45 | **修正：版本表严格 5 条（v1.6.113–v1.6.117）；v1.6.111 移入归档** | — |
 | **v1.6.116** | 2026-12-23 03:44 | **文档瘦身：版本表只留最新 5 版（其余→ITERATIONS 完整名单）；CHANGELOG 5 节+归档；AGENTS §3.4 不上传垃圾；数字刷新** | — |
-| **v1.6.115** | 2026-12-23 03:43 | **UD-Q4_K_XL 混合精度真 256K：15.9 tok/s < IQ4_XS 69.7 → 不采用** | benchmarks §103 |
 
-> 版本表只列**最新 5 个**（其余 122 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
+> 版本表只列**最新 5 个**（其余 123 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
 **性能迭代一览（历史记录，12-19；当时 m400 基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**当时生产配置不变（默认（视频配方））。** **当前（v1.6.115）：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。**
 

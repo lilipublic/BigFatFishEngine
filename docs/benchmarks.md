@@ -1554,3 +1554,16 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - `docs/data/3080-seppia-run40-1m-vision-1m-needle-evidence.json` 的 `attempt1_timeout`（第一次客户端超时输出 + 原引擎日志的关键尾行；不作为成功）；
 - `docs/data/3080-seppia-run40-1m-vision-image-smoke-response.json`、`docs/data/3080-seppia-run40-1m-vision-image-smoke-input.png`（视觉 smoke）；
 - 官方 v0.8.2 隔离测试原始每轮 JSON/日志在本机 `work/2026-12-20-seppia-optimized/v082-bench-summary.json` 与 `D:\ai\seppia-0.8.2-test\logs\`（未复制进本仓；不用于推荐/headline）。
+
+## §106 「KV 全驻显存」搬到 2060 的尝试：native 256K + q4_0 KV → prefill 到 135,168 行 OOM — 2026-12-23 11:58
+
+- 起因：用户问 4070m 那台的「KV 全驻显存 + vram-reserve 256 + 启动前压内存」能否提升 2060（带宽是上限，其余是优化）。
+- batch88（native 无 BasinKV，`--max-context 262144`）：
+  - `--kv q4_0`：load 65.1s 成功、1591 experts in VRAM（2.5 GiB）→ needle prompt 263,283 超了 max-context 262,144 → HTTP 400（0.1s，**不是**内存问题）
+  - `--kv int8`：load failed
+- batch89（把 `--max-context` 改 **294912**）：
+  - `--kv q4_0`：loaded 60s，1597 experts in VRAM；prefill 做到 **135,168 行** 时 **OOM 400**：`not enough VRAM to grow the attention cache to 135168 rows (1232 MiB more; the pool holds 798 MiB, the expert cache 0 MiB, the attention rows 1386 MiB)`
+  - `--kv q4_0 --vram-reserve-mib 512`：loaded 1361 experts，同样 OOM（到 135,168 行）
+- → 「KV 全驻显存」在 6GB 上装不下 256K（即使 q4_0 也只能 ~135K 行）；**BasinKV 的 host KV（69.7）仍是 256K 最好**。
+- 结论：带宽上限 104 不变、256K 69.7 仍有优化空间；但这条来自 4070m（8GB Ada、且那组数在 96GB RAM 机器上）的方法搬到 2060 容量不成立。
+- ledger 142–147；cfg 在 tune2/ batch88/89。

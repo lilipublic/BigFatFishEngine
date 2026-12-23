@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.120 — 2026-12-23 11:59
+
+### 「KV 全驻显存」搬 2060 实测：native 256K + q4_0 KV → prefill 到 135,168 行 OOM（6GB 装不下）→ 不采用
+- batch88：--kv q4_0 load OK（1591 experts）；但 ctx 262144 装不下 263,283 prompt（400）。
+- batch89（ctx 294912）：prefill 到 135,168 行时 OOM «not enough VRAM to grow the attention cache to 135168 rows（1232 MiB more）»；reserve512 同样 OOM。
+- 256K 最好仍 BasinKV int8 host KV 69.7。bandwidth 104 上限不变；benchmarks §106。
+
 ## v1.6.119 — 2026-12-23 10:22
 
 ### RTX 3080 Laptop 16GB · Seppia run40 1M+vision 机型档案：真 1,008,073 token 检索通过，但 decode 掉 76.88% 未达 1M ≤10% 线；官方 0.8.2 未超基线不升级
@@ -35,10 +42,3 @@
 - 数字刷新：徽章 128K-87.7、两种运行模式表 87.7、我们做了什么 87.7、本机现状 v1.6.115；28 题加注 256K BasinKV int8 亦 28/28；上下文一节加 2026-12-23 最新注（256K 69.7 / 512K 64.3 / 1M 52.0）。
 - docs/VERIFICATION.md、docs/PREFILL.md、docs/ROOFLINE.md 顶部加最新实测注（prefill 16K 922.4）。
 - AGENTS §3.4：日志/缓存/大二进制/草稿不上传；版本表瘦身规则。
-
-## v1.6.115 — 2026-12-23 03:43
-
-### UD-Q4_K_XL 混合精度（Q6/Q4）真 256K 实测：15.9 tok/s（远慢于 IQ4_XS 69.7）→ 不采用
-- 自己补下载 UD-Q4_K_XL（shard1 sha a61b6957… 通过；shard2 复用）；batch87 同 256K int8 配置只换模型。
-- load 191.3s（load timeout 180→600）；1208 experts in VRAM；decode 15.9（96 tok/6056ms；drafts 58/50）prefill 309.1。
-- → 不采用。benchmarks §103。

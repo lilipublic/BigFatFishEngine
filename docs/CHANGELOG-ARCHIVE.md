@@ -1,6 +1,13 @@
-# 更新日志 · 历史归档（v1.6.114 及更早）
+# 更新日志 · 历史归档（v1.6.115 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
+
+## v1.6.115 — 2026-12-23 03:43
+
+### UD-Q4_K_XL 混合精度（Q6/Q4）真 256K 实测：15.9 tok/s（远慢于 IQ4_XS 69.7）→ 不采用
+- 自己补下载 UD-Q4_K_XL（shard1 sha a61b6957… 通过；shard2 复用）；batch87 同 256K int8 配置只换模型。
+- load 191.3s（load timeout 180→600）；1208 experts in VRAM；decode 15.9（96 tok/6056ms；drafts 58/50）prefill 309.1。
+- → 不采用。benchmarks §103。
 
 ## v1.6.114 — 2026-12-23 00:59
 
@@ -10,7 +17,7 @@
 
 ---
 
-> 更早的版本变更（122 个：v1.6.113 及以前）→ **[docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)**（原文照录）
+> 更早的版本变更（123 个：v1.6.115 及以前）→ **[docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)**（原文照录）
 
 ## v1.6.113 — 2026-12-23 00:47
 
