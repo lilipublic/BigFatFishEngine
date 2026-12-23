@@ -1,15 +1,15 @@
 {
   "engine": "seppia070",
   "label": "seppia v0.7.0 · 1M ctx · DFlash2-only (fp8 KV, vision)",
-  "port": 8083,
+  "port": 8080,
   "probe_host": "127.0.0.1",
-  "exe": "D:\\seppia070\\bin\\seppia.exe",
-  "cwd": "D:\\seppia070",
-  "log": "D:\\dsh_work\\solo\\comfyui_researcher\\logs\\seppia070.log",
+  "exe": "D:\\seppia\\bin\\bin\\seppia.exe",
+  "cwd": "D:\\seppia",
+  "log": "D:\\seppia\\logs\\serve.err",
   "ready_timeout_s": 300,
   "context": 1048576,
   "vision": true,
-  "notes": "2026-12-22 公平对决（bench_fair n=15）0.7.0 1M DFlash2-only：中位 429.8 / mean 546.9 / 峰值 883.8 / TTFT 27.8ms，比 0.8.2 最佳配置（404.5 / 493.5）快 6–11%。与 seppia.json 的区别仅 --drafter dflash2（旧 hybrid 388.5 → dflash2 396–430）。0.8.2 1M 下 planner 只有 37/40 层 slot cache，无 CLI 可调回。见 bench/fair/FAIR-082-vs-070.md",
+  "notes": "2026-12-23 部署 D:\\seppia（端口 8080；启停 D:\\seppia\\start.cmd / stop.cmd；395 网关 qwen4-4090 → http://192.168.1.63:8080/v1）。 2026-12-22 公平对决（bench_fair n=15）0.7.0 1M DFlash2-only：中位 429.8 / mean 546.9 / 峰值 883.8 / TTFT 27.8ms，比 0.8.2 最佳配置（404.5 / 493.5）快 6–11%。与 seppia.json 的区别仅 --drafter dflash2（旧 hybrid 388.5 → dflash2 396–430）。0.8.2 1M 下 planner 只有 37/40 层 slot cache，无 CLI 可调回。见 bench/fair/FAIR-082-vs-070.md",
   "args": [
     "serve",
     "D:\\seppia\\models\\Qwen4-35B-A3B\\UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
@@ -45,5 +45,8 @@
   "best": true,
   "best_note": "4090 唯一最优解（2026-12-22 公平对决 n=15）：1M ctx + DFlash2-only + fp8 KV + vision。中位 429.8 / mean 546.9 / 峰值 883.8；0.8.2 最佳 404.5 / 493.5。",
   "pro": "4090 最快：公平对决 n=15 中位 429.8 / mean 546.9 / 峰 883.8；1M ctx + vision",
-  "con": "1M 长上下文压测后掉速 ~430→~260，重启即恢复（quick 412.8）"
+  "con": "1M 长上下文压测后掉速 ~430→~260，重启即恢复（quick 412.8）",
+  "env": {
+    "SEPPIA_HOST_PIN_HEADROOM_MB": "2048"
+  }
 }

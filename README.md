@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.121** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.122** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -26,6 +26,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.122** | 2026-12-23 12:55 | **4090 面板：前缀缓存命中率 7448%→98.7%（prompt=reused+prefilled）；旧记录归一；停引擎 LIVE 徽标「未连接」** | — |
 | **v1.6.121** | 2026-12-23 12:10 | **ThinkBook 4060 8GB · BasinKV 512K cap 8→4：真 513,503-token needle decode 68.2→91.6 tok/s（hit✓），prefill 162.5→198.6；28题 27/28 → 机型实测档案（未达推荐门槛）** | benchmarks §107 |
 | **v1.6.120** | 2026-12-23 11:59 | **「KV 全驻显存」搬 2060 实测：native 256K + q4_0 KV → 135,168 行 OOM，不采用** | benchmarks §106 |
 | **v1.6.119** | 2026-12-23 10:22 | **3080 Laptop 16GB Seppia run40 1M+vision 档案：真 1,008,073 token 检索通过，但 decode 掉 76.88% 未达 1M 线；官方 0.8.2 未超基线不升级** | benchmarks §105 |

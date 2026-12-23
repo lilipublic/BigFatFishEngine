@@ -9,8 +9,8 @@ import net from 'node:net';
 
 const PORT = Number(process.env.PORT || 8095);
 const HOST = '127.0.0.1';
-const API = process.env.BFE_API || 'http://127.0.0.1:8083';
-const WLOG = process.env.BFE_WLOG || 'D:\\HarnessWork\\kvmem\\watchdog-8083.log';
+const API = process.env.BFE_API || 'http://127.0.0.1:8080';
+const WLOG = process.env.BFE_WLOG || 'D:\\seppia\\logs\\serve.err';
 
 const MODEL_ROOTS = process.env.BFE_MODEL_ROOTS ? process.env.BFE_MODEL_ROOTS.split(';') : ['C:\\kvmem-models', 'D:\\HarnessWork\\kvmem\\models', 'D:\\seppia\\models'];
 
@@ -130,13 +130,20 @@ let lastHw = {};
 const REQ_FILE = 'D:\\HarnessWork\\kvmem\\monitor\\requests.jsonl';
 let reqLog = [];
 const reqSeen = new Set();
+function normReqHit(r) {
+  try {
+    const re = Number(r.reused) || 0, p = Number(r.prompt_tokens) || 0;
+    if (re > 0 && p > 0 && (Number(r.hit_rate) || 0) > 1) { r.prompt_tokens = p + re; r.hit_rate = re / (p + re); }
+  } catch (e) {}
+  return r;
+}
 function loadReqLog() {
   try {
     const lines = fs.readFileSync(REQ_FILE, 'utf8').split('\n').filter(Boolean).slice(-3000);
     for (const l of lines) {
       try {
         const r = JSON.parse(l);
-        if (r && r.id && !reqSeen.has(r.id)) { reqSeen.add(r.id); reqLog.push(r); }
+        if (r && r.id && !reqSeen.has(r.id)) { normReqHit(r); reqSeen.add(r.id); reqLog.push(r); }
       } catch {}
     }
     reqLog.sort((a, b) => b.time - a.time);
@@ -145,10 +152,12 @@ function loadReqLog() {
 function pushReqs(list) {
   for (const r of list || []) {
     if (!r || !r.id || reqSeen.has(r.id)) continue;
+    normReqHit(r);
     reqSeen.add(r.id);
     reqLog.unshift(r);
     try { fs.appendFileSync(REQ_FILE, JSON.stringify(r) + '\n'); } catch {}
   }
+  reqLog.sort((a, b) => (Number(b.time) || 0) - (Number(a.time) || 0));
   if (reqLog.length > 600) reqLog.length = 600;
 }
 loadReqLog(); let lastEngine = {}; let lastLive = {}; let lastTotals = {};
@@ -176,14 +185,15 @@ function statsAsMetrics() {
         const f = {};
         L.msg.replace(/([A-Za-z_][A-Za-z0-9_]*)=([^ ]+)/g, function (m, k, v) { f[k] = v; return m; });
         const pre = Number(f.prefilled) || 0, gen = Number(f.generated) || 0;
+        const re = Number(f.reused) || 0, ptot = pre + re;
         const ps = Number(f.prefill_s) || 0, ds = Number(f.decode_s) || 0;
         let tt = Date.now() / 1000;
         try { const p = String(L.time || '').split(':'); if (p.length === 3) { const dd = new Date(); dd.setHours(Number(p[0]), Number(p[1]), Math.floor(Number(p[2]))); tt = dd.getTime() / 1000; } } catch (e) {}
-        reqs.push({ id: f.id || '', time: tt, prompt_tokens: pre, output_tokens: gen,
+        reqs.push({ id: f.id || '', time: tt, prompt_tokens: ptot, output_tokens: gen,
           prompt_ms: ps * 1000, ttft_ms: ps * 1000, duration_s: ps + ds, decode_s: ds,
           decode_tok_s: ds > 0 ? gen / ds : 0,
-          hit_rate: pre > 0 ? (Number(f.reused) || 0) / pre : 0,
-          reused: Number(f.reused) || 0, actual_cached_tokens: Number(f.reused) || 0 });
+          hit_rate: ptot > 0 ? re / ptot : 0,
+          reused: re, actual_cached_tokens: re });
       }
       reqs.sort(function (a, b) { return b.time - a.time; });
     } catch (e) {}
@@ -237,7 +247,7 @@ async function status() {
 }
 
 const PAGE = String.raw`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<title>大肥鱼引擎 · 4090 特供版 · 8083 监控</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大肥鱼引擎 · 4090 特供版 · 8080 监控</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0b0e13;--panel:#131820;--panel2:#171d27;--line:#202834;--line2:#2a3442;--fg:#e8eef6;--fg2:#b6c2d2;--mut:#7d8b9e;--acc:#5b9dff;--acc2:#8b6bff;--ok:#39d98a;--warn:#ffb020;--bad:#ff5d5d}
 *{box-sizing:border-box}html,body{margin:0}
@@ -335,7 +345,7 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
 <div class="main">
 <header>
   <div class="logo">K</div>
-  <div class="ttl"><div class="t1">大肥鱼引擎 · Qwen4-35B-A3B</div><div class="t2" id="sub">BigFatFish Engine · 4090 特供版 · 8083</div></div>
+  <div class="ttl"><div class="t1">大肥鱼引擎 · Qwen4-35B-A3B</div><div class="t2" id="sub">BigFatFish Engine · 4090 特供版 · 8080</div></div>
   <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">连接中</span></span>
   <span class="tag" id="upt">–</span><span class="tag" id="clock">–</span>
   <span class="spacer"></span>
@@ -370,7 +380,7 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
   </div>
   <div class="card c3" style="display:flex;align-items:center;gap:16px">
     <div class="ring" id="ring" style="--p:0"><b id="hit">–</b><i>CACHE</i></div>
-    <div><div class="k">专家缓存命中</div><div class="sub" id="hitSub">上一请求</div></div>
+    <div><div class="k">前缀缓存命中</div><div class="sub" id="hitSub">上一请求</div></div>
   </div>
   <div class="card c3">
     <div class="k">上下文上限</div>
@@ -464,8 +474,8 @@ const qualVals=sessQual.slice(0,8).map(effTps).filter(function(v){return v>0}).s
 const med8=qualVals.length?(qualVals.length%2?qualVals[(qualVals.length-1)/2]:(qualVals[qualVals.length/2-1]+qualVals[qualVals.length/2])/2):null;
 const latestV=lastq?effTps(lastq):((last&&inSess(last))?effTps(last):null);
 const curLive=(live.state!=='idle'&&(live.generated||0)>=50)?(Number(live.tok_s_mean)||Number(live.tok_s)||0):0;
-const cur=curLive>0?curLive:(med8!=null?med8:latestV);
-    if($('liveBadge')) $('liveBadge').innerHTML='<i></i>'+(live.state&&live.state!=='idle'?'LIVE':'空闲');
+const cur=curLive>0?curLive:(med8!=null?med8:null);
+    if($('liveBadge')) $('liveBadge').innerHTML='<i></i>'+(d.up?(live.state&&live.state!=='idle'?'LIVE':'空闲'):'未连接');
     // 股票式实时滚动：每 2 秒推一个采样点，空闲时沿用上一笔（相当于停牌价）
     if(live.state!=='idle'&&(Number(live.tok_s_mean)||Number(live.tok_s))>0) LIVE.push({v:Number(live.tok_s_mean)||Number(live.tok_s),t:Date.now()});
     else if(lastq) LIVE.push({v:effTps(lastq),t:Date.now()});
@@ -479,7 +489,7 @@ const cur=curLive>0?curLive:(med8!=null?med8:latestV);
     const de=cur==null?'–':(prev==null?'Δ –':(cur>=prev?'▲ +':'▼ ')+(cur-prev).toFixed(1));
     const del=$('delta'); del.textContent=de;
     del.className='delta'+(cur==null||prev==null?'':(cur>=prev?' up':' down'));
-    $('tpsSub').textContent=(curLive>0?'实时均值 '+nf(curLive)+' · ':'')+(med8!=null?('本次启动近 8 次中位 '+nf(med8)+' · 峰值 '+nf(peak)+' · 最新 '+(latestV!=null?nf(latestV):'–')):(latestV!=null?('本次启动近 8 次中位 '+nf(latestV)):'本次启动暂无 ≥50 token 请求 · 点「跑分」测'))+' · 扣预填后的解码(与客户端实测一致) · 仅计 ≥50 token';
+    $('tpsSub').textContent=(curLive>0?'实时均值 '+nf(curLive)+' · ':'')+(med8!=null?('本次启动近 8 次中位 '+nf(med8)+' · 峰值 '+nf(peak)+' · 最新 '+(latestV!=null?nf(latestV):'–')):'本次启动暂无 ≥50 token 请求 · 点「跑分」测')+' · 扣预填后的解码(与客户端实测一致) · 仅计 ≥50 token';
     $('chart').innerHTML=line(vals,600,132,'#5b9dff',avg);
     const hit=last?Math.round((last.hit_rate||0)*100):null;
     $('ring').style.setProperty('--p',hit||0);
@@ -534,7 +544,7 @@ const cur=curLive>0?curLive:(med8!=null?med8:latestV);
     const st=d.static||{};
     $('engChips').innerHTML=[['ctx',e.max_context==null?'–':nf(e.max_context)],['预算',e.kvmem_budget==null?'–':e.kvmem_budget],['host',e.kvmem_host_mib==null?'–':e.kvmem_host_mib+' MiB'],['专家槽',e.expert_slots==null?'–':e.expert_slots],['MTP',(e.mtp!=null?(e.mtp?'on':'off'):(tots.drafts_offered?('接受 '+Math.round(100*tots.drafts_accepted/tots.drafts_offered)+'%'):'–'))],['线程',e.pool_workers==null?'–':e.pool_workers],['引擎',e.version||'–']]
       .map(function(x){return '<span class="chip">'+x[0]+' <b>'+x[1]+'</b></span>'}).join('')
-      +'<span class="chip">接口 <b>127.0.0.1:8083/v1</b></span>';
+      +'<span class="chip">接口 <b>127.0.0.1:8080/v1</b></span>';
     $('hwInfo').innerHTML=(st.gpu_name?('<span class="chip">GPU <b>'+st.gpu_name+'</b></span>'):'')
       +(st.cpu_name?('<span class="chip">CPU <b>'+String(st.cpu_name).replace(/\(R\)|\(TM\)| CPU| @.*$/g,'')+'</b></span>'):'')
       +(st.threads?('<span class="chip">核/线程 <b>'+st.cores+'/'+st.threads+'</b></span>'):'');
@@ -726,7 +736,7 @@ const server = http.createServer(async (req, res) => {
    if (req.url.startsWith('/api/engine/stop')) {
         const okSpawn = bfe(['stop']);
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: okSpawn, steps: [okSpawn ? '已调用 bfe_engine.py stop：停 8083 的 4090 引擎' : 'spawn bfe_engine.py 失败'] }));
+        res.end(JSON.stringify({ ok: okSpawn, steps: [okSpawn ? '已调用 bfe_engine.py stop：停 8080 的 4090 引擎' : 'spawn bfe_engine.py 失败'] }));
         return;
       }
       if (req.url.startsWith('/api/engine/start')) {
