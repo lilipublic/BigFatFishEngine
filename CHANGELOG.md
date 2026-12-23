@@ -1,5 +1,10 @@
 # 更新日志
 
+## v1.6.142 — 2026-12-24 01:39
+
+### 更正 v1.6.141 的 § 编号（并发正文补进 §111）+ 记上游巡查 §112
+- v1.6.141 写「benchmarks §110」有误（§110 是 ThinkBook 那节）→ 多路并发正文写进 **§111**；README/ITERATIONS 引用已改。
+- **§112 上游更新检查 2026-12-24 01:35**：poly.17 已发；poly.16 已 build，256K 短屏 84.0 vs 84.3 持平 → 真 256K needle A/B 在跑；basalt v1.1.0 拆解；seppia v0.8.3 等。
 ## v1.6.141 — 2026-12-24 00:52
 
 ### 多路并发 `--batch 2` 采纳（gate28 28/28 ✅）：aggregate 86→107 tok/s（+25%）
@@ -23,11 +28,3 @@
 - 硬门：tools/bench28_effort.mjs（thinking on, maxtok 1200）→ 28/28。22:14 fresh 生产 8083：**28/28 ✅**。
 - 三套题 100% 以后再做暴力测试（参考 fresh：bench_v2 62/100 thinking off macro 62.3%; qwen-local-eval none/low/xhigh 见 docs/data/*2215.json）。
 - docs/SELF-UPGRADE.md §3/§4 改写。
-
-## v1.6.137 — 2026-12-23 22:03
-
-### 新增 docs/SELF-UPGRADE.md：24 小时自升级流程（目标模式）
-- 约束：Q4 不换 · 1M（256K→512K→1M）· 三套题 100% 全对（28题 28/28 ✅；bench_v2 64/100 ❌；qwen-local-eval low 11/16 ❌）· 所有上下文速度实测。
-- 24h 循环：谷时主控（00-09/12-14/18-24）· 峰时 Qwen4 值班（09-12/14-18）；后台 job 不 poll；每班：看板→选一缺口→设计→后台跑→判读（slots/draft/A-B）→gate→入库。
-- 带宽到顶（≥现实上限 95% 且连续 3 方向无收益）→ 交给 395 Qwen4 它搞、向主控汇报。
-- 先拿现在这一套（三套题）跑基线确认。

@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.141** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.142** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -31,13 +31,13 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
-| **v1.6.141** | 2026-12-24 00:52 | **多路并发 `--batch 2` 采纳：aggregate 86→107 tok/s（+25%），single-stream 86 不掉；gate28 28/28 ✅；benchmarks §110** | docs/benchmarks.md §110 |
+| **v1.6.142** | 2026-12-24 01:39 | **更正 v1.6.141 §号（并发记录 → §111）；新增 §112 上游更新检查（poly.17/poly.16 在测/basalt v1.1.0）** | docs/benchmarks.md §111–§112 |
+| **v1.6.141** | 2026-12-24 00:52 | **多路并发 `--batch 2` 采纳：aggregate 86→107 tok/s（+25%），single-stream 86 不掉；gate28 28/28 ✅；benchmarks §111** | docs/benchmarks.md §111 |
 | **v1.6.140** | 2026-12-24 00:22 | **用户 00:20：能同时开工的就同时开工（Qwen4 24h 可并行；谷时主控+Qwen4 同时干）→ SELF-UPGRADE §2 并行原则** | docs/SELF-UPGRADE.md |
 | **v1.6.139** | 2026-12-23 22:31 | **上传纪律：只上传「提升」的部分；负结果不上传（AGENTS §3.4）；已装 dsh-loop-guard 1.0.13** | AGENTS.md · docs/SELF-UPGRADE.md |
 | **v1.6.138** | 2026-12-23 22:24 | **用户 22:25 改硬门：三套题 100% → 28 题全对（28/28✅）；三套题基线 fresh（bench_v2 62/100）留参考** | docs/SELF-UPGRADE.md |
-| **v1.6.137** | 2026-12-23 22:03 | **24h 自升级流程 docs/SELF-UPGRADE.md：目标模式（Q4·256K→512K→1M·三套题 100%·全部实测），到顶交给 Qwen4** | docs/SELF-UPGRADE.md |
 
-> 版本表只列**最新 5 个**（其余 141 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
+> 版本表只列**最新 5 个**（其余 142 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
 **性能迭代一览（历史记录，12-19；当时 m400 基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**当时生产配置不变（默认（视频配方））。** **当前（v1.6.115）：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。**
 

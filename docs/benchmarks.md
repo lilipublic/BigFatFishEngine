@@ -1679,3 +1679,24 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - `docs/data/prefill-128k-base.json`（128K prefill_bench 完整 JSON）
 - `kvmem/native-8083-defer1.err.log` / `native-8083-stage512.err.log` / `native-8083-q4khead.err.log` / `_256kdefer1.err.log` / `ctx256k-int8.log`（OOM 日志）
 - `kvmem/_needle-128k-20261223.txt`（128K needle 原始输出）
+
+## §111 多路并发基线 + `--batch 2` 采纳（2060 native 128K）：aggregate 86→107 tok/s（+25%）；gate28 28/28 — 2026-12-24 00:50
+
+- （v1.6.141 正文误注为 §110，§110 是 ThinkBook 那节；此节为多路并发正文。）
+- **新指标：多路并发**（`kvmem/tune2/concbench.mjs`）：N 个并发 `/v1/chat/completions` 流式请求，prompt「Write 400 words about the sea.」，max_tokens 400，temperature 0.4（同 m400 口径）；N=1/2/4/8/16。
+  aggregate tok/s = sum tokens / wall；per-stream 中位/p95 = 客户端 (n-1)/(tLast-tFirst)。原始：`docs/data/concurrency-2060-20261224.json`。
+- **默认（无 --batch）**：aggregate ~85–88（round1 N=1/2/4/8: 82.88/89.68/85.72/86.13；round2 N=1..16: 78.45/86.42/88.10/84.70/86.84）→ 服务端串行排队（wall 随 N 线性）。
+- **`--batch N`**（engine: N answers written together）round1 aggregate：batch2 **87.0/107.0/108.0/108.2**；batch4 79.2/106.4/115.0/118.3；batch8 78.5/103.7/103.5/**127.5**（N=1/2/4/8）。
+- **round2 复测**：**batch2 86.15/107.67/107.81/106.87/107.14（N=1/2/4/8/16）→ 确认**（单流不掉，aggregate +25% 到 N=16）；batch12 77.0/95.7/71.9/85.7/85.1 无优势。batch16 未测成（脚本崩）。
+- **采纳 `--batch 2`**：生产 native 模板加 `--batch 2` → 重启 8083 loaded 131072，log 确认 `--batch 2`；prod 复测 N=2 107.38 / N=4 108.91。
+- **gate28（--batch 2，maxtok 1200，thinking on）：28/28 ✅**（genTps 94.03，avgTok 101.8；ledger 204）。
+
+## §112 上游更新检查 2026-12-24 01:35 — poly.17 已发；poly.16 build/测（短屏持平 → 真 256K needle A/B 在跑）；basalt v1.1.0 拆解
+
+- **simplexai-labs/PolyStrata**：**v0.2.20-poly.17** 发布（12-23 16:51Z，43 PR：BasinKV 未初始化 score 清零、磁盘缓存、CUDA 跨流 WAR/VMM unmap 等稳定性修复）；**v0.2.20-poly.16**（12-17，“Qwen4-35B-A3B lossless speedups”：多并发、8GB WDDM、Metal；0 env、T=0 等价；Windows console-flash 消除）。
+  已本地 build poly.16 SM75（`_upstream\poly16\build\strata-poly.exe` 84.5MB，01:28）→ batch104 256K int8 短屏 **poly15 84.0 vs poly16 84.3（持平）** → batch105 真 256K needle A/B 在跑。
+- **Hexue3/qwen4-basalt-optimized v1.1.0**（12-21）：Basalt 8GB 256K 最终配置（gu8 exe 只编 sm_120 → 不能用；可借参数：tail-skip 已试否 / 磁盘会话缓存仅多轮 TTFT / dflash2 已否）→ 本地 tune2/basalt-256k-analysis.md。
+- **sfumato-ai/seppia v0.8.3**（12-23）：多卡 hotfix / sm120 / wave-b roofline → 2060 无直接利好。
+- **appergb/Qwen4-8G-Turbo v1.1.1-turbo**（12-17）：32GB Windows host KV backing 等 → 48GB 机器非直接利好。
+- kvmem 12-23 commits（ninfer/Glimmer）无关；1314521gjy/engine-tuning-kit 无新（12-18 后）。
+- 结论：主攻 poly.16 → poly.17；其余仅参考。
