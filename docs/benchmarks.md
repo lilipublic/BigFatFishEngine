@@ -1700,3 +1700,12 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - **appergb/Qwen4-8G-Turbo v1.1.1-turbo**（12-17）：32GB Windows host KV backing 等 → 48GB 机器非直接利好。
 - kvmem 12-23 commits（ninfer/Glimmer）无关；1314521gjy/engine-tuning-kit 无新（12-18 后）。
 - 结论：主攻 poly.16 → poly.17；其余仅参考。
+
+## §113 生产引擎升级 poly15 → poly17（上游最新；gate28 28/28）— 2026-12-24 14:29
+
+- 上游 **PolyStrata v0.2.20-poly.17**（12-23 16:51Z）→ build SM75（87.4MB，02:20）。
+- **gate28（128K + --batch 2，maxtok 1200）= 28/28 ✅**（genTps 90.26，avgTok 118.0；ledger 229 bk112-poly17-gate28）。
+- 生产模板 exe → `_upstream\poly17\build\strata-poly.exe`；repo `configs/rtx2060-6gb/native-8083.json` exe 同步。8083 loaded 131072（log 确认 poly17）。
+- ⚠️ 坑：poly17 build 目录缺 CUDA DLL → exit 0xC0000135（缺 cublas64_13.dll）→ 从 poly15 build 拷 16 个 DLL 后能起。
+- m400 单次（3 prompt，8083 poly17）**78.64** —— 低于 poly15 的 87.7，单次噪声待复测。
+- 256K needle：poly17 平均 64.2 vs poly15 69.9（batch106/107）→ 未验证到速度提升；按用户 14:20「上游更新优先」仍切最新。

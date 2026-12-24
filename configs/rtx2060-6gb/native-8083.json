@@ -45,7 +45,7 @@
  "display_name": "Qwen4-35B-A3B abliterated IQ4_XS (native poly15)",
  "gpus_asked": true,
  "model_name": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
- "exe": "D:\\HarnessWork\\_upstream\\poly15\\build\\strata-poly.exe",
+ "exe": "D:\\HarnessWork\\_upstream\\poly17\\build\\strata-poly.exe",
  "log": "D:\\HarnessWork\\kvmem\\native-8083.log",
  "port": 8083,
  "gpu": 0,

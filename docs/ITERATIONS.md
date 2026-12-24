@@ -222,3 +222,4 @@
 | **v1.6.141** | 2026-12-24 00:52 | **多路并发 --batch 2 采纳：aggregate 86→107（+25%），单流 86 不掉；gate28 28/28 ✅** | docs/benchmarks.md §111 |
 | **v1.6.142** | 2026-12-24 01:39 | **更正 §号：多路并发正文 → §111；新增 §112 上游更新检查** | docs/benchmarks.md §111–§112 |
 | **v1.6.143** | 2026-12-24 12:52 | **上下文卫生（context rot 对策）→ docs/CONTEXT-HYGIENE.md + tune2\STATE.md 冷启动看板** | docs/CONTEXT-HYGIENE.md |
+| **v1.6.144** | 2026-12-24 14:29 | **生产引擎升级 poly15→poly17（上游最新；gate28 28/28 ✅；缺 cublas64_13.dll 修复）** | docs/benchmarks.md §113 |

@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.144 — 2026-12-24 14:29
+
+### 生产引擎升级 **poly15 → poly17**（上游最新优先；gate28 28/28）
+- 上游 v0.2.20-poly.17（12-23 16:51Z）build SM75；gate28（128K+--batch2）28/28 ✅ genTps 90.26。
+- 生产模板 exe + repo config exe → poly17；8083 loaded 131072。
+- 坑：poly17 build 缺 cublas64_13.dll 等 → 0xC0000135 → 从 poly15 build 拷 16 DLL。
+- m400 单次 78.64（低于 87.7，待复测）；256K needle 平均 64.2 vs poly15 69.9（未验证提升）。
 ## v1.6.143 — 2026-12-24 12:52
 
 ### 上下文卫生（context rot 对策）→ docs/CONTEXT-HYGIENE.md
@@ -20,9 +27,3 @@
 
 ### 用户 00:20 改：**能同时开工的就同时开工**（并行原则）
 - docs/SELF-UPGRADE.md §2：Qwen4 24h 都可以干（免费）→ 谷时主控在干活的同时也同时给 Qwen4 派可独立做的活（调研/草稿/算账/写脚本）；峰时 Qwen4 单独值班。不是二选一。
-## v1.6.139 — 2026-12-23 22:31
-
-### 用户 22:30 上传纪律：**只上传「提升」的部分**；负结果不上传（留本地）
-- AGENTS §3.4 加：没提升的不上传（不写 benchmarks §、不写四件套、不 commit/push）；上传只保留「哪个配置提升了多少 + 可复现数据」。
-- docs/SELF-UPGRADE.md §6 同步。
-- 已装社区插件 @mrweicodes/dsh-loop-guard 1.0.13（Qwen4 思考循环守护，缓解用；模型问题非插件 bug）。

@@ -1,4 +1,11 @@
-### v1.6.138 — 2026-12-23 22:24
+### v1.6.139 — 2026-12-23 22:31
+
+### 用户 22:30 上传纪律：**只上传「提升」的部分**；负结果不上传（留本地）
+- AGENTS §3.4 加：没提升的不上传（不写 benchmarks §、不写四件套、不 commit/push）；上传只保留「哪个配置提升了多少 + 可复现数据」。
+- docs/SELF-UPGRADE.md §6 同步。
+- 已装社区插件 @mrweicodes/dsh-loop-guard 1.0.13（Qwen4 思考循环守护，缓解用；模型问题非插件 bug）。
+
+## v1.6.138 — 2026-12-23 22:24
 
 ### 用户 22:25 改硬门：三套题 100% → **28 题全对**；三套题基线 fresh 留参考
 - 硬门：tools/bench28_effort.mjs（thinking on, maxtok 1200）→ 28/28。22:14 fresh 生产 8083：**28/28 ✅**。
@@ -39,7 +46,7 @@
 - 差距：256K B84.0→线 75.6（现 69.7；drqhead 74.3 差 1.3）· 512K 线 75.6（现 64.3）· 1M 线 76.1（现 52.0）。
 - 后台化：实验全部 run_in_background；不再频繁 pwsh 轮询（每次 pwsh 起 powershell+conhost 闪终端）。
 
- 更新日志 · 历史归档（v1.6.138 及更早）
+ 更新日志 · 历史归档（v1.6.139 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
 
