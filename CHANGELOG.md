@@ -1,5 +1,10 @@
 # 更新日志
 
+## v1.6.143 — 2026-12-24 12:52
+
+### 上下文卫生（context rot 对策）→ docs/CONTEXT-HYGIENE.md
+- 网上做法落地：structured note-taking（tune2\STATE.md 冷启动看板）· 主动压缩/重置（写完 STATE.md 后新会话冷启动）· 子 agent 隔离 · tool clearing · 只写事实不写散文摘要 · 已否清单只增不减。
+- SELF-UPGRADE §7 指向；依据 Chroma Context Rot / Anthropic context engineering / Claude Code session management（链接见文档）。
 ## v1.6.142 — 2026-12-24 01:39
 
 ### 更正 v1.6.141 的 § 编号（并发正文补进 §111）+ 记上游巡查 §112
@@ -21,10 +26,3 @@
 - AGENTS §3.4 加：没提升的不上传（不写 benchmarks §、不写四件套、不 commit/push）；上传只保留「哪个配置提升了多少 + 可复现数据」。
 - docs/SELF-UPGRADE.md §6 同步。
 - 已装社区插件 @mrweicodes/dsh-loop-guard 1.0.13（Qwen4 思考循环守护，缓解用；模型问题非插件 bug）。
-
-## v1.6.138 — 2026-12-23 22:24
-
-### 用户 22:25 改硬门：三套题 100% → **28 题全对**；三套题基线 fresh 留参考
-- 硬门：tools/bench28_effort.mjs（thinking on, maxtok 1200）→ 28/28。22:14 fresh 生产 8083：**28/28 ✅**。
-- 三套题 100% 以后再做暴力测试（参考 fresh：bench_v2 62/100 thinking off macro 62.3%; qwen-local-eval none/low/xhigh 见 docs/data/*2215.json）。
-- docs/SELF-UPGRADE.md §3/§4 改写。

@@ -1,4 +1,11 @@
-### v1.6.137 — 2026-12-23 22:03
+### v1.6.138 — 2026-12-23 22:24
+
+### 用户 22:25 改硬门：三套题 100% → **28 题全对**；三套题基线 fresh 留参考
+- 硬门：tools/bench28_effort.mjs（thinking on, maxtok 1200）→ 28/28。22:14 fresh 生产 8083：**28/28 ✅**。
+- 三套题 100% 以后再做暴力测试（参考 fresh：bench_v2 62/100 thinking off macro 62.3%; qwen-local-eval none/low/xhigh 见 docs/data/*2215.json）。
+- docs/SELF-UPGRADE.md §3/§4 改写。
+
+## v1.6.137 — 2026-12-23 22:03
 
 ### 新增 docs/SELF-UPGRADE.md：24 小时自升级流程（目标模式）
 - 约束：Q4 不换 · 1M（256K→512K→1M）· 三套题 100% 全对（28题 28/28 ✅；bench_v2 64/100 ❌；qwen-local-eval low 11/16 ❌）· 所有上下文速度实测。
@@ -32,7 +39,7 @@
 - 差距：256K B84.0→线 75.6（现 69.7；drqhead 74.3 差 1.3）· 512K 线 75.6（现 64.3）· 1M 线 76.1（现 52.0）。
 - 后台化：实验全部 run_in_background；不再频繁 pwsh 轮询（每次 pwsh 起 powershell+conhost 闪终端）。
 
- 更新日志 · 历史归档（v1.6.137 及更早）
+ 更新日志 · 历史归档（v1.6.138 及更早）
 
 > 从 CHANGELOG.md 拆出的旧版本原文（不删改）。当前 → [CHANGELOG.md](../CHANGELOG.md) · 完整版本名单 → [ITERATIONS.md](ITERATIONS.md)
 

@@ -54,3 +54,7 @@
 ## 6. 记录
 - **只上传提升**（用户 22:30）：没提升不上传（不写 §/四件套/不 push），负结果留本地。
 - 实测 → docs/benchmarks.md 新 § + docs/data/*.json；每日小结；四件套（VERSION/CHANGELOG/README/ITERATIONS）。
+
+## 7. 上下文卫生（2026-12-24）
+- 每班先读 `D:\HarnessWork\kvmem\tune2\STATE.md`（冷启动看板）；班末更新它（事实/数字/已否清单）。
+- 详规：`docs/CONTEXT-HYGIENE.md`（context rot 对策：外置笔记 · 主动压缩/重置 · 子 agent 隔离 · tool clearing）。
