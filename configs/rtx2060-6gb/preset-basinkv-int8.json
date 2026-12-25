@@ -50,10 +50,10 @@
   "int8"
  ],
  "cwd": "D:\\HarnessWork\\_upstream\\poly15",
- "display_name": "BasinKV int8 (256K/512K best 69.7/64.3) - poly15",
+ "display_name": "BasinKV int8 (256K/512K stage-lend 69.7/66.4) - poly18-mod",
  "gpus_asked": true,
  "model_name": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
- "exe": "D:\\HarnessWork\\_upstream\\poly15\\build\\strata-poly.exe",
+ "exe": "D:\\HarnessWork\\_upstream\\poly18-mod\\build\\strata-poly.exe",
  "log": "D:\\HarnessWork\\kvmem\\native-basinkv-8083.log",
  "port": 8083,
  "gpu": 0,

@@ -1,7 +1,7 @@
 {
- "schema": 1,
- "updated": "2026-12-23",
- "doc": "docs/CATALOG.md",
+  "schema": 1,
+  "updated": "2026-12-26",
+  "doc": "docs/CATALOG.md",
  "notes": "统一上架登记。引擎/档位必须在这里登记才能被一键部署选中；数字必须本机实测（同口径），source 指 docs/benchmarks.md 的 §。",
  "machines": {
   "rtx2060-6gb": {
@@ -15,60 +15,60 @@
    "os": "Windows 11"
   }
  },
- "engines": [
-  {
-   "id": "rtx2060-poly15-native-128k",
-   "machine": "rtx2060-6gb",
-   "label": "PolyStrata poly.15 native · 128K",
-   "config": "configs/rtx2060-6gb/native-8083.json",
-   "expert_profile": "configs/rtx2060-6gb/expert-profile-trained.bin",
-   "arg_override": {
-    "--max-context": "131072"
+  "engines": [
+   {
+    "id": "rtx2060-poly18mod-native-128k",
+    "machine": "rtx2060-6gb",
+    "label": "PolyStrata poly18-mod native · 128K (stage-lend default ON)",
+    "config": "configs/rtx2060-6gb/native-8083.json",
+    "expert_profile": "configs/rtx2060-6gb/expert-profile-trained.bin",
+    "arg_override": {
+     "--max-context": "131072"
+    },
+    "ctx": 131072,
+    "quant": "UD-IQ4_XS",
+    "decode_median_tok_s": 79.65,
+    "decode_note": "m400 3×400 token median（128K native 生产；poly18-mod stage-lend 默认 ON；poly15 旧 87.7 为短屏引擎代差，见 §114）",
+    "prefill_16k_tok_s": null,
+    "evidence": "实测",
+    "source": "docs/benchmarks.md §114",
+    "default": true
    },
-   "ctx": 131072,
-   "quant": "UD-IQ4_XS",
-   "decode_median_tok_s": 87.7,
-   "decode_note": "m400 3×400 token median（128K native 生产）",
-   "prefill_16k_tok_s": null,
-   "evidence": "实测",
-   "source": "README 实测表 / docs/benchmarks.md",
-   "default": true
-  },
-  {
-   "id": "rtx2060-poly15-basinkv-int8",
-   "machine": "rtx2060-6gb",
-   "label": "PolyStrata poly.15 + BasinKV int8 · 256K–512K",
-   "config": "configs/rtx2060-6gb/preset-basinkv-int8.json",
-   "expert_profile": "configs/rtx2060-6gb/expert-profile-trained.bin",
-   "arg_override": {},
-   "ctx": 589824,
-   "quant": "UD-IQ4_XS",
-   "decode_median_tok_s": 69.7,
-   "decode_by_ctx": {
-    "262144": 69.7,
-    "524288": 64.3
+   {
+    "id": "rtx2060-poly18mod-basinkv-int8",
+    "machine": "rtx2060-6gb",
+    "label": "PolyStrata poly18-mod + BasinKV int8 · 256K–512K (stage-lend)",
+    "config": "configs/rtx2060-6gb/preset-basinkv-int8.json",
+    "expert_profile": "configs/rtx2060-6gb/expert-profile-trained.bin",
+    "arg_override": {},
+    "ctx": 589824,
+    "quant": "UD-IQ4_XS",
+    "decode_median_tok_s": 69.7,
+    "decode_by_ctx": {
+     "262144": 69.7,
+     "524288": 66.4
+    },
+    "decode_note": "256K 真 220K prompt → 69.7（bk136 A/B）；512K 真 445K → 66.4（bk137 A/B；fork 默认 exe 复现 bk138 66.0/62.7）",
+    "prefill_16k_tok_s": null,
+    "evidence": "实测",
+    "source": "docs/benchmarks.md §114（stage-lend A/B）；gate28 27/27/27 + 生产配置 28/28"
    },
-   "decode_note": "真 263,283 prompt → 69.7；真 532,501 prompt → 64.3",
-   "prefill_16k_tok_s": null,
-   "evidence": "实测",
-   "source": "docs/benchmarks.md §71 (256K 69.7) / §74 (512K 64.3)；gate28 28/28 §92"
-  },
-  {
-   "id": "rtx2060-poly15-basinkv-1m-wht4",
-   "machine": "rtx2060-6gb",
-   "label": "PolyStrata poly.15 + BasinKV wht_int4 · 1M",
-   "config": "configs/rtx2060-6gb/preset-basinkv-1m.json",
-   "expert_profile": "configs/rtx2060-6gb/expert-profile-work.bin",
-   "arg_override": {},
-   "ctx": 1048576,
-   "quant": "UD-IQ4_XS",
-   "decode_median_tok_s": 52.0,
-   "decode_note": "真 1,029,081 prompt → 52.0 (wht_int4)；int8 47.8",
-   "prefill_16k_tok_s": null,
-   "evidence": "实测",
-   "source": "docs/benchmarks.md §63 (52.0) / §75 (int8 47.8)"
-  }
- ],
+   {
+    "id": "rtx2060-poly15-basinkv-1m-wht4",
+    "machine": "rtx2060-6gb",
+    "label": "PolyStrata poly.15 + BasinKV wht_int4 · 1M（legacy，1M 暂停）",
+    "config": "configs/rtx2060-6gb/preset-basinkv-1m.json",
+    "expert_profile": "configs/rtx2060-6gb/expert-profile-work.bin",
+    "arg_override": {},
+    "ctx": 1048576,
+    "quant": "UD-IQ4_XS",
+    "decode_median_tok_s": 52.0,
+    "decode_note": "真 1,029,081 prompt → 52.0 (wht_int4, poly15)；poly17 57.4；int8 47.8。1M 未在 poly18-mod 复测（用户暂停 1M）",
+    "prefill_16k_tok_s": null,
+    "evidence": "实测",
+    "source": "docs/benchmarks.md §63 (52.0) / §75 (int8 47.8)"
+   }
+  ],
  "other_machines": {
   "rtx4090-24gb": {
    "name": "RTX 4090 24GB（i9-13900KF / 63.8 GiB RAM / Windows 11）",

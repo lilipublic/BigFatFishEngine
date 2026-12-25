@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.146 — 2026-12-26 05:53
+
+### catalog/engines.json 反映 poly18-mod 生产（一键部署登记；无新实测）
+- rtx2060-6gb：native-128K → **poly18-mod**（decode 79.65，**default**）+ BasinKV int8 256K–512K → **poly18-mod stage-lend**（69.7 / 66.4）；source benchmarks §114。
+- 旧 poly15 128K 87.7 / 256K–512K 69.7–64.3 条目去掉（被 poly18-mod 取代）；1M wht4 条目保留并标 **legacy**（1M 暂停、未在 poly18-mod 复测；poly17 57.4）。
+- config 模板 exe 同步 poly18-mod（native-8083.json + preset-basinkv-int8.json；.bak 备份；部署脚本仍会把 exe 换成本机下载路径）。
+- updated → 2026-12-26。catalog 登记的是 §114 的提升（无新实测、无新 §）。
 ## v1.6.145 — 2026-12-26 05:50
 
 ### 生产引擎 poly18 → poly18-mod（stage-lend decode 默认 ON fork）：512K +4.4% / 256K +5.8–8.7%；gate28 28/28 ✅
