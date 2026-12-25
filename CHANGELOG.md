@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.145 — 2026-12-26 05:50
+
+### 生产引擎 poly18 → poly18-mod（stage-lend decode 默认 ON fork）：512K +4.4% / 256K +5.8–8.7%；gate28 28/28 ✅
+- poly18 首个源码 fork（`_upstream\poly18-mod\`，engine/src/poly/ 两处，.bak 备份）：`STRATA_POLY_STAGE_LEND_DECODE` 默认 ON（空闲 staging VRAM 借给 expert cache）；env=0 可回退。
+- 速度（2060 sm75 · 真 prompt needle · 同批 A/B）：256K 64.1→69.7（+8.7%，bk136）/ 68.6→72.6（+5.8%，bk135）；512K 63.6→66.4（+4.4%，bk137）；fork 默认 exe 复现（bk138 66.0/62.7）。
+- 质量门 gate28（temp 0）：589824 ×3 = 27/27/27（baseline 27/26/26 不差于）；**生产配置（128K --batch 2）= 28/28 ✅**（genTps 94.22）。
+- 128K sanity m400 = 79.65（poly17 基线 78.64 一致，无回归）。生产 exe → poly18-mod；8083 loaded 131072 + preflight 15/15 ✅。
+- 原始数据 docs/data/stage-lend-bk137-bk138-2060.json；benchmarks §114。相关记否（lazy-kv/combo/B6=1）留 tune2 ledger。
 ## v1.6.144 — 2026-12-24 14:29
 
 ### 生产引擎升级 **poly15 → poly17**（上游最新优先；gate28 28/28）

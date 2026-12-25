@@ -1,0 +1,85 @@
+{
+  "title": "stage-lend decode 默认 ON（poly18-mod fork）— RTX 2060 sm75 实测",
+  "at": "2026-12-26T05:50:00+08:00",
+  "machine": {
+    "gpu": "RTX 2060 6GB desktop (Turing sm75, 24 SM)",
+    "cpu": "i7-10700",
+    "ram_gb": 48,
+    "os": "Windows 11"
+  },
+  "model": "Qwen4-35B-A3B abliterated UD-IQ4_XS (Q4, 精度未改)",
+  "engine": {
+    "fork": "poly18-mod",
+    "exe": "D:\\HarnessWork\\_upstream\\poly18-mod\\build\\strata-poly.exe",
+    "base": "PolyStrata v0.2.20-poly.18 (SM75 build, NINJA_EXIT=0)",
+    "change": "STRATA_POLY_STAGE_LEND_DECODE 默认 ON（VMM decode-time stage lending，把空闲 staging VRAM 借给 expert cache）；改动在 engine/src/poly/engine.cpp + engine.hpp（.bak-stagelend-default 备份）；STRATA_POLY_STAGE_LEND_DECODE=0 可显式回退"
+  },
+  "config_512k_256k": {
+    "args": "--max-context 589824 --prompt-batch 2048 --vram-reserve-mib 512 --vram-physical --basinkv --basinkv-resident 2048 --basinkv-cap 8 --basinkv-index sphere --basinkv-kv-quant int8",
+    "remove": ["--kv", "--batch"]
+  },
+  "config_prod_128k": {
+    "args": "native-8083.json 原样（128K, --batch 2, --kv q8_0）",
+    "remove": []
+  },
+  "speed_needle_512k_target445000_prompt532501": {
+    "bk137_poly18_env_samebatch": {
+      "baseline": 63.6,
+      "stage_lend": 66.4,
+      "lazy_kv": 60.5,
+      "combo": 62.8,
+      "delta_stage_lend": "+2.8 (+4.4%)"
+    },
+    "bk138_poly18mod_default_exe": {
+      "r1": 66.0,
+      "r2": 62.7,
+      "old_exe_baseline_samebatch": 59.4
+    },
+    "note": "needle decode = 短窗（128-146 token）口径，噪声 ±2-3；prefill 各臂稳定 ~183 tok/s（2911s）。决定性证据 = bk137 同批 A/B（stage-lend 后跑、抗漂移）"
+  },
+  "speed_needle_256k_target220000": {
+    "bk136_poly18_env_samebatch": {
+      "baseline": 64.1,
+      "stage_lend": 69.7,
+      "lazy_kv": 64.7,
+      "delta_stage_lend": "+5.6 (+8.7%)"
+    },
+    "bk135_poly18_env": {
+      "baseline": 68.6,
+      "stage_lend": 72.6,
+      "delta": "+5.8%"
+    }
+  },
+  "quality_gate28_temp0": {
+    "bk138_poly18mod_589824_x3": [27, 27, 27],
+    "bk131_poly18_baseline_589824_x3": [27, 26, 26],
+    "bk138_poly18mod_prod_128k_batch2": 28,
+    "bk138_gate_prod_genTps": 94.22,
+    "note": "gate28 抖 ±1-2；采纳线 = ≥1 次 28/28 + pass 率不差于 baseline。589824 配置 27/27/27（均值 27.0）≥ baseline 26.3；生产配置 28/28 ✅"
+  },
+  "prod_128k_m400_sanity": {
+    "median": 79.65,
+    "runs": [77.48, 79.65, 84.53],
+    "poly17_ref": 78.64,
+    "poly15_ref": 87.7,
+    "note": "poly17/18 短屏已知比 poly15 慢 ~3-4（引擎代差，非 stage-lend 回归）；79.65 ≈ poly17 78.64 → 无回归"
+  },
+  "preflight_8083": "15/15 passed (EXPECT_CTX=131072)",
+  "rejected_related_same_sweep": {
+    "lazy_kv_LAZY_KV_COMPACT": "512K −4.9% / 256K 不复现 (+0.9%) → 死",
+    "combo_lazy_kv_plus_stage_lend": "不叠加 (62.8 < 单独 66.4)",
+    "B6_mmvq_rows_1": "512K −9.4%（256K +12% 但 512K 反慢）"
+  },
+  "raw_files": [
+    "tune2/gate28-bk138-mod-gate-r1.json",
+    "tune2/gate28-bk138-mod-gate-r2.json",
+    "tune2/gate28-bk138-mod-gate-r3.json",
+    "tune2/gate28-bk138-mod-gate-prod.json",
+    "tune2/bk137-512k-*.log",
+    "tune2/bk138-mod-512k-r1.log",
+    "tune2/bk138-mod-512k-r2.log",
+    "tune2/bk138-base-512k-r1.log",
+    "tune2/ledger.json",
+    "kvmem/reports/preflight-8083.json"
+  ]
+}

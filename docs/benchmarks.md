@@ -1709,3 +1709,20 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - ⚠️ 坑：poly17 build 目录缺 CUDA DLL → exit 0xC0000135（缺 cublas64_13.dll）→ 从 poly15 build 拷 16 个 DLL 后能起。
 - m400 单次（3 prompt，8083 poly17）**78.64** —— 低于 poly15 的 87.7，单次噪声待复测。
 - 256K needle：poly17 平均 64.2 vs poly15 69.9（batch106/107）→ 未验证到速度提升；按用户 14:20「上游更新优先」仍切最新。
+
+## §114 生产引擎 poly18 → poly18-mod（stage-lend decode 默认 ON fork）：512K +4.4% / 256K +5.8–8.7%；gate28 生产配置 28/28 ✅ — 2026-12-26 05:50
+
+- **poly18 首个源码 fork**（`_upstream\poly18-mod\`，engine/src/poly/ 两处，`.bak-stagelend-default` 备份）：`STRATA_POLY_STAGE_LEND_DECODE` 默认 **ON**（VMM decode-time stage lending：把空闲 staging VRAM 借给 expert cache）。上游本为 opt-in（env=1）→ 本 fork 改默认；`STRATA_POLY_STAGE_LEND_DECODE=0` 可显式回退。SM75 build NINJA_EXIT=0（[196/196]）。
+- **速度（RTX 2060 sm75 · Qwen4-35B-A3B UD-IQ4_XS · 真 prompt needle · 同批 A/B）**：
+  | 配置 | baseline | stage-lend | Δ |
+  |---|---|---|---|
+  | 256K needle 220K（bk136 同批） | 64.1 | 69.7 | **+5.6 (+8.7%)** |
+  | 256K（bk135） | 68.6 | 72.6 | +4.0 (+5.8%) |
+  | 512K needle 445K（bk137 同批） | 63.6 | 66.4 | **+2.8 (+4.4%)** |
+  | 512K fork 默认 exe（bk138 n=2） | — | 66.0 / 62.7 | 复现 bk137 |
+- **质量门 gate28（temp 0）**：589824 配置 ×3 = **27/27/27**（baseline bk131 分布 27/26/26，不差于、均值 27.0 ≥ 26.3）；**生产配置（128K --batch 2）= 28/28 ✅**（bk138-mod-gate-prod，genTps 94.22）。
+- **128K sanity**：m400 = **79.65**（runs 77.5/79.7/84.5；poly17 代基线 78.64 一致 → 非 stage-lend 回归；与 poly15 87.7 的差是已知 poly17/18 短屏差）。
+- **生产**：模板 + native-8083.json exe → `_upstream\poly18-mod\build\strata-poly.exe`（拷 16 个 CUDA DLL）；8083 loaded 131072 + **preflight 15/15 ✅**。
+- **相关记否**（同 env sweep，不采纳，详见 tune2 ledger）：lazy-kv（LAZY_KV_COMPACT，512K −4.9% / 256K 不复现）· combo（lazy-kv+stage-lend 不叠加）· B6=1（512K −9.4%）。
+- 原始数据：[docs/data/stage-lend-bk137-bk138-2060.json](data/stage-lend-bk137-bk138-2060.json) · gate28 JSON：tune2/gate28-bk138-mod-gate-{r1,r2,r3,prod}.json。
+- **Lineage**：v1.6.144 poly17 →（12-25 配置切 poly18，VRAM 修复，未单独版本号）→ 本版 poly18-mod（stage-lend fork）。catalog/engines.json 仍 poly15 代数字（未随本 § 更新）。
