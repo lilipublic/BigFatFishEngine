@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.148** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.149** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -22,8 +22,11 @@
 
 ## ⚡ 一键部署（Windows · RTX 2060 6GB）
 
-**双击 `一键部署.cmd`** → **扫描本机**（`nvidia-smi`）→ 列出这台机器上**实测过的引擎/档位与速度**（`catalog/engines.json`：128K native 79.65 / BasinKV int8 256–512K 69.7–66.4 / 1M wht4 57.4 legacy）→ **你选一个** → 下 PolyStrata poly18-mod 引擎 + terminal 源码 + UD-IQ4_XS 模型 2 片 32.0GB（sha256）→ 写 8083 配置 → 启动 → 等 `/health` loaded。以后每次双击 **`一键启动.cmd`** 即可。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
-> 需要：Windows 10/11 x64 · NVIDIA 驱动 580+ · ≥6GB 显存 · ≥32GB 内存（48GB 推荐）· ≥75GB 空闲磁盘 · **Python 3.10+ 在 PATH**。
+> ### 👉 直接下载 [BigFatFish2060-Setup.exe](https://raw.githubusercontent.com/lilipublic/BigFatFishEngine/main/BigFatFish2060-Setup.exe)，双击就行，别的它会自动拉。
+> ⚠️ 未签名 exe：浏览器下载后双击可能弹 SmartScreen「Windows 已保护你的 PC」→ **更多信息** → **仍要运行**（正常现象；源码 [deploy/BfeSetup.cs](deploy/BfeSetup.cs) 可用 csc.exe 自编核对）。
+
+双击 EXE → **检查本机**（GPU/内存/磁盘/Python）→ **检查安装目录**（缺什么拉什么）→ 下 PolyStrata poly18 官方引擎 + stage-lend env（= poly18-mod 行为）+ terminal 源码 + UD-IQ4_XS 模型 2 片 32.0GB（sha256）→ 自动选 128K 默认档（catalog：128K 79.65 / 256K 69.7 / 512K 66.4 / 1M 57.4 legacy）→ 写 8083 配置 → 启动 → 等 `/health` loaded。**以后再双击 = 直接启动。** 也可用仓库里的 `一键部署.cmd`（效果相同）。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
+> 需要：Windows 10/11 x64 · NVIDIA 驱动 580+ · ≥6GB 显存 · ≥32GB 内存（48GB 推荐）· ≥75GB 空闲磁盘 · **Python 3.10+ 在 PATH** · 能访问 GitHub（下引擎；模型走 hf-mirror）。
 
 ## 📋 版本迭代说明
 
@@ -31,13 +34,11 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
-| **v1.6.146** | 2026-12-26 05:53 | **catalog 反映 poly18-mod 生产：128K 79.65 default + 256K/512K stage-lend 69.7/66.4；poly15 条目去掉/1M 标 legacy；config 模板 exe 同步** | catalog/engines.json · docs/benchmarks.md §114 |
-| **v1.6.147** | 2026-12-26 15:40 | **许可变更：原创部分改 AGPL-3.0（+ 商业授权双许可）+ 商标声明；NOTICES 更新到 poly18-mod** | LICENSE · COMMERCIAL-LICENSE.md · TRADEMARK.md · docs/THIRD-PARTY-NOTICES.md |
+| **v1.6.149** | 2026-12-26 17:06 | **一键部署 EXE 安装器 BigFatFish2060-Setup.exe：双击自动检查+拉 poly18 官方引擎+stage-lend env+模型+写配置+启动 8083；引擎源 poly15→poly18 官方 release（=poly18-mod 行为）** | deploy/BfeSetup.cs · deploy/oneclick-2060.ps1 · docs/ONECLICK.md |
 | **v1.6.148** | 2026-12-26 16:10 | **文档：过时数字更新到 poly18-mod（README/CATALOG/DASHBOARD-STANDARD）** | README · docs/CATALOG.md · docs/DASHBOARD-STANDARD.md |
+| **v1.6.147** | 2026-12-26 15:40 | **许可变更：原创部分改 AGPL-3.0（+ 商业授权双许可）+ 商标声明；NOTICES 更新到 poly18-mod** | LICENSE · COMMERCIAL-LICENSE.md · TRADEMARK.md · docs/THIRD-PARTY-NOTICES.md |
+| **v1.6.146** | 2026-12-26 05:53 | **catalog 反映 poly18-mod 生产：128K 79.65 default + 256K/512K stage-lend 69.7/66.4；poly15 条目去掉/1M 标 legacy；config 模板 exe 同步** | catalog/engines.json · docs/benchmarks.md §114 |
 | **v1.6.145** | 2026-12-26 05:50 | **生产引擎 poly18→poly18-mod（stage-lend decode 默认 ON fork）：512K +4.4% / 256K +5.8–8.7%；gate28 生产配置 28/28 ✅** | docs/benchmarks.md §114 |
-| **v1.6.144** | 2026-12-24 14:29 | **生产引擎升级 poly15→poly17（上游最新）：gate28 28/28 ✅；缺 cublas64_13.dll → 从 poly15 build 拷 DLL 修；m400 78.64 待复测** | docs/benchmarks.md §113 |
-| **v1.6.143** | 2026-12-24 12:52 | **上下文卫生（context rot 对策）：docs/CONTEXT-HYGIENE.md + tune2\STATE.md 冷启动看板；SELF-UPGRADE §7** | docs/CONTEXT-HYGIENE.md |
-| **v1.6.142** | 2026-12-24 01:39 | **更正 v1.6.141 §号（并发记录 → §111）；新增 §112 上游更新检查（poly.17/poly.16 在测/basalt v1.1.0）** | docs/benchmarks.md §111–§112 |
 
 > 版本表只列**最新 5 个**（其余 144 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
@@ -183,7 +184,7 @@
 | 文档 | 内容 |
 |---|---|
 | [docs/QUICKSTART.md](docs/QUICKSTART.md) | **小白三步走**：安装、模型下载、使用、FAQ |
-| [docs/ONECLICK.md](docs/ONECLICK.md) | **一键部署**（Windows 2060）：`一键部署.cmd` 下引擎+模型 → 写配置 → 启动 8083；`一键启动.cmd` |
+| [docs/ONECLICK.md](docs/ONECLICK.md) | **一键部署**（Windows 2060）：下载 **BigFatFish2060-Setup.exe** 双击 → 自动拉 poly18 引擎+模型 → 写配置 → 启动 8083；以后双击即启动 |
 | [AGENTS.md](AGENTS.md) | **AI 改库必读**：版本迭代规则（四件套 / 实测纪律 / commit→tag→Release / checklist）|
 | [docs/ITERATIONS.md](docs/ITERATIONS.md) | **版本迭代说明**：版本时间线 + 性能迭代 v1–v20 全记录 |
 | [dashboard/](dashboard/) | **一键面板**：`panel.mjs` 便携面板 + `一键打开面板.cmd` + `创建桌面快捷方式.cmd` |

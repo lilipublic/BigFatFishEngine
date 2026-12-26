@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.6.149 — 2026-12-26 17:06
+
+### 一键部署 EXE 安装器（BigFatFish2060-Setup.exe）+ 引擎源 poly15→poly18 官方 release（=poly18-mod 行为）
+- 新增 **`BigFatFish2060-Setup.exe`**（源码 `deploy/BfeSetup.cs`，.NET Framework csc.exe 编，~8KB）：双击 → 检查本机（GPU/内存/磁盘/Python）→ 检查安装目录 → 缺什么拉什么（引擎+模型+配置）→ 写配置 → 启动 8083 → 等 `/health` loaded；**以后再双击 = 直接启动**。未签名 exe → 浏览器下载会触发 SmartScreen，docs/ONECLICK.md 已说明（更多信息 → 仍要运行；源码可自编核对）。
+- `deploy/oneclick-2060.ps1`：引擎下载 **poly15 → PolyStrata v0.2.20-poly.18 官方 release**（`strata-poly-windows-x64-932700327a247a50.zip`，141,403,554 B；官方按 sm_75;86;89;120 编译 → RTX 2060 原生）；terminal 源码 zip 同步到 tag poly.18。
+- **poly18-mod 行为用 env 复现，无需自托管二进制**：poly18-mod 与上游 poly18 只差一处默认（stage-lend decode ON）。官方 release 默认 OFF → 一键写出的配置带 `"env": {"STRATA_POLY_STAGE_LEND_DECODE": "1"}`（serve.server `child_env` 把 config env 并入引擎环境）→ 行为等同 poly18-mod。
+- 一键档位：不带 `-Engine` 时**自动选 catalog 默认档**（128K poly18-mod 79.65）；无唯一默认时才回退手动编号选择。
+- `deploy/start-2060.ps1`：头注 poly.15 → poly18+stage-lend。
+- README 顶部「一键部署」节 + `docs/ONECLICK.md` 重写：EXE 直链 + 「双击就行」+ SmartScreen 说明 + 已验证/未验证分列。
+- **验证**（本机 2060）：ps1 Parser 0 错误（UTF-8 BOM）；`-SkipEngine -SkipModel -NoStart` 配置生成含 `env.STRATA_POLY_STAGE_LEND_DECODE=1` + `--max-context 131072` + 无 vision；自动选档 ✓；EXE 编译 ✓；poly18 win zip / 源码 zip URL HTTP 200 ✓。**未验证**：从零完整下载链路（引擎 135MB+源码+模型 32GB）+ 干净机器首次启动 loaded（本机 GitHub ~20KB/s）；官方 release 引擎 decode 未在干净机器复测——表中 79.65/69.7/66.4 引 §114（poly18-mod / poly18+stage-lend 实测），官方 release 同源+含 sm75 SASS+env 开 stage-lend，应一致（按数据纪律如实标「未复测」）。
+- 无性能改动、无新 benchmarks/新 §。
+
 ## v1.6.148 — 2026-12-26 16:10
 
 ### 文档：把过时数字更新到最新（poly18-mod）— 无性能/代码改动

@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-  BigFatFish — 启动已部署的 RTX 2060 引擎 (8083, native PolyStrata poly.15 + UD-IQ4_XS)
+  BigFatFish — 启动已部署的 RTX 2060 引擎 (8083, PolyStrata poly.18 + stage-lend env + UD-IQ4_XS)
   用法: 双击 一键启动.cmd  /  powershell -ExecutionPolicy Bypass -File deploy\start-2060.ps1
 #>
 param(

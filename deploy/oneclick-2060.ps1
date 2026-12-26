@@ -1,9 +1,9 @@
 ﻿#requires -Version 5.1
 <#
   BigFatFish Engine - RTX 2060 6GB 一键部署（Windows）
-  用法: 双击仓库根的 一键部署.cmd （或 powershell -ExecutionPolicy Bypass -File deploy\oneclick-2060.ps1）
+  用法: 双击 BigFatFish2060-Setup.exe （或仓库根的 一键部署.cmd / powershell -ExecutionPolicy Bypass -File deploy\oneclick-2060.ps1）
 
-  做: 机器检查 -> 下 PolyStrata poly.15 引擎 + terminal -> 下 UD-IQ4_XS 模型(2 片, sha256)
+  做: 机器检查 -> 下 PolyStrata poly.18 官方引擎 + stage-lend env + terminal -> 下 UD-IQ4_XS 模型(2 片, sha256)
       -> 写 config\native-8083.json -> 启动 8083 -> 等 /health loaded
   产物: <InstallDir>\config\native-8083.json, <InstallDir>\logs\, <InstallDir>\engine\, <InstallDir>\models\
 #>
@@ -80,12 +80,20 @@ if (Test-Path -LiteralPath $catPath) {
       $sel = $opts | Where-Object { $_.id -eq $Engine } | Select-Object -First 1
       if (-not $sel) { throw ('catalog 里没有这个 engine id: ' + $Engine) }
     } else {
-      $pick = Read-Host '输入编号选择要下载/启动的引擎（直接回车 = 1）'
-      if (-not $pick) { $pick = '1' }
-      $pi = 0
-      [void][int]::TryParse($pick, [ref]$pi)
-      if ($pi -lt 1 -or $pi -gt $opts.Count) { throw ('无效编号: ' + $pick) }
-      $sel = $opts[$pi - 1]
+      # 一键: auto-pick the catalog's default engine when there is exactly one; otherwise prompt.
+      $def = @($opts | Where-Object { $_.default })
+      if ($def.Count -eq 1) {
+        $sel = $def[0]
+        Say ('一键默认引擎: ' + $sel.id + ' — ' + $sel.label)
+        Say ('  （想装别的档位：加 -Engine <id>，或直接运行本脚本手动选）')
+      } else {
+        $pick = Read-Host '输入编号选择要下载/启动的引擎（直接回车 = 1）'
+        if (-not $pick) { $pick = '1' }
+        $pi = 0
+        [void][int]::TryParse($pick, [ref]$pi)
+        if ($pi -lt 1 -or $pi -gt $opts.Count) { throw ('无效编号: ' + $pick) }
+        $sel = $opts[$pi - 1]
+      }
     }
     Say ('已选: ' + $sel.id + ' — ' + $sel.label)
   } else {
@@ -93,14 +101,17 @@ if (Test-Path -LiteralPath $catPath) {
   }
 } else { Write-Warning '找不到 catalog/engines.json，用默认 128K 配置。' }
 
-$engineDir = Join-Path $InstallDir 'engine\poly15'
+$engineDir = Join-Path $InstallDir 'engine\poly18'
 if (-not $SkipEngine) {
-  $zipUrl = 'https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.15/strata-poly-windows-x64-7a504812cb90b7e2.zip'
-  $zipPath = Join-Path $InstallDir 'downloads\poly15-win64.zip'
-  Get-RemoteFile -Url $zipUrl -OutFile $zipPath -Size 121144848
+  # 官方 PolyStrata v0.2.20-poly.18 Windows x64 (CUDA 13) release — built for sm_75;86;89;120, so native on RTX 2060 (sm75).
+  # This is the current production engine: poly18-mod differs from upstream poly18 only by "stage-lend decode default ON",
+  # which the config's env field below reproduces (STRATA_POLY_STAGE_LEND_DECODE=1). See docs/ONECLICK.md.
+  $zipUrl = 'https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.18/strata-poly-windows-x64-932700327a247a50.zip'
+  $zipPath = Join-Path $InstallDir 'downloads\poly18-win64.zip'
+  Get-RemoteFile -Url $zipUrl -OutFile $zipPath -Size 141403554
   if (-not (Test-Path -LiteralPath $engineDir)) { Expand-Archive -LiteralPath $zipPath -DestinationPath $engineDir -Force }
-  $srcZip = Join-Path $InstallDir 'downloads\polystrata-src-poly15.zip'
-  $srcUrl = 'https://codeload.github.com/simplexai-labs/PolyStrata/zip/refs/tags/v0.2.20-poly.15'
+  $srcZip = Join-Path $InstallDir 'downloads\polystrata-src-poly18.zip'
+  $srcUrl = 'https://codeload.github.com/simplexai-labs/PolyStrata/zip/refs/tags/v0.2.20-poly.18'
   if (-not (Test-Path -LiteralPath $srcZip)) { Get-RemoteFile -Url $srcUrl -OutFile $srcZip }
   Expand-Archive -LiteralPath $srcZip -DestinationPath (Join-Path $InstallDir 'engine\src') -Force
 }
@@ -156,6 +167,15 @@ $cfg.cwd = $terminal.FullName
 $cfg.log = (Join-Path $InstallDir 'logs\native-8083.log')
 $cfg.port = 8083
 $cfg.gpu = 0
+# stage-lend decode default ON = the poly18-mod production behavior. The official poly18 release ships it OFF;
+# serve.server merges the config's "env" field into the engine environment (child_env), so setting it here turns
+# stage-lend on — equivalent to our poly18-mod fork, which differs from upstream poly18 only in this default.
+# Measured (RTX 2060 sm75, Qwen4-35B-A3B IQ4_XS): 512K needle 63.6->66.4 (bk137), 256K 64.1->69.7 (bk136); gate28 ok.
+if ($cfg.PSObject.Properties.Name -contains 'env') {
+  $cfg.env | Add-Member -NotePropertyName STRATA_POLY_STAGE_LEND_DECODE -NotePropertyValue '1' -Force
+} else {
+  $cfg | Add-Member -NotePropertyName env -NotePropertyValue ([pscustomobject]@{ STRATA_POLY_STAGE_LEND_DECODE = '1' })
+}
 if ($cfg.PSObject.Properties.Name -contains 'vision') { $cfg.PSObject.Properties.Remove('vision') }
 $cfgOut = Join-Path $InstallDir 'config\native-8083.json'
 [System.IO.File]::WriteAllText($cfgOut, ($cfg | ConvertTo-Json -Depth 10), (New-Object System.Text.UTF8Encoding($false)))
