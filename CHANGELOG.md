@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.148 — 2026-12-26 16:10
+
+### 文档：把过时数字更新到最新（poly18-mod）— 无性能/代码改动
+- README headline/badge/表格/「两种运行模式」：poly.15→poly18-mod；128K 87.7→79.65；512K 64.3→66.4；1M 52.0→57.4（legacy）
+- docs/CATALOG.md 示例、docs/DASHBOARD-STANDARD.md 档位表同步
+
 ## v1.6.147 — 2026-12-26 15:40
 
 ### 许可：原创部分 → AGPL-3.0（+ 商业授权）+ 商标声明；NOTICES 更新到 poly18-mod（无性能改动）

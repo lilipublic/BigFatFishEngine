@@ -43,17 +43,17 @@
 ### RTX 2060 6GB（v1.6.90+）
 
 - 引擎（3 个，优/劣在选择列表里）：
-  - native PolyStrata poly.15 — 优：短上下文最快（128K m400 87.7）；劣：ctx 131072 上限，512K 要另配 BasinKV
+  - native PolyStrata poly18-mod（stage-lend 默认 ON）— 优：短上下文最快（128K m400 79.65）；劣：ctx 131072 上限，512K 要另配 BasinKV
   - KVMem v0.20.poly1 — 优：1M 可用 47.3；512K 57.2；劣：短上下文较慢（server 58.3 / m400 64.5）
   - sm75 seppia v0.6.4 — 优：1M ctx、DFlash2；劣：最慢（1M 14.86；短 37.8）
 - 档位 → `.engine-mode` → 配置 → 实测 decode：
 
 | 档位 | mode | 配置 | decode |
 |---|---|---|---:|
-| 128K | `native` | native-8083.json | 87.7 |
+| 128K | `native` | native-8083.json | 79.65 |
 | 256K | `basinkv-int8` | preset-basinkv-int8.json (ctx 589824) | 69.7 |
-| 512K | `basinkv-int8` | 同上 | 64.3 |
-| 1M | `basinkv-1m` | preset-basinkv-1m.json (ctx 1048576, wht_int4) | 52.0 |
+| 512K | `basinkv-int8` | 同上 | 66.4 |
+| 1M | `basinkv-1m` | preset-basinkv-1m.json (ctx 1048576, wht_int4) | 57.4 |
 
 - 可选块：大肥鱼工作台 → 仅 `BFE_DAYU=1` 显示（本机启动 8095 时要带；别人默认看不到）
 - 端口：`PORT`（默认 8095）；改完重启 8095。

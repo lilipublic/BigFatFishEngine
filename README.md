@@ -2,18 +2,18 @@
 
 # 大肥鱼引擎 · BigFatFish Engine
 
-**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** 生产 8083 = **PolyStrata 原版 native**（ctx 131072 · images true）。**按上下文点一下选最优（2060 面板 4 个档位按钮）：128K native 87.7 · 256K BasinKV int8 69.7 · 512K BasinKV int8 64.3 · 1M wht_int4 52.0**；prefill 16K 最好 **922.4**（`STRATA_POLY_READ_MIB=512` + `--stage-ring 1 --stage-next 1`）。3 个引擎可选：native poly.15 / KVMem v0.20.poly1 / sm75 seppia v0.6.4（面板「引擎 N/3 ▾」，各带优/劣）。
+**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** 生产 8083 = **PolyStrata poly18-mod**（stage-lend 默认 ON · ctx 131072 · images true）。**按上下文点一下选最优（2060 面板 4 个档位按钮）：128K native 79.65 · 256K BasinKV int8 69.7 · 512K BasinKV int8 66.4 · 1M wht_int4 57.4（legacy，暂停）**；prefill 16K 最好 **922.4**（poly15 时代；`STRATA_POLY_READ_MIB=512` + `--stage-ring 1 --stage-next 1`）。3 个引擎可选：poly18-mod / KVMem v0.20.poly1 / sm75 seppia v0.6.4（面板「引擎 N/3 ▾」，各带优/劣）。
 
 [![License](https://img.shields.io/badge/License-AGPL--3.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
 ![GPU](https://img.shields.io/badge/GPU-RTX%202060%206GB%20tested-0f766e)
-![Speed](https://img.shields.io/badge/128K-87.7%20tok%2Fs-2563eb)
+![Speed](https://img.shields.io/badge/128K-79.65%20tok%2Fs-2563eb)
 
 [小白三步走](docs/QUICKSTART.md) · [实测数据](docs/benchmarks.md) · [**版本迭代**](docs/ITERATIONS.md) · [**AI 更新规则**](AGENTS.md) · [GPU 支持](docs/GPU-SUPPORT.md) · [模型下载](#模型下载)
 
 </div>
 
-> **版本：v1.6.147** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.148** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## ⚡ 一键部署（Windows · RTX 2060 6GB）
 
-**双击 `一键部署.cmd`** → **扫描本机**（`nvidia-smi`）→ 列出这台机器上**实测过的引擎/档位与速度**（`catalog/engines.json`：128K native 87.7 / BasinKV int8 256–512K 69.7–64.3 / 1M wht4 52.0）→ **你选一个** → 下 PolyStrata poly.15 引擎 + terminal 源码 + UD-IQ4_XS 模型 2 片 32.0GB（sha256）→ 写 8083 配置 → 启动 → 等 `/health` loaded。以后每次双击 **`一键启动.cmd`** 即可。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
+**双击 `一键部署.cmd`** → **扫描本机**（`nvidia-smi`）→ 列出这台机器上**实测过的引擎/档位与速度**（`catalog/engines.json`：128K native 79.65 / BasinKV int8 256–512K 69.7–66.4 / 1M wht4 57.4 legacy）→ **你选一个** → 下 PolyStrata poly18-mod 引擎 + terminal 源码 + UD-IQ4_XS 模型 2 片 32.0GB（sha256）→ 写 8083 配置 → 启动 → 等 `/health` loaded。以后每次双击 **`一键启动.cmd`** 即可。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
 > 需要：Windows 10/11 x64 · NVIDIA 驱动 580+ · ≥6GB 显存 · ≥32GB 内存（48GB 推荐）· ≥75GB 空闲磁盘 · **Python 3.10+ 在 PATH**。
 
 ## 📋 版本迭代说明
@@ -33,6 +33,7 @@
 |---|---|---|
 | **v1.6.146** | 2026-12-26 05:53 | **catalog 反映 poly18-mod 生产：128K 79.65 default + 256K/512K stage-lend 69.7/66.4；poly15 条目去掉/1M 标 legacy；config 模板 exe 同步** | catalog/engines.json · docs/benchmarks.md §114 |
 | **v1.6.147** | 2026-12-26 15:40 | **许可变更：原创部分改 AGPL-3.0（+ 商业授权双许可）+ 商标声明；NOTICES 更新到 poly18-mod** | LICENSE · COMMERCIAL-LICENSE.md · TRADEMARK.md · docs/THIRD-PARTY-NOTICES.md |
+| **v1.6.148** | 2026-12-26 16:10 | **文档：过时数字更新到 poly18-mod（README/CATALOG/DASHBOARD-STANDARD）** | README · docs/CATALOG.md · docs/DASHBOARD-STANDARD.md |
 | **v1.6.145** | 2026-12-26 05:50 | **生产引擎 poly18→poly18-mod（stage-lend decode 默认 ON fork）：512K +4.4% / 256K +5.8–8.7%；gate28 生产配置 28/28 ✅** | docs/benchmarks.md §114 |
 | **v1.6.144** | 2026-12-24 14:29 | **生产引擎升级 poly15→poly17（上游最新）：gate28 28/28 ✅；缺 cublas64_13.dll → 从 poly15 build 拷 DLL 修；m400 78.64 待复测** | docs/benchmarks.md §113 |
 | **v1.6.143** | 2026-12-24 12:52 | **上下文卫生（context rot 对策）：docs/CONTEXT-HYGIENE.md + tune2\STATE.md 冷启动看板；SELF-UPGRADE §7** | docs/CONTEXT-HYGIENE.md |
@@ -40,13 +41,13 @@
 
 > 版本表只列**最新 5 个**（其余 144 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
-**性能迭代一览（历史记录，12-19；当时 m400 基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**当时生产配置不变（默认（视频配方））。** **当前（v1.6.115）：128K 87.7 · 256K 69.7 · 512K 64.3 · 1M 52.0 · prefill 16K 922.4。**
+**性能迭代一览（历史记录，12-19；当时 m400 基线 81.94）**：第 1 轮 v1–v8 全无提升；第 2 轮 v9–v20 里 `--cache-bias 0.6` 84.64 / `0.7` 85.66 / `0.9` 86.46（质量门待测）、`--cache-bias 1.2` **87.79** 但 28 题 16/28 → 否。**当时生产配置不变（默认（视频配方））。** **当前（v1.6.147）：128K 79.65 · 256K 69.7 · 512K 66.4 · 1M 57.4（legacy）· prefill 16K 922.4。**
 
 **大肥鱼引擎（BigFatFish Engine）= 这台机器的「引擎选择器」+ 每台机器的最优解。** 对每台机器（RTX 2060 6GB / ThinkBook 4060 8GB / RTX 4090 24GB / 3080 Laptop 16GB …）先比较各家引擎/内核的长处（PolyStrata 原版 / sm75 seppia / KVMem / …）：**能缝到一起就缝——把各家的优点合成一个最优解（最好）；缝不了，就直接给出这台机器的最优解**（最快的引擎 + 最优配置 + 实测）。别人能照着型号套上。所以它可以叫「引擎」，也可以叫「引擎库」/「引擎选择器」。
 
 > **这个引擎库是由什么组成的？**
 >
-> - **内核 + 引擎（按机器定，取最优）**：[PolyStrata](https://github.com/simplexai-labs/PolyStrata) **v0.2.20-poly.15**（MIT；原版，没改上游源码，自编译多架构 exe）· **sm75 seppia v0.6.4**（2060 sm75 兼容层）· **KVMem v0.20** · Basalt（4090 试过，不采用）… 每台机器选它最快的那套。
+> - **内核 + 引擎（按机器定，取最优）**：[PolyStrata](https://github.com/simplexai-labs/PolyStrata) **v0.2.20-poly.18 + 我们的 stage-lend fork poly18-mod**（MIT 上游；改了 2 处默认）· **sm75 seppia v0.6.4**（2060 sm75 兼容层）· **KVMem v0.20** · Basalt（4090 试过，不采用）… 每台机器选它最快的那套。
 > - **参数配方来源**：B 站 UP 主 **月下雪之奶** 的 6G 跑 Qwen4 poly15 配方（[BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)：关 KVMem 走原生 poly.15、`--snap-dtype fp16`、`--draft-cache-boost 2.0` 等）。
 > - **我们改了什么**：每台机器的适配配置与启动脚本、看门狗加载宽限、更新前冒烟 + 自动回滚、15 项预检、命名预设、多架构 exe、全部实测（[docs/benchmarks.md](docs/benchmarks.md)）。
 > - **改造者（B 站号）**：**冥河老师145** · uid 498677379 · https://space.bilibili.com/498677379
@@ -72,14 +73,14 @@
 - 仓库自带的**便携版**（`dashboard/panel.mjs`，单文件 node，无外部依赖），**不依赖** `D:\HarnessWork\kvmem` 作者路径
 - 改端口/API：环境变量 `BFE_PORT`（默认 8095）、`BFE_API`（默认 `http://127.0.0.1:8083`）、`BFE_NODE`（node 路径）
 - 前提：引擎已按 docs/QUICKSTART.md 起在 8083（面板本身不启动引擎）
-- 本机现状（v1.6.115）：8083 = native 128K loaded（87.7）；其它档：256K 69.7 / 512K 64.3 / 1M 52.0。
+- 本机现状（v1.6.147）：8083 = poly18-mod native 128K loaded（79.65）；其它档：256K 69.7 / 512K 66.4 / 1M 57.4（legacy）。
 - 面板修正（v1.6.55）：没有「本次启动样本」时**不再显示「上次 87.3」**（那是 PolyStrata 旧会话的数，会误导）；「最近请求」只列本次启动的。v1.6.96 起门槛 ≥50 token（100-token 跑分也计入）。
 
 ## 实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5）
 
 | 项 | 结果 |
 |---|---|
-| **decode 速度**（m400，3×400 token） | 当前生产 native 128K：**87.7**（m400 中位 87.15–87.68）；按档最优：256K **69.7** · 512K **64.3**（BasinKV int8）· 1M **52.0**（wht_int4）· 1M int8 47.8。空载 ~87，CPU 被别的程序占用时会掉到 75–82 |
+| **decode 速度**（m400，3×400 token） | 当前生产（poly18-mod）128K：**79.65**；按档最优：256K **69.7** · 512K **66.4**（BasinKV int8 + stage-lend）· 1M **57.4**（wht_int4，legacy） |
 | 上下文 | `--max-context` 可设 **1,048,576**；默认配方 6GB 实测 133K 就满显存。加压 `--vram-reserve-mib 512` → 150K；再加 `--kv-resident 32768` → 333K；**1,044,507 token 于 2026-12-20 00:58 端到端通过（HTTP 200，prefill 12,095.7 s = 86.4 tok/s，3h21m）** → §27｜v1.6.40 起生产 8083 默认 `--max-context 131072`（`/v1/models` 也报 131072）|
 | 28 题（thinking-on） | **28/28**（genTps 86–92；256K BasinKV int8 配置亦 28/28，v1.6.104） |
 | 89 题混编（MMLU-Pro/CMMLU/GSM8K/HumanEval/IFEval） | **66/89 = 74.2%**（与 UP 的 IQ4_XS 成绩一致） |
@@ -95,14 +96,14 @@
 
 ## 上下文到底能开多大（2026-12-19 实测，6GB / IQ4_XS）
 
-> **2026-12-23 最新**：6GB 现在用 BasinKV 已实测 **256K 69.7 · 512K 64.3 · 1M 52.0 tok/s**（真 prompt；见下「现在怎么选上下文」）。下面 12-19 的 133K–1M 是 **native 配方（无 BasinKV）** 的历史实测。
+> **2026-12-26 最新**：6GB 现在用 BasinKV int8 已实测 **256K 69.7 · 512K 66.4 tok/s**（poly18-mod stage-lend · 真 prompt）；1M **57.4**（poly17 wht_int4，legacy）→ 见下「现在怎么选上下文」。下面 12-19 的 133K–1M 是 **native 配方（无 BasinKV）** 的历史实测。
 
 - `--max-context 1048576` **只是上限参数，不等于 6GB 能真的走到**。
 - 默认配方：提示 **133,378 token 通过**（prefill 836 tok/s）；**133,450 → HTTP 400 `no VRAM for a prompt's buffers (2 MiB more)`**。
 - 把 `--vram-reserve-mib` 从 256 提到 **512**：150,057 token 通过（833.7 tok/s）；再大（~333K）→ `no VRAM for the attention cache`。
 - 再加 **`--kv-resident 32768`**（KV 放主机内存，只驻留 32768 格）：**333,397 token 通过**（prefill 701.8 tok/s，decode 29.6 tok/s）。
 - **1M：`--kv-resident 32768 --vram-reserve-mib 512` → 1,044,507 token 通过（HTTP 200，2026-12-20 00:58）**：prefill 12,095.7 s（**86.4 tok/s 平均**），8 token 421 ms（19.0 tok/s），**总 12,097 s ≈ 3h21m**；前期 ~830 tok/s，450K 后 50–100 tok/s。→ 6GB 上「能跑通但很慢」；日常用 128K 档。
-- **现在怎么选上下文**：2060 面板顶部 4 个档位按钮 `128K / 256K / 512K / 1M` → 点一下切该档**最优配置**（128K→native；256K/512K→BasinKV int8；1M→wht_int4）。旧「预设」下拉已删（v1.6.92）。实测：256K 69.7 · 512K 64.3 · 1M 52.0。详见 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)
+- **现在怎么选上下文**：2060 面板顶部 4 个档位按钮 `128K / 256K / 512K / 1M` → 点一下切该档**最优配置**（128K→native poly18-mod；256K/512K→BasinKV int8 + stage-lend；1M→wht_int4 legacy）。旧「预设」下拉已删（v1.6.92）。实测：256K 69.7 · 512K 66.4 · 1M 57.4。详见 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)
 
 ## 最低启动要求（本套 8083 生产配置，实测）
 
@@ -158,8 +159,8 @@
 
 ## 我们做了什么
 
-1. **原生 PolyStrata v0.2.20-poly.15 模式**（8083 生产，无 KVMem）：`--window 8 --lookup 3 --prompt-cache 4 --snap-dtype fp16 --draft-cache-boost 2.0 --kv q8_0 --vram-pool --tail-skip 4 --defer-rank -1 --expert-swaps 256 --vram-reserve-mib 256 --prompt-int8 --dense-requant q4_k --cache-bias 0.5 --prefill-cache-bias 0.5 --threads 12 --draft-head-q4 --draft-screen`
-   - 来源：复现 B 站 UP 主 **月下雪之奶** 的 [BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)（6G 显存跑 Qwen4 均速 92）的配方；我们现在 128K m400 中位 **87.7**（v1.6.115 实测）。
+1. **原生 PolyStrata poly18-mod 模式**（8083 生产，无 KVMem）：`--window 8 --lookup 3 --prompt-cache 4 --snap-dtype fp16 --draft-cache-boost 2.0 --kv q8_0 --vram-pool --tail-skip 4 --defer-rank -1 --expert-swaps 256 --vram-reserve-mib 256 --prompt-int8 --dense-requant q4_k --cache-bias 0.5 --prefill-cache-bias 0.5 --threads 12 --draft-head-q4 --draft-screen`
+   - 来源：复现 B 站 UP 主 **月下雪之奶** 的 [BV1JzUhzoEsU](https://www.bilibili.com/video/BV1JzUhzoEsU/)（6G 显存跑 Qwen4 均速 92）的配方；我们现在 128K m400 中位 **79.65**（v1.6.145 实测）。
 2. **KVMem 回退模式**保留（`.engine-mode` 写 `kvmem` 即切回）：会话水合（hydration）、rk4v4 4-bit KV、MMVQ 调优补丁都在那边（见下方“继承自 KVMem”）。
 3. **多架构 exe**：自己编译了内嵌 12 个 CUDA 架构（sm_75/80/86/87/88/89/90/100/103/110/120/121）的 `strata-poly.exe`（1.08 GB），2060 回归通过；其它架构未实测（见 [docs/GPU-SUPPORT.md](docs/GPU-SUPPORT.md)）。
 4. **避免看门狗误杀**：`watchdog-8083.ps1` 对“启动后 <150 秒”的引擎进程不计失败（加载要 60–90 秒，原来 32 秒就杀）。
@@ -201,16 +202,16 @@
 | [patches/README.md](patches/README.md) | 补丁说明 |
 | [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) | 第三方许可（PolyStrata MIT / KVMem Apache-2.0 / llama.cpp MIT） |
 
-## 两种运行模式（2026-12-18 起 8083 生产 = 原生 poly.15）
+## 两种运行模式（2026-12-26 起 8083 生产 = poly18-mod）
 
-| | KVMem 模式（回退，`.engine-mode=kvmem`） | 原生 PolyStrata poly.15（**现行**） |
+| | KVMem 模式（回退，`.engine-mode=kvmem`） | poly18-mod（**现行**） |
 |---|---|---|
-| 引擎 | KVMem v0.20.poly1 + PolyStrata poly.11（+ 本仓库补丁） | PolyStrata v0.2.20-poly.15 原版 + `serve.server` |
+| 引擎 | KVMem v0.20.poly1 + PolyStrata poly.11（+ 本仓库补丁） | PolyStrata v0.2.20-poly.18 + 我们的 stage-lend fork poly18-mod + `serve.server` |
 | 关键参数 | `--kvmem-budget 32768 --kvmem-mtp --window 2 …` | 上面 26 个参数（无任何 `--kvmem-*`） |
-| m400 解码 | 63.8–65 tok/s | **87.7 tok/s**（128K native m400 中位；v1.6.115 实测） |
+| m400 解码 | 63.8–65 tok/s | **79.65 tok/s**（128K native m400，v1.6.145） |
 | 28 题 thinking-on | 24–27/28 | **28/28** |
 | 上下文 / 水合 | 1M（KV 在主机内存）/ 有 | 1M（q8_0 KV ~570 MB）/ 无 |
-| 备注 | 水合 + rk4v4 是强项 | 速度最快 + 质量最好 |
+| 备注 | 水合 + rk4v4 是强项 | 速度最快 + 质量最好（当前默认） |
 
 - 原生模式配置：`configs/rtx2060-6gb/native-8083.json`；切换：写 `.engine-mode` 为 `native` / `kvmem` 后重启（`start-8083.ps1` 分发）。
 - DFlash2 在原生路径也可加载（6G 上 80.14 vs MTP 80.15，无增益）。
