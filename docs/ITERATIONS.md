@@ -225,3 +225,4 @@
 | **v1.6.144** | 2026-12-24 14:29 | **生产引擎升级 poly15→poly17（上游最新；gate28 28/28 ✅；缺 cublas64_13.dll 修复）** | docs/benchmarks.md §113 |
 | **v1.6.145** | 2026-12-26 05:50 | **生产引擎 poly18→poly18-mod（stage-lend decode 默认 ON fork）：512K +4.4% / 256K +5.8–8.7%；gate28 生产配置 28/28 ✅；preflight 15/15** | docs/benchmarks.md §114 |
 | **v1.6.146** | 2026-12-26 05:53 | **catalog/engines.json 反映 poly18-mod 生产：128K 79.65 default + 256K/512K stage-lend 69.7/66.4；poly15 128K/256K 去掉、1M 标 legacy；config 模板 exe 同步 poly18-mod** | catalog/engines.json · docs/benchmarks.md §114 |
+| **v1.6.147** | 2026-12-26 15:40 | **许可：原创部分改 AGPL-3.0（+ 商业授权）+ 商标声明；NOTICES 更新到 poly18-mod** | LICENSE · COMMERCIAL-LICENSE.md · TRADEMARK.md · docs/THIRD-PARTY-NOTICES.md |

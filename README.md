@@ -4,7 +4,7 @@
 
 **一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** 生产 8083 = **PolyStrata 原版 native**（ctx 131072 · images true）。**按上下文点一下选最优（2060 面板 4 个档位按钮）：128K native 87.7 · 256K BasinKV int8 69.7 · 512K BasinKV int8 64.3 · 1M wht_int4 52.0**；prefill 16K 最好 **922.4**（`STRATA_POLY_READ_MIB=512` + `--stage-ring 1 --stage-next 1`）。3 个引擎可选：native poly.15 / KVMem v0.20.poly1 / sm75 seppia v0.6.4（面板「引擎 N/3 ▾」，各带优/劣）。
 
-[![License](https://img.shields.io/badge/License-Apache--2.0-16a34a)](LICENSE)
+[![License](https://img.shields.io/badge/License-AGPL--3.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
 ![GPU](https://img.shields.io/badge/GPU-RTX%202060%206GB%20tested-0f766e)
 ![Speed](https://img.shields.io/badge/128K-87.7%20tok%2Fs-2563eb)
@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.146** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.147** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -32,6 +32,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.146** | 2026-12-26 05:53 | **catalog 反映 poly18-mod 生产：128K 79.65 default + 256K/512K stage-lend 69.7/66.4；poly15 条目去掉/1M 标 legacy；config 模板 exe 同步** | catalog/engines.json · docs/benchmarks.md §114 |
+| **v1.6.147** | 2026-12-26 15:40 | **许可变更：原创部分改 AGPL-3.0（+ 商业授权双许可）+ 商标声明；NOTICES 更新到 poly18-mod** | LICENSE · COMMERCIAL-LICENSE.md · TRADEMARK.md · docs/THIRD-PARTY-NOTICES.md |
 | **v1.6.145** | 2026-12-26 05:50 | **生产引擎 poly18→poly18-mod（stage-lend decode 默认 ON fork）：512K +4.4% / 256K +5.8–8.7%；gate28 生产配置 28/28 ✅** | docs/benchmarks.md §114 |
 | **v1.6.144** | 2026-12-24 14:29 | **生产引擎升级 poly15→poly17（上游最新）：gate28 28/28 ✅；缺 cublas64_13.dll → 从 poly15 build 拷 DLL 修；m400 78.64 待复测** | docs/benchmarks.md §113 |
 | **v1.6.143** | 2026-12-24 12:52 | **上下文卫生（context rot 对策）：docs/CONTEXT-HYGIENE.md + tune2\STATE.md 冷启动看板；SELF-UPGRADE §7** | docs/CONTEXT-HYGIENE.md |
@@ -244,9 +245,11 @@
 
 ## 许可
 
-- 本项目（大肥鱼引擎）：**Apache-2.0**（见 [LICENSE](LICENSE)）
-- PolyStrata（含上游 Strata 代码）：**MIT**（见 [docs/LICENSE-PolyStrata-MIT.txt](docs/LICENSE-PolyStrata-MIT.txt)）
-- KVMem：**Apache-2.0**
+- **本项目原创部分**（docs / tools / scripts / dashboard / patches，以及我们对 PolyStrata 的修改 **poly18-mod**）：**AGPL-3.0**（见 [LICENSE](LICENSE) / LICENSE-AGPL-3.0.txt）
+  - 想闭源商业使用 → 需 **商业授权**：见 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)
+  - 名称 / logo：「大肥鱼引擎 / BigFatFish Engine」™ — 见 [TRADEMARK.md](TRADEMARK.md)（AGPL 不授予商标权）
+- PolyStrata（含上游 Strata 代码）：**MIT**（见 [docs/LICENSE-PolyStrata-MIT.txt](docs/LICENSE-PolyStrata-MIT.txt)）—— 上游原许可不变
+- KVMem：**Apache-2.0**（文本 LICENSE-Apache-2.0.txt）
 - llama.cpp / ggml 内核：MIT
 
 ## 反馈

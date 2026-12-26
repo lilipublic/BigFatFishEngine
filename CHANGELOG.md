@@ -1,5 +1,16 @@
 # 更新日志
 
+## v1.6.147 — 2026-12-26 15:40
+
+### 许可：原创部分 → AGPL-3.0（+ 商业授权）+ 商标声明；NOTICES 更新到 poly18-mod（无性能改动）
+- LICENSE → GNU AGPL-3.0（同文 LICENSE-AGPL-3.0.txt）；原 Apache-2.0 文本保留为 LICENSE-Apache-2.0.txt（KVMem 等 Apache 组件的原许可）。
+- 本项目原创部分（docs / tools / scripts / dashboard / patches）以及我们对 PolyStrata 的修改 poly18-mod → AGPL-3.0；上游 PolyStrata（MIT）与 KVMem（Apache-2.0）仍按各自原许可（docs/LICENSE-PolyStrata-MIT.txt / LICENSE-Apache-2.0.txt）。
+- 新增 COMMERCIAL-LICENSE.md（想闭源商用 → 需另购商业授权）；TRADEMARK.md（「大肥鱼引擎 / BigFatFish Engine」名称 ™，AGPL 不授予商标权，不得冒用/暗示官方背书）。
+- docs/THIRD-PARTY-NOTICES.md 更新：PolyStrata 从 poly.11 改为当前 poly18-mod 事实 + stage-lend 改动（STRATA_POLY_STAGE_LEND_DECODE 默认 ON）署名。
+- README 许可节/徽章 + 版本行 + ITERATIONS 行。
+
+
+
 ## v1.6.146 — 2026-12-26 05:53
 
 ### catalog/engines.json 反映 poly18-mod 生产（一键部署登记；无新实测）
