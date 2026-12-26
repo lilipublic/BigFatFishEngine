@@ -37,12 +37,10 @@
     "--draft-head-q4",
     "--draft-screen",
     "--expert-profile",
-    "D:\\HarnessWork\\_upstream\\poly15\\experts-trained.bin",
-    "--batch",
-    "2"
+    "D:\\HarnessWork\\_upstream\\poly15\\experts-trained.bin"
   ],
   "cwd": "D:\\HarnessWork\\_upstream\\poly15",
-  "display_name": "Qwen4-35B-A3B abliterated IQ4_XS (native poly18-mod stage-lend)",
+  "display_name": "Qwen4-35B-A3B abliterated IQ4_XS (native poly15)",
   "gpus_asked": true,
   "model_name": "qwen4-35b-a3b-abliterated-ud-iq4_xs",
   "exe": "D:\\HarnessWork\\_upstream\\poly15\\build\\strata-poly.exe",

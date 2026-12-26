@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.152 — 2026-12-27 00:26
+
+### 修正 v1.6.151 遗漏：repo 模板去 --batch + §115 槽位口径
+- `configs/rtx2060-6gb/native-8083.json`：去掉 `--batch 2`（v1.6.151 漏改；catalog 128K 档的 arg_override 只覆盖 max-context、**不**覆盖 --batch，不去掉的话一键部署 128K 会带 batch2 → 1441 槽而非宣称的 1643）+ `display_name` 改回 `native poly15`（原误留 `poly18-mod stage-lend`，与 exe=poly15 不符）。与 live（poly15 无 batch）一致。
+- `docs/benchmarks.md` §115：槽位口径修正——当前生产 8083（restore 后无 --batch）= **1643 槽 → m400 87.14**（主控 12-26 深夜实测 86.53/87.44/87.14）；删去「生产常态 ~1420 槽 → 81–84」的过时说法（那是 16:3x 带 batch2 的旧数，非当前生产）。
+- 实测依据：主控 m400（生产 8083 poly15 无 batch，1643 槽）+ bk148 同批 A/B。
+
 ## v1.6.151 — 2026-12-26 22:55
 
 ### 128K 生产回巅峰：poly15 无 --batch · 87.14 tok/s（catalog 默认档切 poly15）
