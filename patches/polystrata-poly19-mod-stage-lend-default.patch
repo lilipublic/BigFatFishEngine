@@ -1,0 +1,34 @@
+diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
+index 8dc065f..07797b5 100644
+--- a/engine/src/poly/engine.cpp
++++ b/engine/src/poly/engine.cpp
+@@ -867,11 +867,11 @@ bool resolve_demote_reclaim_enabled() noexcept {
+ #if !defined(STRATA_GPU_SYCL) && !defined(STRATA_USE_HIP) && !defined(STRATA_VMM_RELEASE_WITH_ADDRESSES)
+ bool resolve_stage_lend_decode_enabled() noexcept {
+     const char* v = std::getenv("STRATA_POLY_STAGE_LEND_DECODE");
+     if (v && *v) return parse_stage_lend_decode_env(v);
+ #if !defined(STRATA_HIP_GFX906) && !defined(__HIP_PLATFORM_AMD__)
+-    return cuda_detail::active_cuda_tier_defaults().stage_lend_decode;
++    return true;  // poly19-mod fork default ON (port of poly18-mod stage-lend default; main's tier default was false for sm75/2060)
+ #else
+     return false;
+ #endif
+ }
+ #endif
+diff --git a/engine/src/poly/engine.hpp b/engine/src/poly/engine.hpp
+index 9960472..2396186 100644
+--- a/engine/src/poly/engine.hpp
++++ b/engine/src/poly/engine.hpp
+@@ -4093,11 +4093,11 @@ protected:
+     bool shared_ahead_ = false;                   ///< read() runs several calls: each copies ahead, whatever its size
+     size_t stage_bytes_ = 0, chunk_bytes_ = 0;
+     Mapped stage_map_;                            ///< stage_'s VRAM when it can grow for a read (stage_read_mib)
+     size_t stage_narrow_ = 0, stage_wide_ = 0;    ///< stage_bytes_ outside a read and inside one
+     bool stage_lent_ = false;                     ///< the expert cache has lent the buffer VRAM (widen_stage())
+-    bool stage_lend_decode_ = false;              ///< opt-in STRATA_POLY_STAGE_LEND_DECODE=1
++    bool stage_lend_decode_ = true;               ///< poly19-mod fork default ON; STRATA_POLY_STAGE_LEND_DECODE=0 rolls back
+     bool stage_decode_lent_ = false;              ///< stage_map_ shrunk to stage_decode_floor_ during decode
+     size_t stage_decode_floor_ = 0;               ///< usable decode floor bytes kept mapped while decode-lent
+     bool stage_trims_ = false;                    ///< stage_map_ in pieces that trim_stage() cuts after the fill
+     size_t stage_full_ = 0;                       ///< its size before the cut, mapped again for resize_cache()
+     size_t stage_cut_ = 0;                        ///< what the cache gave up for it, which it takes back

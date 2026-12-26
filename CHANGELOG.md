@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.150 — 2026-12-26 18:20
+
+### 源码公开：可复刻的补丁 + 复刻步骤（docs/SOURCE.md）
+- `patches/polystrata-poly18-mod-stage-lend-default.patch`：基于上游 v0.2.20-poly.18 的 diff（engine/src/poly/engine.cpp、engine.hpp），把 STRATA_POLY_STAGE_LEND_DECODE 默认从 OFF 改为 ON → poly18-mod（生产，§114）。
+- `patches/polystrata-poly19-mod-stage-lend-default.patch`：同改法移植 main b11dcc2（512K 61.3 vs 66.4 → 未采纳，留档）。
+- `docs/SOURCE.md`：上游 tag → git apply → CMake 构建命令（sm75）→ CUDA DLL → config → gate28/needle 验证。也说明「官方 poly18 release + STRATA_POLY_STAGE_LEND_DECODE=1」等价路线（一键安装器用的）。
+- README 文档表加入 docs/SOURCE.md；patches/README.md 重写。
+
 ## v1.6.149 — 2026-12-26 17:06
 
 ### 一键部署 EXE 安装器（BigFatFish2060-Setup.exe）+ 引擎源 poly15→poly18 官方 release（=poly18-mod 行为）

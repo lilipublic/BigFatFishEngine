@@ -228,3 +228,4 @@
 | **v1.6.147** | 2026-12-26 15:40 | **许可：原创部分改 AGPL-3.0（+ 商业授权）+ 商标声明；NOTICES 更新到 poly18-mod** | LICENSE · COMMERCIAL-LICENSE.md · TRADEMARK.md · docs/THIRD-PARTY-NOTICES.md |
 | **v1.6.148** | 2026-12-26 16:10 | **文档：过时数字更新到 poly18-mod（README/CATALOG/DASHBOARD-STANDARD）** | README · docs/CATALOG.md · docs/DASHBOARD-STANDARD.md |
 | **v1.6.149** | 2026-12-26 17:06 | **一键部署 EXE 安装器 BigFatFish2060-Setup.exe（双击自动检查+拉引擎/模型+写配置+启动 8083，以后再双击即启动）；引擎源 poly15→poly18 官方 release + stage-lend env（=poly18-mod 行为，无需自托管二进制）；无性能改动** | deploy/BfeSetup.cs · deploy/oneclick-2060.ps1 · docs/ONECLICK.md |
+| **v1.6.150** | 2026-12-26 18:20 | **公开源码补丁 + 复刻步骤 docs/SOURCE.md（poly18-mod stage-lend default patch、poly19-mod patch）** | docs/SOURCE.md · patches/*.patch |
