@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.151 — 2026-12-26 22:55
+
+### 128K 生产回巅峰：poly15 无 --batch · 87.14 tok/s（catalog 默认档切 poly15）
+- **生产**：128K 档 exe poly18-mod → **poly15**（用户决定：128K 单独用 poly15；256K/512K 仍 poly18-mod），配置去掉 `--batch 2` → 专家槽 1441→**1643**。
+- **bk148 同批 A/B**（128K，整卡 1643 槽，warmup+3 轮）：poly15 中位 **86.68** vs poly18-mod **85.82** → **平手**（+1.0%，轮间噪声内）。
+- **87.7 巅峰复现**：生产 8083（poly15 无 --batch，1643 槽）m400 中位 **87.14 ≈ 87.7**。旧「87.7 vs 79.65」之差 = 显存余量 / 专家槽数条件不同，**非引擎回退**。
+- catalog/engines.json 128K 默认档 → **poly15 87.14**（benchmarks §115）；README / CATALOG / DASHBOARD-STANDARD / ONECLICK 的「当前 128K」口径同步到 87.14/poly15；`native-8083.json` 模板提交（poly15 无 --batch）。
+- 实测依据：tune2/ledger.json `bk148-poly15-128k` / `bk148-poly18mod-128k`（valid=True）+ 生产 m400（用户 12-26 22:2x 在 8083 实测）。
+
 ## v1.6.150 — 2026-12-26 18:20
 
 ### 源码公开：可复刻的补丁 + 复刻步骤（docs/SOURCE.md）

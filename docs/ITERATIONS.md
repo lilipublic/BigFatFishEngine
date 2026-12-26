@@ -229,3 +229,4 @@
 | **v1.6.148** | 2026-12-26 16:10 | **文档：过时数字更新到 poly18-mod（README/CATALOG/DASHBOARD-STANDARD）** | README · docs/CATALOG.md · docs/DASHBOARD-STANDARD.md |
 | **v1.6.149** | 2026-12-26 17:06 | **一键部署 EXE 安装器 BigFatFish2060-Setup.exe（双击自动检查+拉引擎/模型+写配置+启动 8083，以后再双击即启动）；引擎源 poly15→poly18 官方 release + stage-lend env（=poly18-mod 行为，无需自托管二进制）；无性能改动** | deploy/BfeSetup.cs · deploy/oneclick-2060.ps1 · docs/ONECLICK.md |
 | **v1.6.150** | 2026-12-26 18:20 | **公开源码补丁 + 复刻步骤 docs/SOURCE.md（poly18-mod stage-lend default patch、poly19-mod patch）** | docs/SOURCE.md · patches/*.patch |
+| **v1.6.151** | 2026-12-26 22:55 | **128K 生产回巅峰：exe poly18-mod→poly15 + 去掉 --batch 2（专家槽 1441→1643）· m400 中位 87.14 ≈ 87.7；bk148 同批 A/B poly15 86.68 vs poly18-mod 85.82 平手；catalog 默认档切 poly15；旧「87.7 vs 79.65」= 槽数/显存条件差，非回退** | catalog/engines.json · docs/benchmarks.md §115 · native-8083.json · README/CATALOG/DASHBOARD/ONECLICK（实测：tune2 ledger bk148-* + 生产 m400） |

@@ -17,9 +17,9 @@
  },
   "engines": [
    {
-    "id": "rtx2060-poly18mod-native-128k",
+    "id": "rtx2060-poly15-native-128k",
     "machine": "rtx2060-6gb",
-    "label": "PolyStrata poly18-mod native · 128K (stage-lend default ON)",
+    "label": "PolyStrata poly15 native · 128K (no --batch · 1643 slots)",
     "config": "configs/rtx2060-6gb/native-8083.json",
     "expert_profile": "configs/rtx2060-6gb/expert-profile-trained.bin",
     "arg_override": {
@@ -27,11 +27,11 @@
     },
     "ctx": 131072,
     "quant": "UD-IQ4_XS",
-    "decode_median_tok_s": 79.65,
-    "decode_note": "m400 3×400 token median（128K native 生产；poly18-mod stage-lend 默认 ON；poly15 旧 87.7 为短屏引擎代差，见 §114）",
+    "decode_median_tok_s": 87.14,
+    "decode_note": "m400 3×400 token median（128K native 生产 = poly15 无 --batch，1643 专家槽；bk148 同批 A/B：poly15 86.68 vs poly18-mod 85.82 平手；87.7 巅峰复现，见 §115）",
     "prefill_16k_tok_s": null,
     "evidence": "实测",
-    "source": "docs/benchmarks.md §114",
+    "source": "docs/benchmarks.md §115",
     "default": true
    },
    {

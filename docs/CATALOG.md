@@ -6,7 +6,7 @@
 1. `nvidia-smi` 读显卡名/显存 → 在 `machines` 里按 `gpu_match` 匹配机型（如 `RTX 2060` → `rtx2060-6gb`）
 2. 读出 `engines` 里 `machine == 本机` 的条目，打印：编号 · 名称 · ctx · decode 中位 · evidence
    ```
-   [1] PolyStrata poly18-mod native · 128K | ctx 131072 | decode 79.65 | 实测
+   [1] PolyStrata poly15 native · 128K | ctx 131072 | decode 87.14 | 实测
    [2] PolyStrata poly18-mod + BasinKV int8 (stage-lend) · 256K–512K | ctx 589824 | decode 69.7 / 66.4 | 实测
    [3] PolyStrata poly.15 + BasinKV wht_int4 · 1M | ctx 1048576 | decode 52.0 | legacy
    ```

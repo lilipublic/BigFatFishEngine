@@ -1726,3 +1726,19 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - **相关记否**（同 env sweep，不采纳，详见 tune2 ledger）：lazy-kv（LAZY_KV_COMPACT，512K −4.9% / 256K 不复现）· combo（lazy-kv+stage-lend 不叠加）· B6=1（512K −9.4%）。
 - 原始数据：[docs/data/stage-lend-bk137-bk138-2060.json](data/stage-lend-bk137-bk138-2060.json) · gate28 JSON：tune2/gate28-bk138-mod-gate-{r1,r2,r3,prod}.json。
 - **Lineage**：v1.6.144 poly17 →（12-25 配置切 poly18，VRAM 修复，未单独版本号）→ 本版 poly18-mod（stage-lend fork）。catalog/engines.json 仍 poly15 代数字（未随本 § 更新）。
+
+## §115 128K 生产回巅峰：poly15 无 --batch · 87.14 tok/s（bk148 同批 A/B 平手 poly18-mod）— 2026-12-26
+
+- **生产变更**：128K 档 exe 从 poly18-mod 切回 **poly15**（用户 12-26 决定：128K 单独用 poly15；256K/512K 仍 poly18-mod），配置去掉 `--batch 2`。
+- **bk148 同批 A/B**（harness、停 8083 腾整卡、128K 同配置、warmup+3 轮/引擎、两引擎都 1643 专家槽 2.6GiB）：
+
+  | 引擎 | m400 测量轮 (tok/s) | 中位 |
+  |---|---|---|
+  | poly15（无 --batch） | 86.68 / 88.27 / 84.02 | **86.68** |
+  | poly18-mod | 84.8 / 86.76 / 85.82 | **85.82** |
+
+  → poly15 +0.86（+1.0%），在轮间噪声（±2-4）内 = **平手**（poly15 微领先）。
+- **87.7 巅峰复现**：生产 8083（poly15 无 --batch，1643 槽）m400 = 86.53 / 87.44 / 87.14 → **中位 87.14 ≈ 87.7**（噪声内）。整卡条件（1643 槽）poly15 达 86.68–88.27。
+- **槽位解释（1643 vs 1441）**：`--batch 2` 占显存 → 专家槽 1441（m400 ~83.67）；去掉 `--batch` → **1643 槽**（~87）。旧「87.7 vs 79.65」之差 = **显存余量 / 专家槽数条件不同**，非引擎回退（§114 的 79.65 是 poly18-mod 带 batch2 的 1441 槽口径）。生产常态（有其它占用、~1420 槽）poly15 ≈ 81–84；整卡（1643 槽）≈ 87。
+- **结论**：128K 保留 poly15 无性能代价（用户选择）；poly15 ≈ poly18-mod（整卡 + 生产两条件都平手）。catalog 128K 默认档 → **poly15 87.14**（§114 的 poly18-mod 79.65 口径被本 § 取代）。
+- 原始数据：tune2/ledger.json（bk148-poly15-128k / bk148-poly18mod-128k，valid=True）· tune2/logs/bk148-*.log · 生产 m400 为用户 12-26 22:2x 在 8083 实测。

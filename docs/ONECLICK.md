@@ -9,7 +9,7 @@
 ## 一键部署会做什么
 
 1. **机器检查**：内存、`nvidia-smi` 的显卡与显存（≥ 6GB）、目标盘空闲（~75GB）、Python 3.10+。
-2. **扫描 catalog**（`catalog/engines.json`）→ **自动选默认档 128K native（poly18-mod，79.65 tok/s）**。想装 256K/512K：`-Engine rtx2060-poly18mod-basinkv-int8`。
+2. **扫描 catalog**（`catalog/engines.json`）→ **自动选默认档 128K native（poly15，87.14 tok/s；一键=官方 poly18+stage-lend env ≈ poly15，bk148 打平）**。想装 256K/512K：`-Engine rtx2060-poly18mod-basinkv-int8`。
 3. 下载 **PolyStrata v0.2.20-poly.18 官方 Windows x64 (CUDA 13) release**（`strata-poly-windows-x64-932700327a247a50.zip`，141,403,554 B）→ 解压到 `<安装目录>\engine\poly18`。
    - 官方 release 按 **sm_75;86;89;120** 编译 → RTX 2060（sm75）**原生运行**（含 sm75 SASS，非 JIT）。
    - **为什么是 poly18 官方 release 而不是我们的 poly18-mod？** poly18-mod 与上游 poly18 只差**一处默认**（stage-lend decode 默认 ON，见 [docs/benchmarks.md](benchmarks.md) §114）。官方 release 这个开关默认 OFF，所以部署写在配置里的 `"env": {"STRATA_POLY_STAGE_LEND_DECODE": "1"}` 把它打开 → **行为等同 poly18-mod**，且用的是官方、可校验的引擎（无需我们自己托管二进制）。
@@ -27,7 +27,7 @@
 
 | 档位 | decode 中位 (tok/s) | 说明 |
 |---|---|---|
-| **128K native（默认）** | **79.65** | m400 3×400 取中位；poly18-mod stage-lend |
+| **128K native（默认）** | **87.14** | m400 3×400 取中位；poly15 无 --batch（一键=官方 poly18+env ≈ poly15） |
 | 256K BasinKV int8 | **69.7** | 真 220K prompt（bk136 同批 A/B）|
 | 512K BasinKV int8 | **66.4** | 真 445K prompt（bk137 同批 A/B）|
 | 1M wht_int4 | 57.4（legacy）| 1M 暂停；poly15 时代，未在 poly18-mod 复测 |
