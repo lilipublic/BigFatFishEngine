@@ -13,7 +13,7 @@
 
 </div>
 
-> **版本：v1.6.152** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.153** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -35,6 +35,7 @@
 | 版本 | 日期 | 一句话 |
 |---|---|---|
 | **v1.6.152** | 2026-12-27 00:26 | **修正 v1.6.151 遗漏：repo 模板 native-8083.json 去 --batch 2 + display_name 回 poly15（一键 128K 才真 1643 槽）；benchmarks §115 槽位口径（生产=1643→87.14）** | configs/rtx2060-6gb/native-8083.json · docs/benchmarks.md §115 |
+| **v1.6.153** | 2026-12-27 01:15 | **128K 真长上下文实测：native poly15 54.5–61.3 → BasinKV int8 68.6 tok/s（§116）；更正「128K 87.14」为 m400 短屏口径** | docs/benchmarks.md §116 |
 | **v1.6.151** | 2026-12-26 22:55 | **128K 生产回巅峰：exe poly18-mod→poly15 + 去掉 --batch 2（专家槽 1441→1643）· m400 中位 87.14 ≈ 87.7；bk148 同批 A/B 平手 poly18-mod；catalog 默认档切 poly15；一键=官方 poly18+env ≈ poly15** | catalog/engines.json · docs/benchmarks.md §115 · native-8083.json · docs/TUTORIAL.md |
 | **v1.6.149** | 2026-12-26 17:06 | **一键部署 EXE 安装器 BigFatFish2060-Setup.exe：双击自动检查+拉 poly18 官方引擎+stage-lend env+模型+写配置+启动 8083；引擎源 poly15→poly18 官方 release（=poly18-mod 行为）** | deploy/BfeSetup.cs · deploy/oneclick-2060.ps1 · docs/ONECLICK.md |
 | **v1.6.150** | 2026-12-26 18:20 | **公开源码补丁 + 复刻步骤（docs/SOURCE.md）：poly18-mod stage-lend default patch + poly19-mod patch** | docs/SOURCE.md · patches/polystrata-poly18-mod-stage-lend-default.patch · patches/polystrata-poly19-mod-stage-lend-default.patch |

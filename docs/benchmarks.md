@@ -1742,3 +1742,15 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - **槽位解释（1643 vs 1441）**：`--batch 2` 占显存 → 专家槽 1441（m400 ~83.67）；去掉 `--batch` → **1643 槽**（~87）。旧「87.7 vs 79.65」之差 = **显存余量 / 专家槽数条件不同**，非引擎回退（§114 的 79.65 是 poly18-mod 带 batch2 的 1441 槽口径）。当前生产 8083（restore 后无 --batch）= **1643 槽 → m400 87.14**（主控 12-26 深夜实测 86.53/87.44/87.14）；1441 槽是带 `--batch 2` 的旧口径、非当前生产。
 - **结论**：128K 保留 poly15 无性能代价（用户选择）；poly15 ≈ poly18-mod（整卡 + 生产两条件都平手）。catalog 128K 默认档 → **poly15 87.14**（§114 的 poly18-mod 79.65 口径被本 § 取代）。
 - 原始数据：tune2/ledger.json（bk148-poly15-128k / bk148-poly18mod-128k，valid=True）· tune2/logs/bk148-*.log · 生产 m400 为用户 12-26 22:2x 在 8083 实测。
+
+
+## §116 128K 真长上下文实测：native poly15 54.5–61.3 → BasinKV int8 68.6 tok/s — 2026-12-27 01:10
+
+- 更正：以前文案里的「128K 87.14」是 **m400 短屏**（3 条 ~30 token 问题，max-context=131072）。真 128K 上下文 = needle **prompt 125,661 tokens**（答案 7Q4-棒槌-9157），在生产 8083（poly15 native · 131072 · 无 --batch · 1643 slots）实测：
+  - 第 1 次（冷）：decode **54.5 tok/s**（118 tok / 2166 ms）· prefill 815.2 tok/s（154.1 s）
+  - 第 2 次（prompt 已缓存）：decode **61.3 tok/s**（112 tok / 1826 ms）
+  - needle 两次都 ok=True
+- 换 BasinKV int8 配置（poly18-mod exe；`--max-context 589824 --prompt-batch 2048 --vram-reserve-mib 512 --vram-physical --basinkv --basinkv-resident 2048 --basinkv-cap 8 --basinkv-index sphere --basinkv-kv-quant int8`，remove --kv --batch）→ 同一 125,661-token needle：decode **68.6 tok/s**（112 tok / 1632.4 ms），prefill 512.3 tok/s（245.3 s 冷），ok=True，slots 1524。
+- 对比：native 54.5–61.3 → BasinKV 68.6（**+12%~+26%**）。
+- 数据：ledger `bk150-128k-true-needle-poly15` / `-r2` / `bk151-128k-basinkv-int8-needle`；`tune2/128K-TRUE-SPEED.md`。
+- 结论：**128K 真长上下文用 BasinKV int8 那套配置更快**（与 256K/512K 同一套）；m400 短屏 poly15 native 87.14 是另一个口径（短=快不代表长上下文）。

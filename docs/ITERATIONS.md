@@ -231,3 +231,4 @@
 | **v1.6.150** | 2026-12-26 18:20 | **公开源码补丁 + 复刻步骤 docs/SOURCE.md（poly18-mod stage-lend default patch、poly19-mod patch）** | docs/SOURCE.md · patches/*.patch |
 | **v1.6.151** | 2026-12-26 22:55 | **128K 生产回巅峰：exe poly18-mod→poly15 + 去掉 --batch 2（专家槽 1441→1643）· m400 中位 87.14 ≈ 87.7；bk148 同批 A/B poly15 86.68 vs poly18-mod 85.82 平手；catalog 默认档切 poly15；旧「87.7 vs 79.65」= 槽数/显存条件差，非回退** | catalog/engines.json · docs/benchmarks.md §115 · native-8083.json · README/CATALOG/DASHBOARD/ONECLICK（实测：tune2 ledger bk148-* + 生产 m400） |
 | **v1.6.152** | 2026-12-27 00:26 | **修正 v1.6.151 遗漏：repo 模板 native-8083.json 去 --batch 2（一键 128K 才真 1643 槽）+ display_name 回 poly15；benchmarks §115 槽位口径修正（生产=1643槽→87.14，非~1420）** | configs/rtx2060-6gb/native-8083.json · docs/benchmarks.md §115（实测：主控生产 m400 + bk148） |
+| **v1.6.153** | 2026-12-27 01:15 | **128K 真长上下文实测（native 54.5–61.3 vs BasinKV 68.6）；更正 m400 口径** | docs/benchmarks.md §116 |

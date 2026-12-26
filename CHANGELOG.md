@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.6.153 — 2026-12-27 01:15
+
+### 128K 真长上下文实测 + 更正口径（benchmarks §116）
+- 真 128K 上下文（needle prompt 125,661 token）：native poly15 decode 54.5 / 61.3 tok/s；BasinKV int8 68.6 tok/s（+12~26%）。之前「128K 87.14」是 m400 短屏口径，已更正。
+- docs/benchmarks.md §116；ledger bk150/bk151。
+
 ## v1.6.152 — 2026-12-27 00:26
 
 ### 修正 v1.6.151 遗漏：repo 模板去 --batch + §115 槽位口径
