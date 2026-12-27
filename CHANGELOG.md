@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.155 — 2026-12-27 15:00
+
+### 开源协议合规自查（docs/LICENSE-AUDIT.md）+ README 明写上游署名
+- 明写：本引擎基于 PolyStrata v0.2.20-poly.18（MIT）修改（改 engine.cpp/engine.hpp 两处 stage-lend 默认 ON）→ 公开 patch。
+- 结论：MIT 允许修改并用 AGPL-3.0 发布组合（保留上游版权/许可文本即可）；MIT→AGPL 兼容；Apache-2.0 (KVMem) 与 GPLv3/AGPLv3 兼容。
+- README 标题区加「基于 PolyStrata v0.2.20-poly.18（MIT）修改」+ LICENSE-AUDIT 链接。
+
 ## v1.6.154 — 2026-12-27 14:50
 
 ### 128K 默认档 → BasinKV int8（poly18-mod）：真 128K 68.6 tok/s（用户：哪个快就用哪个）

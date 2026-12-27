@@ -4,6 +4,8 @@
 
 **一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** 生产 8083 默认档 = **poly18-mod + BasinKV int8（stage-lend ON）**：**真 128K 上下文 68.6 · 256K 69.7 · 512K 66.4 tok/s**（needle 真 prompt）。m400 短屏最佳 = poly15 native 87.14（短≠长上下文，已标 legacy）。**按上下文点一下选最优（2060 面板 4 个档位按钮）：128K / 256K / 512K → BasinKV int8，1M → wht_int4 legacy**。3 个引擎可选：poly18-mod / KVMem v0.20.poly1 / sm75 seppia v0.6.4（面板「引擎 N/3 ▾」，各带优/劣）。
 
+> **基于 PolyStrata v0.2.20-poly.18（MIT）修改**（poly18-mod：stage-lend 默认 ON）；另参考 KVMem v0.20（Apache-2.0）。上游版权与许可见 [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) · 合规自查看 [docs/LICENSE-AUDIT.md](docs/LICENSE-AUDIT.md)。
+
 [![License](https://img.shields.io/badge/License-AGPL--3.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
 ![GPU](https://img.shields.io/badge/GPU-RTX%202060%206GB%20tested-0f766e)
@@ -13,7 +15,7 @@
 
 </div>
 
-> **版本：v1.6.154** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.155** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -37,6 +39,7 @@
 | **v1.6.152** | 2026-12-27 00:26 | **修正 v1.6.151 遗漏：repo 模板 native-8083.json 去 --batch 2 + display_name 回 poly15（一键 128K 才真 1643 槽）；benchmarks §115 槽位口径（生产=1643→87.14）** | configs/rtx2060-6gb/native-8083.json · docs/benchmarks.md §115 |
 | **v1.6.153** | 2026-12-27 01:15 | **128K 真长上下文实测：native poly15 54.5–61.3 → BasinKV int8 68.6 tok/s（§116）；更正「128K 87.14」为 m400 短屏口径** | docs/benchmarks.md §116 |
 | **v1.6.154** | 2026-12-27 14:50 | **按用户指示：128K 默认档切 BasinKV int8（poly18-mod）→ 真 128K 68.6（native 54.5–61.3 否）；catalog default + live .engine-mode=basinkv-int8 + kvmem preset exe→poly18-mod** | docs/benchmarks.md §116 · catalog/engines.json |
+| **v1.6.155** | 2026-12-27 15:00 | **开源协议合规自查 docs/LICENSE-AUDIT.md；README 明写「基于 PolyStrata v0.2.20-poly.18（MIT）修改」** | docs/LICENSE-AUDIT.md · docs/THIRD-PARTY-NOTICES.md |
 | **v1.6.151** | 2026-12-26 22:55 | **128K 生产回巅峰：exe poly18-mod→poly15 + 去掉 --batch 2（专家槽 1441→1643）· m400 中位 87.14 ≈ 87.7；bk148 同批 A/B 平手 poly18-mod；catalog 默认档切 poly15；一键=官方 poly18+env ≈ poly15** | catalog/engines.json · docs/benchmarks.md §115 · native-8083.json · docs/TUTORIAL.md |
 | **v1.6.149** | 2026-12-26 17:06 | **一键部署 EXE 安装器 BigFatFish2060-Setup.exe：双击自动检查+拉 poly18 官方引擎+stage-lend env+模型+写配置+启动 8083；引擎源 poly15→poly18 官方 release（=poly18-mod 行为）** | deploy/BfeSetup.cs · deploy/oneclick-2060.ps1 · docs/ONECLICK.md |
 | **v1.6.150** | 2026-12-26 18:20 | **公开源码补丁 + 复刻步骤（docs/SOURCE.md）：poly18-mod stage-lend default patch + poly19-mod patch** | docs/SOURCE.md · patches/polystrata-poly18-mod-stage-lend-default.patch · patches/polystrata-poly19-mod-stage-lend-default.patch |

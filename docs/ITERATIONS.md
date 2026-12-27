@@ -233,3 +233,4 @@
 | **v1.6.152** | 2026-12-27 00:26 | **修正 v1.6.151 遗漏：repo 模板 native-8083.json 去 --batch 2（一键 128K 才真 1643 槽）+ display_name 回 poly15；benchmarks §115 槽位口径修正（生产=1643槽→87.14，非~1420）** | configs/rtx2060-6gb/native-8083.json · docs/benchmarks.md §115（实测：主控生产 m400 + bk148） |
 | **v1.6.153** | 2026-12-27 01:15 | **128K 真长上下文实测（native 54.5–61.3 vs BasinKV 68.6）；更正 m400 口径** | docs/benchmarks.md §116 |
 | **v1.6.154** | 2026-12-27 14:50 | **128K 默认档切 BasinKV int8（poly18-mod）→ 真 128K 68.6 tok/s；poly15 native 标 legacy** | docs/benchmarks.md §116 · catalog/engines.json |
+| **v1.6.155** | 2026-12-27 15:00 | **开源协议合规自查 docs/LICENSE-AUDIT.md + README 明写「基于 PolyStrata (MIT) 修改」** | docs/LICENSE-AUDIT.md |
