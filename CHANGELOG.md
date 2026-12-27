@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.154 — 2026-12-27 14:50
+
+### 128K 默认档 → BasinKV int8（poly18-mod）：真 128K 68.6 tok/s（用户：哪个快就用哪个）
+- 依据 §116：真 128K needle（125,661 token）native poly15 54.5–61.3 → BasinKV int8 68.6 tok/s。
+- catalog：`rtx2060-poly18mod-basinkv-int8` 设为 default（decode_by_ctx 加 131072:68.6，label 改 128K–512K）；`rtx2060-poly15-native-128k` 去 default、标 legacy（m400 短屏 87.14）。
+- live：`.engine-mode=basinkv-int8`；kvmem preset-basinkv-int8.json exe → poly18-mod；8083 已重启 loaded（ctx 589824）。
+
 ## v1.6.153 — 2026-12-27 01:15
 
 ### 128K 真长上下文实测 + 更正口径（benchmarks §116）

@@ -2,18 +2,18 @@
 
 # 大肥鱼引擎 · BigFatFish Engine
 
-**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** 生产 8083 默认档 128K = **PolyStrata poly15**（无 --batch · 1643 专家槽）；256K/512K = poly18-mod（stage-lend ON）。**按上下文点一下选最优（2060 面板 4 个档位按钮）：128K native 87.14 · 256K BasinKV int8 69.7 · 512K BasinKV int8 66.4 · 1M wht_int4 57.4（legacy，暂停）**；prefill 16K 最好 **922.4**（poly15 时代；`STRATA_POLY_READ_MIB=512` + `--stage-ring 1 --stage-next 1`）。3 个引擎可选：poly18-mod / KVMem v0.20.poly1 / sm75 seppia v0.6.4（面板「引擎 N/3 ▾」，各带优/劣）。
+**一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** 生产 8083 默认档 = **poly18-mod + BasinKV int8（stage-lend ON）**：**真 128K 上下文 68.6 · 256K 69.7 · 512K 66.4 tok/s**（needle 真 prompt）。m400 短屏最佳 = poly15 native 87.14（短≠长上下文，已标 legacy）。**按上下文点一下选最优（2060 面板 4 个档位按钮）：128K / 256K / 512K → BasinKV int8，1M → wht_int4 legacy**。3 个引擎可选：poly18-mod / KVMem v0.20.poly1 / sm75 seppia v0.6.4（面板「引擎 N/3 ▾」，各带优/劣）。
 
 [![License](https://img.shields.io/badge/License-AGPL--3.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
 ![GPU](https://img.shields.io/badge/GPU-RTX%202060%206GB%20tested-0f766e)
-![Speed](https://img.shields.io/badge/128K-87.14%20tok%2Fs-2563eb)
+![Speed](https://img.shields.io/badge/128K-68.6%20tok%2Fs-2563eb)
 
 [小白三步走](docs/QUICKSTART.md) · [实测数据](docs/benchmarks.md) · [**版本迭代**](docs/ITERATIONS.md) · [**AI 更新规则**](AGENTS.md) · [GPU 支持](docs/GPU-SUPPORT.md) · [模型下载](#模型下载)
 
 </div>
 
-> **版本：v1.6.153** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.154** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -25,7 +25,7 @@
 > ### 👉 直接下载 [BigFatFish2060-Setup.exe](https://raw.githubusercontent.com/lilipublic/BigFatFishEngine/main/BigFatFish2060-Setup.exe)，双击就行，别的它会自动拉。
 > ⚠️ 未签名 exe：浏览器下载后双击可能弹 SmartScreen「Windows 已保护你的 PC」→ **更多信息** → **仍要运行**（正常现象；源码 [deploy/BfeSetup.cs](deploy/BfeSetup.cs) 可用 csc.exe 自编核对）。
 
-双击 EXE → **检查本机**（GPU/内存/磁盘/Python）→ **检查安装目录**（缺什么拉什么）→ 下 PolyStrata poly18 官方引擎 + stage-lend env（= poly18-mod 行为）+ terminal 源码 + UD-IQ4_XS 模型 2 片 32.0GB（sha256）→ 自动选 128K 默认档（catalog：128K 87.14 / 256K 69.7 / 512K 66.4 / 1M 57.4 legacy；一键=官方 poly18+stage-lend env ≈ poly15，bk148 打平）→ 写 8083 配置 → 启动 → 等 `/health` loaded。**以后再双击 = 直接启动。** 也可用仓库里的 `一键部署.cmd`（效果相同）。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
+双击 EXE → **检查本机**（GPU/内存/磁盘/Python）→ **检查安装目录**（缺什么拉什么）→ 下 PolyStrata poly18 官方引擎 + stage-lend env（= poly18-mod 行为）+ terminal 源码 + UD-IQ4_XS 模型 2 片 32.0GB（sha256）→ 自动选 128K 默认档（catalog：128K 68.6 / 256K 69.7 / 512K 66.4 / 1M 57.4 legacy；一键=官方 poly18+stage-lend env ≈ poly15，bk148 打平）→ 写 8083 配置 → 启动 → 等 `/health` loaded。**以后再双击 = 直接启动。** 也可用仓库里的 `一键部署.cmd`（效果相同）。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
 > 需要：Windows 10/11 x64 · NVIDIA 驱动 580+ · ≥6GB 显存 · ≥32GB 内存（48GB 推荐）· ≥75GB 空闲磁盘 · **Python 3.10+ 在 PATH** · 能访问 GitHub（下引擎；模型走 hf-mirror）。
 
 ## 📋 版本迭代说明
@@ -36,6 +36,7 @@
 |---|---|---|
 | **v1.6.152** | 2026-12-27 00:26 | **修正 v1.6.151 遗漏：repo 模板 native-8083.json 去 --batch 2 + display_name 回 poly15（一键 128K 才真 1643 槽）；benchmarks §115 槽位口径（生产=1643→87.14）** | configs/rtx2060-6gb/native-8083.json · docs/benchmarks.md §115 |
 | **v1.6.153** | 2026-12-27 01:15 | **128K 真长上下文实测：native poly15 54.5–61.3 → BasinKV int8 68.6 tok/s（§116）；更正「128K 87.14」为 m400 短屏口径** | docs/benchmarks.md §116 |
+| **v1.6.154** | 2026-12-27 14:50 | **按用户指示：128K 默认档切 BasinKV int8（poly18-mod）→ 真 128K 68.6（native 54.5–61.3 否）；catalog default + live .engine-mode=basinkv-int8 + kvmem preset exe→poly18-mod** | docs/benchmarks.md §116 · catalog/engines.json |
 | **v1.6.151** | 2026-12-26 22:55 | **128K 生产回巅峰：exe poly18-mod→poly15 + 去掉 --batch 2（专家槽 1441→1643）· m400 中位 87.14 ≈ 87.7；bk148 同批 A/B 平手 poly18-mod；catalog 默认档切 poly15；一键=官方 poly18+env ≈ poly15** | catalog/engines.json · docs/benchmarks.md §115 · native-8083.json · docs/TUTORIAL.md |
 | **v1.6.149** | 2026-12-26 17:06 | **一键部署 EXE 安装器 BigFatFish2060-Setup.exe：双击自动检查+拉 poly18 官方引擎+stage-lend env+模型+写配置+启动 8083；引擎源 poly15→poly18 官方 release（=poly18-mod 行为）** | deploy/BfeSetup.cs · deploy/oneclick-2060.ps1 · docs/ONECLICK.md |
 | **v1.6.150** | 2026-12-26 18:20 | **公开源码补丁 + 复刻步骤（docs/SOURCE.md）：poly18-mod stage-lend default patch + poly19-mod patch** | docs/SOURCE.md · patches/polystrata-poly18-mod-stage-lend-default.patch · patches/polystrata-poly19-mod-stage-lend-default.patch |
@@ -75,14 +76,14 @@
 - 仓库自带的**便携版**（`dashboard/panel.mjs`，单文件 node，无外部依赖），**不依赖** `D:\HarnessWork\kvmem` 作者路径
 - 改端口/API：环境变量 `BFE_PORT`（默认 8095）、`BFE_API`（默认 `http://127.0.0.1:8083`）、`BFE_NODE`（node 路径）
 - 前提：引擎已按 docs/QUICKSTART.md 起在 8083（面板本身不启动引擎）
-- 本机现状（v1.6.151）：8083 = poly15 native 128K loaded（87.14）；其它档：256K 69.7 / 512K 66.4 / 1M 57.4（legacy）。
+- 本机现状（v1.6.154）：8083 = poly18-mod + BasinKV int8 loaded（ctx 589824）；真 128K 68.6 · 256K 69.7 · 512K 66.4 · 1M 57.4（legacy）。
 - 面板修正（v1.6.55）：没有「本次启动样本」时**不再显示「上次 87.3」**（那是 PolyStrata 旧会话的数，会误导）；「最近请求」只列本次启动的。v1.6.96 起门槛 ≥50 token（100-token 跑分也计入）。
 
 ## 实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5）
 
 | 项 | 结果 |
 |---|---|
-| **decode 速度**（m400，3×400 token） | 当前生产 128K（poly15）：**87.14**；按档最优：256K **69.7** · 512K **66.4**（BasinKV int8 + stage-lend）· 1M **57.4**（wht_int4，legacy） |
+| **decode 速度**（真 prompt needle）| **128K 68.6** · 256K **69.7** · 512K **66.4**（poly18-mod + BasinKV int8 + stage-lend）；1M **57.4**（wht_int4，legacy）；m400 短屏（poly15 native，旧口径）= 87.14 |
 | 上下文 | `--max-context` 可设 **1,048,576**；默认配方 6GB 实测 133K 就满显存。加压 `--vram-reserve-mib 512` → 150K；再加 `--kv-resident 32768` → 333K；**1,044,507 token 于 2026-12-20 00:58 端到端通过（HTTP 200，prefill 12,095.7 s = 86.4 tok/s，3h21m）** → §27｜v1.6.40 起生产 8083 默认 `--max-context 131072`（`/v1/models` 也报 131072）|
 | 28 题（thinking-on） | **28/28**（genTps 86–92；256K BasinKV int8 配置亦 28/28，v1.6.104） |
 | 89 题混编（MMLU-Pro/CMMLU/GSM8K/HumanEval/IFEval） | **66/89 = 74.2%**（与 UP 的 IQ4_XS 成绩一致） |
@@ -105,7 +106,7 @@
 - 把 `--vram-reserve-mib` 从 256 提到 **512**：150,057 token 通过（833.7 tok/s）；再大（~333K）→ `no VRAM for the attention cache`。
 - 再加 **`--kv-resident 32768`**（KV 放主机内存，只驻留 32768 格）：**333,397 token 通过**（prefill 701.8 tok/s，decode 29.6 tok/s）。
 - **1M：`--kv-resident 32768 --vram-reserve-mib 512` → 1,044,507 token 通过（HTTP 200，2026-12-20 00:58）**：prefill 12,095.7 s（**86.4 tok/s 平均**），8 token 421 ms（19.0 tok/s），**总 12,097 s ≈ 3h21m**；前期 ~830 tok/s，450K 后 50–100 tok/s。→ 6GB 上「能跑通但很慢」；日常用 128K 档。
-- **现在怎么选上下文**：2060 面板顶部 4 个档位按钮 `128K / 256K / 512K / 1M` → 点一下切该档**最优配置**（128K→native poly18-mod；256K/512K→BasinKV int8 + stage-lend；1M→wht_int4 legacy）。旧「预设」下拉已删（v1.6.92）。实测：256K 69.7 · 512K 66.4 · 1M 57.4。详见 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)
+- **现在怎么选上下文**：2060 面板顶部 4 个档位按钮 `128K / 256K / 512K / 1M` → 点一下切该档**最优配置**（128K/256K/512K→BasinKV int8 + stage-lend；1M→wht_int4 legacy）。旧「预设」下拉已删（v1.6.92）。实测：128K 68.6 · 256K 69.7 · 512K 66.4 · 1M 57.4。详见 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)
 
 ## 最低启动要求（本套 8083 生产配置，实测）
 

@@ -1754,3 +1754,5 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - 对比：native 54.5–61.3 → BasinKV 68.6（**+12%~+26%**）。
 - 数据：ledger `bk150-128k-true-needle-poly15` / `-r2` / `bk151-128k-basinkv-int8-needle`；`tune2/128K-TRUE-SPEED.md`。
 - 结论：**128K 真长上下文用 BasinKV int8 那套配置更快**（与 256K/512K 同一套）；m400 短屏 poly15 native 87.14 是另一个口径（短=快不代表长上下文）。
+
+- **2026-12-27 14:50 采纳（用户：哪个引擎更快就直接上）**：128K 默认档 → `rtx2060-poly18mod-basinkv-int8`（catalog default；live `.engine-mode=basinkv-int8`；8083 loaded ctx 589824）；`rtx2060-poly15-native-128k` 去 default、标 legacy（m400 短屏口径）。
