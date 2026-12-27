@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.156 — 2026-12-27 16:55
+
+### 128K 专用档：BasinKV int8 + --max-context 131072 → 74.4 tok/s（+21%）
+- bk157/158 同批 A/B：ctx131072 74.4/72.6 vs ctx589824 61.4/62.3；专家槽 1607/1611 vs 1563/1574；gate28 28/28。
+- 新 catalog 默认入口 rtx2060-poly18mod-basinkv-int8-128k（config preset-basinkv-int8-128k.json，ctx 131072）；原 rtс2060-poly18mod-basinkv-int8 改 256K–512K 用（ctx589824）。
+- live preset max-context→131072；8083 重启 loaded ctx131072。
+- benchmarks §117；ledger bk156–158。
+
 ## v1.6.155 — 2026-12-27 15:00
 
 ### 开源协议合规自查（docs/LICENSE-AUDIT.md）+ README 明写上游署名

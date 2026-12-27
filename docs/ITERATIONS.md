@@ -234,3 +234,4 @@
 | **v1.6.153** | 2026-12-27 01:15 | **128K 真长上下文实测（native 54.5–61.3 vs BasinKV 68.6）；更正 m400 口径** | docs/benchmarks.md §116 |
 | **v1.6.154** | 2026-12-27 14:50 | **128K 默认档切 BasinKV int8（poly18-mod）→ 真 128K 68.6 tok/s；poly15 native 标 legacy** | docs/benchmarks.md §116 · catalog/engines.json |
 | **v1.6.155** | 2026-12-27 15:00 | **开源协议合规自查 docs/LICENSE-AUDIT.md + README 明写「基于 PolyStrata (MIT) 修改」** | docs/LICENSE-AUDIT.md |
+| **v1.6.156** | 2026-12-27 16:55 | **128K 专用档 BasinKV int8 + ctx 131072 → 74.4 tok/s（+21%）；gate28 28/28** | docs/benchmarks.md §117 |

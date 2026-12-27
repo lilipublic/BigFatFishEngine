@@ -1756,3 +1756,24 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - 结论：**128K 真长上下文用 BasinKV int8 那套配置更快**（与 256K/512K 同一套）；m400 短屏 poly15 native 87.14 是另一个口径（短=快不代表长上下文）。
 
 - **2026-12-27 14:50 采纳（用户：哪个引擎更快就直接上）**：128K 默认档 → `rtx2060-poly18mod-basinkv-int8`（catalog default；live `.engine-mode=basinkv-int8`；8083 loaded ctx 589824）；`rtx2060-poly15-native-128k` 去 default、标 legacy（m400 短屏口径）。
+
+
+## §117 128K 专用档：BasinKV int8 + `--max-context 131072` → 74.4 tok/s（ctx 589824 61.4 → +21%）— 2026-12-27 16:50
+
+- 背景：128K 真上下文 needle prompt 125,661 token。bk151 测 BasinKV int8 ctx589824 = 68.6。bk157/158 同批 A/B：**降 ctx → KV 少占显存 → 专家槽多 → decode 更快**：
+
+  | arm | ctx | 槽 | needle decode@125,661 |
+  |---|---:|---:|---:|
+  | bk157-base | 589824 | 1563 | 61.4 |
+  | bk157-ctx147k | 147456 | 1594 | 68.6 |
+  | **bk157-ctx131k** | **131072** | **1607** | **74.4** |
+  | bk157-p18mod-native | 131072 | 1643 | 56.1 |
+  | bk158-base | 589824 | 1574 | 62.3 |
+  | **bk158-ctx131k** | **131072** | **1611** | **72.6**（gate28 28/28）|
+
+- **两批一致：ctx131072 74.4 / 72.6 vs ctx589824 61.4 / 62.3 → +16~21%**；gate28 = **28/28**（数学9/9 逻辑4/4 推理6/6 知识6/6 指令3/3）。
+- bk156（误用 150,441-token prompt 的一批）：res4096 57.6、res8192 58.9、cap6 64.6、cap10 62.2、cap12 63.5、base(res2048/cap8) 68.0 最好 → **res2048/cap8 已是最优**。
+- 对照：poly18-mod native（无 basinkv）@131k = 56.1 输给 basinkv。
+- **采纳（v1.6.156）**：新 catalog 默认入口 `rtx2060-poly18mod-basinkv-int8-128k`（`configs/rtx2060-6gb/preset-basinkv-int8-128k.json`，ctx 131072，74.4）；live preset `kvmem/preset-basinkv-int8.json` 的 `--max-context` → 131072，8083 loaded **ctx 131072**。
+- ⚠️ 这是 **128K 专用档**：ctx 131072 封顶，跑不了 256K/512K；大上下文仍用 ctx 589824 的 `rtx2060-poly18mod-basinkv-int8`（256K 69.7 / 512K 66.4）。
+- 数据：ledger bk156–bk158；tune2/STATE.md。
