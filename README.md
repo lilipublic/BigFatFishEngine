@@ -15,7 +15,7 @@
 
 </div>
 
-> **版本：v1.6.156** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.157** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -27,7 +27,7 @@
 > ### 👉 直接下载 [BigFatFish2060-Setup.exe](https://raw.githubusercontent.com/lilipublic/BigFatFishEngine/main/BigFatFish2060-Setup.exe)，双击就行，别的它会自动拉。
 > ⚠️ 未签名 exe：浏览器下载后双击可能弹 SmartScreen「Windows 已保护你的 PC」→ **更多信息** → **仍要运行**（正常现象；源码 [deploy/BfeSetup.cs](deploy/BfeSetup.cs) 可用 csc.exe 自编核对）。
 
-双击 EXE → **检查本机**（GPU/内存/磁盘/Python）→ **检查安装目录**（缺什么拉什么）→ 下 PolyStrata poly18 官方引擎 + stage-lend env（= poly18-mod 行为）+ terminal 源码 + UD-IQ4_XS 模型 2 片 32.0GB（sha256）→ 自动选 128K 默认档（catalog：128K 68.6 / 256K 69.7 / 512K 66.4 / 1M 57.4 legacy；一键=官方 poly18+stage-lend env ≈ poly15，bk148 打平）→ 写 8083 配置 → 启动 → 等 `/health` loaded。**以后再双击 = 直接启动。** 也可用仓库里的 `一键部署.cmd`（效果相同）。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
+双击 EXE → **检查本机**（GPU/内存/磁盘/Python）→ **检查安装目录**（每次刷新小文件）→ 下 PolyStrata poly18 官方引擎 + stage-lend env（= poly18-mod 行为）+ terminal 源码 → **模型**：默认下 UD-IQ4_XS 2 片 32.0GB（sha256）；**已有本地 Qwen4-35B-A3B GGUF 就直接用（自动扫描/按提示选，或 `-ModelPath <gguf>`，不下 32GB）** → 自动选 catalog 默认档 BasinKV int8 ctx131072（128K 74.4 / 256K 69.7 / 512K 66.4 / 1M 57.4 legacy）→ 写 8083 配置 → 启动 → 等 `/health` loaded。**以后再双击 = 直接启动。** 也可用仓库里的 `一键部署.cmd`（效果相同）。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
 > 需要：Windows 10/11 x64 · NVIDIA 驱动 580+ · ≥6GB 显存 · ≥32GB 内存（48GB 推荐）· ≥75GB 空闲磁盘 · **Python 3.10+ 在 PATH** · 能访问 GitHub（下引擎；模型走 hf-mirror）。
 
 ## 📋 版本迭代说明
@@ -36,6 +36,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.157** | 2026-12-27 23:58 | **一键部署：已有本地 Qwen4 GGUF 就直接用（自动扫描/按提示选/`-ModelPath`，不下 32GB；校验 arch=qwen4exp）；EXE 每次刷新小文件 + 透传参数 + 补上 128K 默认档 config** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs · docs/ONECLICK.md |
 | **v1.6.152** | 2026-12-27 00:26 | **修正 v1.6.151 遗漏：repo 模板 native-8083.json 去 --batch 2 + display_name 回 poly15（一键 128K 才真 1643 槽）；benchmarks §115 槽位口径（生产=1643→87.14）** | configs/rtx2060-6gb/native-8083.json · docs/benchmarks.md §115 |
 | **v1.6.153** | 2026-12-27 01:15 | **128K 真长上下文实测：native poly15 54.5–61.3 → BasinKV int8 68.6 tok/s（§116）；更正「128K 87.14」为 m400 短屏口径** | docs/benchmarks.md §116 |
 | **v1.6.154** | 2026-12-27 14:50 | **按用户指示：128K 默认档切 BasinKV int8（poly18-mod）→ 真 128K 68.6（native 54.5–61.3 否）；catalog default + live .engine-mode=basinkv-int8 + kvmem preset exe→poly18-mod** | docs/benchmarks.md §116 · catalog/engines.json |

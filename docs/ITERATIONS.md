@@ -235,3 +235,4 @@
 | **v1.6.154** | 2026-12-27 14:50 | **128K 默认档切 BasinKV int8（poly18-mod）→ 真 128K 68.6 tok/s；poly15 native 标 legacy** | docs/benchmarks.md §116 · catalog/engines.json |
 | **v1.6.155** | 2026-12-27 15:00 | **开源协议合规自查 docs/LICENSE-AUDIT.md + README 明写「基于 PolyStrata (MIT) 修改」** | docs/LICENSE-AUDIT.md |
 | **v1.6.156** | 2026-12-27 16:55 | **128K 专用档 BasinKV int8 + ctx 131072 → 74.4 tok/s（+21%）；gate28 28/28** | docs/benchmarks.md §117 |
+| **v1.6.157** | 2026-12-27 23:58 | **一键部署：已有本地 Qwen4 GGUF 就直接用（扫描/编号/`-ModelPath`，不下 32GB；arch≠qwen4exp 拒绝）；EXE 每次刷新小文件、透传参数、补 128K 默认档 config** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs · docs/ONECLICK.md |

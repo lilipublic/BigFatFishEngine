@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.157 — 2026-12-27 23:58
+
+### 一键部署：已有本地 Qwen4 GGUF 就不用下 32GB（+ EXE 缓存/参数修复）
+- 反馈（RTX 4060 Laptop 8GB，本地已有模型）：一键部署无条件下 32GB。`oneclick-2060.ps1` 新增本地模型扫描（InstallDir/Downloads/Desktop/Documents/models/LM Studio，≥500MB）/编号选择/粘贴路径；`-ModelPath` 校验存在 + GGUF `general.architecture=qwen4exp`（非 Qwen4 拒绝）+ 分片齐全；确认后 `--model` 指向本地文件，跳过下载。
+- `BfeSetup.cs`：每次双击刷新 repo 小文件（旧版只在缺失时下载 → 拿不到更新）；命令行参数透传给 ps1（如 `-ModelPath ...`）；RepoFiles 补上 v1.6.156 落下的 `configs/rtx2060-6gb/preset-basinkv-int8-128k.json`（否则 catalog 默认档在 2060 上找不到模板）。重编 `BigFatFish2060-Setup.exe`（9216 B）。
+- 本机 scratch 测：`-SkipEngine -ModelPath <真 Qwen4 GGUF> -NoStart` → config 的 `--model` 指向本地路径、ctx131072、BasinKV int8、stage-lend env ✓；arch=llama 假 GGUF 被拒 ✓。未登记显卡仍 warning，走 128K native 默认（不保证）。
+- `docs/ONECLICK.md` 更新默认档（BasinKV int8 128K 74.4）与本地模型说明。
+
 ## v1.6.156 — 2026-12-27 16:55
 
 ### 128K 专用档：BasinKV int8 + --max-context 131072 → 74.4 tok/s（+21%）

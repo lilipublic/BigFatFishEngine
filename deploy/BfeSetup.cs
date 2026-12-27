@@ -6,8 +6,10 @@
 //   1. Makes sure the small deploy files (oneclick/start ps1, catalog, configs, expert profiles)
 //      are present under <InstallDir>\repo  (downloaded from the GitHub repo; jsdelivr CDN fallback).
 //   2. First run (no config yet)  -> runs deploy\oneclick-2060.ps1 (downloads engine + ~32GB model,
-//      writes config, starts 8083, waits for /health loaded).
+//      or uses an existing local Qwen4 GGUF, writes config, starts 8083, waits for /health loaded).
 //      Later runs (config present) -> runs deploy\start-2060.ps1 (just starts the already-deployed engine).
+//      Extra command-line args are forwarded to the ps1, e.g. -ModelPath D:\models\qwen4.gguf -NoStart.
+//      Every run refreshes the small deploy files (they used to be cached forever).
 // The heavy downloads (engine zip, model) are done by the ps1 via curl.exe (resume + sha256), not here.
 // This file is intentionally ASCII-only so the legacy csc.exe reads it on any codepage.
 
@@ -27,6 +29,7 @@ internal static class BfeSetup
         "deploy/start-2060.ps1",
         "catalog/engines.json",
         "configs/rtx2060-6gb/native-8083.json",
+        "configs/rtx2060-6gb/preset-basinkv-int8-128k.json",
         "configs/rtx2060-6gb/preset-basinkv-int8.json",
         "configs/rtx2060-6gb/preset-basinkv-1m.json",
         "configs/rtx2060-6gb/expert-profile-trained.bin",
@@ -51,24 +54,34 @@ internal static class BfeSetup
         string dest = Path.Combine(RepoDir, relative.Replace('/', Path.DirectorySeparatorChar));
         string dir = Path.GetDirectoryName(dest);
         if (!Directory.Exists(dir)) { Directory.CreateDirectory(dir); }
-        if (File.Exists(dest)) { return; }
+        string tmp = dest + ".dl";
         Console.WriteLine("[get] " + relative);
-        bool ok = true;
-        try { Download(RawBase + relative, dest); }
-        catch { ok = false; }
+        bool ok = false;
+        Exception last = null;
+        try { Download(RawBase + relative, tmp); ok = true; }
+        catch (Exception ex) { last = ex; }
         if (!ok)
         {
-            try { Download(CdnBase + relative, dest); }
-            catch (Exception ex)
-            {
-                throw new Exception("could not download " + relative + " (tried GitHub raw + jsdelivr CDN). " +
-                    "Check network / GitHub access, or clone the repo and run deploy\\oneclick-2060.ps1 directly. (" +
-                    ex.Message + ")");
-            }
+            try { Download(CdnBase + relative, tmp); ok = true; }
+            catch (Exception ex) { last = ex; }
         }
+        if (ok)
+        {
+            try { File.Copy(tmp, dest, true); File.Delete(tmp); return; }
+            catch (Exception ex) { last = ex; }
+        }
+        if (File.Exists(dest))
+        {
+            Console.WriteLine("[warn] could not refresh " + relative + " (" + last.Message + "); using cached copy.");
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            return;
+        }
+        throw new Exception("could not download " + relative + " (tried GitHub raw + jsdelivr CDN). " +
+            "Check network / GitHub access, or clone the repo and run deploy\\oneclick-2060.ps1 directly. (" +
+            (last == null ? "unknown" : last.Message) + ")");
     }
 
-    private static void Run()
+    private static void Run(string[] args)
     {
         Console.WriteLine("BigFatFish Engine - RTX 2060 6GB one-click setup");
         Console.WriteLine("Install dir: " + InstallDir);
@@ -86,14 +99,19 @@ internal static class BfeSetup
         }
         else
         {
-            Console.WriteLine("First run - will download the engine + model (~32GB), then start 8083.");
+            Console.WriteLine("First run - will download the engine + model (~32GB), or use a local GGUF, then start 8083.");
             ps1 = Path.Combine(deployDir, "oneclick-2060.ps1");
         }
         Console.WriteLine();
 
         ProcessStartInfo psi = new ProcessStartInfo();
         psi.FileName = "powershell.exe";
-        psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File \"" + ps1 + "\" -InstallDir \"" + InstallDir + "\"";
+        string extra = "";
+        if (args != null)
+        {
+            foreach (string a in args) { extra += " \"" + a.Replace("\"", "\\\"") + "\""; }
+        }
+        psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File \"" + ps1 + "\" -InstallDir \"" + InstallDir + "\"" + extra;
         psi.UseShellExecute = false;
         psi.WorkingDirectory = RepoDir;
         int code;
@@ -118,12 +136,12 @@ internal static class BfeSetup
         try { Console.ReadKey(true); } catch { }
     }
 
-    private static void Main()
+    private static void Main(string[] args)
     {
         try { Console.OutputEncoding = System.Text.Encoding.UTF8; } catch { }
         try
         {
-            Run();
+            Run(args);
         }
         catch (Exception ex)
         {
