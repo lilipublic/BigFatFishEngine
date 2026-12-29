@@ -236,3 +236,4 @@
 | **v1.6.155** | 2026-12-27 15:00 | **开源协议合规自查 docs/LICENSE-AUDIT.md + README 明写「基于 PolyStrata (MIT) 修改」** | docs/LICENSE-AUDIT.md |
 | **v1.6.156** | 2026-12-27 16:55 | **128K 专用档 BasinKV int8 + ctx 131072 → 74.4 tok/s（+21%）；gate28 28/28** | docs/benchmarks.md §117 |
 | **v1.6.157** | 2026-12-27 23:58 | **一键部署：已有本地 Qwen4 GGUF 就直接用（扫描/编号/`-ModelPath`，不下 32GB；arch≠qwen4exp 拒绝）；EXE 每次刷新小文件、透传参数、补 128K 默认档 config** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs · docs/ONECLICK.md |
+| **v1.6.158** | 2026-12-29 18:41 | **2060 面板遥测/控件真值修正：显存改 Windows WDDM 真值（5,408 MiB，不再用引擎 5,677）；内存/CPU 系统直采；128K 档改 BasinKV ctx131072、256/512K→ctx589824 真切换；极速/稳准仅 KVMem 显示；诊断不自动套预设；聊天页上下文动态** | dashboard/dashboard-v3-2060.mjs · dashboard/chat.html · docs/DASHBOARD-STANDARD.md |

@@ -84,7 +84,7 @@ select:focus{border-color:#31518a}
   <button class="btn" id="clear">清空当前对话</button>
 </header>
 <main><div class="wrap" id="list">
-  <div class="msg ai"><div class="av">AI</div><div style="min-width:0;flex:1"><div class="bub"><p>你好，我是本地跑的 <strong>Qwen4-35B-A3B</strong>（UD-IQ4_XS，大肥鱼引擎，上下文 1,048,576）。</p><p>直接问就行：<strong>代码块右上角有「复制」</strong>，整段回复下面也有「复制全文」。</p></div></div></div>
+  <div class="msg ai"><div class="av">AI</div><div style="min-width:0;flex:1"><div class="bub"><p>你好，我是本地跑的 <strong>Qwen4-35B-A3B</strong>（UD-IQ4_XS，大肥鱼引擎，<span id="ctxNote">上下文上限读取中…</span>）。</p><p>直接问就行：<strong>代码块右上角有「复制」</strong>，整段回复下面也有「复制全文」。</p></div></div></div>
 </div></main>
 <footer>
   <div class="box">
@@ -111,6 +111,7 @@ const hist=[];
 // —— 对话持久化：按模型分别保存，切换模型不会丢 ——
 const STORE='kvmem.chat.v2';
 let threads={}, curModel='', models=[];
+var ctxText='上下文上限读取中…';
 function loadStore(){ try{ threads=JSON.parse(localStorage.getItem(STORE)||'{}')||{} }catch(e){ threads={} } }
 function saveStore(){ try{ localStorage.setItem(STORE,JSON.stringify(threads)) }catch(e){} }
 function saveThread(){ if(!curModel) return; threads[curModel]=hist.map(m=>Array.isArray(m.content)?{role:m.role,content:m.content.map(p=>p.type==='text'?p:{type:'text',text:'[\u56fe\u7247]'})}:m); saveStore() }
@@ -320,7 +321,7 @@ if(location.search.indexOf('demo')>=0){
 // —— 模型列表 / 切换 / 历史恢复 ——
 function renderEmpty(){
   const d=document.createElement('div'); d.className='msg ai'; d.id='empty';
-  d.innerHTML='<div class="av">AI</div><div style="min-width:0;flex:1"><div class="bub"><p>当前模型：<strong>'+esc(curModel||'未连接')+'</strong></p><p>直接问就行；代码块右上角有「复制」，整段回复下面有「复制全文」。换模型不会丢对话。</p></div></div>';
+  d.innerHTML='<div class="av">AI</div><div style="min-width:0;flex:1"><div class="bub"><p>当前模型：<strong>'+esc(curModel||'未连接')+'</strong> · <span id="ctxNote">'+esc(ctxText)+'</span></p><p>直接问就行；代码块右上角有「复制」，整段回复下面有「复制全文」。换模型不会丢对话。</p></div></div>';
   list.appendChild(d);
 }
 function renderThread(){
@@ -389,6 +390,12 @@ $('model').onchange=function(){ switchModel(this.value) };
 document.addEventListener('keydown',function(e){ if(e.key==='F5'){ e.preventDefault(); refreshModels() }});
 loadStore();
 refreshModels();
+fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){
+  var n=s.engine&&s.engine.max_context||s.health&&s.health.max_context;
+  ctxText=n?('当前上下文上限 '+Number(n).toLocaleString()+' tokens'):'上下文上限未知';
+  var el=document.getElementById('ctxNote');
+  if(el) el.textContent=ctxText;
+}).catch(function(){ ctxText='上下文上限未知'; var el=document.getElementById('ctxNote'); if(el) el.textContent=ctxText; });
 q.focus();</script><div id="pv">
   <div class="bar"><b id="pvTitle">运行预览</b><span class="spacer"></span>
     <button class="btn" id="pvNew">新窗口打开</button>

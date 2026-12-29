@@ -4,6 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import { spawn, execFileSync } from 'node:child_process';
 import net from 'node:net';
+import os from 'node:os';
 
 const PORT = Number(process.env.PORT || 8095);
 const HOST = '127.0.0.1';
@@ -95,6 +96,96 @@ async function get(path, ms = 4500) {
 }
 
 let lastHw = {};
+let lastHwAt = 0;
+let lastMetricsAt = 0;
+
+// --- Independent host telemetry -------------------------------------------
+// Engine /metrics.hardware is only used for NVML-only extras (temp / power /
+// GPU util). Memory, CPU and dedicated VRAM come from the OS itself:
+//   * RAM/CPU : Node os (GlobalMemoryStatusEx + per-core tick deltas)
+//   * VRAM    : Windows WDDM counter \GPU Adapter Memory(*)\Dedicated Usage
+//               (nvidia-smi / NVML is broken on this unlocked RTX 2060)
+// The adapter total is read once from the display class registry key.
+const ENGINE_MODE_FILE = 'D:\\HarnessWork\\kvmem\\.engine-mode';
+function readEngineMode() {
+  try { return (fs.readFileSync(ENGINE_MODE_FILE, 'utf8').trim().toLowerCase() || 'kvmem'); } catch { return 'unknown'; }
+}
+
+let sysVram = { used: null, total: null, at: 0, instance: null, error: null };
+let sysCpu = { pct: null, at: 0 };
+let cpuLast = null;
+function sampleCpu() {
+  const cs = os.cpus();
+  let idle = 0, total = 0;
+  for (const c of cs) {
+    for (const k of ['user', 'nice', 'sys', 'idle', 'irq']) total += c.times[k] || 0;
+    idle += c.times.idle || 0;
+  }
+  if (cpuLast) {
+    const dt = total - cpuLast.total, di = idle - cpuLast.idle;
+    if (dt > 0) sysCpu = { pct: Math.max(0, Math.min(100, 100 * (1 - di / dt))), at: Date.now() };
+  }
+  cpuLast = { total, idle };
+}
+sampleCpu();
+setInterval(sampleCpu, 1000).unref();
+
+function readGpuTotalBytes() {
+  try {
+    const key = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}';
+    const out = execFileSync('reg.exe', ['query', key, '/s', '/v', 'HardwareInformation.qwMemorySize'],
+      { windowsHide: true, timeout: 4000 }).toString();
+    const m = out.match(/HardwareInformation\.qwMemorySize\s+REG_\w+\s+0x([0-9a-fA-F]+)/);
+    if (m) return Number.parseInt(m[1], 16);
+  } catch {}
+  return null;
+}
+sysVram.total = readGpuTotalBytes();
+
+function startVramSampler() {
+  if (process.platform !== 'win32') return;
+  const script = "$ErrorActionPreference='SilentlyContinue'; while($true){ $s=(Get-Counter '\\GPU Adapter Memory(*)\\Dedicated Usage' -ErrorAction SilentlyContinue).CounterSamples | Sort-Object CookedValue -Descending | Select-Object -First 1; if($s){ [Console]::Out.WriteLine(('{0}|{1}' -f $s.CookedValue,$s.InstanceName)); [Console]::Out.Flush() }; Start-Sleep -Milliseconds 2000 }";
+  let child;
+  try {
+    child = spawn('powershell.exe', ['-NoProfile', '-Command', script], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) { sysVram.error = String(e.message || e); return; }
+  let buf = '';
+  child.stdout.on('data', (d) => {
+    buf += d.toString();
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      const m = line.match(/^([0-9.]+)\|(.*)$/);
+      if (!m) continue;
+      const v = Number(m[1]);
+      if (Number.isFinite(v)) {
+        sysVram.used = v; sysVram.instance = m[2]; sysVram.at = Date.now(); sysVram.error = null;
+      }
+    }
+  });
+  child.stderr.on('data', () => {});
+  child.on('exit', () => { const t = setTimeout(startVramSampler, 5000); if (t.unref) t.unref(); });
+  child.on('error', (e) => { sysVram.error = String(e.message || e); });
+}
+startVramSampler();
+
+function sysInfo() {
+  const total = os.totalmem(), free = os.freemem();
+  return {
+    memTotalBytes: total,
+    memFreeBytes: free,
+    memUsedBytes: total - free,
+    cpuPercent: sysCpu.pct,
+    cpuModel: (os.cpus()[0] || {}).model || null,
+    cpuCount: os.cpus().length,
+    vramUsedBytes: sysVram.used,
+    vramTotalBytes: sysVram.total || lastHw.gpu_mem_total || null,
+    vramAt: sysVram.at || null,
+    vramInstance: sysVram.instance || null,
+    vramError: sysVram.error || null,
+    sampledAt: Date.now(),
+  };
+}
 const REQ_FILE = 'D:\\HarnessWork\\kvmem\\monitor\\requests.jsonl';
 let reqLog = [];
 const reqSeen = new Set();
@@ -134,6 +225,11 @@ async function status() {
   const h = await get('/health');
   const d = m.json || {};
   const hist = d.history || {};
+  if (m.ok) lastMetricsAt = Date.now();
+  if (m.ok && d.hardware) {
+    lastHw = mergeHw(lastHw, d.hardware);
+    lastHwAt = Date.now();
+  }
   return {
     now: Date.now(),
     up: m.ok && h.ok && !(h.json && h.json.loaded === false),
@@ -141,6 +237,8 @@ async function status() {
     model: await activeModel(),
     models: listModels(),
     health: h.json || null,
+    mode: readEngineMode(),
+    sys: sysInfo(),
     engine: (function () {
       const e = (lastEngine = mergeHw(lastEngine, d.engine));
       const f = d.engine || {};
@@ -149,7 +247,10 @@ async function status() {
       return e;
     })(),
     live: (lastLive = mergeHw(lastLive, d.live)),
-    hardware: (lastHw = mergeHw(lastHw, d.hardware)),
+    hardware: lastHw,
+    hardwareAt: lastHwAt || null,
+    hardwareFreshMs: lastHwAt ? (Date.now() - lastHwAt) : null,
+    metricsAt: lastMetricsAt || null,
     totals: (lastTotals = mergeHw(lastTotals, d.totals)),
     requests: (pushReqs(d.requests), reqLog.slice(0, 400)),
     static: d.hardware_static || {},
@@ -158,6 +259,18 @@ async function status() {
     panelUptimeSec: Math.round((Date.now() - startedAt) / 1000),
   };
 }
+
+// Poll the engine even when no browser tab is open: /metrics.requests is a
+// 12-entry ring, so an idle panel used to miss most requests until the user
+// opened it. One shared cache also keeps /api/status from stampeding the engine.
+let statusCache = null;
+let statusBusy = false;
+async function refreshStatus() {
+  if (statusBusy) return;
+  statusBusy = true;
+  try { statusCache = await status(); } catch {} finally { statusBusy = false; }
+}
+setInterval(refreshStatus, 1000).unref();
 
 const PAGE = String.raw`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <title>大肥鱼引擎 · 8083 监控</title><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -170,6 +283,7 @@ body{background:radial-gradient(1200px 600px at 15% -10%,rgba(91,157,255,.10),tr
 .btn2{display:inline-flex;align-items:center;gap:6px;border:1px solid #2b3546;background:#1a212c;color:#c7d2de;font-weight:600;font-size:12.5px;padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
   .btn2:hover:not(:disabled){border-color:#3a4a63;color:#fff;background:#1f2734}
   .btn2:disabled{opacity:.38;cursor:default}
+  .btn2.tier-on{border-color:rgba(57,217,138,.55);background:rgba(57,217,138,.10);color:#9ff0c4}
   .modebar{display:flex;gap:6px;margin-left:8px}
 .modebtn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:#9fb0c8;font-size:13px;padding:7px 12px;border-radius:10px;cursor:pointer;font-family:inherit}
 .modebtn.on{background:linear-gradient(135deg,rgba(0,214,163,.22),rgba(74,144,255,.22));border-color:rgba(0,214,163,.5);color:#eafff8;font-weight:700}
@@ -254,31 +368,38 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
   .reqwrap::-webkit-scrollbar{width:8px}
   .reqwrap::-webkit-scrollbar-thumb{background:#2b3546;border-radius:4px}
   .reqwrap::-webkit-scrollbar-track{background:transparent}
+  .src{font:10.5px/1.2 ui-monospace,Consolas,monospace;color:var(--mut);font-weight:500;letter-spacing:0;text-transform:none;margin-left:6px;white-space:nowrap}
+  .live.off{color:#8b96a8;background:rgba(255,255,255,.04);border-color:var(--line2)}
+  .live.off i{background:#7d8b9e;animation:none;box-shadow:none}
+  .foot{margin-top:14px;padding:10px 2px 0;border-top:1px solid var(--line);font-size:11px;line-height:1.75;color:#65758a}
+  .foot b{color:#8ea0b8;font-weight:600}
+  .foot span{white-space:nowrap}
+  .rowhint{font-size:11px;color:var(--mut);font-weight:400}
 </style></head><body><div class="wrap">
 <div class="main">
 <header>
   <div class="logo">K</div>
   <div class="ttl"><div class="t1">大肥鱼引擎 · Qwen4-35B-A3B</div><div class="t2" id="sub">BigFatFish Engine · 8083</div></div>
   <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">连接中</span></span>
-  <span class="tag" id="upt">–</span><span class="tag" id="clock">–</span>
+  <span class="tag" id="upt" title="面板进程本次运行时长">–</span><span class="tag" id="clock" title="服务器当前时间">–</span>
   <span class="spacer"></span>
   <a class="cta" href="/chat" target="_blank"><span class="cta-ico">💬</span><span>打开聊天<small>流式 · Qwen4</small></span></a>
   <div class="tools">
     <button class="btn2" id="engStart" title="启动大肥鱼引擎">▶ 启动引擎</button>
     <button class="btn2 stop" id="engStop" title="终止大肥鱼引擎（同时暂停看门狗）">⏹ 终止引擎</button>
     <button class="btn2" id="benchBtn" title="跑一次 m400 基准（3×400 token），显示中位 tok/s">⏱ 跑分</button>
-    <button class="btn2" id="optBtn" title="一键优化：m400 测速 → 按显卡匹配机型档/推荐预设 → 若不同则应用并复测（变慢自动回滚）">⚡ 一键优化</button>
-    <button class="btn2" id="engMode" title="切换推理引擎（3 选 1）：native PolyStrata poly.15 / KVMem v0.20.poly1 / sm75 seppia v0.6.4（写 .engine-mode 后重启，约 1 分钟）">引擎 –</button>
+    <button class="btn2" id="optBtn" title="诊断建议：跑一次 m400 测速并给出建议，只报告不改配置">🩺 诊断建议</button>
+    <button class="btn2" id="engMode" title="切换推理引擎（写 .engine-mode 后重启，约 1 分钟）">引擎 –</button>
     <span id="ctxBar" style="display:inline-flex;gap:4px;margin-left:6px"></span>
-    <div class="modebar"><button class="modebtn" id="modeSpeed" title="defer-rank 2：约 60–66 tok/s，个别多步算术会打滑">⚡ 极速</button><button class="modebtn" id="modeQuality" title="defer-rank 4：约 53–55 tok/s，难度题更稳">🎯 稳准</button></div>
+    <div class="modebar" id="modeBar" style="display:none"><button class="modebtn" id="modeSpeed">⚡ 极速</button><button class="modebtn" id="modeQuality">🎯 稳准</button></div>
   </div>
 </header>
 <div class="grid">
   <div class="card c6">
     <div class="hd">
-      <div class="k">解码速度</div>
+      <div class="k">解码速度 <span class="src" id="tpsMode">近 8 次 ≥50 token 请求中位</span></div>
       <div style="display:flex;align-items:center;gap:10px">
-        <span class="live" id="liveBadge"><i></i>LIVE</span>
+        <span class="live off" id="liveBadge"><i></i>空闲</span>
         <span class="legend"><span><i style="background:#5b9dff"></i>tok/s</span></span>
       </div>
     </div>
@@ -292,34 +413,37 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
   </div>
   <div class="card c3" style="display:flex;align-items:center;gap:16px">
     <div class="ring" id="ring" style="--p:0"><b id="hit">–</b><i>CACHE</i></div>
-    <div><div class="k">专家缓存命中</div><div class="sub" id="hitSub">上一请求</div></div>
+    <div><div class="k">专家缓存命中</div><div class="sub" id="hitSub">最近一次请求</div></div>
   </div>
   <div class="card c3">
     <div class="k">上下文上限</div>
     <div class="big" id="ctx">–<span>tokens</span></div>
-    <div class="sub" id="ctxSub">预算 / 驻留</div>
+    <div class="sub" id="ctxSub">–</div>
     <div class="chips" id="kvchips"></div>
   </div>
-  <div class="card c3"><div class="k">显存</div><div class="big" id="vram">–<span>MiB</span></div>
+  <div class="card c3" title="专用显存占用来自 Windows WDDM 性能计数器；温度/功耗/GPU 利用率来自引擎 NVML 采样"><div class="k">显存（专用）</div><div class="big" id="vram">–<span>MiB</span></div>
     <div class="bar" id="vramBarWrap"><i id="vramBar"></i></div><div class="sub" id="vramSub">–</div></div>
-  <div class="card c3"><div class="k">系统内存</div><div class="big" id="ram">–<span>GB</span></div>
+  <div class="card c3" title="物理内存：总量/可用来自系统 API（Node os）；CPU 为全部核心 1 秒均值"><div class="k">系统内存（物理）</div><div class="big" id="ram">–<span>GiB</span></div>
     <div class="bar" id="ramBarWrap"><i id="ramBar"></i></div><div class="sub" id="ramSub">–</div></div>
   <div class="card c3"><div class="k">首字延迟 TTFT</div><div class="big" id="ttft">–<span>s</span></div>
     <div class="sub" id="ttftSub">上一请求</div></div>
   <div class="card c3"><div class="k">累计输出</div><div class="big" id="tot">–<span>tok</span></div>
     <div class="sub" id="totSub">–</div></div>
   <div class="card c7">
-    <div class="hd"><div class="k">最近请求</div><span class="tag" id="reqTag">–</span></div>
-    <div class="reqwrap"><table><thead><tr><th>时间</th><th>提示</th><th>输出</th><th>tok/s</th><th>命中</th><th>耗时</th></tr></thead>
+    <div class="hd"><div class="k">最近请求 <span class="rowhint" id="reqHint"></span></div><span class="tag" id="reqTag">–</span></div>
+    <div class="reqwrap"><table><thead><tr><th>时间</th><th>提示 tok</th><th>输出 tok</th><th>解码 tok/s</th><th>专家命中</th><th>耗时</th></tr></thead>
     <tbody id="rows"><tr><td colspan="6" style="color:var(--mut)">暂无请求</td></tr></tbody></table></div>
   </div>
   <div class="card c5">
     <div class="k">引擎参数</div>
     <div class="chips" id="engChips"></div>
     <div class="chips" id="hwInfo" style="margin-top:8px"></div>
-    <div class="k" style="margin-top:16px">看门狗</div>
+    <div class="k" style="margin-top:16px">看门狗 <span class="src">日志最近 4 行（可能不是本次）</span></div>
     <pre id="wlog">–</pre>
   </div>
+</div>
+<div class="foot" id="srcNote">
+  <b>数据口径</b>：<span>解码 / 缓存 / 请求 / 累计 / 上下文 = 引擎 <code>/metrics</code> 实测</span> · <span>内存 / CPU = Windows 系统 API</span> · <span>显存 = Windows GPU Adapter Memory 专用占用（WDDM）</span> · <span>GPU 利用率/温度/功耗 = 引擎 NVML 采样（引擎停止时不显示）</span> · <span id="srcAt">采样 –</span>
 </div>
 </div>
 <aside class="side" id="dySide" style="display:none">
@@ -364,105 +488,172 @@ function line(pts,w,h,color,avg){
   out+='<circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="3.6" fill="#fff" stroke="'+color+'" stroke-width="2"/>';
   return out;
 }
+function effTps(r){
+  if(!r) return 0;
+  const dec=Number(r.decode_tok_s);
+  if(dec>0) return dec;
+  const out=Number(r.output_tokens)||0, dur=Number(r.duration_s)||0, pms=Number(r.prompt_ms)||0;
+  if(out>0&&dur>0){ const dd=dur-pms/1000; if(dd>0.2) return out/dd; }
+  return 0;
+}
+function median(a){
+  if(!a.length) return null;
+  return a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;
+}
 async function tick(){
   try{
     const d=await (await fetch('/api/status',{cache:'no-store'})).json();
-    const e=d.engine||{}, hw=d.hardware||{}, live=d.live||{}, tots=d.totals||{}, reqs=d.requests||[];
-    $('pill').className='pill'+(d.up?' on':(d.starting?' wait':''));
-    $('pillTxt').textContent=d.up?'运行中':(d.starting?'启动中':'已停止');
-    $('sub').textContent=(e.backend||'')+' · engine '+(e.engine||'')+' · '+(e.model||'');
+    const e=d.engine||{}, hw=d.hardware||{}, sys=d.sys||{}, live=d.live||{}, tots=d.totals||{}, reqs=d.requests||[];
+    const up=!!d.up;
+    $('pill').className='pill'+(up?' on':(d.starting?' wait':''));
+    $('pillTxt').textContent=up?'运行中':(d.starting?'启动中':'已停止');
+    $('sub').textContent=[e.engine?('engine '+e.engine):'',e.model||''].filter(Boolean).join(' · ');
     $('clock').textContent=new Date(d.now).toLocaleTimeString('zh-CN',{hour12:false});
-    $('upt').textContent='面板 '+d.panelUptimeSec+'s';
+    $('upt').textContent='面板运行 '+d.panelUptimeSec+'s';
     const since=Number(tots.since)||0;
-    const inSess=function(r){ return !since || (Number(r.time)||0)>=since; };
-    const lastAll=reqs[0]||null;
-    const last=reqs.find(inSess)||lastAll||null;
-    const qual=reqs.filter(function(r){return (r.output_tokens||0)>=50});
-    const sessQual=qual.filter(inSess);
-    const lastq=sessQual[0]||null;
-    // 大数字 = 本次引擎启动以来最近 8 条 ≥50 token 回答的中位数（避免一条短问答把数字拉飞，也避免旧配置/旧运行的噪声混进来）；实时请求优先显示当前值
-function effTps(r){ if(!r) return 0; const out=Number(r.output_tokens)||0; const dur=Number(r.duration_s)||0; const pms=Number(r.prompt_ms)||0; if(out>0&&dur>0){ const dd=dur-pms/1000; if(dd>0.2) return out/dd; } return Number(r.decode_tok_s)||0; }
-const qualVals=sessQual.slice(0,8).map(effTps).filter(function(v){return v>0}).sort(function(x,y){return x-y});
-const med8=qualVals.length?(qualVals.length%2?qualVals[(qualVals.length-1)/2]:(qualVals[qualVals.length/2-1]+qualVals[qualVals.length/2])/2):null;
-const latestV=lastq?effTps(lastq):((last&&inSess(last))?effTps(last):null);
-const curLive=(live.state!=='idle'&&(live.generated||0)>=50)?(Number(live.tok_s_mean)||Number(live.tok_s)||0):0;
-const cur=curLive>0?curLive:(med8!=null?med8:latestV);
-    if($('liveBadge')) $('liveBadge').innerHTML='<i></i>'+(live.state&&live.state!=='idle'?'LIVE':'空闲');
-    // 股票式实时滚动：每 2 秒推一个采样点，空闲时沿用上一笔（相当于停牌价）
-    if(live.state!=='idle'&&(Number(live.tok_s_mean)||Number(live.tok_s))>0) LIVE.push({v:Number(live.tok_s_mean)||Number(live.tok_s),t:Date.now()});
-    else if(lastq) LIVE.push({v:effTps(lastq),t:Date.now()});
-    else if(cur!=null) LIVE.push({v:cur,t:Date.now()});
-    while(LIVE.length>90) LIVE.shift();
-    const vals=LIVE.map(function(p){return p.v});
-    const avg=vals.length?vals.reduce(function(a,b){return a+b},0)/vals.length:0;
-    const peak=qualVals.length?qualVals[qualVals.length-1]:(vals.length?Math.max.apply(null,vals):0);
-    const prev=vals.length>10?vals[vals.length-11]:null;
+    const inSess=function(r){ return since>0 && (Number(r.time)||0)>=since; };
+    const sessReqs=reqs.filter(inSess);
+    const last=sessReqs[0]||null;
+    const qual=sessReqs.filter(function(r){return (r.output_tokens||0)>=50;});
+    const qualVals=qual.slice(0,8).map(effTps).filter(function(v){return v>0;});
+    const qualSorted=qualVals.slice().sort(function(x,y){return x-y;});
+    const med8=median(qualSorted);
+    const latestV=qual.length?effTps(qual[0]):null;
+    const prevLatestV=qual.length>1?effTps(qual[1]):null;
+    const liveActive=!!(live.state&&live.state!=='idle');
+    const curLive=liveActive?(Number(live.tok_s_mean)||Number(live.tok_s)||0):0;
+    const cur=curLive>0?curLive:(med8!=null?med8:(sessReqs[0]?effTps(sessReqs[0]):null));
+    const badge=$('liveBadge');
+    if(badge){ badge.className='live'+(liveActive?'':' off'); badge.innerHTML='<i></i>'+(liveActive?'实时':'空闲'); }
+    $('tpsMode').textContent=!up&&cur!=null?'引擎已停止 · 上次数据':(curLive>0?'当前生成实时均值':(med8!=null?'近 8 次 ≥50 token 请求中位':'最近一次请求'));
     $('tps').textContent=cur==null?'–':nf(cur);
-    const de=cur==null?'–':(prev==null?'Δ –':(cur>=prev?'▲ +':'▼ ')+(cur-prev).toFixed(1));
-    const del=$('delta'); del.textContent=de;
-    del.className='delta'+(cur==null||prev==null?'':(cur>=prev?' up':' down'));
-    $('tpsSub').textContent=(curLive>0?'实时均值 '+nf(curLive)+' · ':'')+(med8!=null?('本次启动近 8 次中位 '+nf(med8)+' · 峰值 '+nf(peak)+' · 最新 '+(latestV!=null?nf(latestV):'–')):(latestV!=null?('本次启动近 8 次中位 '+nf(latestV)):'本次启动暂无 ≥50 token 请求 · 点「跑分」测'))+' · 扣预填后的解码(与客户端实测一致) · 仅计 ≥50 token';
-    $('chart').innerHTML=line(vals,600,132,'#5b9dff',avg);
-    const hit=last?Math.round((last.hit_rate||0)*100):null;
+    let deltaVal=null;
+    if(curLive>0){ if(latestV!=null) deltaVal=curLive-latestV; }
+    else if(latestV!=null&&prevLatestV!=null) deltaVal=latestV-prevLatestV;
+    const del=$('delta');
+    if(deltaVal==null){ del.textContent='–'; del.className='delta'; }
+    else { del.textContent=(deltaVal>=0?'▲ +':'▼ ')+deltaVal.toFixed(1)+(curLive>0?' 实时较上次':' 最新较上次'); del.className='delta'+(deltaVal>=0?' up':' down'); }
+    // 只画真实请求点：本次引擎启动后最近 60 条 ≥20 token 的解码速度（时间从旧到新），
+    // 正在生成时在末尾追加引擎实时均值。空闲时不重复填充假点。
+    const chartPts=sessReqs.slice(0,60).filter(function(r){return (r.output_tokens||0)>=20&&effTps(r)>0;}).reverse().map(effTps);
+    if(curLive>0) chartPts.push(curLive);
+    const avg=chartPts.length?chartPts.reduce(function(a,b){return a+b;},0)/chartPts.length:0;
+    $('chart').innerHTML=chartPts.length?line(chartPts.slice(-40),600,132,'#5b9dff',avg):'<text x="20" y="70" fill="#65758a" font-size="12">暂无 ≥20 token 的请求数据</text>';
+    let sub='';
+    if(curLive>0) sub+='实时均值 '+nf(curLive)+' · ';
+    if(med8!=null) sub+='近 8 次（≥50 tok）中位 '+nf(med8)+' · 峰值 '+nf(Math.max.apply(null,qualVals))+' · 最新 '+nf(latestV)+' · 样本 '+qualVals.length+' 条';
+    else if(sessReqs.length) sub+='本次启动尚无 ≥50 token 请求，大数字为最近一次（输出 '+(sessReqs[0].output_tokens||0)+' tok）';
+    else sub='本次引擎启动后暂无已记录请求';
+    sub+=' · 取引擎 decode tok/s';
+    $('tpsSub').textContent=(!up&&cur!=null?'引擎未运行，显示上次数据 · ':'')+sub;
+    const hit=last&&last.hit_rate!=null?Math.round(last.hit_rate*100):null;
     $('ring').style.setProperty('--p',hit||0);
     $('hit').textContent=hit==null?'–':hit+'%';
     $('ring').style.background='conic-gradient('+(hit>=40?'#39d98a':hit>=20?'#ffb020':'#ff5d5d')+' '+((hit||0))+'%,#1b2230 0)';
-    $('hitSub').textContent=last?('提示 '+(last.prompt_tokens||0)+' tok · 复用 '+((last.actual_cached_tokens!=null)?last.actual_cached_tokens:(last.reused||0))+(inSess(last)?'':'（上次会话）')):'上一请求';
+    $('hitSub').textContent=last?((!up?'上次引擎运行 · ':'最近一次 · ')+'提示 '+(last.prompt_tokens||0)+' tok · 前缀复用 '+((last.actual_cached_tokens!=null)?last.actual_cached_tokens:(last.reused||0))+' tok'):(reqs.length?'最近请求属于上次引擎运行，本次暂无数据':'本次启动暂无请求');
     const ctxN=e.max_context||e.context||null;
     $('ctx').innerHTML=(ctxN?nf(ctxN):'–')+'<span>tokens</span>';
-    $('ctxSub').textContent='预算 '+nf(e.kvmem_budget)+' · 预留 '+nf(e.kvmem_reserve)+' · host '+nf(e.kvmem_host_mib)+' MiB';
-    $('kvchips').innerHTML=[['KV',e.kv_type||'–'],['会话',e.kvmem_sessions==null?'–':e.kvmem_sessions],['专家槽',e.expert_slots==null?'–':e.expert_slots],['缓存',e.expert_cache_mib==null?'–':nf(e.expert_cache_mib)+' MiB']].map(function(x){return '<span class="chip">'+x[0]+' <b>'+x[1]+'</b></span>'}).join('');
-    if(hw.gpu_mem_total){
-      const used=hw.gpu_mem_used/1048576, total=hw.gpu_mem_total/1048576, p=used/total*100;
-      $('vram').innerHTML=nf(Math.round(used))+'<span>MiB</span>';
-      $('vramBar').style.width=p.toFixed(1)+'%';
-      $('vramBarWrap').className='bar'+(p>94?' b':p>88?' w':'');
-      $('vramSub').textContent='/ '+nf(Math.round(total))+' MiB'
-        +(hw.gpu_util!=null?' · GPU '+nf(hw.gpu_util)+'%':'')
-        +(hw.gpu_temp!=null?' · '+nf(hw.gpu_temp)+'°C':'')
-        +(hw.gpu_power!=null?' · '+nf(hw.gpu_power)+' W':'');
+    const modeLabels={'native':'Native PolyStrata','kvmem':'KVMem','seppia':'Seppia sm75','basinkv-int8':'BasinKV int8','basinkv-1m':'BasinKV 1M wht_int4'};
+    const modeTxt=modeLabels[d.mode]||d.mode||'–';
+    let ctxSub='';
+    if(e.kvmem_budget!=null||e.kvmem_reserve!=null||e.kvmem_host_mib!=null){
+      ctxSub='预算 '+nf(e.kvmem_budget)+' · 预留 '+nf(e.kvmem_reserve)+' · host '+nf(e.kvmem_host_mib)+' MiB';
+    } else {
+      const bits=[];
+      if(e.reserve_mib!=null) bits.push('显存保留 '+nf(e.reserve_mib)+' MiB');
+      if(e.vram_free_mib!=null) bits.push('引擎报告空闲 '+nf(e.vram_free_mib)+' MiB');
+      if(e.sessions!=null) bits.push('会话 '+e.sessions);
+      ctxSub=bits.join(' · ')||'引擎未上报 KVMem 预算字段';
     }
-    if(hw.ram_total){
-      const used=hw.ram_used/1073741824, total=hw.ram_total/1073741824, p=used/total*100;
-      $('ram').innerHTML=(total-used).toFixed(1)+'<span>GB 可用</span>';
-      $('ramBar').style.width=p.toFixed(1)+'%';
+    $('ctxSub').textContent=ctxSub;
+    document.querySelectorAll('#ctxBar button').forEach(function(b){
+      b.classList.toggle('tier-on',d.mode===b.dataset.mode&&Number(ctxN)===Number(b.dataset.ctx));
+    });
+    const kvType=e.kv_type||({'basinkv-int8':'BasinKV int8','basinkv-1m':'BasinKV 1M wht_int4'}[d.mode]||null);
+    const kvChips=[['模式',modeTxt]];
+    if(kvType) kvChips.push(['KV',kvType]);
+    if(e.sessions!=null) kvChips.push(['会话',e.sessions]);
+    if(e.expert_slots!=null) kvChips.push(['专家槽',e.expert_slots]);
+    if(e.expert_cache_mib!=null) kvChips.push(['专家缓存',nf(e.expert_cache_mib)+' MiB']);
+    $('kvchips').innerHTML=kvChips.map(function(x){return '<span class="chip">'+x[0]+' <b>'+x[1]+'</b></span>';}).join('');
+    // 显存：用 Windows WDDM 专用占用（真值）；引擎 NVML 只补充温度/功耗/利用率
+    const vUsed=Number(sys.vramUsedBytes), vTotal=Number(sys.vramTotalBytes);
+    if(Number.isFinite(vUsed)&&vUsed>=0&&Number.isFinite(vTotal)&&vTotal>0){
+      const used=vUsed/1048576, total=vTotal/1048576, p=used/total*100;
+      $('vram').innerHTML=nf(Math.round(used))+'<span>/ '+nf(Math.round(total))+' MiB</span>';
+      $('vramBar').style.width=Math.min(100,p).toFixed(1)+'%';
+      $('vramBarWrap').className='bar'+(p>94?' b':p>88?' w':'');
+      const extras=[];
+      const hwFresh=(d.hardwareFreshMs!=null&&d.hardwareFreshMs<5000)||up;
+      if(hwFresh){
+        if(hw.gpu_util!=null) extras.push('GPU '+nf(hw.gpu_util)+'%');
+        if(hw.gpu_temp!=null) extras.push(nf(hw.gpu_temp)+'°C');
+        if(hw.gpu_power!=null) extras.push(nf(hw.gpu_power)+' W');
+      }
+      const age=sys.vramAt?Math.max(0,Math.round((d.now-sys.vramAt)/1000)):null;
+      $('vramSub').textContent='WDDM 专用占用'+(extras.length?' · '+extras.join(' · '):'')+(age!=null&&age>6?' · 采样 '+age+'s 前':'');
+    } else {
+      $('vram').innerHTML='–<span>MiB</span>';
+      $('vramBar').style.width='0%';
+      $('vramSub').textContent='Windows GPU 计数器尚无采样'+(sys.vramError?('（'+sys.vramError+'）'):'');
+    }
+    // 系统内存 / CPU：系统 API 直采
+    const rTotal=Number(sys.memTotalBytes), rUsed=Number(sys.memUsedBytes), rFree=Number(sys.memFreeBytes);
+    if(Number.isFinite(rTotal)&&rTotal>0&&Number.isFinite(rUsed)){
+      const total=rTotal/1073741824, used=rUsed/1073741824, free=rFree/1073741824, p=used/total*100;
+      $('ram').innerHTML=used.toFixed(1)+'<span>/ '+total.toFixed(1)+' GiB</span>';
+      $('ramBar').style.width=Math.min(100,p).toFixed(1)+'%';
       $('ramBarWrap').className='bar'+(p>94?' b':p>88?' w':'');
-      $('ramSub').textContent='已用 '+used.toFixed(1)+' / '+total.toFixed(1)+' GB'
-        +(hw.cpu!=null?' · CPU '+nf(hw.cpu)+'%':'');
+      $('ramSub').textContent='可用 '+free.toFixed(1)+' GiB'+(sys.cpuPercent!=null?' · CPU '+nf(sys.cpuPercent)+'%':' · CPU 采样中…');
+    } else {
+      $('ram').innerHTML='–<span>GiB</span>';
+      $('ramSub').textContent='系统内存读取失败';
     }
     if(last){
-      const ttftMs = last ? (last.ttft_ms != null ? Number(last.ttft_ms) : (last.first_engine_token_s != null ? Number(last.first_engine_token_s) * 1000 : Number(last.prompt_ms || 0))) : 0;
-    $('ttft').innerHTML=nf(ttftMs/1000)+'<span>s</span>';
-      $('ttftSub').textContent='首 token · 预填 '+nf(last.prompt_tokens)+' tok'+(inSess(last)?'':'（上次会话）');
+      const ttftMs=last.ttft_ms!=null?Number(last.ttft_ms):(last.first_engine_token_s!=null?Number(last.first_engine_token_s)*1000:null);
+      $('ttft').innerHTML=(ttftMs!=null?nf(ttftMs/1000):'–')+'<span>s</span>';
+      $('ttftSub').textContent=ttftMs!=null?((!up?'上次引擎运行 · ':'')+'首 token（含预填）· 预填 '+nf(last.prompt_tokens)+' tok'):'引擎未上报首 token 时间';
     } else {
       $('ttft').innerHTML='–<span>s</span>';
-      $('ttftSub').textContent='等待请求';
+      $('ttftSub').textContent='本次启动暂无请求';
     }
     if(tots.requests){
       $('tot').innerHTML=nf(tots.output_tokens)+'<span>tok</span>';
-      $('totSub').textContent='本次引擎启动 · 共 '+tots.requests+' 请求 · 提示 '+nf(tots.prompt_tokens)+' · 解码 '+(tots.decode_ms/1000).toFixed(0)+' s';
+      $('totSub').textContent=(!up?'上次引擎启动 · ':'本次引擎启动 · ')+'共 '+tots.requests+' 请求 · 提示 '+nf(tots.prompt_tokens)+' tok · 解码 '+(tots.decode_ms/1000).toFixed(0)+' s';
     } else {
       $('tot').innerHTML='0<span>tok</span>';
       $('totSub').textContent='本次引擎启动暂无请求';
     }
-    if($('engStop')) $('engStop').disabled = !d.up;
-  window.__up = !!d.up;
-    if($('engStart')){ $('engStart').disabled = false; $('engStart').title = window.__up ? '引擎已在运行（如需重启请先点终止）' : '启动大肥鱼引擎'; }
-    $('reqTag').textContent=(live.state||'idle')+(live.queued?(' · 排队 '+live.queued):'')+' · 本次启动共 '+reqs.filter(inSess).length+' 条';
-    $('rows').innerHTML=reqs.filter(inSess).map(function(r){
+    if($('engStop')) $('engStop').disabled=!up;
+    window.__up=up;
+    if($('engStart')){ $('engStart').disabled=false; $('engStart').title=window.__up?'引擎已在运行（如需重启请先点终止）':'启动大肥鱼引擎'; }
+    $('reqTag').textContent=(up?((liveActive?live.state:'idle')+(live.queued?(' · 排队 '+live.queued):'')):'引擎已停止')+' · '+(up?'引擎共 ':'上次共 ')+(tots.requests||0)+' 请求';
+    $('reqHint').textContent=up?('（面板已记录本次 '+sessReqs.length+' 条）'):('（引擎已停止，显示上次运行已记录的 '+sessReqs.length+' 条）');
+    $('rows').innerHTML=sessReqs.slice(0,60).map(function(r){
       const t=new Date(r.time*1000).toLocaleTimeString('zh-CN',{hour12:false});
-      return '<tr><td>'+t+'</td><td>'+(r.prompt_tokens||0)+'</td><td>'+(r.output_tokens||0)+'</td><td>'+nf(effTps(r))+'</td><td>'+Math.round((r.hit_rate||0)*100)+'%</td><td>'+nf(r.duration_s)+'s</td></tr>';
-    }).join('')||'<tr><td colspan="6" style="color:var(--mut)">暂无请求</td></tr>';
+      return '<tr><td>'+t+'</td><td>'+(r.prompt_tokens||0)+'</td><td>'+(r.output_tokens||0)+'</td><td>'+nf(effTps(r))+'</td><td>'+(r.hit_rate==null?'–':Math.round(r.hit_rate*100)+'%')+'</td><td>'+nf(r.duration_s)+'s</td></tr>';
+    }).join('')||'<tr><td colspan="6" style="color:var(--mut)">本次启动暂无请求记录</td></tr>';
     const st=d.static||{};
-    $('engChips').innerHTML=[['ctx',e.max_context==null?'–':nf(e.max_context)],['预算',e.kvmem_budget==null?'–':e.kvmem_budget],['host',e.kvmem_host_mib==null?'–':e.kvmem_host_mib+' MiB'],['专家槽',e.expert_slots==null?'–':e.expert_slots],['MTP',(e.mtp!=null?(e.mtp?'on':'off'):(tots.drafts_offered?('接受 '+Math.round(100*tots.drafts_accepted/tots.drafts_offered)+'%'):'–'))],['线程',e.pool_workers==null?'–':e.pool_workers],['引擎',e.version||'–']]
-      .map(function(x){return '<span class="chip">'+x[0]+' <b>'+x[1]+'</b></span>'}).join('')
-      +'<span class="chip">接口 <b>127.0.0.1:8083/v1</b></span>';
+    const chips=[];
+    if(e.max_context!=null) chips.push(['ctx',nf(e.max_context)]);
+    if(e.expert_slots!=null) chips.push(['专家槽',e.expert_slots]);
+    if(e.expert_cache_mib!=null) chips.push(['专家缓存',nf(e.expert_cache_mib)+' MiB']);
+    if(e.kvmem_budget!=null) chips.push(['预算',e.kvmem_budget]);
+    if(e.kvmem_host_mib!=null) chips.push(['host',e.kvmem_host_mib+' MiB']);
+    if(tots.drafts_offered>0) chips.push(['草稿接受',Math.round(100*tots.drafts_accepted/tots.drafts_offered)+'%']);
+    if(e.pool_workers!=null) chips.push(['工作池',e.pool_workers]);
+    if(e.version||e.engine) chips.push(['引擎',e.version||e.engine]);
+    chips.push(['接口','127.0.0.1:8083/v1']);
+    $('engChips').innerHTML=chips.map(function(x){return '<span class="chip">'+x[0]+' <b>'+x[1]+'</b></span>';}).join('');
     $('hwInfo').innerHTML=(st.gpu_name?('<span class="chip">GPU <b>'+st.gpu_name+'</b></span>'):'')
-      +(st.cpu_name?('<span class="chip">CPU <b>'+String(st.cpu_name).replace(/\(R\)|\(TM\)| CPU| @.*$/g,'')+'</b></span>'):'')
-      +(st.threads?('<span class="chip">核/线程 <b>'+st.cores+'/'+st.threads+'</b></span>'):'');
+      +(st.cpu_name||sys.cpuModel?('<span class="chip">CPU <b>'+String(st.cpu_name||sys.cpuModel).replace(/\(R\)|\(TM\)| CPU| @.*$/g,'')+'</b></span>'):'')
+      +(st.threads?('<span class="chip">核/线程 <b>'+st.cores+'/'+st.threads+'</b></span>'):(sys.cpuCount?('<span class="chip">逻辑线程 <b>'+sys.cpuCount+'</b></span>'):''));
     $('wlog').textContent=(d.watchdog||[]).join(String.fromCharCode(10))||'（无日志）';
+    const fmtT=function(ms){ return ms?new Date(ms).toLocaleTimeString('zh-CN',{hour12:false}):'–'; };
+    $('srcAt').textContent='采样 · 系统 '+fmtT(sys.sampledAt)+' · 引擎 '+(up?fmtT(d.metricsAt):'未连接（显示上次）');
   }catch(err){
     $('pill').className='pill';$('pillTxt').textContent='面板异常';
+    $('srcAt').textContent='采样失败：'+String(err&&err.message||err);
   }
 }
 tick();setInterval(tick,1000);
@@ -538,20 +729,17 @@ function toast(msg){ let t=$('toast'); if(!t){ t=document.createElement('div'); 
     }
     $('engStart').onclick=function(){ engineAct('start') };
     async function loadMode(){
-  try{ const r=await fetch('/api/mode',{cache:'no-store'}); const m=await r.json();
+  try{ const m=await (await fetch('/api/mode',{cache:'no-store'})).json();
+    // defer-rank 档位只对 KVMem 模式有效；服务端按实际进程/启动器判断，不再看陈旧文件
+    const ok=!!m.available;
+    $('modeBar').style.display=ok?'flex':'none';
+    if(!ok) return;
     $('modeSpeed').classList.toggle('on', m.mode==='speed');
     $('modeQuality').classList.toggle('on', m.mode==='quality');
-    $('modeSpeed').title='defer-rank 2：约 60–66 tok/s（当前'+(m.mode==='speed'?'生效':'未选')+'）';
+    $('modeSpeed').disabled=false; $('modeQuality').disabled=false;
+    $('modeSpeed').title='defer-rank 2 · 当前'+(m.mode==='speed'?'生效':'未选')+'（KVMem 模式专用）';
+    $('modeQuality').title='defer-rank 4 · 当前'+(m.mode==='quality'?'生效':'未选')+'（KVMem 模式专用）';
   }catch(e){}
-  try { const e = await (await fetch('/api/engine-mode',{cache:'no-store'})).json();
-    const nat = (e.mode === 'native');
-    if ($('modeSpeed')) { $('modeSpeed').disabled = nat; $('modeQuality').disabled = nat; }
-    if (nat) {
-      $('modeSpeed').classList.remove('on'); $('modeQuality').classList.remove('on');
-      $('modeSpeed').title='native 模式没有 defer-rank 档位（切到 KVMem 才可用）';
-      $('modeQuality').title='native 模式没有 defer-rank 档位（切到 KVMem 才可用）';
-    }
-  } catch(e) {}
 }
 async function setMode(m){
   if(!confirm(m==='speed'?'切到「极速」？defer-rank 2，约 60–66 tok/s；个别多步算术会偶尔打滑。引擎会重启，约 40–70 秒不可用。':'切到「稳准」？defer-rank 4，约 53–55 tok/s；难度题更稳。引擎会重启，约 40–70 秒不可用。')) return;
@@ -562,30 +750,59 @@ $('modeSpeed').onclick=function(){ setMode('speed') };
 $('modeQuality').onclick=function(){ setMode('quality') };
 loadMode(); setInterval(loadMode, 15000);
 $('engStop').onclick=function(){ if(confirm('终止引擎？推理与聊天会停，看门狗一并暂停；点“启动引擎”才恢复。')) engineAct('stop') };
-async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); const EN=[['native','native poly.15'],['kvmem','KVMem v0.20.poly1'],['seppia','sm75 seppia v0.6.4']]; const ei=EN.findIndex(x=>x[0]===j.mode); const EN2={'basinkv-int8':'BasinKV int8（256K/512K 最优配置）','basinkv-1m':'BasinKV 1M wht_int4（1M 最优配置）'}; $('engMode').textContent = EN2[j.mode] ? ('引擎：'+EN2[j.mode]) : ('引擎 '+(ei>=0?ei+1:0)+'/'+EN.length+' ▾：'+(ei>=0?EN[ei][1]:j.mode)); $('engMode').title='点击切换（当前 '+j.mode+'）→ 写 .engine-mode 经调度器重启，约 1 分钟'; }catch(e){} }
+const MODE_ORDER=['basinkv-int8','basinkv-1m','native','kvmem','seppia'];
+const MODE_INFO={
+  'basinkv-int8':{n:'BasinKV int8 + poly18-mod',short:'BasinKV int8',pro:'实测 128K ctx 74.4 tok/s；窗口 589824 时 256K 69.7、512K 亦走同一预设',con:'窗口由 preset-basinkv-int8.json 决定；128K↔256K/512K 切换会改预设并重启'},
+  'basinkv-1m':{n:'BasinKV 1M wht_int4 + poly18-mod',short:'BasinKV 1M',pro:'支持 1M 上下文（ctx 1048576），历史实测约 52–57 tok/s',con:'最慢，加载更久；1M 是否满足验收线以 benchmarks 为准'},
+  native:{n:'Native PolyStrata poly18-mod',short:'Native',pro:'短上下文最快（128K m400 87.7）',con:'ctx 131072 上限；要 256K/512K/1M 需切 BasinKV'},
+  kvmem:{n:'KVMem v0.20.poly1',short:'KVMem',pro:'1M 可用：真 1M 47.3、512K 57.2；有 hydration/rk4v4',con:'短上下文较慢；1M 掉速 -18.9%；极速/稳准档仅此模式有效'},
+  seppia:{n:'sm75 seppia v0.6.4',short:'Seppia',pro:'支持 1M 上下文（ctx 1048576）、DFlash2 投机',con:'最慢：真 1M 14.86；1M ctx 短 prompt 37.8'}
+};
+async function loadEngMode(){
+  try{
+    const j=await (await fetch('/api/engine-mode',{cache:'no-store'})).json();
+    let s=null; try{ s=await (await fetch('/api/status',{cache:'no-store'})).json(); }catch(e){}
+    const info=MODE_INFO[j.mode]||{short:j.mode,n:j.mode};
+    const mc=s&&((s.health&&s.health.max_context)||(s.engine&&s.engine.max_context));
+    $('engMode').textContent='引擎：'+(info.short||info.n)+(mc?' · '+nf(mc)+' ctx':'');
+    $('engMode').title='当前 '+j.mode+(mc?' · ctx '+Number(mc).toLocaleString():'')+'；点击查看/切换（会重启，约 1 分钟）';
+  }catch(e){}
+}
+async function apiModeSwitch(mode, ctx, label){
+  const qs='m='+encodeURIComponent(mode)+(ctx?'&ctx='+encodeURIComponent(ctx):'');
+  const r=await fetch('/api/engine-mode?'+qs,{method:'POST'});
+  const j=await r.json();
+  if(!j.ok) throw new Error(j.error||('HTTP '+r.status));
+  if(j.already){ toast('已经是 '+label); loadEngMode(); return; }
+  toast('已写入 '+label+'，等待引擎重启并加载…');
+  const t0=Date.now(); let got=false;
+  while(Date.now()-t0<420000){
+    await new Promise(function(res){setTimeout(res,3000);});
+    try{
+      const s=await (await fetch('/api/status',{cache:'no-store'})).json();
+      const mc=s.health&&s.health.max_context||s.engine&&s.engine.max_context;
+      if(s.up&&s.health&&s.health.loaded&&s.mode===mode&&(!ctx||Number(mc)===Number(ctx))){ got=true; break; }
+    }catch(e){}
+  }
+  toast(got?(label+' 已就绪'):(label+' 等待超时：仍可能在加载，请看看门狗日志'));
+  loadEngMode(); loadMode(); tick();
+}
 $('engMode').onclick=function(){
   fetch('/api/engine-mode',{cache:'no-store'}).then(r=>r.json()).then(async j=>{
-    const ORDER=['native','kvmem','seppia'];
-    const INFO={
-      native:{n:'native PolyStrata poly.15',pro:'短上下文最快：128K m400 87.7；生产默认 128K',con:'默认 ctx 131072 上限；512K 要另配 BasinKV（512K 64.3 / 256K 69.7 / 1M 52.0）'},
-      kvmem:{n:'KVMem v0.20.poly1',pro:'1M 可用：真 1M decode 47.3；512K 57.2；有 hydration/rk4v4',con:'短上下文较慢：server timings 58.3（m400 64.5）；1M 掉速 -18.9%'},
-      seppia:{n:'sm75 seppia v0.6.4',pro:'支持 1M 上下文（ctx 1048576）、DFlash2 投机',con:'最慢：真 1M 14.86；1M ctx 短 prompt 37.8'}
-    };
-    const cur=j.mode||'kvmem';
-    let msg='可选引擎：共 '+ORDER.length+' 个\n';
-    ORDER.forEach((k,i)=>{ const o=INFO[k]; msg+='\n'+(i+1)+'. '+o.n+(k===cur?'   ← 当前':'')+'\n    优：'+o.pro+'\n    劣：'+o.con+'\n'; });
-    msg+='\n输入编号 1-'+ORDER.length+' 切换（引擎会重启，约 1 分钟）；取消返回。';
-    const pick=prompt(msg, String((ORDER.indexOf(cur)+1)||1));
+    const cur=j.mode||'unknown';
+    let msg='可选引擎：共 '+MODE_ORDER.length+' 个\n';
+    MODE_ORDER.forEach((k,i)=>{ const o=MODE_INFO[k]; msg+='\n'+(i+1)+'. '+o.n+(k===cur?'   ← 当前':'')+'\n    优：'+o.pro+'\n    劣：'+o.con+'\n'; });
+    msg+='\n输入编号 1-'+MODE_ORDER.length+' 切换（引擎会重启，约 1 分钟）；取消返回。';
+    const pick=prompt(msg, String((MODE_ORDER.indexOf(cur)+1)||1));
     if(pick==null) return;
-    const want=ORDER[parseInt(pick,10)-1];
-    if(!want){ alert('没有这个编号（只有 1-'+ORDER.length+'）'); return; }
-    if(want===cur){ toast('已经是 '+INFO[want].n); return; }
-    if(!confirm('切换引擎到 '+INFO[want].n+'？引擎会重启，约 1 分钟不可用。')) return;
-    toast('正在切换并重启引擎…');
-    try{ const r2=await fetch('/api/engine-mode?m='+want,{method:'POST'}); const k=await r2.json(); toast(k.ok?'已写入 '+want+'，引擎重启中（约 1 分钟）':'切换失败：'+(k.error||'')); setTimeout(loadEngMode, 3000); }catch(e){ toast('切换失败：'+e.message); }
-  }).catch(()=>{});
+    const want=MODE_ORDER[parseInt(pick,10)-1];
+    if(!want){ alert('没有这个编号（只有 1-'+MODE_ORDER.length+'）'); return; }
+    if(want===cur){ toast('已经是 '+MODE_INFO[want].n); return; }
+    if(!confirm('切换引擎到 '+MODE_INFO[want].n+'？引擎会重启，约 1 分钟不可用。')) return;
+    try{ await apiModeSwitch(want,null,MODE_INFO[want].n); }catch(e){ toast('切换失败：'+e.message); }
+  }).catch(function(){});
 };
-(function(){ try{ var CTX=[['128K','native','128K 最优：native poly.15（128K m400 87.7）'],['256K','basinkv-int8','256K 最优：BasinKV int8（69.7）'],['512K','basinkv-int8','512K 最优：BasinKV int8（64.3）'],['1M','basinkv-1m','1M 最优：BasinKV wht_int4（52.0）']]; var bar=document.getElementById('ctxBar'); if(!bar) return; CTX.forEach(function(c){ var b=document.createElement('button'); b.className='btn2'; b.textContent=c[0]; b.title=c[2]+' — 点击切到该档最优'; b.onclick=async function(){ if(!confirm('切换到 '+c[0]+' 最优配置？\n'+c[2]+'\n引擎会重启，约 1 分钟不可用。')) return; try{ var r=await fetch('/api/engine-mode?m='+c[1],{method:'POST'}); var j=await r.json(); toast(j.ok?('已切到 '+c[0]+' 最优（'+c[1]+'），重启中…'):('切换失败：'+(j.error||''))); setTimeout(loadEngMode,3000); }catch(e){ toast('切换失败：'+e.message); } }; bar.appendChild(b); }); }catch(e){} })();
+(function(){ try{ var CTX=[{label:'128K',mode:'basinkv-int8',ctx:'131072',title:'BasinKV int8 · ctx 131,072（实测 128K decode 74.4）'},{label:'256K',mode:'basinkv-int8',ctx:'589824',title:'BasinKV int8 · ctx 589,824（实测 256K decode 69.7）'},{label:'512K',mode:'basinkv-int8',ctx:'589824',title:'BasinKV int8 · ctx 589,824（256K/512K 共用预设；512K 口径见 benchmarks）'},{label:'1M',mode:'basinkv-1m',ctx:'1048576',title:'BasinKV 1M wht_int4 · ctx 1,048,576'}]; var bar=document.getElementById('ctxBar'); if(!bar) return; CTX.forEach(function(c){ var b=document.createElement('button'); b.className='btn2'; b.textContent=c.label; b.title=c.title+' — 点击切到该档（会写预设并重启）'; b.dataset.mode=c.mode; b.dataset.ctx=c.ctx; b.onclick=async function(){ if(!confirm('切换到 '+c.label+' 档？\n'+c.title+'\n引擎会重启，约 1 分钟不可用。')) return; try{ await apiModeSwitch(c.mode,c.ctx,c.label); }catch(e){ toast('切换失败：'+e.message); } }; bar.appendChild(b); }); }catch(e){} })();
 $('benchBtn').onclick=async function(){
   const b=$('benchBtn'); if(b.disabled) return; b.disabled=true; $('benchOut').textContent='跑分中…（约 20 s，3×400 token）';
   try{ const r=await fetch('/api/bench',{method:'POST'}); const j=await r.json();
@@ -597,33 +814,16 @@ $('benchBtn').onclick=async function(){
 
 $('optBtn').onclick=async function(){
   const b=$('optBtn'); if(b.disabled) return; b.disabled=true;
-  const out=$('benchOut'); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
-  const waitLoaded=async()=>{ for(let i=0;i<100;i++){ await sleep(3000); try{ const s=await (await fetch('/api/status',{cache:'no-store'})).json(); if(s.health&&s.health.loaded===true) return true; }catch(e){} } return false; };
+  const out=$('benchOut');
   try{
-    out.textContent='一键优化：测当前速度…（约 20 s）';
+    out.textContent='诊断：跑 m400 测速（3×400 token，约 20 s）…';
     let j=await (await fetch('/api/optimize',{method:'POST'})).json();
-    if(!j.ok){ out.textContent='一键优化失败 '+String(j.out||j.error||'').slice(-150); b.disabled=false; return; }
-    const r=j.report||{}; const before=(r.bench&&r.bench.median)||null;
-    out.textContent='一键优化：当前 '+(before!=null?before.toFixed(1):'–')+' tok/s · '+r.profile+' · 推荐预设：'+(r.preset||'无');
-    if(r.preset && r.preset!==j.active){
-      toast('一键优化：应用推荐预设「'+r.preset+'」并重启…');
-      const a=await (await fetch('/api/presets/apply?name='+encodeURIComponent(r.preset),{method:'POST'})).json();
-      if(!a.ok){ out.textContent='一键优化：应用预设失败 '+String(a.error||''); b.disabled=false; return; }
-      await sleep(6000); const ok=await waitLoaded();
-      if(!ok){ out.textContent='一键优化：应用「'+r.preset+'」后等加载超时（3 分钟）'; b.disabled=false; return; }
-      let j2=await (await fetch('/api/optimize',{method:'POST'})).json();
-      const r2=j2.report||{}; const after=(r2.bench&&r2.bench.median)||null;
-      let msg='一键优化：'+before+' → '+(after!=null?after.toFixed(1):'–')+' tok/s（预设「'+r.preset+'」）';
-      if(after!=null && before!=null && after < before*0.97 && j.active){
-        await fetch('/api/presets/apply?name='+encodeURIComponent(j.active),{method:'POST'});
-        await sleep(6000); await waitLoaded();
-        msg+=' —— 没更快，已回滚到「'+j.active+'」';
-      }
-      out.textContent=msg; toast(msg); loadPresets();
-    } else {
-      toast('一键优化：'+out.textContent);
-    }
-  }catch(e){ out.textContent='一键优化失败 '+e.message; }
+    if(!j.ok){ out.textContent='诊断失败 '+String(j.out||j.error||'').slice(-200); b.disabled=false; return; }
+    const r=j.report||{}; const med=(r.bench&&r.bench.median!=null)?Number(r.bench.median):null;
+    const advice=Array.isArray(r.advice)?r.advice.join('；'):'';
+    out.textContent='诊断：m400 中位 '+(med!=null?med.toFixed(1):'–')+' tok/s · 机型 '+(r.profile||'–')+' · 建议预设 '+(r.preset||'无')+'（仅建议，未改配置）'+(advice?' · '+advice:'');
+    toast('诊断完成（未改配置）');
+  }catch(e){ out.textContent='诊断失败 '+e.message; }
   b.disabled=false;
 };
 loadEngMode(); setInterval(loadEngMode, 15000);
@@ -640,7 +840,8 @@ dyTick();setInterval(dyTick,8000);
 
 const server = http.createServer(async (req, res) => {
   if (req.url.startsWith('/api/status')) {
-    const s = await status();
+    if (!statusCache) await refreshStatus();
+    const s = statusCache || await status();
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     res.end(JSON.stringify(s));
     return;
@@ -742,10 +943,48 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/api/engine-mode' || req.url.startsWith('/api/engine-mode?')) {
-    const MF = 'D:\\HarnessWork\\kvmem\\.engine-mode';
+    const MF = ENGINE_MODE_FILE;
     if (req.method === 'POST') {
-      const want = new URL(req.url, 'http://x').searchParams.get('m');
+      const u = new URL(req.url, 'http://x');
+      const want = u.searchParams.get('m');
+      const ctxRaw = u.searchParams.get('ctx');
       if (!['native','kvmem','seppia','basinkv-int8','basinkv-1m'].includes(want)) { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'm must be native|kvmem|seppia|basinkv-int8|basinkv-1m' })); return; }
+      let ctx = null;
+      if (ctxRaw != null && ctxRaw !== '') {
+        ctx = Number(ctxRaw);
+        if (!Number.isInteger(ctx) || ctx <= 0) { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'ctx must be a positive integer' })); return; }
+        if (want === 'basinkv-int8') {
+          if (![131072, 589824].includes(ctx)) { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'basinkv-int8 ctx must be 131072 or 589824' })); return; }
+        } else if (want === 'basinkv-1m') {
+          if (ctx !== 1048576) { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'basinkv-1m ctx must be 1048576' })); return; }
+        } else {
+          res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'ctx is only supported for basinkv-int8 and basinkv-1m' })); return;
+        }
+      }
+      // 已是目标模式且窗口一致时不重启
+      try {
+        const h = await (await fetch('http://127.0.0.1:8083/health', { signal: AbortSignal.timeout(2000) })).json();
+        if (h && h.status === 'ok' && h.loaded === true && readEngineMode() === want && (!ctx || Number(h.max_context) === ctx)) {
+          res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: true, already: true, mode: want, ctx }));
+          return;
+        }
+      } catch {}
+      if (want === 'basinkv-int8' && ctx) {
+        try {
+          const PF = 'D:\\HarnessWork\\kvmem\\preset-basinkv-int8.json';
+          const cfg = JSON.parse(fs.readFileSync(PF, 'utf8').replace(/^\uFEFF/, ''));
+          if (!Array.isArray(cfg.args)) throw new Error('preset args missing');
+          const i = cfg.args.indexOf('--max-context');
+          if (i >= 0) { if (i + 1 >= cfg.args.length) throw new Error('--max-context has no value'); cfg.args[i + 1] = String(ctx); }
+          else cfg.args.push('--max-context', String(ctx));
+          cfg.display_name = 'BasinKV int8 (ctx ' + ctx + ') - poly18-mod';
+          try { fs.copyFileSync(PF, PF + '.bak-before-ctx-switch'); } catch {}
+          const tmp = PF + '.tmp-' + process.pid;
+          fs.writeFileSync(tmp, JSON.stringify(cfg, null, 1) + '\n', 'utf8');
+          fs.renameSync(tmp, PF);
+        } catch (e) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'write preset failed: ' + e.message })); return; }
+      }
       try { fs.writeFileSync(MF, want, 'utf8'); } catch (e) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'write failed: ' + e.message })); return; }
       await new Promise((resolve) => {
         const cmd = "Get-Process -Name 'strata-poly' -ErrorAction SilentlyContinue | Stop-Process -Force; " +
@@ -759,11 +998,10 @@ const server = http.createServer(async (req, res) => {
         p.on('close', () => resolve());
         setTimeout(resolve, 8000);
       });
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: true, mode: want }));
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: true, mode: want, ctx }));
       return;
     }
-    let m = 'kvmem';
-    try { m = ((fs.readFileSync(MF, 'utf8') || 'kvmem').trim().toLowerCase()); } catch {}
+    const m = readEngineMode();
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ ok: true, mode: m }));
     return;
   }
@@ -798,11 +1036,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/api/mode' || req.url.startsWith('/api/mode?')) {
-    let engineMode = 'kvmem';
-    try { engineMode = ((fs.readFileSync('D:\\HarnessWork\\kvmem\\.engine-mode', 'utf8') || 'kvmem').trim().toLowerCase()); } catch {}
-    if (engineMode === 'native') {
-      if (req.method === 'POST') { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, mode: 'native', error: 'native poly.15 mode: defer-rank switch is not available' })); return; }
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ mode: 'native', deferRank: null })); return;
+    const engineMode = readEngineMode();
+    if (engineMode !== 'kvmem') {
+      const unavailable = { available: false, mode: 'unavailable', deferRank: null, engineMode, note: '极速/稳准（defer-rank）仅 KVMem 模式可用；当前模式 ' + engineMode };
+      if (req.method === 'POST') { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(Object.assign({ ok: false, error: unavailable.note }, unavailable))); return; }
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(unavailable)); return;
     }
     const LAUNCHER = 'D:\\HarnessWork\\kvmem\\start-kvmem-8083.ps1';
     const readMode = () => {
@@ -810,7 +1048,7 @@ const server = http.createServer(async (req, res) => {
         const s = fs.readFileSync(LAUNCHER, 'utf8');
         const m = s.match(/--defer-rank',\s*'(\d+)'/);
         const n = m ? Number(m[1]) : null;
-        return { deferRank: n, mode: n === 2 ? 'speed' : (n === 4 ? 'quality' : 'custom') };
+        return { available: true, deferRank: n, mode: n === 2 ? 'speed' : (n === 4 ? 'quality' : 'custom') };
       } catch (e) { return { deferRank: null, mode: 'unknown', error: e.message }; }
     };
     if (req.method === 'POST') {

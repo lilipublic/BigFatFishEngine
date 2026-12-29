@@ -42,18 +42,32 @@
 
 ### RTX 2060 6GB（v1.6.90+）
 
-- 引擎（3 个，优/劣在选择列表里）：
-  - native PolyStrata poly18-mod（stage-lend 默认 ON）— 优：短上下文最快（128K m400 87.14）；劣：ctx 131072 上限，512K 要另配 BasinKV
-  - KVMem v0.20.poly1 — 优：1M 可用 47.3；512K 57.2；劣：短上下文较慢（server 58.3 / m400 64.5）
-  - sm75 seppia v0.6.4 — 优：1M ctx、DFlash2；劣：最慢（1M 14.86；短 37.8）
-- 档位 → `.engine-mode` → 配置 → 实测 decode：
+- 引擎（5 个，优/劣在选择列表里；对应 watchdog 实际支持的 `.engine-mode`）：
+  - `basinkv-int8` BasinKV int8 + poly18-mod — 优：128K ctx 74.4（当前默认）；窗口 589824 时 256K 69.7、512K 66.4；劣：窗口由 preset 决定，切档要改预设并重启
+  - `basinkv-1m` BasinKV 1M wht_int4 + poly18-mod — 优：ctx 1048576（历史 57.4 tok/s，legacy 口径）；劣：最慢、加载更久
+  - `native` PolyStrata poly18-mod（stage-lend 默认 ON）— 优：短上下文最快（128K m400 87.14）；劣：ctx 131072 上限，要更大窗口需切 BasinKV
+  - `kvmem` KVMem v0.20.poly1 — 优：1M 可用 47.3；512K 57.2；劣：短上下文较慢（server 58.3 / m400 64.5）
+  - `seppia` sm75 seppia v0.6.4 — 优：1M ctx、DFlash2；劣：最慢（1M 14.86；短 37.8）
+- 档位 → `.engine-mode` + `ctx` → 配置 → 实测 decode（v1.6.158 起 128K 走 BasinKV int8，不再把 native 当 128K 档）：
 
-| 档位 | mode | 配置 | decode |
+| 档位 | mode / ctx | 配置 | decode |
 |---|---|---|---:|
-| 128K | `native` | native-8083.json | 87.14 |
-| 256K | `basinkv-int8` | preset-basinkv-int8.json (ctx 589824) | 69.7 |
-| 512K | `basinkv-int8` | 同上 | 66.4 |
-| 1M | `basinkv-1m` | preset-basinkv-1m.json (ctx 1048576, wht_int4) | 57.4 |
+| 128K | `basinkv-int8` / 131072 | preset-basinkv-int8.json (ctx 131072) | 74.4（真 128K） |
+| 256K | `basinkv-int8` / 589824 | preset-basinkv-int8.json (ctx 589824) | 69.7 |
+| 512K | `basinkv-int8` / 589824 | 同上 | 66.4 |
+| 1M | `basinkv-1m` / 1048576 | preset-basinkv-1m.json (ctx 1048576, wht_int4) | 57.4（legacy） |
+
+- `POST /api/engine-mode?m=...&ctx=...`：`basinkv-int8` 只接受 ctx 131072 / 589824，`basinkv-1m` 只接受 1048576；写预设前备份 `preset-basinkv-int8.json.bak-before-ctx-switch`，临时文件 + rename 原子写。已是同模式同窗口时返回 `already:true`，不写文件、不重启。
+- 遥测口径（v1.6.158 修正；不再把引擎 `hardware` 当唯一真值）：
+  - 解码 / 缓存 / 请求 / 累计 / 上下文 = 引擎 `/metrics` 实测
+  - 内存（物理）/ CPU = 面板 Node `os` 系统 API 1 秒采样，显示 GiB（1024³）
+  - 显存（专用）= Windows WDDM `\\GPU Adapter Memory(*)\\Dedicated Usage`（后台 2 秒采样，取最大适配器）+ 注册表 `HardwareInformation.qwMemorySize` 总量；**不再显示引擎 `gpu_mem_used`**（本机实测该口径 5,677 MiB，WDDM 真值 5,408 MiB，差约 269 MiB）
+  - GPU 利用率 / 温度 / 功耗 = 引擎运行且 `/metrics` 新鲜时的 NVML 采样；引擎停止时隐藏
+  - 请求表：面板后台每秒抓取 `/metrics.requests` 并落盘；引擎环形缓冲只保留最近 12 条，所以表头写「面板已记录本次 N 条」，总数用 `totals.requests`（两者不混）
+  - 解码速度大数字 = 本次启动最近 8 条 ≥50 token 请求的 `decode_tok_s` 中位；正在生成时显示实时均值；曲线只画真实请求点，空闲不补假点
+  - 极速 / 稳准（defer-rank）仅在 `.engine-mode=kvmem` 时显示；其它模式 `/api/mode` 返回 `available:false`、`mode:"unavailable"`
+  - 「一键优化」改为「诊断建议」：只跑 m400 给建议，不再自动应用旧预设
+  - 聊天页上下文数从 `/api/status` 读取，不再写死 1,048,576
 
 - 可选块：大肥鱼工作台 → 仅 `BFE_DAYU=1` 显示（本机启动 8095 时要带；别人默认看不到）
 - 端口：`PORT`（默认 8095）；改完重启 8095。

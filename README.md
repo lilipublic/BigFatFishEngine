@@ -15,7 +15,7 @@
 
 </div>
 
-> **版本：v1.6.157** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.158** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -36,6 +36,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.158** | 2026-12-29 18:41 | **2060 面板遥测修正：显存改 Windows WDDM 专用占用（真值 5,408 MiB，不再用引擎 NVML 的 5,677）、内存/CPU 改系统 API 直采；修 4 个假档位按钮（128K→BasinKV ctx131072；256/512K→ctx589824）、删除假「极速」高亮（仅 KVMem 显示）、引擎 5 模式列表、诊断不再自动套预设；聊天页上下文改动态** | dashboard/dashboard-v3-2060.mjs · dashboard/chat.html · docs/DASHBOARD-STANDARD.md |
 | **v1.6.157** | 2026-12-27 23:58 | **一键部署：已有本地 Qwen4 GGUF 就直接用（自动扫描/按提示选/`-ModelPath`，不下 32GB；校验 arch=qwen4exp）；EXE 每次刷新小文件 + 透传参数 + 补上 128K 默认档 config** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs · docs/ONECLICK.md |
 | **v1.6.152** | 2026-12-27 00:26 | **修正 v1.6.151 遗漏：repo 模板 native-8083.json 去 --batch 2 + display_name 回 poly15（一键 128K 才真 1643 槽）；benchmarks §115 槽位口径（生产=1643→87.14）** | configs/rtx2060-6gb/native-8083.json · docs/benchmarks.md §115 |
 | **v1.6.153** | 2026-12-27 01:15 | **128K 真长上下文实测：native poly15 54.5–61.3 → BasinKV int8 68.6 tok/s（§116）；更正「128K 87.14」为 m400 短屏口径** | docs/benchmarks.md §116 |
@@ -81,7 +82,7 @@
 - 仓库自带的**便携版**（`dashboard/panel.mjs`，单文件 node，无外部依赖），**不依赖** `D:\HarnessWork\kvmem` 作者路径
 - 改端口/API：环境变量 `BFE_PORT`（默认 8095）、`BFE_API`（默认 `http://127.0.0.1:8083`）、`BFE_NODE`（node 路径）
 - 前提：引擎已按 docs/QUICKSTART.md 起在 8083（面板本身不启动引擎）
-- 本机现状（v1.6.154）：8083 = poly18-mod + BasinKV int8 loaded（ctx 589824）；真 128K 74.4 · 256K 69.7 · 512K 66.4 · 1M 57.4（legacy）。
+- 本机现状（v1.6.158）：8083 = poly18-mod + BasinKV int8 loaded（ctx 131072，当前 128K 档）；真 128K 74.4 · 256K 69.7 · 512K 66.4 · 1M 57.4（legacy）。面板显存/内存改用系统真值来源，口径见 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)。
 - 面板修正（v1.6.55）：没有「本次启动样本」时**不再显示「上次 87.3」**（那是 PolyStrata 旧会话的数，会误导）；「最近请求」只列本次启动的。v1.6.96 起门槛 ≥50 token（100-token 跑分也计入）。
 
 ## 实测（RTX 2060 6GB · i7-10700 · 48 GB DDR4-2933 · Windows 11 · CUDA 13.5）

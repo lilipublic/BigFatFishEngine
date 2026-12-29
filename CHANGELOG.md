@@ -1,5 +1,16 @@
 # 更新日志
 
+## v1.6.158 — 2026-12-29 18:41
+
+### 2060 面板（8095）：遥测 / 按钮真值修正 + 界面整理
+- 显存：不再用引擎 `/metrics.hardware.gpu_mem_used`（本机 NVML 口径显示 5,677 MiB，且 `nvidia-smi` 已坏）；改为 Windows WDDM `GPU Adapter Memory(*) / Dedicated Usage` 专用占用（实测真值 5,408 MiB / 6,144 MiB），总量从注册表 `HardwareInformation.qwMemorySize` 读取。2 秒后台采样，NVML 只补充 GPU 利用率/温度/功耗（引擎停止时不显示）。
+- 内存 / CPU：从引擎 `ram_used`/`cpu` 改为面板进程直接读系统：Node `os.totalmem/freemem` + `os.cpus()` 1 秒 tick 差值；显示已用 / 总量 GiB、可用 GiB 与 CPU%；实测 30.5 / 47.8 GiB、CPU 约 2%（与 Windows CIM/性能计数器交叉核对一致）。
+- 其它真值修正：上下文卡去掉假「预算/预留/host」破折号，显示实际 `reserve_mib`、`vram_free_mib`、`sessions`、模式/KV/专家槽；引擎参数去掉占位破折号，「线程」改「工作池」、「MTP」改「草稿接受」；解码大数字/曲线只用真实请求的 `decode_tok_s`（≥50 token 近 8 次中位；正在生成时显示实时均值），空闲不再每秒补假点；「最近请求」总数改用 `totals.requests`，并标明「面板已记录本次 N 条」（引擎环形缓冲只保留 12 条）；面板后台每秒轮询 `/api/status`，未开浏览器也持续抓请求。
+- 控件真值修正：128K 档不再指向 native（改为 `basinkv-int8` + ctx 131072，真 128K 74.4）；256K/512K → `basinkv-int8` + ctx 589824，1M → `basinkv-1m` + ctx 1048576。`POST /api/engine-mode?m=...&ctx=...` 校验 ctx、先备份再原子写预设并重启；同模式同窗口返回 `already:true`，不写文件不重启。引擎列表补全 5 个实际 mode（`basinkv-int8` / `basinkv-1m` / `native` / `kvmem` / `seppia`）。「极速/稳准」只在 `.engine-mode=kvmem` 时显示；当前生产 `basinkv-int8` 下 `/api/mode` 返回 `available:false`，不再把实际 `--defer-rank -1` 误报成 speed。「一键优化」改「诊断建议」，只跑 m400 出报告，不再自动应用旧预设。聊天页写死的「上下文 1,048,576」改为从 `/api/status` 动态读取当前引擎窗口。
+- 界面：页脚标数据口径与采样时间；显存/内存单位统一为 MiB / GiB；请求列名写明 tok 与解码口径；看门狗标注「最近 4 行（可能不是本次）」。
+- 自检：`node --check dashboard/dashboard-v3-2060.mjs` 与页面内联脚本 `node --check` 通过；临时 8097 实例（无 BFE_DAYU）`/api/status`、`/api/mode`、`/api/engine-mode`、`/api/dayu`(disabled) 通过；无头 Edge 渲染 DOM 核对显存 5,408 / 6,144 MiB、内存 30.5 / 47.8 GiB、CPU 2.2%；生产 8083 `loaded=true max_context=131072` 未变。
+- 文件：dashboard/dashboard-v3-2060.mjs、dashboard/chat.html、docs/DASHBOARD-STANDARD.md。
+
 ## v1.6.157 — 2026-12-27 23:58
 
 ### 一键部署：已有本地 Qwen4 GGUF 就不用下 32GB（+ EXE 缓存/参数修复）
