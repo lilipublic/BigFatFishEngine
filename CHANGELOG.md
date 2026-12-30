@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.167 — 2026-12-30 21:02
+
+### 修「一键更新」的自动重启：改用 cmd /c start 脱离启动 PowerShell（并写 update.log / update-restart.log 便于排查）
+- 现象：v1.6.166 的 /api/update 返回 synced+restart:true 后 8095 进程未重启（旧 PID 仍在）。原因：从隐藏的 dashboard node 进程直接 spawn powershell.exe detached+windowsHide 的子进程没有真正执行。
+- 修复：restart 改为 `cmd.exe /c start "" powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "<ps>"`（detached+ignore+unref），PowerShell 输出重定向到 D:\HarnessWork\kvmem\monitor\update-restart.log；请求记录写 update.log；spawn 出错也记日志。
+- 实测：把部署副本改脏后 POST /api/update → 返回 synced:["dashboard-v3.mjs"], restart:true → 8095 进程换新 PID 并正常返回页面（含 updateBtn）。
+- 未改引擎/性能/8083 配置。
+
 ## v1.6.166 — 2026-12-30 21:01
 
 ### 面板加「一键更新」：从 GitHub 仓库拉取最新版本（git pull origin main）+ 自动同步面板文件并重启 8095

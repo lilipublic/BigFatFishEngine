@@ -1077,7 +1077,13 @@ const server = http.createServer(async (req, res) => {
         const ps = "Start-Sleep -Milliseconds 1500; " +
           "$c=Get-NetTCPConnection -LocalPort 8095 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if($c){ Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue }; " +
           "Start-Sleep -Milliseconds 500; Start-Process -FilePath '" + nodeExe + "' -ArgumentList 'D:\\HarnessWork\\kvmem\\monitor\\dashboard-v3.mjs' -WindowStyle Hidden";
-        try { spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps], { windowsHide: true, detached: true, stdio: 'ignore' }).unref(); } catch {}
+        try {
+          fs.appendFileSync('D:\\HarnessWork\\kvmem\\monitor\\update.log', '[' + new Date().toISOString() + '] restart requested (after ' + before + ' -> ' + after + ')\n');
+          const ps2 = ps + ' *>> "D:\\HarnessWork\\kvmem\\monitor\\update-restart.log"';
+          const ch = spawn('cmd.exe', ['/c', 'start', '', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps2], { windowsHide: true, detached: true, stdio: 'ignore' });
+          ch.on('error', (e) => { try { fs.appendFileSync('D:\\HarnessWork\\kvmem\\monitor\\update.log', 'spawn error: ' + e.message + '\n'); } catch {} });
+          ch.unref();
+        } catch (e) { try { fs.appendFileSync('D:\\HarnessWork\\kvmem\\monitor\\update.log', 'exception: ' + e.message + '\n'); } catch {} }
       }
     })();
     return;

@@ -17,7 +17,7 @@
 
 </div>
 
-> **版本：v1.6.166** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.167** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 > 📌 **2026-12-30 最新口径**：128K 中位 **84**（最高 **93 tokens/s**）· 256K 69.7 · 512K **67** · 1M **57**（legacy）。旧 74.4 / 66.4 / 57.4 为 12-27 记录（docs/benchmarks.md §117）；新口径来源：用户 2026-12-30 更正，原始 JSON 待补录。
 
@@ -40,6 +40,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.167** | 2026-12-30 21:02 | **修面板「一键更新」的自动重启：cmd /c start 脱离启动 PowerShell + update.log/update-restart.log；实测 8095 换新 PID 正常** | dashboard/dashboard-v3-2060.mjs · kvmem/monitor/dashboard-v3.mjs |
 | **v1.6.166** | 2026-12-30 21:01 | **面板加「⬇ 一键更新」：从 GitHub 仓库 git pull 最新版本，自动同步面板文件并重启 8095 面板** | dashboard/dashboard-v3-2060.mjs · kvmem/monitor/dashboard-v3.mjs |
 | **v1.6.165** | 2026-12-30 18:00 | **一键部署修下载：Get-RemoteFile 的 curl 加 `--ssl-no-revoke`，修 Windows 报 CRYPT_E_NO_REVOCATION_CHECK / exit 60 下载引擎失败；重编 Setup.exe** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs |
 | **v1.6.164** | 2026-12-30 14:21 | **GitHub 首页顶部展示大肥鱼图标（README 居中图标 + docs/assets/bfe-icon-512.png）；本机桌面快捷方式图标刷新为 bfe.ico** | README · docs/assets/bfe-icon-512.png |

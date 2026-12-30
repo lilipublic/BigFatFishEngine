@@ -245,3 +245,4 @@
 | **v1.6.164** | 2026-12-30 14:21 | **GitHub 首页顶部展示大肥鱼图标（README 顶部居中 + docs/assets/bfe-icon-512.png）；本机桌面快捷方式图标刷新为 bfe.ico** | README · docs/assets/bfe-icon-512.png | —（README 渲染；本机两快捷方式 IconLocation=...\dashboard\bfe.ico,0） |
 | **v1.6.165** | 2026-12-30 18:00 | **一键部署修下载：curl 加 `--ssl-no-revoke`（修 Windows CRYPT_E_NO_REVOCATION_CHECK / exit 60：吊销服务器连不上导致引擎 zip 下载失败）；重编 Setup.exe** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs | —（他机报错复现：curl exit 60 0x80092012；修复参数待他机复跑确认） |
 | **v1.6.166** | 2026-12-30 21:01 | **面板加「⬇ 一键更新」：从 GitHub 仓库拉取最新版本（git pull origin main）+ 同步面板文件 + 自动重启 8095** | dashboard/dashboard-v3-2060.mjs · kvmem/monitor/dashboard-v3.mjs | —（node --check 通过；/api/update 实测返回 ok；面板 8095 实测页面含按钮） |
+| **v1.6.167** | 2026-12-30 21:02 | **修「一键更新」自动重启：cmd /c start 脱离 PowerShell（+update.log）** | dashboard/dashboard-v3-2060.mjs · kvmem/monitor/dashboard-v3.mjs | —（改脏部署副本→POST /api/update→synced+restart→8095 新 PID 正常、页面含 updateBtn） |
