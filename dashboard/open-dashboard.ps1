@@ -18,4 +18,6 @@ if (-not (Test-Up)) {
   Start-Process -FilePath $node -ArgumentList @('"' + $js + '"') -WorkingDirectory $here -WindowStyle Hidden -RedirectStandardOutput "$here\dashboard.out.log" -RedirectStandardError "$here\dashboard.err.log"
   for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Milliseconds 500; if (Test-Up) { break } }
 }
-Start-Process $base
+$openUrl = $base
+try { $r = Invoke-WebRequest "$base/splash" -TimeoutSec 2 -UseBasicParsing; if ($r.StatusCode -eq 200 -and $r.Content -match 'BIGFATFISH') { $openUrl = "$base/splash" } } catch {}
+Start-Process $openUrl

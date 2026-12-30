@@ -1,5 +1,7 @@
 # 一键部署（Windows · RTX 2060 6GB）
 
+> **v1.6.160 启动动画**：桌面「大肥鱼面板」/ 一键启动会先打开启动画面（`/splash`）——大肥鱼端白米饭 → GPU 电饭煲蒸饭 → 开饭。引擎还在加载时会循环显示蒸饭字幕和进度；就绪后自动进监控面板。右上角可跳过。`/splash?scene=1|2|3|ready` 可定格预览。
+
 > ## 👉 直接下载 [BigFatFish2060-Setup.exe](https://raw.githubusercontent.com/lilipublic/BigFatFishEngine/main/BigFatFish2060-Setup.exe)，双击就行，别的它会自动拉。
 >
 > 双击后它会：**检查本机**（GPU/内存/磁盘/Python）→ **检查安装目录**（每次刷新小文件）→ 下引擎 → **用你已有的本地 Qwen4 GGUF（按提示选；没有就下官方 32GB 模型）** → 写配置 → 启动 8083 → 等 `/health` loaded。**以后再双击 = 直接启动。**

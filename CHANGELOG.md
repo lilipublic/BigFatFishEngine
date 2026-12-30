@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.6.160 — 2026-12-30 13:03
+
+### 启动动画「大肥鱼开饭」：按人设卡做鲸鱼娘启动画面，接入桌面快捷方式
+- 新增 dashboard/splash.html（单文件、无依赖）：大肥鱼（住在主人电脑里的鲸鱼娘，困困眼 → 被叫醒 → 端碗白米饭 → 倒进 GPU 电饭煲（RTX 2060 · 6GB · 32 SM）→ 蒸饭 → 开饭）。
+- 由真实状态驱动：轮询 8095 的 /api/status（up / starting / health.loaded / health.max_context）。引擎已就绪走约 4 秒短版（本鱼醒了 → 开饭了 → 进面板）；未就绪走完整开场（约 7 秒）后进入「蒸饭中」循环，字幕轮换（256 个专家，本鱼只挑 8 个 / 这一锅 128K 的火候 / 才 6GB 的碗，装得下 35B 的米 / 每说一句都要烧 token 的……算了，饭要紧）；loaded 后显示「开饭了。8083 就绪 · 本鱼在吃了」并自动进面板；8 分钟未就绪显示「……糊锅了。」提示看日志或重新双击快捷方式。
+- 可跳过（右上角按钮 / Esc），可静音（Web Audio 合成小音效，无素材）；尊重 prefers-reduced-motion。
+- dashboard-v3-2060.mjs 新增 /splash 路由（同步到本机 kvmem/monitor/dashboard-v3.mjs 并重启 8095 验证 200）。
+- deploy/open-panel-2060.ps1：8083 未 ready 时改为后台调 start-2060.ps1（不再阻塞等 6 分钟），随后打开 /splash 让动画显示蒸饭进度；面板不支持 /splash 时自动回退到 /。dashboard/open-dashboard.ps1 同样优先打开 /splash。
+- deploy/BfeSetup.cs RepoFiles 增加 dashboard/splash.html；重编 BigFatFish2060-Setup.exe（9,216 B）。
+- 设计预览：http://127.0.0.1:8095/splash?scene=1|2|3|ready 可定格看画面（不跳转）。
+- 未改引擎 / 性能 / 8083 配置。实测：8095 /splash 200 且 /api/status up=true、max_context=131072；headless Edge 截图验证 scene=1 / cook / ready 三种画面；PowerShell Parser 0 errors；upload_gate PASS。
+
 ## v1.6.159 — 2026-12-30 12:47
 
 ### 一键部署小白化：桌面「大肥鱼面板」快捷方式 + 自动拉起 8083 引擎和 8095 监控面板

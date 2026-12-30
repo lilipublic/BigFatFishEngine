@@ -1,9 +1,9 @@
 ﻿#requires -Version 5.1
 <#
   大肥鱼引擎 · 一键打开监控面板（桌面快捷方式「大肥鱼面板」调用）
-  1) 8083 没起 → 调 start-2060.ps1 启动并等 loaded
+  1) 8083 没起 → 后台调 start-2060.ps1 启动（不阻塞，启动画面会显示蒸饭进度）
   2) 8095 面板没起 → 用 node 启动 dashboard-v3-2060.mjs
-  3) 打开 http://127.0.0.1:8095/
+  3) 打开 http://127.0.0.1:8095/splash（有启动动画；没有就回退到 /）
 #>
 param(
   [string]$InstallDir = (Join-Path $env:USERPROFILE 'BigFatFish2060'),
@@ -25,6 +25,17 @@ function Test-Engine {
 }
 function Test-Panel {
   try { $r = Invoke-WebRequest ('http://127.0.0.1:' + $PanelPort + '/api/status') -TimeoutSec 2 -UseBasicParsing; return ($r.StatusCode -eq 200) } catch { return $false }
+}
+function Test-Health {
+  try { $null = Invoke-RestMethod ('http://127.0.0.1:' + $Port + '/health') -TimeoutSec 2; return $true } catch { return $false }
+}
+function Get-PanelUrl([int]$pp) {
+  $u = 'http://127.0.0.1:' + $pp + '/'
+  try {
+    $r = Invoke-WebRequest ($u + 'splash') -TimeoutSec 2 -UseBasicParsing
+    if ($r.StatusCode -eq 200 -and $r.Content -match 'BIGFATFISH') { return ($u + 'splash') }
+  } catch {}
+  return $u
 }
 function Find-Node {
   if ($env:BFE_NODE -and (Test-Path -LiteralPath $env:BFE_NODE)) { return $env:BFE_NODE }
@@ -49,9 +60,12 @@ try {
   if (-not (Test-Engine)) {
     $start = Join-Path $PSScriptRoot 'start-2060.ps1'
     if (-not (Test-Path -LiteralPath $start)) { Show-Error ('找不到启动脚本: ' + $start); exit 1 }
-    Say '引擎 8083 还没就绪，正在启动（首次加载 1-3 分钟）...'
-    & $start -InstallDir $InstallDir -Port $Port -WaitSeconds 360
-    if (-not (Test-Engine)) { Show-Error '引擎启动失败：请查看 logs\server.out.log / server.err.log。'; exit 1 }
+    if (-not (Test-Health)) {
+      Say '引擎 8083 还没就绪，后台启动中（首次加载 1-3 分钟，进度会显示在启动画面）...'
+      Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',('"' + $start + '"'),'-InstallDir',('"' + $InstallDir + '"'),'-Port',("$Port"),'-WaitSeconds','420') -WindowStyle Hidden | Out-Null
+    } else {
+      Say '引擎 8083 已在加载中，启动画面会显示进度...'
+    }
   }
   if (-not (Test-Panel)) {
     $node = Find-Node
@@ -67,7 +81,7 @@ try {
     for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Milliseconds 500; if (Test-Panel) { break } }
     if (-not (Test-Panel)) { Show-Error ('监控面板启动失败：请查看 ' + (Join-Path $logDir 'dashboard.err.log')); exit 1 }
   }
-  $url = 'http://127.0.0.1:' + $PanelPort + '/'
+  $url = Get-PanelUrl $PanelPort
   Say ('打开面板: ' + $url)
   if (-not $NoBrowser) { Start-Process $url }
   exit 0

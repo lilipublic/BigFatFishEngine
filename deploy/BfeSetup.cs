@@ -31,6 +31,7 @@ internal static class BfeSetup
         "deploy/create-shortcut-2060.ps1",
         "dashboard/dashboard-v3-2060.mjs",
         "dashboard/chat.html",
+        "dashboard/splash.html",
         "catalog/engines.json",
         "configs/rtx2060-6gb/native-8083.json",
         "configs/rtx2060-6gb/preset-basinkv-int8-128k.json",

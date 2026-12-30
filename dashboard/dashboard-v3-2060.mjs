@@ -1210,6 +1210,17 @@ const server = http.createServer(async (req, res) => {
     }
     return;
   }
+  if (req.url.startsWith('/splash')) {
+    try {
+      const page = fs.readFileSync(new URL('./splash.html', import.meta.url));
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(page);
+    } catch (e) {
+      res.writeHead(302, { location: '/' });
+      res.end();
+    }
+    return;
+  }
   if (req.url.startsWith('/chat')) {
     try {
       const page = fs.readFileSync(CHAT_HTML);
