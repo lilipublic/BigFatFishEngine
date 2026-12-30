@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.165 — 2026-12-30 18:00
+
+### 一键部署修下载：curl 加 `--ssl-no-revoke`（修 Windows 报 CRYPT_E_NO_REVOCATION_CHECK / exit 60 导致引擎下载失败）
+- 用户反馈（另一台 Windows 机器 C:\Users\30457\BigFatFish2060）：一键部署下载 PolyStrata 官方引擎 zip 时 curl exit 60：schannel: next InitializeSecurityContext failed: CRYPT_E_NO_REVOCATION_CHECK (0x80092012) - 吊销功能无法检查吊销，重试 5 次后 下载失败（curl exit 60） → 脚本 exit 1。
+- 修复：deploy/oneclick-2060.ps1 的 Get-RemoteFile 里 `curl.exe` 增加 `--ssl-no-revoke`（Windows schannel 默认查证书吊销；部分网络连不上吊销服务器就整段下载失败。跳过吊销检查，仍校验证书链与域名）；所有走 Get-RemoteFile 的下载（PolyStrata 引擎 zip、源码 zip、模型 2 片、mmproj）统一生效。
+- 失败提示补充：exit 60 / CRYPT_E_NO_REVOCATION_CHECK 时提示更新到 v1.6.165+ 或检查网络/代理。
+- 重编 BigFatFish2060-Setup.exe（BfeSetup.exe 每次启动会从 GitHub raw / jsdelivr 刷新 repo\deploy\oneclick-2060.ps1 到新版）。
+- 未改引擎 / 性能 / 8083 配置。他机验证待用户复跑确认。
+
 ## v1.6.164 — 2026-12-30 14:21
 
 ### GitHub 首页顶部展示大肥鱼图标（docs/assets/bfe-icon-512.png）+ 桌面快捷方式图标刷新

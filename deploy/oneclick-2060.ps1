@@ -34,13 +34,15 @@ function Get-RemoteFile {
   while ($true) {
     $try++
     Say ('下载 (第 ' + $try + ' 次): ' + $Url)
-    & curl.exe -L --fail -C - -o $OutFile $Url
+    # --ssl-no-revoke: Windows schannel 默认要查吊销；部分网络连不上吊销服务器会报
+    # curl exit 60 CRYPT_E_NO_REVOCATION_CHECK (0x80092012)。跳过吊销检查（仍校验证书与域名）。
+    & curl.exe -L --fail --ssl-no-revoke -C - -o $OutFile $Url
     $code = $LASTEXITCODE
     $got = 0
     if (Test-Path -LiteralPath $OutFile) { $got = (Get-Item -LiteralPath $OutFile).Length }
     if ($Size -gt 0) { if ($got -eq $Size) { Say ('完成: ' + (Split-Path -Leaf $OutFile)); return } }
     elseif ($code -eq 0 -and $got -gt 0) { return }
-    if ($try -ge 5) { throw ('下载失败 (curl exit ' + $code + '): ' + $Url) }
+    if ($try -ge 5) { throw ('下载失败 (curl exit ' + $code + '): ' + $Url + ' —— 若日志是 CRYPT_E_NO_REVOCATION_CHECK，请更新到 v1.6.165+（curl 加 --ssl-no-revoke）或检查网络/代理') }
     Say '连接中断 —— 3 秒后断点续传重试...'
     Start-Sleep -Seconds 3
   }

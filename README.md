@@ -17,7 +17,7 @@
 
 </div>
 
-> **版本：v1.6.164** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.165** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 > 📌 **2026-12-30 最新口径**：128K 中位 **84**（最高 **93 tokens/s**）· 256K 69.7 · 512K **67** · 1M **57**（legacy）。旧 74.4 / 66.4 / 57.4 为 12-27 记录（docs/benchmarks.md §117）；新口径来源：用户 2026-12-30 更正，原始 JSON 待补录。
 
@@ -40,6 +40,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.165** | 2026-12-30 18:00 | **一键部署修下载：Get-RemoteFile 的 curl 加 `--ssl-no-revoke`，修 Windows 报 CRYPT_E_NO_REVOCATION_CHECK / exit 60 下载引擎失败；重编 Setup.exe** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs |
 | **v1.6.164** | 2026-12-30 14:21 | **GitHub 首页顶部展示大肥鱼图标（README 居中图标 + docs/assets/bfe-icon-512.png）；本机桌面快捷方式图标刷新为 bfe.ico** | README · docs/assets/bfe-icon-512.png |
 | **v1.6.163** | 2026-12-30 14:15 | **桌面图标换新：Q 版大肥鱼抱碗白米饭（PH3 光影重塑 V5.1，透明底 512 PNG + 多尺寸 .ico）；快捷方式 IconLocation 指向 bfe.ico；安装包 RepoFiles 加入图标并重编 Setup.exe（9,728 B）** | dashboard/bfe.ico · dashboard/bfe-icon-512.png · deploy/create-shortcut-2060.ps1 · deploy/BfeSetup.cs |
 | **v1.6.162** | 2026-12-30 13:29 | **数据口径更新（用户 2026-12-30 更正）：128K 中位 84（最高 93 tokens/s）· 256K 69.7 · 512K 67 · 1M 57 legacy；README/catalog/benchmarks §118 同步；显示统一 tokens/s** | README · catalog/engines.json · docs/benchmarks.md §118 · docs/ONECLICK.md · docs/DASHBOARD-STANDARD.md · docs/CATALOG.md |
