@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.162 — 2026-12-30 13:29
+
+### 数据口径更新（2026-12-30 最新）：128K 中位 84（最高 93 tokens/s）· 512K 67 · 1M 57
+- 按用户 2026-12-30 更正：128K 对外口径从 74.4 → **中位数 84、最高 93 tokens/s**；512K 66.4 → **67**；1M 57.4 → **57**（legacy）；256K 69.7 不变；m400 短屏 poly15 native 87.14 不变（short ≠ 长上下文）。显示统一写 `tokens/s`（不写 `TOKEN`）；128K 说「中位数 84」不说「平均 84」。
+- 同步：README（顶部数字 / badge / 一键部署 / 真值表 / 档位选择）、docs/ONECLICK.md、docs/DASHBOARD-STANDARD.md、docs/CATALOG.md、catalog/engines.json（128K 默认档 decode 74.4→84，label「中位 84 / 最高 93 tokens/s」；589824 档 label 加「256K 69.7 / 512K 67 tokens/s」；1M 档 decode 52→57，label「57 tokens/s」）；docs/benchmarks.md 新增 §118 记录新口径（§117 等旧记录保留为历史）。
+- 来源：用户 2026-12-30 口播口径更正（主控未在今日重新跑测；原始 JSON 待补录 docs/data → 之后升级为正式实测记录）。视频成片 / 封面 / 发布文案同步更新到 93 / 中位数 84 / tokens/s。
+
 ## v1.6.161 — 2026-12-30 13:14
 
 ### 识图放 CPU：一键部署保留视觉头（vision.gpu=false），自动下 mmproj，不占 6GB 显存

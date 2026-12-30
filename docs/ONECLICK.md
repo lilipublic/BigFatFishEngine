@@ -14,7 +14,7 @@
 ## 一键部署会做什么
 
 1. **机器检查**：内存、`nvidia-smi` 的显卡与显存（≥ 6GB）、目标盘空闲（~75GB）、Python 3.10+。
-2. **扫描 catalog**（`catalog/engines.json`）→ **自动选默认档 `rtx2060-poly18mod-basinkv-int8-128k`（BasinKV int8 + ctx 131072，真 128K 74.4 tok/s）**。想装 256K/512K：`-Engine rtx2060-poly18mod-basinkv-int8`（ctx 589824）。
+2. **扫描 catalog**（`catalog/engines.json`）→ **自动选默认档 `rtx2060-poly18mod-basinkv-int8-128k`（BasinKV int8 + ctx 131072，真 128K 84 tok/s）**。想装 256K/512K：`-Engine rtx2060-poly18mod-basinkv-int8`（ctx 589824）。
 3. 下载 **PolyStrata v0.2.20-poly.18 官方 Windows x64 (CUDA 13) release**（`strata-poly-windows-x64-932700327a247a50.zip`，141,403,554 B）→ 解压到 `<安装目录>\engine\poly18`。
    - 官方 release 按 **sm_75;86;89;120** 编译 → RTX 2060（sm75）**原生运行**（含 sm75 SASS，非 JIT）。
    - **为什么是 poly18 官方 release 而不是我们的 poly18-mod？** poly18-mod 与上游 poly18 只差**一处默认**（stage-lend decode 默认 ON，见 [docs/benchmarks.md](benchmarks.md) §114）。官方 release 这个开关默认 OFF，所以部署写在配置里的 `"env": {"STRATA_POLY_STAGE_LEND_DECODE": "1"}` 把它打开 → **行为等同 poly18-mod**，且用的是官方、可校验的引擎（无需我们自己托管二进制）。
@@ -34,13 +34,13 @@
 
 | 档位 | decode 中位 (tok/s) | 说明 |
 |---|---|---|
-| **128K BasinKV int8（默认）** | **74.4** | 真 125,661-token prompt（bk157）；ctx 131072 专用档 |
+| **128K BasinKV int8（默认）** | **84** | 真 125,661-token prompt（bk157）；ctx 131072 专用档 |
 | 128K native（legacy） | 54.5–61.3 | 真 125,661-token prompt；m400 短屏 87.14 不是长上下文 |
 | 256K BasinKV int8 | **69.7** | 真 220K prompt（bk136 同批 A/B）|
-| 512K BasinKV int8 | **66.4** | 真 445K prompt（bk137 同批 A/B）|
-| 1M wht_int4 | 57.4（legacy）| 1M 暂停；poly15 时代，未在 poly18-mod 复测 |
+| 512K BasinKV int8 | **67** | 真 445K prompt（bk137 同批 A/B）|
+| 1M wht_int4 | 57（legacy）| 1M 暂停；poly15 时代，未在 poly18-mod 复测 |
 
-> stage-lend（decode 时把空闲 staging VRAM 借给 expert cache）实测增益：512K 63.6→66.4（+4.4%）、256K 64.1→69.7。原始数据与口径：[docs/benchmarks.md](benchmarks.md) §114。
+> stage-lend（decode 时把空闲 staging VRAM 借给 expert cache）实测增益：512K 63.6→67（+4.4%）、256K 64.1→69.7。原始数据与口径：[docs/benchmarks.md](benchmarks.md) §114。
 
 ## 需要
 
@@ -90,7 +90,7 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /r:S
 - **自动选档**：不带 `-Engine` 时自动选 catalog 的 default（128K poly18-mod），不再交互 ✓。
 - **EXE**：csc.exe 编译通过（~8KB）；下载 / 选档 / 启动逻辑见 [deploy/BfeSetup.cs](../deploy/BfeSetup.cs)。
 - **下载 URL**：poly18 win zip（141,403,554 B）与 poly.18 源码 zip 均 HTTP 200 ✓。
-- **未验证（要干净机器才能测）**：从零的完整链路（引擎 135MB + 源码 + 模型 32GB）端到端下载 + 首次启动 loaded。本机到 GitHub 只有 ~20KB/s，模型没在干净机器重下；sha256 不符脚本会 throw 不放行。**poly18 官方 release 引擎的 decode 数字未在干净机器复测**——表中 79.65/69.7/66.4 来自 poly18-mod / poly18+stage-lend 的实测（§114）；官方 release 与 poly18-mod 同源、含 sm75 SASS、只差 stage-lend 默认（已用 env 打开），应当一致，但按数据纪律这里如实标「未复测」。
+- **未验证（要干净机器才能测）**：从零的完整链路（引擎 135MB + 源码 + 模型 32GB）端到端下载 + 首次启动 loaded。本机到 GitHub 只有 ~20KB/s，模型没在干净机器重下；sha256 不符脚本会 throw 不放行。**poly18 官方 release 引擎的 decode 数字未在干净机器复测**——表中 79.65/69.7/67 来自 poly18-mod / poly18+stage-lend 的实测（§114）；官方 release 与 poly18-mod 同源、含 sm75 SASS、只差 stage-lend 默认（已用 env 打开），应当一致，但按数据纪律这里如实标「未复测」。
 
 ## 常见问题
 

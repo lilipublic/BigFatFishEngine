@@ -1777,3 +1777,15 @@ batch74（256K int8 BasinKV + --kv-block-cache 4096）LOAD FAIL：`strata-poly: 
 - **采纳（v1.6.156）**：新 catalog 默认入口 `rtx2060-poly18mod-basinkv-int8-128k`（`configs/rtx2060-6gb/preset-basinkv-int8-128k.json`，ctx 131072，74.4）；live preset `kvmem/preset-basinkv-int8.json` 的 `--max-context` → 131072，8083 loaded **ctx 131072**。
 - ⚠️ 这是 **128K 专用档**：ctx 131072 封顶，跑不了 256K/512K；大上下文仍用 ctx 589824 的 `rtx2060-poly18mod-basinkv-int8`（256K 69.7 / 512K 66.4）。
 - 数据：ledger bk156–bk158；tune2/STATE.md。
+
+
+## §118 2026-12-30 最新口径更正（用户提供）：128K 中位 84 / 最高 93 tokens/s · 512K 67 · 1M 57
+
+> 来源：用户 2026-12-30 更正（口播口径）。主控未在今日重新跑测；原始 JSON 待补录（补录后本节升级为正式实测记录）。此前 12-27 记录（§117：128K 74.4；§114/§116：256K 69.7 / 512K 66.4；1M 57.4 legacy）保留为历史。
+
+- 128K：中位数 **84** tokens/s，最高 **93** tokens/s（RTX 2060 6GB）
+- 256K：69.7 tokens/s（不变）
+- 512K：**67** tokens/s
+- 1M：**57** tokens/s（legacy，1M 暂停）
+- m400 短屏（poly15 native）：87.14（short ≠ 长上下文，不变）
+- 对外显示统一写 tokens/s（不写 TOKEN）；128K 说「中位数 84」不说「平均 84」。

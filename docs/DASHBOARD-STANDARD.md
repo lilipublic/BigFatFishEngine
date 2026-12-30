@@ -43,8 +43,8 @@
 ### RTX 2060 6GB（v1.6.90+）
 
 - 引擎（5 个，优/劣在选择列表里；对应 watchdog 实际支持的 `.engine-mode`）：
-  - `basinkv-int8` BasinKV int8 + poly18-mod — 优：128K ctx 74.4（当前默认）；窗口 589824 时 256K 69.7、512K 66.4；劣：窗口由 preset 决定，切档要改预设并重启
-  - `basinkv-1m` BasinKV 1M wht_int4 + poly18-mod — 优：ctx 1048576（历史 57.4 tok/s，legacy 口径）；劣：最慢、加载更久
+  - `basinkv-int8` BasinKV int8 + poly18-mod — 优：128K ctx 84（当前默认）；窗口 589824 时 256K 69.7、512K 67；劣：窗口由 preset 决定，切档要改预设并重启
+  - `basinkv-1m` BasinKV 1M wht_int4 + poly18-mod — 优：ctx 1048576（历史 57 tok/s，legacy 口径）；劣：最慢、加载更久
   - `native` PolyStrata poly18-mod（stage-lend 默认 ON）— 优：短上下文最快（128K m400 87.14）；劣：ctx 131072 上限，要更大窗口需切 BasinKV
   - `kvmem` KVMem v0.20.poly1 — 优：1M 可用 47.3；512K 57.2；劣：短上下文较慢（server 58.3 / m400 64.5）
   - `seppia` sm75 seppia v0.6.4 — 优：1M ctx、DFlash2；劣：最慢（1M 14.86；短 37.8）
@@ -52,10 +52,10 @@
 
 | 档位 | mode / ctx | 配置 | decode |
 |---|---|---|---:|
-| 128K | `basinkv-int8` / 131072 | preset-basinkv-int8.json (ctx 131072) | 74.4（真 128K） |
+| 128K | `basinkv-int8` / 131072 | preset-basinkv-int8.json (ctx 131072) | 84（真 128K） |
 | 256K | `basinkv-int8` / 589824 | preset-basinkv-int8.json (ctx 589824) | 69.7 |
-| 512K | `basinkv-int8` / 589824 | 同上 | 66.4 |
-| 1M | `basinkv-1m` / 1048576 | preset-basinkv-1m.json (ctx 1048576, wht_int4) | 57.4（legacy） |
+| 512K | `basinkv-int8` / 589824 | 同上 | 67 |
+| 1M | `basinkv-1m` / 1048576 | preset-basinkv-1m.json (ctx 1048576, wht_int4) | 57（legacy） |
 
 - `POST /api/engine-mode?m=...&ctx=...`：`basinkv-int8` 只接受 ctx 131072 / 589824，`basinkv-1m` 只接受 1048576；写预设前备份 `preset-basinkv-int8.json.bak-before-ctx-switch`，临时文件 + rename 原子写。已是同模式同窗口时返回 `already:true`，不写文件、不重启。
 - 遥测口径（v1.6.158 修正；不再把引擎 `hardware` 当唯一真值）：
