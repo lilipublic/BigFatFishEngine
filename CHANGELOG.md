@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.164 — 2026-12-30 14:21
+
+### GitHub 首页顶部展示大肥鱼图标（docs/assets/bfe-icon-512.png）+ 桌面快捷方式图标刷新
+- README 顶部居中加 `<img src="docs/assets/bfe-icon-512.png" width="132" height="132">`：GitHub 仓库首页/README 最上方直接展示 Q 版大肥鱼抱碗白米饭图标。
+- 新增 docs/assets/bfe-icon-512.png（512×512 透明底，与 dashboard/bfe.ico 同一张图）。
+- 本机桌面「大肥鱼面板」与「大肥鱼控制面板」快捷方式图标均指向 dashboard\bfe.ico,0，并执行 ie4uinit -show 刷图标缓存。
+- 未改引擎/性能/8083 配置。
+
 ## v1.6.163 — 2026-12-30 14:15
 
 ### 桌面图标换新：大肥鱼抱碗白米饭（流水线③ 光影重塑 V5.1 出图）+ 安装包内置

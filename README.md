@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/bfe-icon-512.png" width="132" height="132" alt="大肥鱼引擎图标">
+
 # 大肥鱼引擎 · BigFatFish Engine
 
 **一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** 生产 8083 默认档 = **poly18-mod + BasinKV int8（stage-lend ON）**：**真 128K 上下文 84 · 256K 69.7 · 512K 67 tok/s**（needle 真 prompt）。m400 短屏最佳 = poly15 native 87.14（短≠长上下文，已标 legacy）。**按上下文点一下选最优（2060 面板 4 个档位按钮）：128K / 256K / 512K → BasinKV int8，1M → wht_int4 legacy**。3 个引擎可选：poly18-mod / KVMem v0.20.poly1 / sm75 seppia v0.6.4（面板「引擎 N/3 ▾」，各带优/劣）。
@@ -15,7 +17,7 @@
 
 </div>
 
-> **版本：v1.6.163** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.164** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 > 📌 **2026-12-30 最新口径**：128K 中位 **84**（最高 **93 tokens/s**）· 256K 69.7 · 512K **67** · 1M **57**（legacy）。旧 74.4 / 66.4 / 57.4 为 12-27 记录（docs/benchmarks.md §117）；新口径来源：用户 2026-12-30 更正，原始 JSON 待补录。
 
@@ -38,11 +40,11 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.164** | 2026-12-30 14:21 | **GitHub 首页顶部展示大肥鱼图标（README 居中图标 + docs/assets/bfe-icon-512.png）；本机桌面快捷方式图标刷新为 bfe.ico** | README · docs/assets/bfe-icon-512.png |
 | **v1.6.163** | 2026-12-30 14:15 | **桌面图标换新：Q 版大肥鱼抱碗白米饭（PH3 光影重塑 V5.1，透明底 512 PNG + 多尺寸 .ico）；快捷方式 IconLocation 指向 bfe.ico；安装包 RepoFiles 加入图标并重编 Setup.exe（9,728 B）** | dashboard/bfe.ico · dashboard/bfe-icon-512.png · deploy/create-shortcut-2060.ps1 · deploy/BfeSetup.cs |
 | **v1.6.162** | 2026-12-30 13:29 | **数据口径更新（用户 2026-12-30 更正）：128K 中位 84（最高 93 tokens/s）· 256K 69.7 · 512K 67 · 1M 57 legacy；README/catalog/benchmarks §118 同步；显示统一 tokens/s** | README · catalog/engines.json · docs/benchmarks.md §118 · docs/ONECLICK.md · docs/DASHBOARD-STANDARD.md · docs/CATALOG.md |
 | **v1.6.161** | 2026-12-30 13:14 | **识图放 CPU：一键部署保留视觉头 vision.gpu=false（strata-vision.exe 走 CPU 不占 6GB 显存）+ 自动下载 mmproj-BF16.gguf（sha256 校验）+ -NoVision 开关** | deploy/oneclick-2060.ps1 · docs/ONECLICK.md |
 | **v1.6.160** | 2026-12-30 13:03 | **启动动画「大肥鱼开饭」：按人设卡做鲸鱼娘启动画面（端白米饭 → GPU 电饭煲蒸饭 → 开饭）；真实 /api/status 驱动（就绪短版 / 蒸饭循环 / 糊锅提示），可跳过可静音；快捷方式先播 /splash 再进面板** | dashboard/splash.html · dashboard/dashboard-v3-2060.mjs · deploy/open-panel-2060.ps1 · deploy/open-dashboard.ps1 · deploy/BfeSetup.cs |
-| **v1.6.159** | 2026-12-30 12:47 | **一键部署小白化：自动创建桌面「大肥鱼面板」快捷方式；双击它/一键启动.cmd/再次双击 Setup.exe 都自动拉起引擎 8083 + 启动 8095 监控面板 + 打开浏览器；部署包新增 open-panel/create-shortcut 脚本与 dashboard-v3-2060.mjs/chat.html** | deploy/open-panel-2060.ps1 · deploy/create-shortcut-2060.ps1 · deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs |
 
 > 版本表只列**最新 5 个**（其余 144 个已移出）→ **完整版本名单：[docs/ITERATIONS.md](docs/ITERATIONS.md)** · 旧 CHANGELOG 原文 → [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md)
 
