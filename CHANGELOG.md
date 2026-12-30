@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.166 — 2026-12-30 21:01
+
+### 面板加「一键更新」：从 GitHub 仓库拉取最新版本（git pull origin main）+ 自动同步面板文件并重启 8095
+- dashboard/dashboard-v3-2060.mjs：header 工具条新增按钮「⬇ 一键更新」；点击 → 确认 → POST /api/update → 显示 before → after 短哈希、拉取新提交数、同步的面板文件；若面板文件有变化，5 秒后自动 location.reload()。
+- 新增后端路由 POST /api/update：在 D:\HarnessWork\dafeiyu-engine 跑 `git pull --ff-only origin main`（失败时 fetch + reset --hard origin/main；工作区脏先 stash 再 pull 再 pop）；前后对比 rev-parse --short HEAD 与 rev-list --count；把仓库的 dashboard/dashboard-v3-2060.mjs、dashboard/splash.html、dashboard/chat.html 与 D:\HarnessWork\kvmem\monitor\ 下部署副本比对，有差异就复制并在 1.5 秒后用同一 node 重启 8095 面板。返回 JSON {ok,before,after,changed,synced,restart,dirty,out}。
+- 已同步部署：D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs（仓库 dashboard/dashboard-v3-2060.mjs 的部署副本，两边一致）；重启 8095 后生效。
+- 未改引擎/性能/8083 配置。
+
 ## v1.6.165 — 2026-12-30 18:00
 
 ### 一键部署修下载：curl 加 `--ssl-no-revoke`（修 Windows 报 CRYPT_E_NO_REVOCATION_CHECK / exit 60 导致引擎下载失败）

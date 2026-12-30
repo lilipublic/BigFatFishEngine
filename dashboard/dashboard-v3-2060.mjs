@@ -389,6 +389,7 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
     <button class="btn2 stop" id="engStop" title="终止大肥鱼引擎（同时暂停看门狗）">⏹ 终止引擎</button>
     <button class="btn2" id="benchBtn" title="跑一次 m400 基准（3×400 token），显示中位 tok/s">⏱ 跑分</button>
     <button class="btn2" id="optBtn" title="诊断建议：跑一次 m400 测速并给出建议，只报告不改配置">🩺 诊断建议</button>
+    <button class="btn2" id="updateBtn" title="一键更新：从 GitHub 仓库拉取最新版本（git pull origin main）并同步面板文件">⬇ 一键更新</button>
     <button class="btn2" id="engMode" title="切换推理引擎（写 .engine-mode 后重启，约 1 分钟）">引擎 –</button>
     <span id="ctxBar" style="display:inline-flex;gap:4px;margin-left:6px"></span>
     <div class="modebar" id="modeBar" style="display:none"><button class="modebtn" id="modeSpeed">⚡ 极速</button><button class="modebtn" id="modeQuality">🎯 稳准</button></div>
@@ -826,6 +827,22 @@ $('optBtn').onclick=async function(){
   }catch(e){ out.textContent='诊断失败 '+e.message; }
   b.disabled=false;
 };
+$('updateBtn').onclick=async function(){
+  const b=$('updateBtn'); if(b.disabled) return;
+  if(!confirm('从 GitHub 仓库拉取最新版本？\n（git pull origin main；面板文件有变化会自动重启 8095 面板）')) return;
+  const old=b.textContent; b.disabled=true; b.textContent='更新中…';
+  const out=$('benchOut');
+  try{
+    if(out) out.textContent='正在从 GitHub 拉取最新版本（git pull）…';
+    const j=await (await fetch('/api/update',{method:'POST'})).json();
+    if(!j.ok){ if(out) out.textContent='更新失败：'+String(j.error||j.out||j.code||'').slice(-260); toast('更新失败'); b.textContent=old; b.disabled=false; return; }
+    const msg='更新完成：'+j.before+' → '+j.after+(j.changed?'（拉取 '+j.changed+' 个新提交）':'（已是最新）')+(j.synced&&j.synced.length?' · 已同步面板文件 '+j.synced.join(', '):'');
+    if(out) out.textContent=msg;
+    toast('更新完成'+(j.restart?'，面板重启中…':''));
+    if(j.restart){ setTimeout(function(){ location.reload(); }, 5000); }
+  }catch(e){ if(out) out.textContent='更新失败 '+e.message; toast('更新失败'); }
+  b.textContent=old; b.disabled=false;
+};
 loadEngMode(); setInterval(loadEngMode, 15000);
 async function loadPresets(){ try{ const j=await (await fetch('/api/presets',{cache:'no-store'})).json(); const sel=$('presetSel'); if(!sel) return; const cur=sel.value; sel.innerHTML=(j.presets||[]).map(function(n){return '<option>'+n+'</option>'}).join(''); sel.value=(j.active&&(j.presets||[]).indexOf(j.active)>=0)?j.active:(cur||(j.presets||[])[0]||''); }catch(e){} }
 if($('presetSel')) $('presetSel').onchange=async function(){ const name=this.value; if(!confirm('应用预设「'+name+'」？会改参数并重启引擎（约 1 分钟）')) { loadPresets(); return; } toast('正在应用预设并重启…'); try{ const j=await (await fetch('/api/presets/apply?name='+encodeURIComponent(name),{method:'POST'})).json(); toast(j.ok?('已应用 '+name+'，引擎重启中'):('应用失败：'+(j.error||''))); }catch(e){ toast('应用失败：'+e.message); } setTimeout(loadPresets, 3000); };
@@ -1003,6 +1020,66 @@ const server = http.createServer(async (req, res) => {
     }
     const m = readEngineMode();
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ ok: true, mode: m }));
+    return;
+  }
+  if (req.url === '/api/update' || req.url.startsWith('/api/update?')) {
+    const REPO = 'D:\\HarnessWork\\dafeiyu-engine';
+    const MON = 'D:\\HarnessWork\\kvmem\\monitor';
+    if (req.method !== 'POST') { res.writeHead(405, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'POST only' })); return; }
+    const runGit = (args) => new Promise((resolve) => {
+      let out = '', err = '';
+      try {
+        const p = spawn('git', ['-C', REPO, ...args], { windowsHide: true });
+        p.stdout.on('data', (c) => { out += c.toString('utf8'); });
+        p.stderr.on('data', (c) => { err += c.toString('utf8'); });
+        p.on('error', (e) => { err += String(e.message || e); resolve({ code: -1, out, err }); });
+        p.on('close', (code) => resolve({ code, out, err }));
+      } catch (e) { resolve({ code: -1, out, err: String(e.message || e) }); }
+    });
+    (async () => {
+      const r0 = await runGit(['rev-parse', '--short', 'HEAD']);
+      const before = (r0.out || '').trim();
+      const st = await runGit(['status', '--porcelain']);
+      const dirty = (st.out || '').trim().length > 0;
+      let stash = false;
+      if (dirty) { const rs = await runGit(['stash', 'push', '-m', 'bfe-oneclick-update']); stash = rs.code === 0; }
+      let pull = await runGit(['pull', '--ff-only', 'origin', 'main']);
+      if (pull.code !== 0) {
+        const rf = await runGit(['fetch', 'origin', 'main']);
+        if (rf.code === 0) pull = await runGit(['reset', '--hard', 'origin/main']);
+      }
+      if (stash) await runGit(['stash', 'pop']);
+      if (pull.code !== 0) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, before, error: 'git pull 失败', out: ((pull.out || '') + (pull.err || '')).slice(-600) })); return; }
+      const r1 = await runGit(['rev-parse', '--short', 'HEAD']);
+      const after = (r1.out || '').trim();
+      let changed = 0;
+      if (before && after && before !== after) {
+        const rc2 = await runGit(['rev-list', '--count', before + '..' + after]);
+        if (rc2.code === 0) changed = Number((rc2.out || '0').trim()) || 0;
+      }
+      const synced = [];
+      const pairs = [['dashboard\\dashboard-v3-2060.mjs', 'dashboard-v3.mjs'], ['dashboard\\splash.html', 'splash.html'], ['dashboard\\chat.html', 'chat.html']];
+      for (const [srcRel, dstName] of pairs) {
+        try {
+          const src = REPO + '\\' + srcRel; const dst = MON + '\\' + dstName;
+          if (fs.existsSync(src)) {
+            const a = fs.readFileSync(src, 'utf8'); let b2 = '';
+            try { b2 = fs.readFileSync(dst, 'utf8'); } catch {}
+            if (a !== b2) { fs.copyFileSync(src, dst); synced.push(dstName); }
+          }
+        } catch {}
+      }
+      const restart = synced.includes('dashboard-v3.mjs');
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ ok: true, before, after, changed, synced, restart, dirty, out: (pull.out || '').trim().slice(-500) }));
+      if (restart) {
+        const nodeExe = String(process.execPath || 'node').replace(/'/g, "''");
+        const ps = "Start-Sleep -Milliseconds 1500; " +
+          "$c=Get-NetTCPConnection -LocalPort 8095 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if($c){ Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue }; " +
+          "Start-Sleep -Milliseconds 500; Start-Process -FilePath '" + nodeExe + "' -ArgumentList 'D:\\HarnessWork\\kvmem\\monitor\\dashboard-v3.mjs' -WindowStyle Hidden";
+        try { spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps], { windowsHide: true, detached: true, stdio: 'ignore' }).unref(); } catch {}
+      }
+    })();
     return;
   }
   if (req.url === '/api/optimize' || req.url.startsWith('/api/optimize?')) {
