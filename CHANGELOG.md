@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.163 — 2026-12-30 14:15
+
+### 桌面图标换新：大肥鱼抱碗白米饭（流水线③ 光影重塑 V5.1 出图）+ 安装包内置
+- 新增 dashboard/bfe.ico（256/128/64/48/32/16 多尺寸）+ dashboard/bfe-icon-512.png：Q 版大肥鱼抱碗白米饭（透明底；PH3 光影重塑 V5.1，seed 20261241，提示词见视频出图包 `提示词/bfe_icon.txt`）。
+- deploy/create-shortcut-2060.ps1：桌面「大肥鱼面板」快捷方式 IconLocation 优先用 `<repo>\dashboard\bfe.ico,0`（找不到回退 shell32 图标）。
+- deploy/BfeSetup.cs RepoFiles 增加 dashboard/bfe.ico、dashboard/bfe-icon-512.png；重编 BigFatFish2060-Setup.exe（9,728 B）。
+- 实测：临时 OutDir 建 .lnk → IconLocation=D:\HarnessWork\dafeiyu-engine\dashboard\bfe.ico,0；Parser 0 errors；本机桌面 大肥鱼面板.lnk 图标已指向新 ico。
+- 未改引擎 / 性能 / 8083 配置。
+
 ## v1.6.162 — 2026-12-30 13:29
 
 ### 数据口径更新（2026-12-30 最新）：128K 中位 84（最高 93 tokens/s）· 512K 67 · 1M 57

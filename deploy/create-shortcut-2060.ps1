@@ -17,7 +17,7 @@ $s = $sh.CreateShortcut($lnk)
 $s.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
 $s.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $open + '" -InstallDir "' + $InstallDir + '"'
 $s.WorkingDirectory = Split-Path -Parent $here
-$s.IconLocation = "$env:SystemRoot\System32\SHELL32.dll,13"
+$s.IconLocation = $(if (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'dashboard\bfe.ico')) { Join-Path (Split-Path -Parent $PSScriptRoot) 'dashboard\bfe.ico' } else { "$env:SystemRoot\System32\SHELL32.dll,13" }) + ",0"
 $s.Description = '大肥鱼引擎监控面板 · 一键打开'
 $s.Save()
 Write-Host ('已创建桌面快捷方式: ' + $lnk)

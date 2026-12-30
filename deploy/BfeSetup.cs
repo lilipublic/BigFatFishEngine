@@ -32,6 +32,8 @@ internal static class BfeSetup
         "dashboard/dashboard-v3-2060.mjs",
         "dashboard/chat.html",
         "dashboard/splash.html",
+        "dashboard/bfe.ico",
+        "dashboard/bfe-icon-512.png",
         "catalog/engines.json",
         "configs/rtx2060-6gb/native-8083.json",
         "configs/rtx2060-6gb/preset-basinkv-int8-128k.json",
