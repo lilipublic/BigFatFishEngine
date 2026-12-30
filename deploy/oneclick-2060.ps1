@@ -6,6 +6,7 @@
   做: 机器检查 -> 下 PolyStrata poly.18 官方引擎 + stage-lend env + terminal -> 下 UD-IQ4_XS 模型(2 片, sha256)
       -> 写 config\native-8083.json -> 启动 8083 -> 等 /health loaded
   已有本地 Qwen4-35B-A3B GGUF？不用下 32GB：-ModelPath <gguf>，或双击后按提示选扫描到的本地模型。
+  识图: strata-vision.exe 视觉头放 CPU 跑（vision.gpu=false，不占 6GB 显存）；会自动下 mmproj-BF16.gguf (~861MB)。-NoVision 关闭。
   产物: <InstallDir>\config\native-8083.json, <InstallDir>\logs\, <InstallDir>\engine\, <InstallDir>\models\
 #>
 param(
@@ -15,7 +16,8 @@ param(
   [string]$ModelPath = '',
   [switch]$SkipModel,
   [switch]$SkipEngine,
-  [switch]$NoStart
+  [switch]$NoStart,
+  [switch]$NoVision
 )
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
@@ -246,6 +248,29 @@ else {
   }
 }
 
+# ---- 识图: 视觉头放 CPU（vision.gpu=false，不占 6GB 显存）----
+$visionExe = $null
+$mmprojFile = ''
+if (-not $NoVision) {
+  $visionExe = Get-ChildItem -LiteralPath $engineDir -Recurse -Filter 'strata-vision.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($visionExe) {
+    foreach ($mp in @((Join-Path $InstallDir 'models\mmproj-BF16.gguf'), (Join-Path $InstallDir 'models\UD-IQ4_XS\mmproj-BF16.gguf'), (Join-Path $InstallDir 'models\mmproj-F16.gguf'))) {
+      if (Test-Path -LiteralPath $mp) { $mmprojFile = $mp; break }
+    }
+    if (-not $mmprojFile) {
+      $mmDest = Join-Path $InstallDir 'models\mmproj-BF16.gguf'
+      $mmUrl = 'https://' + $Mirror + '/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/main/mmproj-BF16.gguf'
+      Say '下载识图的视觉投影器 mmproj-BF16.gguf (~861 MB，放 CPU 跑，不占显存)...'
+      Get-RemoteFile -Url $mmUrl -OutFile $mmDest -Size 902822144
+      $mmSha = (Get-FileHash -LiteralPath $mmDest -Algorithm SHA256).Hash.ToLower()
+      if ($mmSha -ne 'db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e') { throw ('mmproj SHA256 不符: ' + $mmDest) }
+      $mmprojFile = $mmDest
+    }
+    Say ('识图材料: ' + $visionExe.Name + ' + ' + (Split-Path -Leaf $mmprojFile) + ' (CPU 视觉头)')
+  } else {
+    Write-Warning '引擎包里没找到 strata-vision.exe：本次部署不带识图（纯文本照常）。'
+  }
+} else { Say '已指定 -NoVision：本次部署不带识图（纯文本照常）。' }
 $tplRel = 'configs\rtx2060-6gb\native-8083.json'
 $profRel = 'configs\rtx2060-6gb\expert-profile-trained.bin'
 if ($sel) { $tplRel = $sel.config; if ($sel.expert_profile) { $profRel = $sel.expert_profile } }
@@ -279,7 +304,20 @@ if ($cfg.PSObject.Properties.Name -contains 'env') {
 } else {
   $cfg | Add-Member -NotePropertyName env -NotePropertyValue ([pscustomobject]@{ STRATA_POLY_STAGE_LEND_DECODE = '1' })
 }
-if ($cfg.PSObject.Properties.Name -contains 'vision') { $cfg.PSObject.Properties.Remove('vision') }
+# 识图：视觉头（strata-vision.exe + mmproj）放 CPU 跑（vision.gpu=false）→ 不占 6GB 显存。
+# 只有找不到 strata-vision.exe、没下到 mmproj 或用户指定 -NoVision 时才去掉 vision（纯文本照常）。
+if ($visionExe -and $mmprojFile -and ($cfg.PSObject.Properties.Name -contains 'vision')) {
+  $cfg.vision.exe = $visionExe.FullName
+  $cfg.vision.mmproj = $mmprojFile
+  $cfg.vision.model = $modelFile
+  $cfg.vision.gpu = $false
+  if (-not ($cfg.vision.PSObject.Properties.Name -contains 'max_tokens')) { $cfg.vision | Add-Member -NotePropertyName max_tokens -NotePropertyValue 1024 -Force }
+  if (-not ($cfg.vision.PSObject.Properties.Name -contains 'threads')) { $cfg.vision | Add-Member -NotePropertyName threads -NotePropertyValue 6 -Force }
+  Say '识图: 开（CPU 视觉头，vision.gpu=false）'
+} else {
+  if ($cfg.PSObject.Properties.Name -contains 'vision') { $cfg.PSObject.Properties.Remove('vision') }
+  Say '识图: 关（纯文本照常）'
+}
 $cfgOut = Join-Path $InstallDir 'config\native-8083.json'
 [System.IO.File]::WriteAllText($cfgOut, ($cfg | ConvertTo-Json -Depth 10), (New-Object System.Text.UTF8Encoding($false)))
 Say ('配置写好: ' + $cfgOut)

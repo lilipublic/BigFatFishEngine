@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.161 — 2026-12-30 13:14
+
+### 识图放 CPU：一键部署保留视觉头（vision.gpu=false），自动下 mmproj，不占 6GB 显存
+- deploy/oneclick-2060.ps1：不再删除 vision；把模板里的 vision 块改成本机路径并强制 gpu=false（strata-vision.exe 在 CPU 上跑，不占显存）；在 engine 目录里递归找 strata-vision.exe，在 models\ 找 mmproj-BF16/F16；找不到就从 hf-mirror 下 mmproj-BF16.gguf（SC117/Qwen4-35B-A3B-abliterated-UD-GGUF，902,822,144 B，sha256 校验）；vision.model=$modelFile、max_tokens=1024、threads=6。新增 -NoVision 开关（不下 mmproj、去掉 vision，纯文本照常）；找不到 strata-vision.exe 时警告并回退纯文本。
+- 文档：docs/ONECLICK.md、README 更新（原文「去掉 vision」→ 现在识图保留、视觉头放 CPU）。
+- 未改引擎 / 性能 / 8083 线上配置（8083 运行实例未重启；识图在新部署或重启读新配置后生效）。
+- 实测（本机 dry-run：-SkipEngine -SkipModel -ModelPath <本机 Qwen4 GGUF> -NoStart，临时 InstallDir，stub nvidia-smi）：生成的 config\native-8083.json 里 vision={exe: <temp>\engine\poly18\terminal\engine-poly\strata-vision.exe, mmproj:<temp>\models\mmproj-F16.gguf, model:<本地模型>, gpu:false, max_tokens:1024, threads:6}；-NoVision 时无 vision 键；PowerShell Parser 0 errors。未在 2060 上发起识图请求（8083 被 worker 占用，未重启）。
+
 ## v1.6.160 — 2026-12-30 13:03
 
 ### 启动动画「大肥鱼开饭」：按人设卡做鲸鱼娘启动画面，接入桌面快捷方式

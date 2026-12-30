@@ -25,7 +25,7 @@
    - `curl.exe -L --fail -C -` 断点续传；下完 `Get-FileHash -Algorithm SHA256` 校验（不符会 throw，不放行）。
    - **已有本地 Qwen4-35B-A3B GGUF？不用下 32GB**：脚本会扫 `<安装目录>`、`Downloads`、`Desktop`、`Documents`、`models`、LM Studio 目录里的 `*.gguf`（≥500MB），列出编号让你选（回车 = 用 [1]；也可粘贴任意路径；输入 `d` = 下载官方 32GB 模型）。也可以直接 `-ModelPath <gguf>`。
    - **只接受 `general.architecture = qwen4exp`（Qwen4-35B-A3B）的 GGUF**；别的架构（llama / qwen3 等）会被拒绝——这份 BasinKV / 专家档配置只对 Qwen4-35B-A3B 调过。分片模型给第一片即可（脚本会检查所有分片都在）；其他量化未测。
-6. 写 `<安装目录>\config\native-8083.json`：模板 = catalog 选中档位的 config（默认 `configs/rtx2060-6gb/preset-basinkv-int8-128k.json`：BasinKV int8 + `--max-context 131072` + env `STRATA_POLY_STAGE_LEND_DECODE=1`），把 model / expert-profile / exe / cwd / log 换成本机路径；去掉 vision。未登记显卡走 `configs/rtx2060-6gb/native-8083.json`（默认 128K native，不保证）。
+6. 写 `<安装目录>\config\native-8083.json`：模板 = catalog 选中档位的 config（默认 `configs/rtx2060-6gb/preset-basinkv-int8-128k.json`：BasinKV int8 + `--max-context 131072` + env `STRATA_POLY_STAGE_LEND_DECODE=1`），把 model / expert-profile / exe / cwd / log 换成本机路径；**保留 vision 并把视觉头放 CPU**：vision.gpu=false、vision.exe=引擎目录里的 strata-vision.exe、vision.mmproj=models\mmproj-BF16.gguf（没有就自动下载 902,822,144 B，sha256 校验）、vision.model=模型、max_tokens=1024、threads=6；`-NoVision` 或找不到 strata-vision.exe 时回退纯文本。未登记显卡走 `configs/rtx2060-6gb/native-8083.json`（默认 128K native，不保证）。
 7. 写 `<安装目录>\一键启动.cmd`。
 8. 启动 **8083**（`python -m serve.server --engine strata --config … --port 8083 --host 127.0.0.1`），等 `/health.loaded`。
 9. 就绪：API `http://127.0.0.1:8083/v1`。
