@@ -3,6 +3,9 @@
 > ## 👉 直接下载 [BigFatFish2060-Setup.exe](https://raw.githubusercontent.com/lilipublic/BigFatFishEngine/main/BigFatFish2060-Setup.exe)，双击就行，别的它会自动拉。
 >
 > 双击后它会：**检查本机**（GPU/内存/磁盘/Python）→ **检查安装目录**（每次刷新小文件）→ 下引擎 → **用你已有的本地 Qwen4 GGUF（按提示选；没有就下官方 32GB 模型）** → 写配置 → 启动 8083 → 等 `/health` loaded。**以后再双击 = 直接启动。**
+
+> 🖥️ **小白友好（v1.6.159）**：部署完成会在**桌面创建「大肥鱼面板」快捷方式**。以后双击它 = 自动启动 8083（没起时最多等 6 分钟加载）+ 启动 8095 监控面板 + 打开浏览器；`一键启动.cmd` 与再次双击 Setup.exe 也走同一流程。面板需要 Node.js（DSH 自带 node 时会自动识别；也可设环境变量 `BFE_NODE`）。
+
 >
 > ⚠️ **SmartScreen 提示（正常现象）**：这个 EXE 没有代码签名证书，浏览器下载会带 Mark-of-the-Web，双击时 Windows 可能弹「**Windows 已保护你的 PC**」。点 **更多信息** → **仍要运行** 即可。它不是病毒——源码就是 [deploy/BfeSetup.cs](../deploy/BfeSetup.cs)（~90 行 C#），可用下面的命令自己重编核对。
 

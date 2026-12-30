@@ -15,7 +15,7 @@
 
 </div>
 
-> **版本：v1.6.158** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.159** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 ---
 
@@ -36,6 +36,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.159** | 2026-12-30 12:47 | **一键部署小白化：自动创建桌面「大肥鱼面板」快捷方式；双击它/一键启动.cmd/再次双击 Setup.exe 都自动拉起引擎 8083 + 启动 8095 监控面板 + 打开浏览器；部署包新增 open-panel/create-shortcut 脚本与 dashboard-v3-2060.mjs/chat.html** | deploy/open-panel-2060.ps1 · deploy/create-shortcut-2060.ps1 · deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs |
 | **v1.6.158** | 2026-12-29 18:41 | **2060 面板遥测修正：显存改 Windows WDDM 专用占用（真值 5,408 MiB，不再用引擎 NVML 的 5,677）、内存/CPU 改系统 API 直采；修 4 个假档位按钮（128K→BasinKV ctx131072；256/512K→ctx589824）、删除假「极速」高亮（仅 KVMem 显示）、引擎 5 模式列表、诊断不再自动套预设；聊天页上下文改动态** | dashboard/dashboard-v3-2060.mjs · dashboard/chat.html · docs/DASHBOARD-STANDARD.md |
 | **v1.6.157** | 2026-12-27 23:58 | **一键部署：已有本地 Qwen4 GGUF 就直接用（自动扫描/按提示选/`-ModelPath`，不下 32GB；校验 arch=qwen4exp）；EXE 每次刷新小文件 + 透传参数 + 补上 128K 默认档 config** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs · docs/ONECLICK.md |
 | **v1.6.152** | 2026-12-27 00:26 | **修正 v1.6.151 遗漏：repo 模板 native-8083.json 去 --batch 2 + display_name 回 poly15（一键 128K 才真 1643 槽）；benchmarks §115 槽位口径（生产=1643→87.14）** | configs/rtx2060-6gb/native-8083.json · docs/benchmarks.md §115 |

@@ -237,3 +237,4 @@
 | **v1.6.156** | 2026-12-27 16:55 | **128K 专用档 BasinKV int8 + ctx 131072 → 74.4 tok/s（+21%）；gate28 28/28** | docs/benchmarks.md §117 |
 | **v1.6.157** | 2026-12-27 23:58 | **一键部署：已有本地 Qwen4 GGUF 就直接用（扫描/编号/`-ModelPath`，不下 32GB；arch≠qwen4exp 拒绝）；EXE 每次刷新小文件、透传参数、补 128K 默认档 config** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs · docs/ONECLICK.md |
 | **v1.6.158** | 2026-12-29 18:41 | **2060 面板遥测/控件真值修正：显存改 Windows WDDM 真值（5,408 MiB，不再用引擎 5,677）；内存/CPU 系统直采；128K 档改 BasinKV ctx131072、256/512K→ctx589824 真切换；极速/稳准仅 KVMem 显示；诊断不自动套预设；聊天页上下文动态** | dashboard/dashboard-v3-2060.mjs · dashboard/chat.html · docs/DASHBOARD-STANDARD.md |
+| **v1.6.159** | 2026-12-30 12:47 | **一键部署小白化：桌面「大肥鱼面板」快捷方式；启动链路自动拉起 8083 + 8095 监控面板 + 浏览器（部署包补齐 dashboard 与 open-panel/create-shortcut 脚本）** | deploy/open-panel-2060.ps1 · deploy/create-shortcut-2060.ps1 · deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs（实测：.lnk 正确 + open-panel exit 0；Parser 0 errors；csc OK） |

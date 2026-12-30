@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.159 — 2026-12-30 12:47
+
+### 一键部署小白化：桌面「大肥鱼面板」快捷方式 + 自动拉起 8083 引擎和 8095 监控面板
+- 新增 deploy/open-panel-2060.ps1：双击快捷方式时若 8083 未 loaded 先调 start-2060.ps1 启动（最多等 360s），然后 8095 未起则用 node 启动 dashboard-v3-2060.mjs（找 BFE_NODE / PATH / Program Files / DSH 自带 node），最后打开 http://127.0.0.1:8095/；找不到 Node 时弹窗提示。
+- 新增 deploy/create-shortcut-2060.ps1：在桌面创建「大肥鱼面板.lnk」→ PowerShell 隐藏窗口 → open-panel-2060.ps1 -InstallDir ...（图标 shell32.dll,13）。
+- deploy/oneclick-2060.ps1：一键部署完成后自动创建桌面快捷方式；一键启动.cmd 改为调用 open-panel-2060.ps1（启动引擎+面板+打开浏览器）；首装完成后直接打开面板。
+- deploy/BfeSetup.cs：RepoFiles 增加 deploy/open-panel-2060.ps1、deploy/create-shortcut-2060.ps1、dashboard/dashboard-v3-2060.mjs、dashboard/chat.html；已部署后再次双击 Setup.exe 改为走 open-panel-2060.ps1（启动引擎并打开面板）；重新编译 BigFatFish2060-Setup.exe（9,216 B）。
+- dashboard/open-dashboard.ps1 也兼容新面板：优先启动 dashboard-v3-2060.mjs（回退 panel.mjs），并补 DSH 自带 node 回退，BOM 保持。未改引擎/性能/生产 8083 配置。实测：新建 .lnk 的 Target/Arguments/WorkDir 正确；open-panel 对本机 8083/8095 返回 exit 0；PowerShell 4 个脚本 Parser 0 errors；csc 编译成功。
+
 ## v1.6.158 — 2026-12-29 18:41
 
 ### 2060 面板（8095）：遥测 / 按钮真值修正 + 界面整理

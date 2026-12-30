@@ -285,9 +285,15 @@ $cfgOut = Join-Path $InstallDir 'config\native-8083.json'
 Say ('配置写好: ' + $cfgOut)
 
 $startCmd = Join-Path $InstallDir '一键启动.cmd'
-$lines = @('@echo off', 'chcp 65001 >nul', ('powershell -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $PSScriptRoot 'start-2060.ps1') + '" -InstallDir "' + $InstallDir + '" %*'), 'pause')
+$lines = @('@echo off', 'chcp 65001 >nul', ('powershell -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $PSScriptRoot 'open-panel-2060.ps1') + '" -InstallDir "' + $InstallDir + '" %*'), 'pause')
 [System.IO.File]::WriteAllText($startCmd, ($lines -join "`r`n") + "`r`n", (New-Object System.Text.UTF8Encoding($true)))
 Say ('启动入口: ' + $startCmd)
+try {
+  & (Join-Path $PSScriptRoot 'create-shortcut-2060.ps1') -InstallDir $InstallDir | Out-Host
+  Say '已创建桌面快捷方式「大肥鱼面板」：以后双击它 = 启动引擎 + 打开 8095 监控面板。'
+} catch {
+  Say ('创建桌面快捷方式失败（可忽略，仍可用 一键启动.cmd）: ' + $_.Exception.Message)
+}
 
 if ($NoStart) { Say '已部署（-NoStart，没有启动）。'; exit 0 }
-& (Join-Path $PSScriptRoot 'start-2060.ps1') -InstallDir $InstallDir
+& (Join-Path $PSScriptRoot 'open-panel-2060.ps1') -InstallDir $InstallDir

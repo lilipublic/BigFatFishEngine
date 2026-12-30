@@ -7,11 +7,15 @@ function Test-Up { try { $r = Invoke-WebRequest "$base/api/status" -TimeoutSec 2
 if (-not (Test-Up)) {
   $node = $env:BFE_NODE
   if (-not $node) { $c = Get-Command node -ErrorAction SilentlyContinue; if ($c) { $node = $c.Source } }
+  if (-not $node) { $p = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\node\bin\node.exe'; if (Test-Path -LiteralPath $p) { $node = $p } }
   if (-not $node) {
     Write-Host '找不到 node：请安装 Node.js，或设置环境变量 BFE_NODE 指向 node.exe'
     Read-Host '按回车退出'; exit 1
   }
-  Start-Process -FilePath $node -ArgumentList @("`"$here\panel.mjs`"") -WorkingDirectory $here -WindowStyle Hidden -RedirectStandardOutput "$here\panel.out.log" -RedirectStandardError "$here\panel.err.log"
+  $js = Join-Path $here 'dashboard-v3-2060.mjs'
+  if (-not (Test-Path -LiteralPath $js)) { $js = Join-Path $here 'panel.mjs' }
+  $env:PORT = "$port"
+  Start-Process -FilePath $node -ArgumentList @('"' + $js + '"') -WorkingDirectory $here -WindowStyle Hidden -RedirectStandardOutput "$here\dashboard.out.log" -RedirectStandardError "$here\dashboard.err.log"
   for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Milliseconds 500; if (Test-Up) { break } }
 }
 Start-Process $base

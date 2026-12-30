@@ -27,6 +27,10 @@ internal static class BfeSetup
     private static readonly string[] RepoFiles = new string[] {
         "deploy/oneclick-2060.ps1",
         "deploy/start-2060.ps1",
+        "deploy/open-panel-2060.ps1",
+        "deploy/create-shortcut-2060.ps1",
+        "dashboard/dashboard-v3-2060.mjs",
+        "dashboard/chat.html",
         "catalog/engines.json",
         "configs/rtx2060-6gb/native-8083.json",
         "configs/rtx2060-6gb/preset-basinkv-int8-128k.json",
@@ -95,7 +99,7 @@ internal static class BfeSetup
         if (File.Exists(cfg))
         {
             Console.WriteLine("Already deployed - starting the engine on port 8083.");
-            ps1 = Path.Combine(deployDir, "start-2060.ps1");
+            ps1 = Path.Combine(deployDir, "open-panel-2060.ps1");
         }
         else
         {
