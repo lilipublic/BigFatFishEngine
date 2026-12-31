@@ -1,5 +1,12 @@
 # 更新日志
 
+## v1.6.170 — 2027-01-01 00:00
+
+### 部署版 native 预设模板优先用部署机实际 config\native-8083.json（仓库 configs/rtx2060-6gb 模板含作者机路径，仅兜底）
+- v1.6.169 的 resolveNativeTemplate 曾把 repo\configs\rtx2060-6gb\native-8083.json 排在部署机实际 config\native-8083.json 前面；仓库模板的 args 仍含 C:\kvmem-models 与 D:\HarnessWork\_upstream\poly15\experts-trained.bin（记录已核实），部署版用它当模板会写出带作者机路径的预设。
+- 修复：DEPLOYED 时模板顺序 = BFE_NATIVE_TEMPLATE → <InstallDir>\config\native-8083.json → repo\configs\... 兜底；开发机顺序不变（仍优先 _upstream\poly15\strata-native-8083.json）。
+- 实测：node --check 通过；开发 8097 /api/presets 仍返回 6 个预设；upload_gate PASS；已同步 kvmem\monitor\dashboard-v3.mjs 并重启 8095（/api/status 200）；8083 未动。
+
 ## v1.6.169 — 2026-12-31 23:59
 
 ### 清掉一键部署版面板里剩余的“写死开发机路径”类 bug：/api/update、/api/optimize、/api/presets 模板、/api/bench、/api/model、引擎模式切换与 /api/dayu

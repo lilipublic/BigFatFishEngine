@@ -40,13 +40,16 @@ function resolveRepoDir() {
 }
 function firstExistingFile(cands) { for (const p of cands) { try { if (p && fs.existsSync(p)) return p; } catch (e) {} } return ''; }
 function resolveNativeTemplate() {
-  return firstExistingFile([
-    process.env.BFE_NATIVE_TEMPLATE,
-    path.join(REPO_ROOT, 'configs', 'rtx2060-6gb', 'native-8083.json'),
-    path.join(INSTALL_DIR, 'config', 'native-8083.json'),
-    DEPLOYED ? '' : path.join(DEV_REPO, 'configs', 'rtx2060-6gb', 'native-8083.json'),
-    DEPLOYED ? '' : 'D:\\HarnessWork\\_upstream\\poly15\\strata-native-8083.json',
-  ]);
+  const cands = [process.env.BFE_NATIVE_TEMPLATE];
+  if (DEPLOYED) {
+    // deployment: the live config written by oneclick has the real paths (repo configs/rtx2060-6gb/*.json are authored
+    // on the dev machine and still contain C:\kvmem-models / D:\HarnessWork paths -> only a last-resort fallback)
+    cands.push(path.join(INSTALL_DIR, 'config', 'native-8083.json'));
+  } else {
+    cands.push('D:\\HarnessWork\\_upstream\\poly15\\strata-native-8083.json', path.join(DEV_REPO, 'configs', 'rtx2060-6gb', 'native-8083.json'), path.join(INSTALL_DIR, 'config', 'native-8083.json'));
+  }
+  cands.push(path.join(REPO_ROOT, 'configs', 'rtx2060-6gb', 'native-8083.json'));
+  return firstExistingFile(cands);
 }
 function resolveRepoTool(name) {
   return firstExistingFile([path.join(REPO_ROOT, 'tools', name), DEPLOYED ? '' : path.join(DEV_REPO, 'tools', name)]);

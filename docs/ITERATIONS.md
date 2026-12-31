@@ -248,3 +248,4 @@
 | **v1.6.167** | 2026-12-30 21:02 | **修「一键更新」自动重启：cmd /c start 脱离 PowerShell（+update.log）** | dashboard/dashboard-v3-2060.mjs · kvmem/monitor/dashboard-v3.mjs | —（改脏部署副本→POST /api/update→synced+restart→8095 新 PID 正常、页面含 updateBtn） |
 | **v1.6.168** | 2026-12-31 23:24 | **修面板「启动引擎」在部署版 ENOENT（部署机无 D:\HarnessWork\kvmem）** | dashboard/dashboard-v3-2060.mjs · deploy/open-panel-2060.ps1 | 本机 node --check 通过；PORT=8097（开发）/ 8098（模拟部署）GET /api/status 200；未在真部署机实测 |
 | **v1.6.169** | 2026-12-31 23:59 | **清掉面板剩余写死开发机路径（/api/update、optimize、presets 模板、bench、model、engine-mode、dayu）；部署版接口改明确提示** | dashboard/dashboard-v3-2060.mjs | 本机：node --check；模拟部署（8098）各接口 ok:false 明确提示；开发（8097）正常 |
+| **v1.6.170** | 2027-01-01 00:00 | **部署版 native 预设模板优先部署机 config\native-8083.json（仓库模板含作者机路径仅兜底）** | dashboard/dashboard-v3-2060.mjs | 本机 node --check；开发 8097 预设正常；upload_gate PASS |
