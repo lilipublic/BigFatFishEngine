@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.171 — 2027-01-01 01:51
+
+### 新增 docs/2060-ENGINE-FEATURES.md：2060 定制引擎「功能来源与更新表」
+- 表 1：已用上的其他引擎/上游功能（PolyStrata v0.2.20-poly.18 → poly18-mod + stage-lend 默认 ON；BasinKV int8/1M；MTP/DFlash2 草稿开关；月下雪之奶 6G 配方参数；KVMem v0.20.poly1 模式；sm75 seppia v0.6.4 模式），每行写清来源/我们的实现/开哪个开关/状态实测/换机复现；
+- 表 2：大肥鱼自己加的东西（每台机器定制、看门狗/面板、预检/冒烟/回滚、质量门）；说明 engine-2060 是独立自研研究线，不在 8083 生产；
+- 表 3：调研中「可借鉴但还没实装」（Unsloth Studio v0.1.945 的 mmap 专家预取/动态上下文、ninfer 的 DFlash2 短草稿词表/lookup-ngram/借 buffer/anchor 镜像/KV 精度阶梯、engram-Q8_0 的 --ple-gguf（引擎已支持、preset 未启用，A/B 中）、Unsloth UD3.5 官方 UD-IQ4_XS（下载测速中）、poly.19 sm75 改进）；
+- 表 4：换到别的电脑的最短复现步骤与注意（别照抄 vram/threads/expert-swaps）。
+- 仅文档改动；upload_gate PASS；未动任何引擎配置/8083。
+
 ## v1.6.170 — 2027-01-01 00:00
 
 ### 部署版 native 预设模板优先用部署机实际 config\native-8083.json（仓库 configs/rtx2060-6gb 模板含作者机路径，仅兜底）

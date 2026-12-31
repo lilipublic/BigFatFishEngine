@@ -6,7 +6,9 @@
 
 **一张 6 GB 老显卡，在本地跑 Qwen4-35B-A3B。** 生产 8083 默认档 = **poly18-mod + BasinKV int8（stage-lend ON）**：**真 128K 上下文 84 · 256K 69.7 · 512K 67 tok/s**（needle 真 prompt）。m400 短屏最佳 = poly15 native 87.14（短≠长上下文，已标 legacy）。**按上下文点一下选最优（2060 面板 4 个档位按钮）：128K / 256K / 512K → BasinKV int8，1M → wht_int4 legacy**。3 个引擎可选：poly18-mod / KVMem v0.20.poly1 / sm75 seppia v0.6.4（面板「引擎 N/3 ▾」，各带优/劣）。
 
-> **基于 PolyStrata v0.2.20-poly.18（MIT）修改**（poly18-mod：stage-lend 默认 ON）；另参考 KVMem v0.20（Apache-2.0）。上游版权与许可见 [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) · 合规自查看 [docs/LICENSE-AUDIT.md](docs/LICENSE-AUDIT.md)。
+> **基于 PolyStrata v0.2.20-poly.18（MIT）修改**（poly18-mod：stage-lend 默认 ON）；另参考 KVMem v0.20（Apache-2.0）。
+
+> **功能来源表（用了哪些其他引擎的功能、哪些还没实装、怎么换机复现）→ [docs/2060-ENGINE-FEATURES.md](docs/2060-ENGINE-FEATURES.md)**上游版权与许可见 [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) · 合规自查看 [docs/LICENSE-AUDIT.md](docs/LICENSE-AUDIT.md)。
 
 [![License](https://img.shields.io/badge/License-AGPL--3.0-16a34a)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-475569)
@@ -17,7 +19,7 @@
 
 </div>
 
-> **版本：v1.6.170** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.171** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 > 📌 **2026-12-30 最新口径**：128K 中位 **84**（最高 **93 tokens/s**）· 256K 69.7 · 512K **67** · 1M **57**（legacy）。旧 74.4 / 66.4 / 57.4 为 12-27 记录（docs/benchmarks.md §117）；新口径来源：用户 2026-12-30 更正，原始 JSON 待补录。
 
@@ -40,6 +42,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.171** | 2027-01-01 01:51 | **新增 docs/2060-ENGINE-FEATURES.md：2060 定制引擎「功能来源表」— 已用上的其他引擎/上游功能（PolyStrata poly18-mod+stage-lend、BasinKV、KVMem、seppia、月下雪之奶配方）+ 未实装可借鉴清单（Unsloth Studio/ninfer/engram-Q8_0/poly.19）+ 换机复现步骤** | docs/2060-ENGINE-FEATURES.md · README | —（文档） |
 | **v1.6.170** | 2027-01-01 00:00 | **部署版 native 预设模板优先用部署机实际 config\native-8083.json（仓库 configs 模板含作者机路径，仅兜底）** | dashboard/dashboard-v3-2060.mjs | —（node --check；开发 8097 预设 6 个正常；upload_gate PASS） |
 | **v1.6.169** | 2026-12-31 23:59 | **清掉面板剩余写死开发机路径（/api/update、optimize、presets 模板、bench、model、engine-mode、dayu）；部署版改为明确提示/走 Setup** | dashboard/dashboard-v3-2060.mjs | —（node --check；模拟部署 8098 各接口 ok:false 明确提示；开发 8097 正常；upload_gate PASS） |
 | **v1.6.168** | 2026-12-31 23:24 | **修面板「启动引擎」在部署版 ENOENT：kvmem 路径不再写死开发机，部署版改走 deploy\start-2060.ps1** | dashboard/dashboard-v3-2060.mjs · deploy/open-panel-2060.ps1 |
