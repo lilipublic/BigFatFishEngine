@@ -76,6 +76,7 @@ try {
     $logDir = Join-Path $InstallDir 'logs'
     if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
     $env:PORT = "$PanelPort"
+$env:BFE_INSTALL_DIR = $InstallDir
     Say ('启动监控面板 8095 (' + $node + ') ...')
     Start-Process -FilePath $node -ArgumentList @(('"' + $dashJs + '"')) -WorkingDirectory $dashDir -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logDir 'dashboard.out.log') -RedirectStandardError (Join-Path $logDir 'dashboard.err.log') | Out-Null
     for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Milliseconds 500; if (Test-Panel) { break } }

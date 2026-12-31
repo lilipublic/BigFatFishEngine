@@ -5,13 +5,27 @@ import fs from 'node:fs';
 import { spawn, execFileSync } from 'node:child_process';
 import net from 'node:net';
 import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT || 8095);
 const HOST = '127.0.0.1';
 const API = 'http://127.0.0.1:8083';
-const WLOG = 'D:\\HarnessWork\\kvmem\\watchdog-8083.log';
 
-const MODEL_ROOTS = ['C:\\kvmem-models', 'D:\\HarnessWork\\kvmem\\models'];
+// ---- portable paths (v1.6.168): dev machine (kvmem watchdog) vs one-click deployment (BigFatFish2060) ----
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
+const INSTALL_DIR = process.env.BFE_INSTALL_DIR || (path.basename(REPO_ROOT) === 'repo' ? path.dirname(REPO_ROOT) : path.join(os.homedir(), 'BigFatFish2060'));
+function resolveKvmemDir() {
+  const cands = [process.env.BFE_KVMEM, 'D:\\HarnessWork\\kvmem', path.join(INSTALL_DIR, 'kvmem')].filter(Boolean);
+  for (const d of cands) { try { if (fs.existsSync(d)) return d; } catch (e) {} }
+  return process.env.BFE_KVMEM || (path.basename(REPO_ROOT) === 'repo' ? path.join(INSTALL_DIR, 'kvmem') : 'D:\\HarnessWork\\kvmem');
+}
+const KVMEM_DIR = resolveKvmemDir();
+const kvPath = (...parts) => path.join(KVMEM_DIR, ...parts);
+const WLOG = kvPath('watchdog-8083.log');
+
+const MODEL_ROOTS = ['C:\\kvmem-models', kvPath('models'), path.join(INSTALL_DIR, 'models')];
 
 function pathLabel(dir, firstName) {
   const seg = String(dir).split(/[\\/]/).filter(Boolean);
@@ -57,7 +71,7 @@ function listModels() {
 async function activeModel() {
   // 1) 启动脚本会写 .last-model（真实路径）
   try {
-    const p = fs.readFileSync('D:\\HarnessWork\\kvmem\\.last-model', 'utf8').trim();
+    const p = fs.readFileSync(kvPath('.last-model'), 'utf8').trim();
     if (p && fs.existsSync(p)) return p;
   } catch {}
   // 2) 引擎自报的 /v1/models id（可能是别名）
@@ -106,7 +120,7 @@ let lastMetricsAt = 0;
 //   * VRAM    : Windows WDDM counter \GPU Adapter Memory(*)\Dedicated Usage
 //               (nvidia-smi / NVML is broken on this unlocked RTX 2060)
 // The adapter total is read once from the display class registry key.
-const ENGINE_MODE_FILE = 'D:\\HarnessWork\\kvmem\\.engine-mode';
+const ENGINE_MODE_FILE = kvPath('.engine-mode');
 function readEngineMode() {
   try { return (fs.readFileSync(ENGINE_MODE_FILE, 'utf8').trim().toLowerCase() || 'kvmem'); } catch { return 'unknown'; }
 }
@@ -186,7 +200,7 @@ function sysInfo() {
     sampledAt: Date.now(),
   };
 }
-const REQ_FILE = 'D:\\HarnessWork\\kvmem\\monitor\\requests.jsonl';
+const REQ_FILE = kvPath('monitor', 'requests.jsonl');
 let reqLog = [];
 const reqSeen = new Set();
 function loadReqLog() {
@@ -865,10 +879,15 @@ const server = http.createServer(async (req, res) => {
   }
    if (req.url.startsWith('/api/engine/stop')) {
         const steps = [];
-        try { fs.writeFileSync('D:\\HarnessWork\\kvmem\\.paused', new Date().toISOString()); steps.push('已写 .paused（看门狗暂停拉起）'); } catch (e) { steps.push('写 .paused 失败: ' + e.message); }
+        const useWatchdog = fs.existsSync(kvPath('watchdog-8083.ps1'));
+        if (useWatchdog) {
+          try { fs.mkdirSync(KVMEM_DIR, { recursive: true }); fs.writeFileSync(kvPath('.paused'), new Date().toISOString()); steps.push('已写 .paused（看门狗暂停拉起）'); } catch (e) { steps.push('写 .paused 失败: ' + e.message); }
+        } else {
+          steps.push('当前为部署版（未发现 kvmem 看门狗），直接终止引擎进程');
+        }
         await new Promise((resolve) => {
           const cmd = "Get-Process -Name 'strata-poly' -ErrorAction SilentlyContinue | Stop-Process -Force; " +
-            "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -like '*kvmem*server.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
+            "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -like '*serve.server*' -or $_.CommandLine -like '*kvmem*server.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
           const p = spawn('powershell.exe', ['-NoProfile','-ExecutionPolicy','Bypass','-Command', cmd], { windowsHide: true });
           p.on('close', (c) => { steps.push('引擎进程已终止 (exit ' + c + ')'); resolve(); });
           setTimeout(resolve, 15000);
@@ -879,30 +898,53 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.url.startsWith('/api/engine/start')) {
         const steps = [];
-        try { fs.rmSync('D:\\HarnessWork\\kvmem\\.paused', { force: true }); steps.push('已清除 .paused'); } catch {}
         let watchdog = null;
-        let already = false;
-        try { const h = await fetch('http://127.0.0.1:8083/health', { signal: AbortSignal.timeout(2000) }); already = h.ok; } catch (e) { already = false; }
-        if (already) {
-          res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify({ ok: true, already: true, steps: ['引擎已经在运行，无需启动（要重启请先点“终止引擎”）'] }));
-          return;
-        }
+        let mode = 'unknown';
         try {
-          const flag = 'D:\\HarnessWork\\kvmem\\.start-request';
-          fs.writeFileSync(flag, new Date().toISOString());
-          steps.push('已通知看门狗启动（约 5–20 s 内拉起，读权重另需 20–60 s）');
-          await new Promise(function(r){ setTimeout(r, 6000); });
-          watchdog = !fs.existsSync(flag);
-          steps.push(watchdog ? '看门狗已接单' : '⚠ .start-request 仍在，看门狗可能没在运行');
-        } catch (e) { steps.push('写 .start-request 失败: ' + e.message); }
+          const h = await fetch('http://127.0.0.1:8083/health', { signal: AbortSignal.timeout(2000) });
+          if (h.ok) {
+            res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, already: true, steps: ['引擎已经在运行，无需启动（要重启请先点“终止引擎”）'] }));
+            return;
+          }
+        } catch (e) {}
+        const useWatchdog = fs.existsSync(kvPath('watchdog-8083.ps1')) && fs.existsSync(kvPath('start-basinkv-8083.ps1'));
+        if (useWatchdog) {
+          mode = 'watchdog';
+          try { fs.mkdirSync(KVMEM_DIR, { recursive: true }); fs.rmSync(kvPath('.paused'), { force: true }); steps.push('已清除 .paused'); } catch (e) { steps.push('清除 .paused 失败: ' + e.message); }
+          try {
+            const flag = kvPath('.start-request');
+            fs.writeFileSync(flag, new Date().toISOString());
+            steps.push('已通知看门狗启动（约 5–20 s 内拉起，读权重另需 20–60 s）');
+            await new Promise(function(r){ setTimeout(r, 6000); });
+            watchdog = !fs.existsSync(flag);
+            steps.push(watchdog ? '看门狗已接单' : '⚠ .start-request 仍在，看门狗可能没在运行');
+          } catch (e) { steps.push('写 .start-request 失败: ' + e.message); }
+        } else {
+          // One-click deployment (BigFatFish2060): no kvmem watchdog. Start through deploy\start-2060.ps1.
+          const startPs1 = path.join(REPO_ROOT, 'deploy', 'start-2060.ps1');
+          if (!fs.existsSync(startPs1)) {
+            steps.push('找不到启动脚本: ' + startPs1 + '（既没有 kvmem 看门狗，也没有一键部署启动脚本；请重新运行 Setup.exe 更新部署文件）');
+          } else {
+            mode = 'deploy';
+            try {
+              const args = ['-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File', startPs1, '-InstallDir', INSTALL_DIR, '-Port', '8083', '-WaitSeconds', '420'];
+              const ch = spawn('powershell.exe', args, { windowsHide: true, detached: true, stdio: 'ignore' });
+              ch.unref();
+              steps.push('已调用部署启动脚本 deploy\\start-2060.ps1（后台启动，加载权重约 1–3 分钟）');
+              let up = false;
+              for (let i = 0; i < 30; i++) { await new Promise(function(r){ setTimeout(r, 500); }); try { const h = await fetch('http://127.0.0.1:8083/health', { signal: AbortSignal.timeout(1500) }); if (h.ok) { up = true; break; } } catch (e) {} }
+              steps.push(up ? '引擎已响应（可能仍在加载权重）' : '启动请求已发出（加载中；稍后页面会自动刷新状态）');
+            } catch (e) { steps.push('调用部署启动脚本失败: ' + e.message); }
+          }
+        }
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: true, steps, watchdog }));
+        res.end(JSON.stringify({ ok: true, mode, steps, watchdog }));
         return;
       }
       if (req.url === '/api/presets' || req.url.startsWith('/api/presets?') || req.url.startsWith('/api/presets/')) {
-    const PF = 'D:\\HarnessWork\\kvmem\\presets.json';
-    const AF = 'D:\\HarnessWork\\kvmem\\.preset-active';
+    const PF = kvPath('presets.json');
+    const AF = kvPath('.preset-active');
     const TF = 'D:\\HarnessWork\\_upstream\\poly15\\strata-native-8083.json';
     const readPresets = () => { try { return JSON.parse((fs.readFileSync(PF, 'utf8') || '{}').replace(/^\uFEFF/, '')); } catch (e) { return {}; } };
     const readActive = () => { try { return fs.readFileSync(AF, 'utf8').trim(); } catch (e) { return ''; } };
@@ -943,7 +985,7 @@ const server = http.createServer(async (req, res) => {
         }
         fs.writeFileSync(TF, JSON.stringify(tpl, null, 1), 'utf8');
         fs.writeFileSync(AF, name, 'utf8');
-        fs.writeFileSync('D:\\HarnessWork\\kvmem\\.engine-mode', 'native', 'utf8');
+        fs.writeFileSync(kvPath('.engine-mode'), 'native', 'utf8');
       } catch (e) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: String(e.message || e) })); return; }
       await new Promise((resolve) => {
         const cmd = "Get-Process -Name 'strata-poly' -ErrorAction SilentlyContinue | Stop-Process -Force; " +
@@ -989,7 +1031,7 @@ const server = http.createServer(async (req, res) => {
       } catch {}
       if (want === 'basinkv-int8' && ctx) {
         try {
-          const PF = 'D:\\HarnessWork\\kvmem\\preset-basinkv-int8.json';
+          const PF = kvPath('preset-basinkv-int8.json');
           const cfg = JSON.parse(fs.readFileSync(PF, 'utf8').replace(/^\uFEFF/, ''));
           if (!Array.isArray(cfg.args)) throw new Error('preset args missing');
           const i = cfg.args.indexOf('--max-context');
@@ -1098,7 +1140,7 @@ const server = http.createServer(async (req, res) => {
       let j = null;
       try { const lines = out.trim().split('\n'); j = JSON.parse(lines[lines.length - 1]); } catch {}
       let active = '';
-      try { active = fs.readFileSync('D:\\HarnessWork\\kvmem\\.preset-active', 'utf8').trim(); } catch {}
+      try { active = fs.readFileSync(kvPath('.preset-active'), 'utf8').trim(); } catch {}
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       if (j) res.end(JSON.stringify({ ok: true, report: j, active }));
       else res.end(JSON.stringify({ ok: false, code, out: out.slice(-600) }));
@@ -1106,7 +1148,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/api/bench' || req.url.startsWith('/api/bench?')) {
-    const p = spawn(process.execPath, ['D:\\HarnessWork\\kvmem\\bench\\m400.mjs'], { windowsHide: true });
+    const p = spawn(process.execPath, [kvPath('bench', 'm400.mjs')], { windowsHide: true });
     let out = '';
     p.stdout.on('data', (c) => { out += c.toString('utf8'); });
     p.stderr.on('data', (c) => { out += c.toString('utf8'); });
@@ -1125,7 +1167,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST') { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(Object.assign({ ok: false, error: unavailable.note }, unavailable))); return; }
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(unavailable)); return;
     }
-    const LAUNCHER = 'D:\\HarnessWork\\kvmem\\start-kvmem-8083.ps1';
+    const LAUNCHER = kvPath('start-kvmem-8083.ps1');
     const readMode = () => {
       try {
         const s = fs.readFileSync(LAUNCHER, 'utf8');
@@ -1250,7 +1292,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     try {
-      const ps = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'D:\\HarnessWork\\kvmem\\switch-model.ps1', '-Model', id], {
+      const ps = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', kvPath('switch-model.ps1'), '-Model', id], {
         detached: true, stdio: 'ignore', windowsHide: true,
       });
       ps.unref();

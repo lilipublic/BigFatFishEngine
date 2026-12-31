@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.168 — 2026-12-31 23:24
+
+### 修面板「启动引擎」在部署版上 ENOENT：kvmem 运行时路径不再写死作者机 D:\HarnessWork\kvmem；一键部署版改走 deploy\start-2060.ps1
+- 现象：点面板「启动引擎」报 `已清除 .paused · 写 .start-request 失败: ENOENT ... D:\HarnessWork\kvmem\.start-request`。原因：dashboard-v3-2060.mjs 把 kvmem 运行时文件（.paused / .start-request / 看门狗日志 / presets 等）写死在作者机 D:\HarnessWork\kvmem；一键部署机（<InstallDir>\repo\dashboard，配置/引擎在 <InstallDir>\config、<InstallDir>\engine）没有这个目录，写标志文件必然 ENOENT。
+- 修复：dashboard-v3-2060.mjs 增加可移植路径解析 —— KVMEM 目录按 `BFE_KVMEM` → 存在的 `D:\HarnessWork\kvmem`（开发机）→ `BFE_INSTALL_DIR\kvmem` 解析，所有 kvmem 运行时路径改用 `kvPath()`；`/api/engine/start` 仅在检测到 kvmem 看门狗（watchdog-8083.ps1 + start-basinkv-8083.ps1 都在）时才写 .start-request；部署版没有看门狗 → 改为后台调用 `deploy\start-2060.ps1 -InstallDir <InstallDir> -Port 8083 -WaitSeconds 420` 并轮询 /health 反馈；`/api/engine/stop` 部署版跳过 .paused 直接杀引擎进程。open-panel-2060.ps1 启动面板时传入 `$env:BFE_INSTALL_DIR = $InstallDir`。
+- 实测（本机）：`node --check` 通过；用 PORT=8097（开发环境：KVMEM 自动解析到 D:\HarnessWork\kvmem）与 PORT=8098（模拟部署：BFE_INSTALL_DIR 指向假目录、BFE_KVMEM 指向不存在的 kvmem）启动面板，GET /api/status 均 200；**未在真部署机实测**（留待他机验证）。
+- 未改引擎 / 配置 / 8083；`/api/update` 的 git 仓库路径仍是开发机路径（另案）。
+
 ## v1.6.167 — 2026-12-30 21:02
 
 ### 修「一键更新」的自动重启：改用 cmd /c start 脱离启动 PowerShell（并写 update.log / update-restart.log 便于排查）

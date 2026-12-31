@@ -246,3 +246,4 @@
 | **v1.6.165** | 2026-12-30 18:00 | **一键部署修下载：curl 加 `--ssl-no-revoke`（修 Windows CRYPT_E_NO_REVOCATION_CHECK / exit 60：吊销服务器连不上导致引擎 zip 下载失败）；重编 Setup.exe** | deploy/oneclick-2060.ps1 · deploy/BfeSetup.cs | —（他机报错复现：curl exit 60 0x80092012；修复参数待他机复跑确认） |
 | **v1.6.166** | 2026-12-30 21:01 | **面板加「⬇ 一键更新」：从 GitHub 仓库拉取最新版本（git pull origin main）+ 同步面板文件 + 自动重启 8095** | dashboard/dashboard-v3-2060.mjs · kvmem/monitor/dashboard-v3.mjs | —（node --check 通过；/api/update 实测返回 ok；面板 8095 实测页面含按钮） |
 | **v1.6.167** | 2026-12-30 21:02 | **修「一键更新」自动重启：cmd /c start 脱离 PowerShell（+update.log）** | dashboard/dashboard-v3-2060.mjs · kvmem/monitor/dashboard-v3.mjs | —（改脏部署副本→POST /api/update→synced+restart→8095 新 PID 正常、页面含 updateBtn） |
+| **v1.6.168** | 2026-12-31 23:24 | **修面板「启动引擎」在部署版 ENOENT（部署机无 D:\HarnessWork\kvmem）** | dashboard/dashboard-v3-2060.mjs · deploy/open-panel-2060.ps1 | 本机 node --check 通过；PORT=8097（开发）/ 8098（模拟部署）GET /api/status 200；未在真部署机实测 |
