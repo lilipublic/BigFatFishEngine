@@ -1,5 +1,20 @@
 # 更新日志
 
+## v1.6.169 — 2026-12-31 23:59
+
+### 清掉一键部署版面板里剩余的“写死开发机路径”类 bug：/api/update、/api/optimize、/api/presets 模板、/api/bench、/api/model、引擎模式切换与 /api/dayu
+- 排查 dafeiyu-engine 全部 git 跟踪文件里的 HarnessWork/作者机路径：可部署运行时只剩 dashboard-v3-2060.mjs 有残留（tools/*.mjs 等是开发机评测脚本，不随 Setup 分发）。
+- dashboard-v3-2060.mjs：
+  - 新增 resolveRepoDir() / resolveNativeTemplate() / resolveRepoTool() / RESTART_PS1 / DAYU_ROOT（可用 BFE_REPO / BFE_NATIVE_TEMPLATE / BFE_DAYU_ROOT 覆盖；DEPLOYED 时不再回退开发机路径）。
+  - /api/update：部署版（<InstallDir>\repo 非 git 仓库）不再对不存在路径跑 git，改为明确提示“重新运行 BigFatFish2060-Setup.exe 更新或手动覆盖 dashboard”；git 版的同步/重启/日志改用 kvPath('monitor')、process.argv[1] 与同目录 update.log（不再写死 D:\HarnessWork\kvmem\monitor）。
+  - /api/presets 的 native 模板改 resolveNativeTemplate()：部署版可读 repo\configs\rtx2060-6gb\native-8083.json 或 config\native-8083.json；缺模板时返回清楚错误。
+  - /api/optimize 改 resolveRepoTool('optimize.mjs')；/api/bench 与 /api/model(POST) 缺脚本时返回 ok:false + 明确说明，不再 spawn 不存在文件/长时间挂起。
+  - 引擎档位：部署版只允许 native（切别的档位返回 ok:false 说明）；部署版 native 重启改调用 deploy\start-2060.ps1（不再 schtasks KVMem-Engine，部署机没有该计划任务）；部署版 readEngineMode() 默认 native。
+  - /api/dayu 深色功能三处硬编码改 path.join(DAYU_ROOT, ...)（默认 D:\HarnessWork，可用 BFE_DAYU_ROOT 覆盖）。
+- 实测（本机）：node --check 通过；模拟部署（BFE_INSTALL_DIR=假目录、BFE_KVMEM=假目录空 kvmem、PORT=8098）：GET /api/status 200；POST /api/update → ok:false deployed:true 明确提示；/api/optimize → ok:false（无 tools/optimize.mjs）；/api/engine-mode?m=kvmem → ok:false（仅 native）；/api/bench → ok:false（无 bench/m400.mjs）；GET /api/presets → ok:true presets:[]。
+  开发模式（PORT=8097、默认路径）：GET /api/status 200、/api/presets 仍返回 6 个 native 预设、/api/engine-mode → basinkv-int8（未破坏开发机功能）。upload_gate PASS；已同步 D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs 并重启 8095 验证 /api/status 200；8083 未动。
+- 未验证：真实部署机上跑（本机无）；/api/update 部署版改为明确提示（不自动下载新版，仍需 Setup 或手动覆盖）。
+
 ## v1.6.168 — 2026-12-31 23:24
 
 ### 修面板「启动引擎」在部署版上 ENOENT：kvmem 运行时路径不再写死作者机 D:\HarnessWork\kvmem；一键部署版改走 deploy\start-2060.ps1

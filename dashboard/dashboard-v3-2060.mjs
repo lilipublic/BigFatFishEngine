@@ -17,7 +17,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const INSTALL_DIR = process.env.BFE_INSTALL_DIR || (path.basename(REPO_ROOT) === 'repo' ? path.dirname(REPO_ROOT) : path.join(os.homedir(), 'BigFatFish2060'));
 function resolveKvmemDir() {
-  const cands = [process.env.BFE_KVMEM, 'D:\\HarnessWork\\kvmem', path.join(INSTALL_DIR, 'kvmem')].filter(Boolean);
+  const DEPLOYED_TMP = path.basename(REPO_ROOT) === 'repo' && !!INSTALL_DIR && path.resolve(REPO_ROOT) === path.resolve(path.join(INSTALL_DIR, 'repo'));
+  const cands = [process.env.BFE_KVMEM, DEPLOYED_TMP ? '' : 'D:\\HarnessWork\\kvmem', path.join(INSTALL_DIR, 'kvmem')].filter(Boolean);
   for (const d of cands) { try { if (fs.existsSync(d)) return d; } catch (e) {} }
   return process.env.BFE_KVMEM || (path.basename(REPO_ROOT) === 'repo' ? path.join(INSTALL_DIR, 'kvmem') : 'D:\\HarnessWork\\kvmem');
 }
@@ -26,6 +27,32 @@ const kvPath = (...parts) => path.join(KVMEM_DIR, ...parts);
 const WLOG = kvPath('watchdog-8083.log');
 
 const MODEL_ROOTS = ['C:\\kvmem-models', kvPath('models'), path.join(INSTALL_DIR, 'models')];
+
+// ---- portable repo/tool/template paths (v1.6.169): the same panel runs from a git clone (dev) and from
+// <InstallDir>\repo (one-click deployment: no .git, only the deploy files). Do not assume author paths.
+const DEV_REPO = 'D:\\HarnessWork\\dafeiyu-engine';
+const DEPLOYED = path.basename(REPO_ROOT) === 'repo' && !!INSTALL_DIR && path.resolve(REPO_ROOT) === path.resolve(path.join(INSTALL_DIR, 'repo'));
+const DAYU_ROOT = process.env.BFE_DAYU_ROOT || 'D:\\HarnessWork';
+function isGitDir(d) { try { return !!(d && fs.existsSync(path.join(d, '.git'))); } catch (e) { return false; } }
+function resolveRepoDir() {
+  for (const d of [process.env.BFE_REPO, REPO_ROOT, DEPLOYED ? '' : DEV_REPO]) { if (isGitDir(d)) return d; }
+  return '';
+}
+function firstExistingFile(cands) { for (const p of cands) { try { if (p && fs.existsSync(p)) return p; } catch (e) {} } return ''; }
+function resolveNativeTemplate() {
+  return firstExistingFile([
+    process.env.BFE_NATIVE_TEMPLATE,
+    path.join(REPO_ROOT, 'configs', 'rtx2060-6gb', 'native-8083.json'),
+    path.join(INSTALL_DIR, 'config', 'native-8083.json'),
+    DEPLOYED ? '' : path.join(DEV_REPO, 'configs', 'rtx2060-6gb', 'native-8083.json'),
+    DEPLOYED ? '' : 'D:\\HarnessWork\\_upstream\\poly15\\strata-native-8083.json',
+  ]);
+}
+function resolveRepoTool(name) {
+  return firstExistingFile([path.join(REPO_ROOT, 'tools', name), DEPLOYED ? '' : path.join(DEV_REPO, 'tools', name)]);
+}
+const SCRIPT_PATH = path.resolve(process.argv[1] || fileURLToPath(import.meta.url));
+const RESTART_PS1 = firstExistingFile([path.join(REPO_ROOT, 'deploy', 'start-2060.ps1'), path.join(INSTALL_DIR, 'repo', 'deploy', 'start-2060.ps1')]);
 
 function pathLabel(dir, firstName) {
   const seg = String(dir).split(/[\\/]/).filter(Boolean);
@@ -122,7 +149,7 @@ let lastMetricsAt = 0;
 // The adapter total is read once from the display class registry key.
 const ENGINE_MODE_FILE = kvPath('.engine-mode');
 function readEngineMode() {
-  try { return (fs.readFileSync(ENGINE_MODE_FILE, 'utf8').trim().toLowerCase() || 'kvmem'); } catch { return 'unknown'; }
+  try { return (fs.readFileSync(ENGINE_MODE_FILE, 'utf8').trim().toLowerCase() || 'kvmem'); } catch { return DEPLOYED ? 'native' : 'unknown'; }
 }
 
 let sysVram = { used: null, total: null, at: 0, instance: null, error: null };
@@ -945,7 +972,7 @@ const server = http.createServer(async (req, res) => {
       if (req.url === '/api/presets' || req.url.startsWith('/api/presets?') || req.url.startsWith('/api/presets/')) {
     const PF = kvPath('presets.json');
     const AF = kvPath('.preset-active');
-    const TF = 'D:\\HarnessWork\\_upstream\\poly15\\strata-native-8083.json';
+    const TF = resolveNativeTemplate();
     const readPresets = () => { try { return JSON.parse((fs.readFileSync(PF, 'utf8') || '{}').replace(/^\uFEFF/, '')); } catch (e) { return {}; } };
     const readActive = () => { try { return fs.readFileSync(AF, 'utf8').trim(); } catch (e) { return ''; } };
     const u = new URL(req.url, 'http://x');
@@ -953,6 +980,7 @@ const server = http.createServer(async (req, res) => {
       const name = (u.searchParams.get('name') || '').trim();
       if (!name) { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'name required' })); return; }
       try {
+        if (!TF) throw new Error('找不到 native 模板（缺 configs/rtx2060-6gb/native-8083.json 或 config/native-8083.json）');
         const tpl = JSON.parse(fs.readFileSync(TF, 'utf8').replace(/^\uFEFF/, ''));
         const all = readPresets();
         all.native = Array.isArray(all.native) ? all.native : [];
@@ -971,6 +999,7 @@ const server = http.createServer(async (req, res) => {
       const p = (all.native || []).find((x) => x.name === name);
       if (!p) { res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'preset not found' })); return; }
       try {
+        if (!TF) throw new Error('找不到 native 模板（缺 configs/rtx2060-6gb/native-8083.json 或 config/native-8083.json）');
         const tpl = JSON.parse(fs.readFileSync(TF, 'utf8').replace(/^\uFEFF/, ''));
         if (Array.isArray(p.args)) { tpl.args = p.args.slice(); }
         else {
@@ -1004,6 +1033,10 @@ const server = http.createServer(async (req, res) => {
   if (req.url === '/api/engine-mode' || req.url.startsWith('/api/engine-mode?')) {
     const MF = ENGINE_MODE_FILE;
     if (req.method === 'POST') {
+      if (DEPLOYED) {
+        const _w = new URL(req.url, 'http://x').searchParams.get('m');
+        if (_w !== 'native') { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '一键部署版只提供原生引擎（native）；其它档位请在一键部署/源码仓库使用' })); return; }
+      }
       const u = new URL(req.url, 'http://x');
       const want = u.searchParams.get('m');
       const ctxRaw = u.searchParams.get('ctx');
@@ -1052,11 +1085,17 @@ const server = http.createServer(async (req, res) => {
         p.on('close', () => resolve());
         setTimeout(resolve, 15000);
       });
-      await new Promise((resolve) => {
-        const p = spawn('schtasks.exe', ['/Run', '/TN', 'KVMem-Engine'], { windowsHide: true });
-        p.on('close', () => resolve());
-        setTimeout(resolve, 8000);
-      });
+      if (DEPLOYED) {
+        if (RESTART_PS1) {
+          try { const ch = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', RESTART_PS1, '-InstallDir', INSTALL_DIR, '-Port', '8083', '-WaitSeconds', '420'], { windowsHide: true, detached: true, stdio: 'ignore' }); ch.unref(); } catch (e) {}
+        }
+      } else {
+        await new Promise((resolve) => {
+          const p = spawn('schtasks.exe', ['/Run', '/TN', 'KVMem-Engine'], { windowsHide: true });
+          p.on('close', () => resolve());
+          setTimeout(resolve, 8000);
+        });
+      }
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: true, mode: want, ctx }));
       return;
     }
@@ -1065,9 +1104,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/api/update' || req.url.startsWith('/api/update?')) {
-    const REPO = 'D:\\HarnessWork\\dafeiyu-engine';
-    const MON = 'D:\\HarnessWork\\kvmem\\monitor';
+    const REPO = resolveRepoDir();
+    const MON = kvPath('monitor');
     if (req.method !== 'POST') { res.writeHead(405, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'POST only' })); return; }
+    if (!REPO) {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ ok: false, deployed: true, error: '当前面板是一键部署版（' + REPO_ROOT + ' 不是 git 仓库）：请重新运行 BigFatFish2060-Setup.exe 更新（会重新拉取 dashboard/脚本/配置）；或手动下载新版 dashboard-v3-2060.mjs 覆盖 repo\\dashboard\\ 后重启面板。' }));
+      return;
+    }
     const runGit = (args) => new Promise((resolve) => {
       let out = '', err = '';
       try {
@@ -1116,22 +1160,27 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: true, before, after, changed, synced, restart, dirty, out: (pull.out || '').trim().slice(-500) }));
       if (restart) {
         const nodeExe = String(process.execPath || 'node').replace(/'/g, "''");
+        const scriptArg = '"' + String(SCRIPT_PATH) + '"';
+        const logDir = path.dirname(SCRIPT_PATH);
+        const updLog = path.join(logDir, 'update.log');
+        const updRLog = path.join(logDir, 'update-restart.log');
         const ps = "Start-Sleep -Milliseconds 1500; " +
           "$c=Get-NetTCPConnection -LocalPort 8095 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if($c){ Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue }; " +
-          "Start-Sleep -Milliseconds 500; Start-Process -FilePath '" + nodeExe + "' -ArgumentList 'D:\\HarnessWork\\kvmem\\monitor\\dashboard-v3.mjs' -WindowStyle Hidden";
+          "Start-Sleep -Milliseconds 500; Start-Process -FilePath '" + nodeExe + "' -ArgumentList '" + scriptArg.replace(/'/g, "''") + "' -WindowStyle Hidden";
         try {
-          fs.appendFileSync('D:\\HarnessWork\\kvmem\\monitor\\update.log', '[' + new Date().toISOString() + '] restart requested (after ' + before + ' -> ' + after + ')\n');
-          const ps2 = ps + ' *>> "D:\\HarnessWork\\kvmem\\monitor\\update-restart.log"';
+          fs.appendFileSync(updLog, '[' + new Date().toISOString() + '] restart requested (after ' + before + ' -> ' + after + ')\n');
+          const ps2 = ps + ' *>> "' + updRLog + '"';
           const ch = spawn('cmd.exe', ['/c', 'start', '', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps2], { windowsHide: true, detached: true, stdio: 'ignore' });
-          ch.on('error', (e) => { try { fs.appendFileSync('D:\\HarnessWork\\kvmem\\monitor\\update.log', 'spawn error: ' + e.message + '\n'); } catch {} });
+          ch.on('error', (e) => { try { fs.appendFileSync(updLog, 'spawn error: ' + e.message + '\n'); } catch {} });
           ch.unref();
-        } catch (e) { try { fs.appendFileSync('D:\\HarnessWork\\kvmem\\monitor\\update.log', 'exception: ' + e.message + '\n'); } catch {} }
+        } catch (e) { try { fs.appendFileSync(updLog, 'exception: ' + e.message + '\n'); } catch {} }
       }
     })();
     return;
   }
   if (req.url === '/api/optimize' || req.url.startsWith('/api/optimize?')) {
-    const OPT = 'D:\\HarnessWork\\dafeiyu-engine\\tools\\optimize.mjs';
+    const OPT = resolveRepoTool('optimize.mjs');
+    if (!OPT) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '当前面板没有 tools/optimize.mjs（一键部署版不带该工具，仅源码仓库可用）' })); return; }
     const p = spawn(process.execPath, [OPT, '--port', '8083', '--json'], { windowsHide: true });
     let out = '';
     p.stdout.on('data', (c) => { out += c.toString('utf8'); });
@@ -1148,7 +1197,9 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/api/bench' || req.url.startsWith('/api/bench?')) {
-    const p = spawn(process.execPath, [kvPath('bench', 'm400.mjs')], { windowsHide: true });
+    const BENCH = kvPath('bench', 'm400.mjs');
+    if (!fs.existsSync(BENCH)) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '当前安装没有 bench/m400.mjs（仅开发机/源码仓库可用）' })); return; }
+    const p = spawn(process.execPath, [BENCH], { windowsHide: true });
     let out = '';
     p.stdout.on('data', (c) => { out += c.toString('utf8'); });
     p.stderr.on('data', (c) => { out += c.toString('utf8'); });
@@ -1224,15 +1275,15 @@ const server = http.createServer(async (req, res) => {
       p.on('close', () => { steps.push(label + ' → ' + (out.trim() || 'ok')); resolve(); });
       p.on('error', (e) => { steps.push(label + ' → ' + e.message); resolve(); });
     });
-    await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & 'D:\\HarnessWork\\dafeiyu2\\workbench\\workbench.ps1' -Cmd start"], '大肥鱼服务');
-    await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='SilentlyContinue'; $ProgressPreference='SilentlyContinue'; & 'D:\\HarnessWork\\live-room\\tools\\watchdog.ps1' 2>$null; '直播台/语音已检查'"], '直播台/语音');
+    await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & '" + path.join(DAYU_ROOT, 'dafeiyu2', 'workbench', 'workbench.ps1') + "' -Cmd start"], '大肥鱼服务');
+    await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='SilentlyContinue'; $ProgressPreference='SilentlyContinue'; & '" + path.join(DAYU_ROOT, 'live-room', 'tools', 'watchdog.ps1') + "' 2>$null; '直播台/语音已检查'"], '直播台/语音');
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ ok: true, steps }));
     return;
   }
   if (req.url.startsWith('/api/dayu/open')) {
     try {
-      spawn('cmd.exe', ['/c', 'start', '', 'D:\\HarnessWork\\dafeiyu2\\workbench\\启动工作台.bat'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+      spawn('cmd.exe', ['/c', 'start', '', path.join(DAYU_ROOT, 'dafeiyu2', 'workbench', '启动工作台.bat')], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: true }));
     } catch (e) {
@@ -1292,7 +1343,9 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     try {
-      const ps = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', kvPath('switch-model.ps1'), '-Model', id], {
+      const SW = kvPath('switch-model.ps1');
+      if (!fs.existsSync(SW)) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '当前安装没有 switch-model.ps1（部署版切换模型请重新运行 Setup）' })); return; }
+      const ps = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', SW, '-Model', id], {
         detached: true, stdio: 'ignore', windowsHide: true,
       });
       ps.unref();

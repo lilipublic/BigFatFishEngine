@@ -17,7 +17,7 @@
 
 </div>
 
-> **版本：v1.6.168** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.169** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 > 📌 **2026-12-30 最新口径**：128K 中位 **84**（最高 **93 tokens/s**）· 256K 69.7 · 512K **67** · 1M **57**（legacy）。旧 74.4 / 66.4 / 57.4 为 12-27 记录（docs/benchmarks.md §117）；新口径来源：用户 2026-12-30 更正，原始 JSON 待补录。
 
@@ -40,6 +40,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.169** | 2026-12-31 23:59 | **清掉面板剩余写死开发机路径（/api/update、optimize、presets 模板、bench、model、engine-mode、dayu）；部署版改为明确提示/走 Setup** | dashboard/dashboard-v3-2060.mjs | —（node --check；模拟部署 8098 各接口 ok:false 明确提示；开发 8097 正常；upload_gate PASS） |
 | **v1.6.168** | 2026-12-31 23:24 | **修面板「启动引擎」在部署版 ENOENT：kvmem 路径不再写死开发机，部署版改走 deploy\start-2060.ps1** | dashboard/dashboard-v3-2060.mjs · deploy/open-panel-2060.ps1 |
 | **v1.6.167** | 2026-12-30 21:02 | **修面板「一键更新」的自动重启：cmd /c start 脱离启动 PowerShell + update.log/update-restart.log；实测 8095 换新 PID 正常** | dashboard/dashboard-v3-2060.mjs · kvmem/monitor/dashboard-v3.mjs |
 | **v1.6.166** | 2026-12-30 21:01 | **面板加「⬇ 一键更新」：从 GitHub 仓库 git pull 最新版本，自动同步面板文件并重启 8095 面板** | dashboard/dashboard-v3-2060.mjs · kvmem/monitor/dashboard-v3.mjs |
