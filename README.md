@@ -19,7 +19,7 @@
 
 </div>
 
-> **版本：v1.6.172** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.173** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 > 📌 **2026-12-30 最新口径**：128K 中位 **84**（最高 **93 tokens/s**）· 256K 69.7 · 512K **67** · 1M **57**（legacy）。旧 74.4 / 66.4 / 57.4 为 12-27 记录（docs/benchmarks.md §117）；新口径来源：用户 2026-12-30 更正，原始 JSON 待补录。
 
@@ -42,6 +42,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.173** | 2027-01-01 14:00 | **4090 256K 最快仍是 seppia v0.7.0（c4 中位 393.7 tok/s）；查清 0.8.6/0.9.0 更慢原因（moe_mma=OFF / 专家槽只剩 106）；seppia070.json → 512K c4 配置** | configs/rtx4090-24gb/seppia070.json · docs/BENCH-4090.md | 256K 套件 c4 393.7；upload_gate PASS |
 | **v1.6.172** | 2027-01-01 13:23 | **修「重跑一键部署仍是旧面板代码」：open-panel 发现旧面板在跑先停掉再起新面板（确保加载新 dashboard；旧 ENOENT bug 不再复现）** | deploy/open-panel-2060.ps1 | 临时 InstallDir + PanelPort 8099 实测：第二次运行会换新 PID、/api/status 200；upload_gate PASS |
 | **v1.6.171** | 2027-01-01 01:51 | **新增 docs/2060-ENGINE-FEATURES.md：2060 定制引擎「功能来源表」— 已用上的其他引擎/上游功能（PolyStrata poly18-mod+stage-lend、BasinKV、KVMem、seppia、月下雪之奶配方）+ 未实装可借鉴清单（Unsloth Studio/ninfer/engram-Q8_0/poly.19）+ 换机复现步骤** | docs/2060-ENGINE-FEATURES.md · README | —（文档） |
 | **v1.6.170** | 2027-01-01 00:00 | **部署版 native 预设模板优先用部署机实际 config\native-8083.json（仓库 configs 模板含作者机路径，仅兜底）** | dashboard/dashboard-v3-2060.mjs | —（node --check；开发 8097 预设 6 个正常；upload_gate PASS） |

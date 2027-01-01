@@ -377,3 +377,14 @@ Qwen4 Heretic V2 GSQ-RCO **IQ3_S**：**606.0** tok/s mean decode（+26.6% vs UD-
 - 0.8.2 262K 日志：moe-host 10/40 层 pinned host（4.06 GiB moe-cache）；auto KV parking 16337.2 → 12252.9 MiB（cudaHostRegister OOM）→ 和官方 579.4 的差距。
 - 视频 BV1GuU6zuEKD：《一张4090跑Qwen4：1M上下文，峰值883.8 tok/s，平均546.9，中位429.8》（1280×720，233 s，9 页幻灯片，2026-12-22 16:20）。
 - 复现命令：`python build/src/seppia-0.8.2/benchmark/bench.py --url http://127.0.0.1:8083/v1 --short-only --out <json>`；1M needle：`python tools/_seppia_needle1m.py 960000 5400`（960000 词 ≈ 1,038,434 tok）。
+
+
+## 2027-01-01 — 256K 上下文最快仍是 seppia v0.7.0（c4 中位 393.7 tok/s）；0.8.6/0.9.0 为什么更慢
+
+用户 m23140（2027-01-01 13:07）：用跑得最快的引擎，看上游有没有更新，查为什么老版本更快，把优化最好的版本放 GitHub。
+
+- **上游（2027-01-01 13:10）**：最新 release **v0.8.7**（2026-12-29 15:34Z；PR 全是 wave 重构/测试，无 4090 提速项）；main `73a653c82a`（12-31 22:35Z）在 0.8.7 后还有 30+ commits（#755 split-K paged decode attention 4.0–5.5× 32K decode、#726 graph cache 等）。0.9.0 main 本机 256K 只有 74–96 tok/s（专家槽只分到 106/256）→ 不用。
+- **同题 256K 套件**（5 题 × 2 次，prompt 256,4xx tokens，max_tokens 128；`tools/longctx_suite_256k.py`）：**0.7.0 c4 = 393.7 中位（13:31 重跑 c4d）**；12-30 c4 402.7 / c4b 410.6。c5（min-confidence 0.6）428.9 但 c5b 393.4（不稳）→ 取 c4。
+- **c4 配置**：512K ctx · kv fp8 · dense fp8 · embed-host on · hybrid drafter · draft int8 · draft-tokens 12 · min-confidence 0.7 · prefill-chunk 2048 · kv-host-budget off · vision on · thinking-answer-reserve 512 · thinking-loop-guard on（`configs/rtx4090-24gb/seppia070.json`）。
+- **为什么新版本慢（实测）**：0.8.5/0.8.6 的 memory planner 把 40/40 层 expert 改成 host-backed（15 GiB pinned host）→ 0.8.6 起 `moe_mma=OFF (bf16 dequant MMA)`，256K 套件 227 tok/s；0.9.0 main 256K 只剩 106/256 专家槽 → 74–96。0.7.0 c4 是 40 层 × 256 槽全在 VRAM（16.25 GiB）+ `moe_mma=ON`。
+- 数据：`bench/longctx/suite256k_070_c4d.json`（本次 10 条：327.6 / 353.8 / 729.6 / 756.2 / 388.8 / 393.7 / 672.0 / 724.2 / 315.0 / 337.2 → 中位 393.7）。c4/c4b：402.7 / 410.6。
