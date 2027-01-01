@@ -67,6 +67,19 @@ try {
       Say '引擎 8083 已在加载中，启动画面会显示进度...'
     }
   }
+  if (Test-Panel) {
+    # v1.6.172: an old panel process left running from a previous deployment keeps serving the OLD dashboard code,
+    # so re-running Setup (which refreshes repo files on disk) still shows the old bugs until the panel is restarted.
+    # Always stop the listener on PanelPort and start the freshly refreshed dashboard.
+    try {
+      $oldConn = Get-NetTCPConnection -LocalPort $PanelPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($oldConn) {
+        Say ('发现旧面板在运行（PID ' + $oldConn.OwningProcess + '），先停掉它再加载新面板 ...')
+        Stop-Process -Id $oldConn.OwningProcess -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 800
+      }
+    } catch {}
+  }
   if (-not (Test-Panel)) {
     $node = Find-Node
     if (-not $node) { Show-Error '找不到 Node.js：监控面板需要 Node.js。请安装 Node.js（或设置环境变量 BFE_NODE 指向 node.exe）后重试。'; exit 1 }

@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.172 — 2027-01-01 13:23
+
+### 修「重跑一键部署后仍是旧面板代码（旧 ENOENT bug 复现）」：open-panel 总是重启旧面板进程，确保加载刚刷新的 dashboard
+- 现象（2027-01-01 06:55 反馈）：刚下载/运行的一键部署版，点「启动引擎」仍报「写 .start-request 失败 ENOENT ... D:\HarnessWork\kvmem\.start-request」（v1.6.168 已修的旧代码）。
+- 原因：open-panel-2060.ps1 只要 8095 已响应（旧面板进程还活着）就跳过启动新面板；Setup/一键部署明明刷新了磁盘上的 dashboard-v3-2060.mjs，跑的仍是旧进程里的旧代码。另：Setup 的 raw.githubusercontent 若被网络挡会用 jsdelivr @main 缓存，可能短暂拿到旧文件（本次实测 raw 与 jsdelivr 现在都已是新代码，useWatchdog=true、无硬编码 .start-request）。
+- 修复：open-panel-2060.ps1 发现 PanelPort 已有面板在跑时，先停掉该 PID 再启动新面板（总是加载刷新的 repo\dashboard\dashboard-v3-2060.mjs）。
+- 验证：临时 InstallDir + PanelPort 8099 实测：首次起面板 200；再跑一次会杀掉旧 PID 并换新 PID，仍 200；不碰 8083/8095。upload_gate PASS。
+
 ## v1.6.171 — 2027-01-01 01:51
 
 ### 新增 docs/2060-ENGINE-FEATURES.md：2060 定制引擎「功能来源与更新表」
