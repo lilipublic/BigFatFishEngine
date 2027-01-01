@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.174 — 2027-01-01 22:01
+
+### docs/2060-ENGINE-FEATURES.md 增补「选型原则」：KVMem+X 是最能充分利用硬件的方案
+- 实测几乎所有方案后：只有 **KVMem + X（引擎层 KV/缓存管理）** 最能充分利用硬件；没带 KVMem+ 的方案都不如它。
+- **MoE → KVMem + PolyStrata**；**dense → KVMem + ninfer**（kvmem-llama.cpp + ActKV 系）；KVMem 不需要过度压精度换速度（UD-IQ4_XS + KV int8 即可）。
+- 量化类实验都没超过基线（m400 median 81.45 tok/s）：UD3.5 官方 UD-IQ4_XS 80.57（−1.1%，该档仍"未改 v3.1"、28 题 25/28 未过质量门）、engram-Q8_0 65.3 / --ple-direct 71.9、STRATA_SM75_PERF=1 79.51、poly19 官方 exe 81.25、poly19-mod exe 78.66。
+- 后续重点：KV/缓存层（hydration、rk4v4、prefix anchor、KV 预算/窗口）；8083 生产默认暂不动。
+- 仅文档改动；upload_gate PASS。
+
 ## v1.6.173 — 2027-01-01 14:00
 
 ### 4090 256K 最快仍是 seppia v0.7.0（c4，中位 393.7 tok/s）；查清 0.8.6/0.9.0 为什么更慢；`seppia070.json` 换成 512K c4 配置

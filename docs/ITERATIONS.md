@@ -252,3 +252,4 @@
 | **v1.6.171** | 2027-01-01 01:51 | **新增 docs/2060-ENGINE-FEATURES.md（2060 定制引擎功能来源表 + 可借鉴未实装清单 + 换机复现）** | docs/2060-ENGINE-FEATURES.md | —（文档） |
 | **v1.6.172** | 2027-01-01 13:23 | **修重跑一键部署仍是旧面板代码：open-panel 总是重启旧面板** | deploy/open-panel-2060.ps1 | 临时 InstallDir + PanelPort 8099 实测第二次运行换新 PID、status 200 |
 | **v1.6.173** | 2027-01-01 14:00 | **4090 256K 最快仍是 seppia v0.7.0 (c4) 393.7 tok/s；查清 0.8.6/0.9.0 更慢原因；seppia070.json → 512K c4** | configs/rtx4090-24gb/seppia070.json · docs/BENCH-4090.md | 256K 套件 c4 393.7；upload_gate PASS |
+| **v1.6.174** | 2027-01-01 22:01 | **2060 引擎选型原则：KVMem+X 最优（MoE→KVMem+PolyStrata、dense→KVMem+ninfer）；量化类实验均未超基线** | docs/2060-ENGINE-FEATURES.md | —（文档） |

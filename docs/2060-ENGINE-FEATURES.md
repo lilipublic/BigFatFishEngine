@@ -3,6 +3,14 @@
 > 2027-01-01 整理 · 目的：换到别的电脑复现/改进时，先看清每个能力**来自哪个引擎/上游**、**在我们 2060 定制版里怎么实现/开哪个开关**、**现在是否实装**。
 > 当前 8083 生产默认档 = **poly18-mod + BasinKV int8（stage-lend ON）**，模型 Qwen4-35B-A3B-abliterated UD-IQ4_XS，ctx 131072。
 
+## 0. 选型原则（2027-01-01 实测汇总）
+
+- 实测几乎所有方案后：只有 **KVMem + X（引擎层的 KV/缓存管理）** 最能充分利用硬件；没带 KVMem+ 的方案都不如它。
+- **MoE 模型 → KVMem + PolyStrata**；**dense 模型 → KVMem + ninfer**（kvmem-llama.cpp + ActKV 系）。
+- KVMem 方案不需要过度压量化精度去换速度（UD-IQ4_XS + KV int8 即可）。
+- 靠"压精度/换量化"的实验都没有超过基线（m400 median 81.45 tok/s 的 abliterated UD-IQ4_XS）：UD3.5 官方 UD-IQ4_XS 80.57（−1.1%，且该档仍是"未改 v3.1"、28 题 25/28 未过质量门）、engram-Q8_0 65.3 / +`--ple-direct` 71.9、`STRATA_SM75_PERF=1` 79.51、poly19 官方 exe 81.25、poly19-mod exe 78.66。
+- 后续优化重点放在 **KV/缓存层**（hydration、rk4v4、prefix anchor 镜像、KV 预算/窗口），不再在 UD3.5/engram 等量化变量上花时间；8083 生产默认暂不动，等 KVMem 调优 A/B 出结果再说。
+
 ## 1. 已经用上的「其他引擎/上游」功能
 
 | 功能 | 来源（谁做的） | 在我们 2060 定制版里的实现 | 开关/默认（本机 `preset-basinkv-int8.json`，部署版 `<InstallDir>\config\native-8083.json`） | 状态 / 实测 | 换机复现 |
