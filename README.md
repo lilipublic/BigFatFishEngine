@@ -19,7 +19,7 @@
 
 </div>
 
-> **版本：v1.6.176** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.177** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 > 📌 **2026-12-30 最新口径**：128K 中位 **84**（最高 **93 tokens/s**）· 256K 69.7 · 512K **67** · 1M **57**（legacy）。旧 74.4 / 66.4 / 57.4 为 12-27 记录（docs/benchmarks.md §117）；新口径来源：用户 2026-12-30 更正，原始 JSON 待补录。
 
@@ -35,6 +35,7 @@
 
 双击 EXE → **检查本机**（GPU/内存/磁盘/Python）→ **检查安装目录**（每次刷新小文件）→ 下 PolyStrata poly18 官方引擎 + stage-lend env（= poly18-mod 行为）+ terminal 源码 → **模型**：默认下 UD-IQ4_XS 2 片 32.0GB（sha256）；**已有本地 Qwen4-35B-A3B GGUF 就直接用（自动扫描/按提示选，或 `-ModelPath <gguf>`，不下 32GB）** → 自动选 catalog 默认档 BasinKV int8 ctx131072（128K 84 / 256K 69.7 / 512K 67 / 1M 57 legacy）→ 写 8083 配置 → 启动 → 等 `/health` loaded。**以后再双击 = 直接启动。** 也可用仓库里的 `一键部署.cmd`（效果相同）。详见 [docs/ONECLICK.md](docs/ONECLICK.md) · [docs/CATALOG.md](docs/CATALOG.md)。
 > 需要：Windows 10/11 x64 · NVIDIA 驱动 580+ · ≥6GB 显存 · ≥32GB 内存（48GB 推荐）· ≥75GB 空闲磁盘 · **Python 3.10+ 在 PATH** · 能访问 GitHub（下引擎；模型走 hf-mirror）。
+> 📁 **自定义安装/下载位置**：双击后会先问安装目录——引擎、模型、缓存、repo 文件**全部放在你选的目录**；直接回车 = 默认 `C:\Users\<你>\BigFatFish2060`，或输入/粘贴自定义路径（如 `D:\BigFatFish2060`，该盘需 ≥75GB 空闲）；也可命令行 `BigFatFish2060-Setup.exe -InstallDir D:\BigFatFish2060` 跳过询问。直接运行脚本时可传 `-InstallDir D:\BigFatFish2060`。
 
 ## 📋 版本迭代说明
 
@@ -42,6 +43,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.177** | 2027-01-02 20:35 | **安装器支持自定义安装/下载目录**：BigFatFish2060-Setup.exe 启动先提示设备安装路径（默认 C:\Users\<你>\BigFatFish2060 回车沿用，也可输入/粘贴 D:\BigFatFish2060 等任意目录；引擎/模型/缓存/repo 全放所选目录，该盘需 ≥75GB 空闲），支持 -InstallDir <dir> 跳过提示；重新编译 exe | deploy/BfeSetup.cs · BigFatFish2060-Setup.exe · README | csc.exe 编译通过（exe 11776B）；未跑完整下载流程 |
 | **v1.6.176** | 2027-01-02 17:55 | **4090 面板清 2060 残留：/splash → 302 到 /、页脚口径 /v1/stats + /v1/logs、删不可达的 2060 旧 handler** | dashboard/dashboard-v3-4090.mjs · docs/DASHBOARD-STANDARD.md | 8097 smoke：/splash 302、/api/mode unavailable、POST /api/update ok:false；upload_gate PASS |
 | **v1.6.175** | 2027-01-02 17:46 | **4090 面板换新：dashboard-v3-4090.mjs（2060 v1.6.174 面板基线 + 4090 模块）；旧 dashboard-v3.mjs 删除** | dashboard/dashboard-v3-4090.mjs · dashboard/open-dashboard-4090.ps1 · docs/DASHBOARD-STANDARD.md · README.md | 8097 临时实例 API smoke 全 200；无头 Edge 截图 524,288 / 5 引擎 / 467 tok/s；upload_gate PASS |
 | **v1.6.174** | 2027-01-01 22:01 | **docs/2060-ENGINE-FEATURES.md 增补「选型原则（2027-01-01 实测汇总）」：KVMem+X 最能充分利用硬件；MoE→KVMem+PolyStrata、dense→KVMem+ninfer；不用过度压精度换速度；量化类实验（UD3.5/engram/SM75_PERF/poly19 exe）均未超基线 81.45** | docs/2060-ENGINE-FEATURES.md | —（文档） |

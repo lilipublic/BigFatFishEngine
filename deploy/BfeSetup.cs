@@ -14,6 +14,7 @@
 // This file is intentionally ASCII-only so the legacy csc.exe reads it on any codepage.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -43,8 +44,11 @@ internal static class BfeSetup
         "configs/rtx2060-6gb/expert-profile-work.bin"
     };
 
-    private static readonly string InstallDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "BigFatFish2060");
+    private static string DefaultInstallDir
+    {
+        get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "BigFatFish2060"); }
+    }
+    private static string InstallDir = DefaultInstallDir;
 
     private static string RepoDir { get { return Path.Combine(InstallDir, "repo"); } }
 
@@ -90,8 +94,38 @@ internal static class BfeSetup
 
     private static void Run(string[] args)
     {
+        // v1.6.177: custom install/download directory. Everything (repo files, engine, models, downloads) goes under InstallDir.
+        // Default used to be C:\Users\<name>\BigFatFish2060; now the user can pick any folder at the prompt, or pass
+        // -InstallDir D:\BigFatFish2060 on the command line. Keep this file ASCII-only (legacy csc.exe).
+        List<string> forward = new List<string>();
+        string cliDir = null;
+        if (args != null)
+        {
+            for (int i = 0; i < args.Length; i++)
+            {
+                string a = args[i];
+                if ((a == "-InstallDir" || a == "--install-dir") && i + 1 < args.Length) { cliDir = args[++i]; continue; }
+                if (a.StartsWith("-InstallDir=", StringComparison.OrdinalIgnoreCase)) { cliDir = a.Substring("-InstallDir=".Length); continue; }
+                if (a.StartsWith("--install-dir=", StringComparison.OrdinalIgnoreCase)) { cliDir = a.Substring("--install-dir=".Length); continue; }
+                forward.Add(a);
+            }
+        }
         Console.WriteLine("BigFatFish Engine - RTX 2060 6GB one-click setup");
+        if (!string.IsNullOrWhiteSpace(cliDir)) { InstallDir = cliDir.Trim().Trim('"'); }
+        else
+        {
+            Console.WriteLine();
+            Console.WriteLine("Where to install/download? (engine + repo files + model + cache all go here; model ~32GB)");
+            Console.WriteLine("  default: " + DefaultInstallDir);
+            Console.Write("  Press Enter = default; or type/paste a custom folder (e.g. D:\\BigFatFish2060) and press Enter: ");
+            string input = null; try { input = Console.ReadLine(); } catch { }
+            if (!string.IsNullOrWhiteSpace(input)) InstallDir = input.Trim().Trim('"');
+        }
+        try { InstallDir = Path.GetFullPath(InstallDir); } catch { throw new Exception("Invalid install folder: " + InstallDir); }
+        if (InstallDir.Length <= 3) throw new Exception("Install folder must not be a drive root (use e.g. D:\\BigFatFish2060).");
+        try { Directory.CreateDirectory(InstallDir); } catch (Exception ex) { throw new Exception("Cannot create install folder " + InstallDir + ": " + ex.Message); }
         Console.WriteLine("Install dir: " + InstallDir);
+        Console.WriteLine("(Tip: add -InstallDir D:\\BigFatFish2060 to skip this prompt; all downloads/models/cache stay inside this folder.)");
         Console.WriteLine();
 
         foreach (string f in RepoFiles) { EnsureFile(f); }
@@ -114,9 +148,9 @@ internal static class BfeSetup
         ProcessStartInfo psi = new ProcessStartInfo();
         psi.FileName = "powershell.exe";
         string extra = "";
-        if (args != null)
+        if (forward != null)
         {
-            foreach (string a in args) { extra += " \"" + a.Replace("\"", "\\\"") + "\""; }
+            foreach (string a in forward) { extra += " \"" + a.Replace("\"", "\\\"") + "\""; }
         }
         psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File \"" + ps1 + "\" -InstallDir \"" + InstallDir + "\"" + extra;
         psi.UseShellExecute = false;

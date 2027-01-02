@@ -1,5 +1,13 @@
 # 更新日志
 
+## v1.6.177 — 2027-01-02 20:35
+
+### 安装器支持自定义安装/下载目录（不再强制 C 盘默认）
+- `BigFatFish2060-Setup.exe` 启动后先提示：安装/下载位置（引擎、模型、缓存、repo 文件全放所选目录；模型约 32GB）。直接回车 = 默认 `C:\Users\<你>\BigFatFish2060`；也可输入/粘贴自定义目录（如 `D:\BigFatFish2060`，该盘需 ≥75GB 空闲）。
+- 命令行 `BigFatFish2060-Setup.exe -InstallDir D:\BigFatFish2060` 可跳过提示；`deploy\oneclick-2060.ps1 -InstallDir D:\xxx` 同样支持。
+- 重新用 csc.exe 编译 `BigFatFish2060-Setup.exe`（11776B）；csc 通过、未跑完整下载流程（无网络实测）。
+- 只改安装器与文档；未动 8083/8095/引擎/模型。
+
 ## v1.6.176 — 2027-01-02 17:55
 
 ### 4090 面板清 2060 残留：/splash 停用（302 → /）、页脚口径改 /v1/stats + /v1/logs、删不可达的 2060 旧 handler

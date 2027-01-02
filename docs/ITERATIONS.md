@@ -255,3 +255,4 @@
 | **v1.6.174** | 2027-01-01 22:01 | **2060 引擎选型原则：KVMem+X 最优（MoE→KVMem+PolyStrata、dense→KVMem+ninfer）；量化类实验均未超基线** | docs/2060-ENGINE-FEATURES.md | —（文档） |
 | **v1.6.175** | 2027-01-02 17:46 | **4090 面板换新：dashboard-v3-4090.mjs（2060 v1.6.174 面板基线 + 4090 模块）；旧 dashboard-v3.mjs 删除** | dashboard/dashboard-v3-4090.mjs · dashboard/open-dashboard-4090.ps1 · docs/DASHBOARD-STANDARD.md | 8097 实例 API smoke 200；无头 Edge 截图 524,288 / 5 引擎 / 467 tok/s；upload_gate PASS |
 | **v1.6.176** | 2027-01-02 17:55 | **4090 面板清 2060 残留（/splash 302 → /、页脚 /v1/stats 口径、删 2060 旧 handler 死代码）** | dashboard/dashboard-v3-4090.mjs · docs/DASHBOARD-STANDARD.md | 8097 smoke；upload_gate PASS |
+| **v1.6.177** | 2027-01-02 20:35 | **安装器支持自定义安装/下载目录**：Setup 先问你要装/下到哪（回车=默认用户目录，或输入 D:\...；-InstallDir 可跳过），引擎/模型/缓存全放所选目录 | deploy/BfeSetup.cs · BigFatFish2060-Setup.exe · README | csc 编译通过；未完整下载实测 |
