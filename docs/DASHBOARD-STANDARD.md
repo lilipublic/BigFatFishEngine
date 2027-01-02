@@ -82,6 +82,7 @@
   - **seppia_run40** — 优：524,288 ctx 最快（411.3 中位 / 492.2 平均，Q4_TREE，chunk 8192）。劣：不能 1M（524,288 就 OOM）、无 vision
   - **strata** — 优：PolyStrata 原生 1M + vision（DFlash2，q8_0 KV，hc-fp8）。劣：最慢（调优后中位 283.8）
 - 没有档位按钮：4090 不按上下文档位切；`/api/mode` 的 speed/quality 是 2060 的，4090 上隐藏。
+- v1.6.176 清 2060 残留：`/splash` 302 跳 `/`（没有 2060 启动动画）；页脚数据口径写 `/v1/stats` + `/v1/logs`（statsAsMetrics，4090 无 `/metrics`）；`/api/update`、`/api/optimize` 返回 4090 停用。
 - 当前生产：seppia070（512K ctx，hybrid DFlash2，fp8 KV，draft int8 T12，min-conf 0.7，prefill-chunk 2048，vision on；256K 套件中位 393.7）。`/metrics` 404 → 回退 `/v1/stats` + `/v1/logs`（statsAsMetrics）；`BFE_API`（默认 `http://127.0.0.1:8080`）、`BFE_WLOG=D:\seppia\logs\serve.err`、`BFE_HOME`/`BFE_CFG_DIR`（默认仓库 `configs/rtx4090-24gb`）、`BFE_DAYU=1`（工作台）等 env 可覆盖。
 - 详见 `docs/BENCH-4090.md`、`configs/rtx4090-24gb/README.md`。
 

@@ -1,5 +1,7 @@
 // KVMem 监控面板 v3 — RTX 4090 24GB 特供版（dashboard-v3-4090.mjs）
 // v1.6.175：以 2060 版 dashboard-v3-2060.mjs（v1.6.174）为基线改成 4090 定制款；旧 dashboard-v3.mjs 退役删除。
+// v1.6.176：清 2060 残留 —— /splash 停用（302 → /）；页脚口径改 /v1/stats（statsAsMetrics）；删掉不可达的 2060
+//           /api/update、/api/optimize、/api/mode 旧 handler 与 /splash 路由（4090 的早退 handler 保留）。
 // 4090 档案（docs/DASHBOARD-STANDARD.md §4）：
 //   * API = 127.0.0.1:8080；/metrics 缺失时回退 /v1/stats + /v1/logs（statsAsMetrics）
 //   * 引擎 = BigFatFishEngine 4090 引擎模块（configs/rtx4090-24gb + tools/bfe_engine.py）：5 引擎列表，★ best seppia070，无档位按钮
@@ -536,7 +538,7 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
   </div>
 </div>
 <div class="foot" id="srcNote">
-  <b>数据口径</b>：<span>解码 / 缓存 / 请求 / 累计 / 上下文 = 引擎 <code>/metrics</code> 实测</span> · <span>内存 / CPU = Windows 系统 API</span> · <span>显存 = Windows GPU Adapter Memory 专用占用（WDDM）</span> · <span>GPU 利用率/温度/功耗 = 引擎 NVML 采样（引擎停止时不显示）</span> · <span id="srcAt">采样 –</span>
+  <b>数据口径</b>：<span>解码 / 缓存 / 请求 / 累计 / 上下文 = 引擎 <code>/v1/stats</code> + <code>/v1/logs</code> 实测（statsAsMetrics）</span> · <span>内存 / CPU = Windows 系统 API</span> · <span>显存 = Windows GPU Adapter Memory 专用占用（WDDM）</span> · <span>GPU 利用率/温度/功耗 = 引擎 NVML 采样（引擎停止时不显示）</span> · <span id="srcAt">采样 –</span>
 </div>
 </div>
 <aside class="side" id="dySide" style="display:none">
@@ -1025,7 +1027,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/update' || req.url.startsWith('/api/update?')) {
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-    res.end(JSON.stringify({ ok: false, error: '4090 特供版：一键更新已停用（本机 D:\\BigFatFishEngine 有本地调优改动，不自动 git pull）。要更新请手动拉仓库。' }));
+    res.end(JSON.stringify({ ok: false, error: '4090 特供版：一键更新已停用（4090 面板与引擎由 4090 会话维护，不自动 git pull）。要更新请手动拉仓库。' }));
     return;
   }
   if (req.url === '/api/optimize' || req.url.startsWith('/api/optimize?')) {
@@ -1044,99 +1046,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.url === '/api/update' || req.url.startsWith('/api/update?')) {
-    const REPO = resolveRepoDir();
-    const MON = kvPath('monitor');
-    if (req.method !== 'POST') { res.writeHead(405, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'POST only' })); return; }
-    if (!REPO) {
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ ok: false, deployed: true, error: '当前面板是一键部署版（' + REPO_ROOT + ' 不是 git 仓库）：请重新运行 BigFatFish2060-Setup.exe 更新（会重新拉取 dashboard/脚本/配置）；或手动下载新版 dashboard-v3-2060.mjs 覆盖 repo\\dashboard\\ 后重启面板。' }));
-      return;
-    }
-    const runGit = (args) => new Promise((resolve) => {
-      let out = '', err = '';
-      try {
-        const p = spawn('git', ['-C', REPO, ...args], { windowsHide: true });
-        p.stdout.on('data', (c) => { out += c.toString('utf8'); });
-        p.stderr.on('data', (c) => { err += c.toString('utf8'); });
-        p.on('error', (e) => { err += String(e.message || e); resolve({ code: -1, out, err }); });
-        p.on('close', (code) => resolve({ code, out, err }));
-      } catch (e) { resolve({ code: -1, out, err: String(e.message || e) }); }
-    });
-    (async () => {
-      const r0 = await runGit(['rev-parse', '--short', 'HEAD']);
-      const before = (r0.out || '').trim();
-      const st = await runGit(['status', '--porcelain']);
-      const dirty = (st.out || '').trim().length > 0;
-      let stash = false;
-      if (dirty) { const rs = await runGit(['stash', 'push', '-m', 'bfe-oneclick-update']); stash = rs.code === 0; }
-      let pull = await runGit(['pull', '--ff-only', 'origin', 'main']);
-      if (pull.code !== 0) {
-        const rf = await runGit(['fetch', 'origin', 'main']);
-        if (rf.code === 0) pull = await runGit(['reset', '--hard', 'origin/main']);
-      }
-      if (stash) await runGit(['stash', 'pop']);
-      if (pull.code !== 0) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, before, error: 'git pull 失败', out: ((pull.out || '') + (pull.err || '')).slice(-600) })); return; }
-      const r1 = await runGit(['rev-parse', '--short', 'HEAD']);
-      const after = (r1.out || '').trim();
-      let changed = 0;
-      if (before && after && before !== after) {
-        const rc2 = await runGit(['rev-list', '--count', before + '..' + after]);
-        if (rc2.code === 0) changed = Number((rc2.out || '0').trim()) || 0;
-      }
-      const synced = [];
-      const pairs = [['dashboard\\dashboard-v3-2060.mjs', 'dashboard-v3.mjs'], ['dashboard\\splash.html', 'splash.html'], ['dashboard\\chat.html', 'chat.html']];
-      for (const [srcRel, dstName] of pairs) {
-        try {
-          const src = REPO + '\\' + srcRel; const dst = MON + '\\' + dstName;
-          if (fs.existsSync(src)) {
-            const a = fs.readFileSync(src, 'utf8'); let b2 = '';
-            try { b2 = fs.readFileSync(dst, 'utf8'); } catch {}
-            if (a !== b2) { fs.copyFileSync(src, dst); synced.push(dstName); }
-          }
-        } catch {}
-      }
-      const restart = synced.includes('dashboard-v3.mjs');
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ ok: true, before, after, changed, synced, restart, dirty, out: (pull.out || '').trim().slice(-500) }));
-      if (restart) {
-        const nodeExe = String(process.execPath || 'node').replace(/'/g, "''");
-        const scriptArg = '"' + String(SCRIPT_PATH) + '"';
-        const logDir = path.dirname(SCRIPT_PATH);
-        const updLog = path.join(logDir, 'update.log');
-        const updRLog = path.join(logDir, 'update-restart.log');
-        const ps = "Start-Sleep -Milliseconds 1500; " +
-          "$c=Get-NetTCPConnection -LocalPort 8095 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if($c){ Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue }; " +
-          "Start-Sleep -Milliseconds 500; Start-Process -FilePath '" + nodeExe + "' -ArgumentList '" + scriptArg.replace(/'/g, "''") + "' -WindowStyle Hidden";
-        try {
-          fs.appendFileSync(updLog, '[' + new Date().toISOString() + '] restart requested (after ' + before + ' -> ' + after + ')\n');
-          const ps2 = ps + ' *>> "' + updRLog + '"';
-          const ch = spawn('cmd.exe', ['/c', 'start', '', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps2], { windowsHide: true, detached: true, stdio: 'ignore' });
-          ch.on('error', (e) => { try { fs.appendFileSync(updLog, 'spawn error: ' + e.message + '\n'); } catch {} });
-          ch.unref();
-        } catch (e) { try { fs.appendFileSync(updLog, 'exception: ' + e.message + '\n'); } catch {} }
-      }
-    })();
+  if (req.url.startsWith('/splash')) {
+    res.writeHead(302, { location: '/', 'cache-control': 'no-store' });
+    res.end();
     return;
   }
-  if (req.url === '/api/optimize' || req.url.startsWith('/api/optimize?')) {
-    const OPT = resolveRepoTool('optimize.mjs');
-    if (!OPT) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '当前面板没有 tools/optimize.mjs（一键部署版不带该工具，仅源码仓库可用）' })); return; }
-    const p = spawn(process.execPath, [OPT, '--port', '8083', '--json'], { windowsHide: true });
-    let out = '';
-    p.stdout.on('data', (c) => { out += c.toString('utf8'); });
-    p.stderr.on('data', (c) => { out += c.toString('utf8'); });
-    p.on('close', (code) => {
-      let j = null;
-      try { const lines = out.trim().split('\n'); j = JSON.parse(lines[lines.length - 1]); } catch {}
-      let active = '';
-      try { active = fs.readFileSync(kvPath('.preset-active'), 'utf8').trim(); } catch {}
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      if (j) res.end(JSON.stringify({ ok: true, report: j, active }));
-      else res.end(JSON.stringify({ ok: false, code, out: out.slice(-600) }));
-    });
-    return;
-  }
+
   if (req.url === '/api/bench' || req.url.startsWith('/api/bench?')) {
     if (!fs.existsSync(BF_BENCH)) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '找不到 4090 公平测速脚本: ' + BF_BENCH })); return; }
     try { fs.mkdirSync(path.dirname(BF_BENCH_OUT), { recursive: true }); } catch {}
@@ -1159,55 +1074,6 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.url === '/api/mode' || req.url.startsWith('/api/mode?')) {
-    const engineMode = readEngineMode();
-    if (engineMode !== 'kvmem') {
-      const unavailable = { available: false, mode: 'unavailable', deferRank: null, engineMode, note: '极速/稳准（defer-rank）仅 KVMem 模式可用；当前模式 ' + engineMode };
-      if (req.method === 'POST') { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(Object.assign({ ok: false, error: unavailable.note }, unavailable))); return; }
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(unavailable)); return;
-    }
-    const LAUNCHER = kvPath('start-kvmem-8083.ps1');
-    const readMode = () => {
-      try {
-        const s = fs.readFileSync(LAUNCHER, 'utf8');
-        const m = s.match(/--defer-rank',\s*'(\d+)'/);
-        const n = m ? Number(m[1]) : null;
-        return { available: true, deferRank: n, mode: n === 2 ? 'speed' : (n === 4 ? 'quality' : 'custom') };
-      } catch (e) { return { deferRank: null, mode: 'unknown', error: e.message }; }
-    };
-    if (req.method === 'POST') {
-      const want = new URL(req.url, 'http://x').searchParams.get('m');
-      const rank = want === 'speed' ? 2 : (want === 'quality' ? 4 : null);
-      if (!rank) { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'm must be speed|quality' })); return; }
-      const steps = [];
-      try {
-        let s = fs.readFileSync(LAUNCHER, 'utf8');
-        s = s.replace(/--defer-rank',\s*'(\d+)'/, "--defer-rank','" + rank + "'");
-        fs.writeFileSync(LAUNCHER, s, 'utf8');
-        steps.push('launcher -> --defer-rank ' + rank);
-      } catch (e) { steps.push('write failed: ' + e.message); }
-      await new Promise((resolve) => {
-        const cmd = "Get-Process -Name 'strata-poly' -ErrorAction SilentlyContinue | Stop-Process -Force; " +
-          "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -like '*kvmem*server.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
-        const p = spawn('powershell.exe', ['-NoProfile','-ExecutionPolicy','Bypass','-Command', cmd], { windowsHide: true });
-        p.on('close', () => resolve());
-        setTimeout(resolve, 15000);
-      });
-      steps.push('engine stopped');
-      await new Promise((resolve) => {
-        const p = spawn('schtasks.exe', ['/Run','/TN','KVMem-Engine'], { windowsHide: true });
-        p.on('close', () => resolve());
-        setTimeout(resolve, 8000);
-      });
-      steps.push('restart requested via KVMem-Engine');
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify(Object.assign({ ok: true, steps }, readMode())));
-      return;
-    }
-    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-    res.end(JSON.stringify(readMode()));
-    return;
-  }
   if (req.url.startsWith('/api/dayu') && process.env.BFE_DAYU !== '1') {
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     res.end(JSON.stringify({ disabled: true, error: '大肥鱼工作台默认关闭（开源版）；本机要显示请设环境变量 BFE_DAYU=1 后重启 dashboard' }));
@@ -1333,17 +1199,6 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       res.writeHead(502, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ error: String(e && e.message || e) }));
-    }
-    return;
-  }
-  if (req.url.startsWith('/splash')) {
-    try {
-      const page = fs.readFileSync(new URL('./splash.html', import.meta.url));
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(page);
-    } catch (e) {
-      res.writeHead(302, { location: '/' });
-      res.end();
     }
     return;
   }

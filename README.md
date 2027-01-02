@@ -19,7 +19,7 @@
 
 </div>
 
-> **版本：v1.6.175** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.176** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 > 📌 **2026-12-30 最新口径**：128K 中位 **84**（最高 **93 tokens/s**）· 256K 69.7 · 512K **67** · 1M **57**（legacy）。旧 74.4 / 66.4 / 57.4 为 12-27 记录（docs/benchmarks.md §117）；新口径来源：用户 2026-12-30 更正，原始 JSON 待补录。
 
@@ -42,6 +42,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.176** | 2027-01-02 17:55 | **4090 面板清 2060 残留：/splash → 302 到 /、页脚口径 /v1/stats + /v1/logs、删不可达的 2060 旧 handler** | dashboard/dashboard-v3-4090.mjs · docs/DASHBOARD-STANDARD.md | 8097 smoke：/splash 302、/api/mode unavailable、POST /api/update ok:false；upload_gate PASS |
 | **v1.6.175** | 2027-01-02 17:46 | **4090 面板换新：dashboard-v3-4090.mjs（2060 v1.6.174 面板基线 + 4090 模块）；旧 dashboard-v3.mjs 删除** | dashboard/dashboard-v3-4090.mjs · dashboard/open-dashboard-4090.ps1 · docs/DASHBOARD-STANDARD.md · README.md | 8097 临时实例 API smoke 全 200；无头 Edge 截图 524,288 / 5 引擎 / 467 tok/s；upload_gate PASS |
 | **v1.6.174** | 2027-01-01 22:01 | **docs/2060-ENGINE-FEATURES.md 增补「选型原则（2027-01-01 实测汇总）」：KVMem+X 最能充分利用硬件；MoE→KVMem+PolyStrata、dense→KVMem+ninfer；不用过度压精度换速度；量化类实验（UD3.5/engram/SM75_PERF/poly19 exe）均未超基线 81.45** | docs/2060-ENGINE-FEATURES.md | —（文档） |
 | **v1.6.173** | 2027-01-01 14:00 | **4090 256K 最快仍是 seppia v0.7.0（c4 中位 393.7 tok/s）；查清 0.8.6/0.9.0 更慢原因（moe_mma=OFF / 专家槽只剩 106）；seppia070.json → 512K c4 配置** | configs/rtx4090-24gb/seppia070.json · docs/BENCH-4090.md | 256K 套件 c4 393.7；upload_gate PASS |

@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.176 — 2027-01-02 17:55
+
+### 4090 面板清 2060 残留：/splash 停用（302 → /）、页脚口径改 /v1/stats + /v1/logs、删不可达的 2060 旧 handler
+- dashboard/dashboard-v3-4090.mjs：
+  - 页脚「数据口径」从 `/metrics` 改成 `/v1/stats` + `/v1/logs` 实测（statsAsMetrics）——4090 没有 `/metrics`。
+  - `/splash` 不再返回 2060 主题的 splash.html：改成 302 跳 `/`，并删掉 2060 的 `/splash` 路由（4090 没有启动动画）。
+  - 删掉 4090 早退 handler 后面不可达的 2060 `/api/update`、`/api/optimize`、`/api/mode` 旧 handler（−153 行）；4090 自己的早退返回保留。`/api/update` 文案改「4090 面板与引擎由 4090 会话维护，不自动 git pull」。
+- 实测（8097 临时端口，8080 仍是 seppia 0.7.0 c4 524288）：`node --check` PASS；`/api/status` 200 up=true mode=seppia070；`/api/engine-mode` 5 引擎；`/api/mode` unavailable；`POST /api/update` ok:false；`/splash` 302 → `/`；`/` 200；无头 Edge 截图页脚显示新口径；upload_gate PASS。
+
 ## v1.6.175 — 2027-01-02 17:46
 
 ### 4090 面板换新：`dashboard/dashboard-v3-4090.mjs`（以 2060 v1.6.174 面板为基线做 4090 定制），旧 `dashboard/dashboard-v3.mjs` 退役删除
