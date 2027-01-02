@@ -1,24 +1,37 @@
-// KVMem 监控面板 v3 —— 直接吃引擎的 /metrics JSON（一次请求拿全量）
-// 4090 特供版 v1.6.96：按 docs/DASHBOARD-STANDARD.md 统一标准 — 引擎列表 N/5（优/劣 实测数字 · ★ best 最优解 seppia070 · ← 当前 · 编号切换）；速度门槛 ≥50 token
-// 4090 适配版 (v1.6.88): /metrics 缺失时回退 /v1/stats + /v1/logs；MODEL_ROOTS 加 D:\seppia\models；BFE_API / BFE_WLOG / BFE_MODEL_ROOTS 可覆盖
-// 启动: node dashboard-v3.mjs   → http://127.0.0.1:8095/
+// KVMem 监控面板 v3 — RTX 4090 24GB 特供版（dashboard-v3-4090.mjs）
+// v1.6.175：以 2060 版 dashboard-v3-2060.mjs（v1.6.174）为基线改成 4090 定制款；旧 dashboard-v3.mjs 退役删除。
+// 4090 档案（docs/DASHBOARD-STANDARD.md §4）：
+//   * API = 127.0.0.1:8080；/metrics 缺失时回退 /v1/stats + /v1/logs（statsAsMetrics）
+//   * 引擎 = BigFatFishEngine 4090 引擎模块（configs/rtx4090-24gb + tools/bfe_engine.py）：5 引擎列表，★ best seppia070，无档位按钮
+//   * /api/bench → tools/bench_fair.py（4090 公平测速）；/api/mode 隐藏；/api/optimize、/api/update 停用（4090 特供版不做）
+// 启动: node dashboard-v3-4090.mjs   → http://127.0.0.1:8095/
 import http from 'node:http';
 import fs from 'node:fs';
 import { spawn, execFileSync } from 'node:child_process';
 import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT || 8095);
 const HOST = '127.0.0.1';
 const API = process.env.BFE_API || 'http://127.0.0.1:8080';
 const WLOG = process.env.BFE_WLOG || 'D:\\seppia\\logs\\serve.err';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
+const KVMEM_DIR = process.env.BFE_KVMEM || 'D:\\HarnessWork\\kvmem';
+const kvPath = (...parts) => path.join(KVMEM_DIR, ...parts);
 const MODEL_ROOTS = process.env.BFE_MODEL_ROOTS ? process.env.BFE_MODEL_ROOTS.split(';') : ['C:\\kvmem-models', 'D:\\HarnessWork\\kvmem\\models', 'D:\\seppia\\models'];
 
-// ==== 4090 特供版 (v1.6.89): 引擎 = BigFatFishEngine 的 4090 引擎模块 (configs/rtx4090-24gb + tools/bfe_engine.py) ====
-const BFE_HOME = process.env.BFE_HOME || 'D:\\BigFatFishEngine';
-const BFE_CFG_DIR = process.env.BFE_CONFIG_DIR || (BFE_HOME + '\\configs\\rtx4090-24gb');
+// ---- 4090 引擎模块：configs/rtx4090-24gb 的引擎 json + tools/bfe_engine.py（沿用旧 4090 特供版的调用）----
+const BFE_HOME = process.env.BFE_HOME || path.resolve(__dirname, '..');
+const BFE_CFG_DIR = process.env.BFE_CONFIG_DIR || path.join(BFE_HOME, 'configs', 'rtx4090-24gb');
 const BFE_PY = process.env.BFE_PYTHON || 'D:\\HarnessWork\\ComfyUI\\python\\python.exe';
 const BFE_ENGINE_PY = BFE_HOME + '\\tools\\bfe_engine.py';
+const ENGINE_ACTIVE_FILE = path.join(BFE_CFG_DIR, '.active');
+const BF_BENCH = process.env.BFE_BENCH || 'D:\\dsh_work\\solo\\comfyui_researcher\\tools\\bench_fair.py';
+const BF_BENCH_OUT = process.env.BFE_BENCH_OUT || 'D:\\dsh_work\\solo\\comfyui_researcher\\bench\\fair\\dashboard-last.json';
 function engineList() {
   const out = [];
   let files = [];
@@ -31,8 +44,9 @@ function engineList() {
     } catch {}
   }
   let active = '';
-  try { active = fs.readFileSync(BFE_CFG_DIR + '\\.active', 'utf8').trim(); } catch {}
+  try { active = fs.readFileSync(ENGINE_ACTIVE_FILE, 'utf8').trim(); } catch {}
   out.sort((a, b) => (b.best ? 1 : 0) - (a.best ? 1 : 0) || String(a.name).localeCompare(String(b.name)));
+  if (!active && out.length) active = out[0].name;
   return { engines: out, active };
 }
 function bfe(args) {
@@ -88,7 +102,7 @@ function listModels() {
 async function activeModel() {
   // 1) 启动脚本会写 .last-model（真实路径）
   try {
-    const p = fs.readFileSync('D:\\HarnessWork\\kvmem\\.last-model', 'utf8').trim();
+    const p = fs.readFileSync(kvPath('.last-model'), 'utf8').trim();
     if (p && fs.existsSync(p)) return p;
   } catch {}
   // 2) 引擎自报的 /v1/models id（可能是别名）
@@ -127,23 +141,106 @@ async function get(path, ms = 4500) {
 }
 
 let lastHw = {};
-const REQ_FILE = 'D:\\HarnessWork\\kvmem\\monitor\\requests.jsonl';
+let lastHwAt = 0;
+let lastMetricsAt = 0;
+
+// --- Independent host telemetry -------------------------------------------
+// Engine /metrics.hardware is only used for NVML-only extras (temp / power /
+// GPU util). Memory, CPU and dedicated VRAM come from the OS itself:
+//   * RAM/CPU : Node os (GlobalMemoryStatusEx + per-core tick deltas)
+//   * VRAM    : Windows WDDM counter \GPU Adapter Memory(*)\Dedicated Usage
+//               (nvidia-smi / NVML is broken on this unlocked RTX 2060)
+// The adapter total is read once from the display class registry key.
+function readEngineMode() {
+  try { const v = fs.readFileSync(ENGINE_ACTIVE_FILE, 'utf8').trim(); if (v) return v; } catch {}
+  return engineList().active || 'unknown';
+}
+
+let sysVram = { used: null, total: null, at: 0, instance: null, error: null };
+let sysCpu = { pct: null, at: 0 };
+let cpuLast = null;
+function sampleCpu() {
+  const cs = os.cpus();
+  let idle = 0, total = 0;
+  for (const c of cs) {
+    for (const k of ['user', 'nice', 'sys', 'idle', 'irq']) total += c.times[k] || 0;
+    idle += c.times.idle || 0;
+  }
+  if (cpuLast) {
+    const dt = total - cpuLast.total, di = idle - cpuLast.idle;
+    if (dt > 0) sysCpu = { pct: Math.max(0, Math.min(100, 100 * (1 - di / dt))), at: Date.now() };
+  }
+  cpuLast = { total, idle };
+}
+sampleCpu();
+setInterval(sampleCpu, 1000).unref();
+
+function readGpuTotalBytes() {
+  try {
+    const key = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}';
+    const out = execFileSync('reg.exe', ['query', key, '/s', '/v', 'HardwareInformation.qwMemorySize'],
+      { windowsHide: true, timeout: 4000 }).toString();
+    const m = out.match(/HardwareInformation\.qwMemorySize\s+REG_\w+\s+0x([0-9a-fA-F]+)/);
+    if (m) return Number.parseInt(m[1], 16);
+  } catch {}
+  return null;
+}
+sysVram.total = readGpuTotalBytes();
+
+function startVramSampler() {
+  if (process.platform !== 'win32') return;
+  const script = "$ErrorActionPreference='SilentlyContinue'; while($true){ $s=(Get-Counter '\\GPU Adapter Memory(*)\\Dedicated Usage' -ErrorAction SilentlyContinue).CounterSamples | Sort-Object CookedValue -Descending | Select-Object -First 1; if($s){ [Console]::Out.WriteLine(('{0}|{1}' -f $s.CookedValue,$s.InstanceName)); [Console]::Out.Flush() }; Start-Sleep -Milliseconds 2000 }";
+  let child;
+  try {
+    child = spawn('powershell.exe', ['-NoProfile', '-Command', script], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) { sysVram.error = String(e.message || e); return; }
+  let buf = '';
+  child.stdout.on('data', (d) => {
+    buf += d.toString();
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      const m = line.match(/^([0-9.]+)\|(.*)$/);
+      if (!m) continue;
+      const v = Number(m[1]);
+      if (Number.isFinite(v)) {
+        sysVram.used = v; sysVram.instance = m[2]; sysVram.at = Date.now(); sysVram.error = null;
+      }
+    }
+  });
+  child.stderr.on('data', () => {});
+  child.on('exit', () => { const t = setTimeout(startVramSampler, 5000); if (t.unref) t.unref(); });
+  child.on('error', (e) => { sysVram.error = String(e.message || e); });
+}
+startVramSampler();
+
+function sysInfo() {
+  const total = os.totalmem(), free = os.freemem();
+  return {
+    memTotalBytes: total,
+    memFreeBytes: free,
+    memUsedBytes: total - free,
+    cpuPercent: sysCpu.pct,
+    cpuModel: (os.cpus()[0] || {}).model || null,
+    cpuCount: os.cpus().length,
+    vramUsedBytes: sysVram.used,
+    vramTotalBytes: sysVram.total || lastHw.gpu_mem_total || null,
+    vramAt: sysVram.at || null,
+    vramInstance: sysVram.instance || null,
+    vramError: sysVram.error || null,
+    sampledAt: Date.now(),
+  };
+}
+const REQ_FILE = kvPath('monitor', 'requests.jsonl');
 let reqLog = [];
 const reqSeen = new Set();
-function normReqHit(r) {
-  try {
-    const re = Number(r.reused) || 0, p = Number(r.prompt_tokens) || 0;
-    if (re > 0 && p > 0 && (Number(r.hit_rate) || 0) > 1) { r.prompt_tokens = p + re; r.hit_rate = re / (p + re); }
-  } catch (e) {}
-  return r;
-}
 function loadReqLog() {
   try {
     const lines = fs.readFileSync(REQ_FILE, 'utf8').split('\n').filter(Boolean).slice(-3000);
     for (const l of lines) {
       try {
         const r = JSON.parse(l);
-        if (r && r.id && !reqSeen.has(r.id)) { normReqHit(r); reqSeen.add(r.id); reqLog.push(r); }
+        if (r && r.id && !reqSeen.has(r.id)) { reqSeen.add(r.id); reqLog.push(r); }
       } catch {}
     }
     reqLog.sort((a, b) => b.time - a.time);
@@ -152,12 +249,10 @@ function loadReqLog() {
 function pushReqs(list) {
   for (const r of list || []) {
     if (!r || !r.id || reqSeen.has(r.id)) continue;
-    normReqHit(r);
     reqSeen.add(r.id);
     reqLog.unshift(r);
     try { fs.appendFileSync(REQ_FILE, JSON.stringify(r) + '\n'); } catch {}
   }
-  reqLog.sort((a, b) => (Number(b.time) || 0) - (Number(a.time) || 0));
   if (reqLog.length > 600) reqLog.length = 600;
 }
 loadReqLog(); let lastEngine = {}; let lastLive = {}; let lastTotals = {};
@@ -176,6 +271,7 @@ function statsAsMetrics() {
     if (!s.ok) return s;
     const j = s.json || {}, g = j.gpu || {}, sys = j.system || {}, kv = j.kv || {}, q = j.queue || {}, lr = j.last_request || {};
     const dts = Number(lr.decode_tok_s) || 0;
+    const since = Math.floor(Date.now() / 1000 - (Number(j.ready_s) || 0));
     const reqs = [];
     try {
       const lg = await get('/v1/logs', 2500);
@@ -189,7 +285,7 @@ function statsAsMetrics() {
         const ps = Number(f.prefill_s) || 0, ds = Number(f.decode_s) || 0;
         let tt = Date.now() / 1000;
         try { const p = String(L.time || '').split(':'); if (p.length === 3) { const dd = new Date(); dd.setHours(Number(p[0]), Number(p[1]), Math.floor(Number(p[2]))); tt = dd.getTime() / 1000; } } catch (e) {}
-        reqs.push({ id: f.id || '', time: tt, prompt_tokens: ptot, output_tokens: gen,
+        reqs.push({ id: f.id || ('lg-' + tt.toFixed(2) + '-' + gen), time: tt, prompt_tokens: ptot, output_tokens: gen,
           prompt_ms: ps * 1000, ttft_ms: ps * 1000, duration_s: ps + ds, decode_s: ds,
           decode_tok_s: ds > 0 ? gen / ds : 0,
           hit_rate: ptot > 0 ? re / ptot : 0,
@@ -209,7 +305,7 @@ function statsAsMetrics() {
       live: { state: q.running ? 'generating' : 'idle', queued: q.waiting || 0, tok_s: dts, tok_s_mean: dts, generated: (lr.generated_tokens || 0) },
       totals: { requests: reqs.length, prompt_tokens: sum(function (r) { return r.prompt_tokens; }),
         output_tokens: sum(function (r) { return r.output_tokens; }), decode_ms: sum(function (r) { return r.decode_s * 1000; }),
-        drafts_accepted: 0, drafts_offered: 0, since: 0 },
+        drafts_accepted: 0, drafts_offered: 0, since: since },
       requests: reqs, history: { tok_s: [] },
       hardware_static: { gpu_name: g.name, cpu_name: sys.cpu_name }
     } };
@@ -221,13 +317,20 @@ async function status() {
   const h = await get('/health');
   const d = m.json || {};
   const hist = d.history || {};
+  if (m.ok) lastMetricsAt = Date.now();
+  if (m.ok && d.hardware) {
+    lastHw = mergeHw(lastHw, d.hardware);
+    lastHwAt = Date.now();
+  }
   return {
     now: Date.now(),
     up: m.ok && h.ok && !(h.json && h.json.loaded === false),
-    starting: (function () { if (m.ok && h.ok && !(h.json && h.json.loaded === false)) return false; try { const o = execFileSync('tasklist.exe', ['/NH', '/FI', 'IMAGENAME eq strata-poly.exe'], { windowsHide: true, timeout: 1500 }).toString(); return /strata-poly\.exe/i.test(o); } catch (e) { return false; } })(),
+    starting: (function () { if (m.ok && h.ok && !(h.json && h.json.loaded === false)) return false; try { const o = execFileSync('tasklist.exe', ['/NH'], { windowsHide: true, timeout: 1500 }).toString(); return /seppia|strata/i.test(o); } catch (e) { return false; } })(),
     model: await activeModel(),
     models: listModels(),
     health: h.json || null,
+    mode: readEngineMode(),
+    sys: sysInfo(),
     engine: (function () {
       const e = (lastEngine = mergeHw(lastEngine, d.engine));
       const f = d.engine || {};
@@ -236,7 +339,10 @@ async function status() {
       return e;
     })(),
     live: (lastLive = mergeHw(lastLive, d.live)),
-    hardware: (lastHw = mergeHw(lastHw, d.hardware)),
+    hardware: lastHw,
+    hardwareAt: lastHwAt || null,
+    hardwareFreshMs: lastHwAt ? (Date.now() - lastHwAt) : null,
+    metricsAt: lastMetricsAt || null,
     totals: (lastTotals = mergeHw(lastTotals, d.totals)),
     requests: (pushReqs(d.requests), reqLog.slice(0, 400)),
     static: d.hardware_static || {},
@@ -246,8 +352,20 @@ async function status() {
   };
 }
 
+// Poll the engine even when no browser tab is open: /metrics.requests is a
+// 12-entry ring, so an idle panel used to miss most requests until the user
+// opened it. One shared cache also keeps /api/status from stampeding the engine.
+let statusCache = null;
+let statusBusy = false;
+async function refreshStatus() {
+  if (statusBusy) return;
+  statusBusy = true;
+  try { statusCache = await status(); } catch {} finally { statusBusy = false; }
+}
+setInterval(refreshStatus, 1000).unref();
+
 const PAGE = String.raw`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<title>大肥鱼引擎 · 4090 特供版 · 8080 监控</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大肥鱼引擎 · 4090 监控</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0b0e13;--panel:#131820;--panel2:#171d27;--line:#202834;--line2:#2a3442;--fg:#e8eef6;--fg2:#b6c2d2;--mut:#7d8b9e;--acc:#5b9dff;--acc2:#8b6bff;--ok:#39d98a;--warn:#ffb020;--bad:#ff5d5d}
 *{box-sizing:border-box}html,body{margin:0}
@@ -257,6 +375,7 @@ body{background:radial-gradient(1200px 600px at 15% -10%,rgba(91,157,255,.10),tr
 .btn2{display:inline-flex;align-items:center;gap:6px;border:1px solid #2b3546;background:#1a212c;color:#c7d2de;font-weight:600;font-size:12.5px;padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
   .btn2:hover:not(:disabled){border-color:#3a4a63;color:#fff;background:#1f2734}
   .btn2:disabled{opacity:.38;cursor:default}
+  .btn2.tier-on{border-color:rgba(57,217,138,.55);background:rgba(57,217,138,.10);color:#9ff0c4}
   .modebar{display:flex;gap:6px;margin-left:8px}
 .modebtn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:#9fb0c8;font-size:13px;padding:7px 12px;border-radius:10px;cursor:pointer;font-family:inherit}
 .modebtn.on{background:linear-gradient(135deg,rgba(0,214,163,.22),rgba(74,144,255,.22));border-color:rgba(0,214,163,.5);color:#eafff8;font-weight:700}
@@ -341,32 +460,39 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
   .reqwrap::-webkit-scrollbar{width:8px}
   .reqwrap::-webkit-scrollbar-thumb{background:#2b3546;border-radius:4px}
   .reqwrap::-webkit-scrollbar-track{background:transparent}
+  .src{font:10.5px/1.2 ui-monospace,Consolas,monospace;color:var(--mut);font-weight:500;letter-spacing:0;text-transform:none;margin-left:6px;white-space:nowrap}
+  .live.off{color:#8b96a8;background:rgba(255,255,255,.04);border-color:var(--line2)}
+  .live.off i{background:#7d8b9e;animation:none;box-shadow:none}
+  .foot{margin-top:14px;padding:10px 2px 0;border-top:1px solid var(--line);font-size:11px;line-height:1.75;color:#65758a}
+  .foot b{color:#8ea0b8;font-weight:600}
+  .foot span{white-space:nowrap}
+  .rowhint{font-size:11px;color:var(--mut);font-weight:400}
 </style></head><body><div class="wrap">
 <div class="main">
 <header>
   <div class="logo">K</div>
-  <div class="ttl"><div class="t1">大肥鱼引擎 · Qwen4-35B-A3B</div><div class="t2" id="sub">BigFatFish Engine · 4090 特供版 · 8080</div></div>
+  <div class="ttl"><div class="t1">大肥鱼引擎 · Qwen4-35B-A3B</div><div class="t2" id="sub">BigFatFish Engine · 4090 特供</div></div>
   <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">连接中</span></span>
-  <span class="tag" id="upt">–</span><span class="tag" id="clock">–</span>
+  <span class="tag" id="upt" title="面板进程本次运行时长">–</span><span class="tag" id="clock" title="服务器当前时间">–</span>
   <span class="spacer"></span>
   <a class="cta" href="/chat" target="_blank"><span class="cta-ico">💬</span><span>打开聊天<small>流式 · Qwen4</small></span></a>
   <div class="tools">
     <button class="btn2" id="engStart" title="启动大肥鱼引擎">▶ 启动引擎</button>
     <button class="btn2 stop" id="engStop" title="终止大肥鱼引擎（同时暂停看门狗）">⏹ 终止引擎</button>
     <button class="btn2" id="benchBtn" title="跑一次 m400 基准（3×400 token），显示中位 tok/s">⏱ 跑分</button>
-    <button class="btn2" id="optBtn" title="一键优化：m400 测速 → 按显卡匹配机型档/推荐预设 → 若不同则应用并复测（变慢自动回滚）">⚡ 一键优化</button>
-    <button class="btn2" id="engMode" title="4090 引擎 5 选 1：列表选择（优 / 劣 · ← 当前）· 输入编号才切">引擎 –</button>
-    <select id="presetSel" title="参数预设：切换会改模板并重启（约 1 分钟）" style="background:#1a212c;color:#c7d2de;border:1px solid #2b3546;border-radius:10px;font-size:12.5px;padding:8px;max-width:210px"></select>
-    <button class="btn2" id="presetSave" title="把当前模板参数另存为预设">保存预设</button>
-    <div class="modebar"><button class="modebtn" id="modeSpeed" title="defer-rank 2：约 60–66 tok/s，个别多步算术会打滑">⚡ 极速</button><button class="modebtn" id="modeQuality" title="defer-rank 4：约 53–55 tok/s，难度题更稳">🎯 稳准</button></div>
+    <button class="btn2" id="optBtn" title="诊断建议：跑一次 m400 测速并给出建议，只报告不改配置">🩺 诊断建议</button>
+    <button class="btn2" id="updateBtn" title="一键更新：从 GitHub 仓库拉取最新版本（git pull origin main）并同步面板文件">⬇ 一键更新</button>
+    <button class="btn2" id="engMode" title="切换推理引擎（写 .engine-mode 后重启，约 1 分钟）">引擎 –</button>
+    <span id="ctxBar" style="display:inline-flex;gap:4px;margin-left:6px"></span>
+    <div class="modebar" id="modeBar" style="display:none"><button class="modebtn" id="modeSpeed">⚡ 极速</button><button class="modebtn" id="modeQuality">🎯 稳准</button></div>
   </div>
 </header>
 <div class="grid">
   <div class="card c6">
     <div class="hd">
-      <div class="k">解码速度</div>
+      <div class="k">解码速度 <span class="src" id="tpsMode">近 8 次 ≥50 token 请求中位</span></div>
       <div style="display:flex;align-items:center;gap:10px">
-        <span class="live" id="liveBadge"><i></i>LIVE</span>
+        <span class="live off" id="liveBadge"><i></i>空闲</span>
         <span class="legend"><span><i style="background:#5b9dff"></i>tok/s</span></span>
       </div>
     </div>
@@ -380,34 +506,37 @@ a.cta{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-r
   </div>
   <div class="card c3" style="display:flex;align-items:center;gap:16px">
     <div class="ring" id="ring" style="--p:0"><b id="hit">–</b><i>CACHE</i></div>
-    <div><div class="k">前缀缓存命中</div><div class="sub" id="hitSub">上一请求</div></div>
+    <div><div class="k">专家缓存命中</div><div class="sub" id="hitSub">最近一次请求</div></div>
   </div>
   <div class="card c3">
     <div class="k">上下文上限</div>
     <div class="big" id="ctx">–<span>tokens</span></div>
-    <div class="sub" id="ctxSub">预算 / 驻留</div>
+    <div class="sub" id="ctxSub">–</div>
     <div class="chips" id="kvchips"></div>
   </div>
-  <div class="card c3"><div class="k">显存</div><div class="big" id="vram">–<span>MiB</span></div>
+  <div class="card c3" title="专用显存占用来自 Windows WDDM 性能计数器；温度/功耗/GPU 利用率来自引擎 NVML 采样"><div class="k">显存（专用）</div><div class="big" id="vram">–<span>MiB</span></div>
     <div class="bar" id="vramBarWrap"><i id="vramBar"></i></div><div class="sub" id="vramSub">–</div></div>
-  <div class="card c3"><div class="k">系统内存</div><div class="big" id="ram">–<span>GB</span></div>
+  <div class="card c3" title="物理内存：总量/可用来自系统 API（Node os）；CPU 为全部核心 1 秒均值"><div class="k">系统内存（物理）</div><div class="big" id="ram">–<span>GiB</span></div>
     <div class="bar" id="ramBarWrap"><i id="ramBar"></i></div><div class="sub" id="ramSub">–</div></div>
   <div class="card c3"><div class="k">首字延迟 TTFT</div><div class="big" id="ttft">–<span>s</span></div>
     <div class="sub" id="ttftSub">上一请求</div></div>
   <div class="card c3"><div class="k">累计输出</div><div class="big" id="tot">–<span>tok</span></div>
     <div class="sub" id="totSub">–</div></div>
   <div class="card c7">
-    <div class="hd"><div class="k">最近请求</div><span class="tag" id="reqTag">–</span></div>
-    <div class="reqwrap"><table><thead><tr><th>时间</th><th>提示</th><th>输出</th><th>tok/s</th><th>命中</th><th>耗时</th></tr></thead>
+    <div class="hd"><div class="k">最近请求 <span class="rowhint" id="reqHint"></span></div><span class="tag" id="reqTag">–</span></div>
+    <div class="reqwrap"><table><thead><tr><th>时间</th><th>提示 tok</th><th>输出 tok</th><th>解码 tok/s</th><th>专家命中</th><th>耗时</th></tr></thead>
     <tbody id="rows"><tr><td colspan="6" style="color:var(--mut)">暂无请求</td></tr></tbody></table></div>
   </div>
   <div class="card c5">
     <div class="k">引擎参数</div>
     <div class="chips" id="engChips"></div>
     <div class="chips" id="hwInfo" style="margin-top:8px"></div>
-    <div class="k" style="margin-top:16px">看门狗</div>
+    <div class="k" style="margin-top:16px">看门狗 <span class="src">日志最近 4 行（可能不是本次）</span></div>
     <pre id="wlog">–</pre>
   </div>
+</div>
+<div class="foot" id="srcNote">
+  <b>数据口径</b>：<span>解码 / 缓存 / 请求 / 累计 / 上下文 = 引擎 <code>/metrics</code> 实测</span> · <span>内存 / CPU = Windows 系统 API</span> · <span>显存 = Windows GPU Adapter Memory 专用占用（WDDM）</span> · <span>GPU 利用率/温度/功耗 = 引擎 NVML 采样（引擎停止时不显示）</span> · <span id="srcAt">采样 –</span>
 </div>
 </div>
 <aside class="side" id="dySide" style="display:none">
@@ -452,105 +581,176 @@ function line(pts,w,h,color,avg){
   out+='<circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="3.6" fill="#fff" stroke="'+color+'" stroke-width="2"/>';
   return out;
 }
+function effTps(r){
+  if(!r) return 0;
+  const dec=Number(r.decode_tok_s);
+  if(dec>0) return dec;
+  const out=Number(r.output_tokens)||0, dur=Number(r.duration_s)||0, pms=Number(r.prompt_ms)||0;
+  if(out>0&&dur>0){ const dd=dur-pms/1000; if(dd>0.2) return out/dd; }
+  return 0;
+}
+function median(a){
+  if(!a.length) return null;
+  return a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;
+}
 async function tick(){
   try{
     const d=await (await fetch('/api/status',{cache:'no-store'})).json();
-    const e=d.engine||{}, hw=d.hardware||{}, live=d.live||{}, tots=d.totals||{}, reqs=d.requests||[];
-    $('pill').className='pill'+(d.up?' on':(d.starting?' wait':''));
-    $('pillTxt').textContent=d.up?'运行中':(d.starting?'启动中':'已停止');
-    $('sub').textContent='4090 特供版 · '+(e.backend||'')+' · engine '+(e.engine||'')+' · '+(e.model||'');
+    const e=d.engine||{}, hw=d.hardware||{}, sys=d.sys||{}, live=d.live||{}, tots=d.totals||{}, reqs=d.requests||[];
+    const up=!!d.up;
+    $('pill').className='pill'+(up?' on':(d.starting?' wait':''));
+    $('pillTxt').textContent=up?'运行中':(d.starting?'启动中':'已停止');
+    $('sub').textContent=[e.engine?('engine '+e.engine):'',e.model||''].filter(Boolean).join(' · ');
     $('clock').textContent=new Date(d.now).toLocaleTimeString('zh-CN',{hour12:false});
-    $('upt').textContent='面板 '+d.panelUptimeSec+'s';
+    $('upt').textContent='面板运行 '+d.panelUptimeSec+'s';
     const since=Number(tots.since)||0;
-    const inSess=function(r){ return !since || (Number(r.time)||0)>=since; };
-    const lastAll=reqs[0]||null;
-    const last=reqs.find(inSess)||lastAll||null;
-    const qual=reqs.filter(function(r){return (r.output_tokens||0)>=50});
-    const sessQual=qual.filter(inSess);
-    const lastq=sessQual[0]||null;
-    // 大数字 = 本次引擎启动以来最近 8 条 ≥50 token 回答的中位数（避免一条短问答把数字拉飞，也避免旧配置/旧运行的噪声混进来）；实时请求优先显示当前值
-function effTps(r){ if(!r) return 0; const out=Number(r.output_tokens)||0; const dur=Number(r.duration_s)||0; const pms=Number(r.prompt_ms)||0; if(out>0&&dur>0){ const dd=dur-pms/1000; if(dd>0.2) return out/dd; } return Number(r.decode_tok_s)||0; }
-const qualVals=sessQual.slice(0,8).map(effTps).filter(function(v){return v>0}).sort(function(x,y){return x-y});
-const med8=qualVals.length?(qualVals.length%2?qualVals[(qualVals.length-1)/2]:(qualVals[qualVals.length/2-1]+qualVals[qualVals.length/2])/2):null;
-const latestV=lastq?effTps(lastq):((last&&inSess(last))?effTps(last):null);
-const curLive=(live.state!=='idle'&&(live.generated||0)>=50)?(Number(live.tok_s_mean)||Number(live.tok_s)||0):0;
-const cur=curLive>0?curLive:(med8!=null?med8:latestV);
-    if($('liveBadge')) $('liveBadge').innerHTML='<i></i>'+(d.up?(live.state&&live.state!=='idle'?'LIVE':'空闲'):'未连接');
-    // 股票式实时滚动：每 2 秒推一个采样点，空闲时沿用上一笔（相当于停牌价）
-    if(live.state!=='idle'&&(Number(live.tok_s_mean)||Number(live.tok_s))>0) LIVE.push({v:Number(live.tok_s_mean)||Number(live.tok_s),t:Date.now()});
-    else if(lastq) LIVE.push({v:effTps(lastq),t:Date.now()});
-    else if(cur!=null) LIVE.push({v:cur,t:Date.now()});
-    while(LIVE.length>90) LIVE.shift();
-    const vals=LIVE.map(function(p){return p.v});
-    const avg=vals.length?vals.reduce(function(a,b){return a+b},0)/vals.length:0;
-    const peak=qualVals.length?qualVals[qualVals.length-1]:(vals.length?Math.max.apply(null,vals):0);
-    const prev=vals.length>10?vals[vals.length-11]:null;
+    const inSess=function(r){ return since>0 && (Number(r.time)||0)>=since; };
+    const sessReqs=reqs.filter(inSess);
+    const last=sessReqs[0]||null;
+    const qual=sessReqs.filter(function(r){return (r.output_tokens||0)>=50;});
+    const qualVals=qual.slice(0,8).map(effTps).filter(function(v){return v>0;});
+    const qualSorted=qualVals.slice().sort(function(x,y){return x-y;});
+    const med8=median(qualSorted);
+    const latestV=qual.length?effTps(qual[0]):null;
+    const prevLatestV=qual.length>1?effTps(qual[1]):null;
+    const liveActive=!!(live.state&&live.state!=='idle');
+    const curLive=liveActive?(Number(live.tok_s_mean)||Number(live.tok_s)||0):0;
+    const cur=curLive>0?curLive:(med8!=null?med8:(sessReqs[0]?effTps(sessReqs[0]):null));
+    const badge=$('liveBadge');
+    if(badge){ badge.className='live'+(liveActive?'':' off'); badge.innerHTML='<i></i>'+(liveActive?'实时':'空闲'); }
+    $('tpsMode').textContent=!up&&cur!=null?'引擎已停止 · 上次数据':(curLive>0?'当前生成实时均值':(med8!=null?'近 8 次 ≥50 token 请求中位':'最近一次请求'));
     $('tps').textContent=cur==null?'–':nf(cur);
-    const de=cur==null?'–':(prev==null?'Δ –':(cur>=prev?'▲ +':'▼ ')+(cur-prev).toFixed(1));
-    const del=$('delta'); del.textContent=de;
-    del.className='delta'+(cur==null||prev==null?'':(cur>=prev?' up':' down'));
-    $('tpsSub').textContent=(curLive>0?'实时均值 '+nf(curLive)+' · ':'')+(med8!=null?('本次启动近 8 次中位 '+nf(med8)+' · 峰值 '+nf(peak)+' · 最新 '+(latestV!=null?nf(latestV):'–')):(latestV!=null?('最新单条 '+((last&&inSess(last)&&last.output_tokens)||0)+' token · <50 不参与中位 · 点「跑分」测'):'本次启动暂无 ≥50 token 请求 · 点「跑分」测'))+' · 扣预填后的解码(与客户端实测一致) · 仅计 ≥50 token';
-    $('chart').innerHTML=line(vals,600,132,'#5b9dff',avg);
-    const hit=last?Math.round((last.hit_rate||0)*100):null;
+    let deltaVal=null;
+    if(curLive>0){ if(latestV!=null) deltaVal=curLive-latestV; }
+    else if(latestV!=null&&prevLatestV!=null) deltaVal=latestV-prevLatestV;
+    const del=$('delta');
+    if(deltaVal==null){ del.textContent='–'; del.className='delta'; }
+    else { del.textContent=(deltaVal>=0?'▲ +':'▼ ')+deltaVal.toFixed(1)+(curLive>0?' 实时较上次':' 最新较上次'); del.className='delta'+(deltaVal>=0?' up':' down'); }
+    // 只画真实请求点：本次引擎启动后最近 60 条 ≥20 token 的解码速度（时间从旧到新），
+    // 正在生成时在末尾追加引擎实时均值。空闲时不重复填充假点。
+    const chartPts=sessReqs.slice(0,60).filter(function(r){return (r.output_tokens||0)>=20&&effTps(r)>0;}).reverse().map(effTps);
+    if(curLive>0) chartPts.push(curLive);
+    const avg=chartPts.length?chartPts.reduce(function(a,b){return a+b;},0)/chartPts.length:0;
+    $('chart').innerHTML=chartPts.length?line(chartPts.slice(-40),600,132,'#5b9dff',avg):'<text x="20" y="70" fill="#65758a" font-size="12">暂无 ≥20 token 的请求数据</text>';
+    let sub='';
+    if(curLive>0) sub+='实时均值 '+nf(curLive)+' · ';
+    if(med8!=null) sub+='近 8 次（≥50 tok）中位 '+nf(med8)+' · 峰值 '+nf(Math.max.apply(null,qualVals))+' · 最新 '+nf(latestV)+' · 样本 '+qualVals.length+' 条';
+    else if(sessReqs.length) sub+='本次启动尚无 ≥50 token 请求，大数字为最近一次（输出 '+(sessReqs[0].output_tokens||0)+' tok）';
+    else sub='本次引擎启动后暂无已记录请求';
+    sub+=' · 取引擎 decode tok/s';
+    $('tpsSub').textContent=(!up&&cur!=null?'引擎未运行，显示上次数据 · ':'')+sub;
+    const hit=last&&last.hit_rate!=null?Math.round(last.hit_rate*100):null;
     $('ring').style.setProperty('--p',hit||0);
     $('hit').textContent=hit==null?'–':hit+'%';
     $('ring').style.background='conic-gradient('+(hit>=40?'#39d98a':hit>=20?'#ffb020':'#ff5d5d')+' '+((hit||0))+'%,#1b2230 0)';
-    $('hitSub').textContent=last?('提示 '+(last.prompt_tokens||0)+' tok · 复用 '+((last.actual_cached_tokens!=null)?last.actual_cached_tokens:(last.reused||0))+(inSess(last)?'':'（上次会话）')):'上一请求';
+    $('hitSub').textContent=last?((!up?'上次引擎运行 · ':'最近一次 · ')+'提示 '+(last.prompt_tokens||0)+' tok · 前缀复用 '+((last.actual_cached_tokens!=null)?last.actual_cached_tokens:(last.reused||0))+' tok'):(reqs.length?'最近请求属于上次引擎运行，本次暂无数据':'本次启动暂无请求');
     const ctxN=e.max_context||e.context||null;
     $('ctx').innerHTML=(ctxN?nf(ctxN):'–')+'<span>tokens</span>';
-    $('ctxSub').textContent='预算 '+nf(e.kvmem_budget)+' · 预留 '+nf(e.kvmem_reserve)+' · host '+nf(e.kvmem_host_mib)+' MiB';
-    $('kvchips').innerHTML=[['KV',e.kv_type||'–'],['会话',e.kvmem_sessions==null?'–':e.kvmem_sessions],['专家槽',e.expert_slots==null?'–':e.expert_slots],['缓存',e.expert_cache_mib==null?'–':nf(e.expert_cache_mib)+' MiB']].map(function(x){return '<span class="chip">'+x[0]+' <b>'+x[1]+'</b></span>'}).join('');
-    if(hw.gpu_mem_total){
-      const used=hw.gpu_mem_used/1048576, total=hw.gpu_mem_total/1048576, p=used/total*100;
-      $('vram').innerHTML=nf(Math.round(used))+'<span>MiB</span>';
-      $('vramBar').style.width=p.toFixed(1)+'%';
-      $('vramBarWrap').className='bar'+(p>94?' b':p>88?' w':'');
-      $('vramSub').textContent='/ '+nf(Math.round(total))+' MiB'
-        +(hw.gpu_util!=null?' · GPU '+nf(hw.gpu_util)+'%':'')
-        +(hw.gpu_temp!=null?' · '+nf(hw.gpu_temp)+'°C':'')
-        +(hw.gpu_power!=null?' · '+nf(hw.gpu_power)+' W':'');
+    const modeLabels={'native':'Native PolyStrata','kvmem':'KVMem','seppia':'Seppia sm75','basinkv-int8':'BasinKV int8','basinkv-1m':'BasinKV 1M wht_int4'};
+    const modeTxt=modeLabels[d.mode]||d.mode||'–';
+    let ctxSub='';
+    if(e.kvmem_budget!=null||e.kvmem_reserve!=null||e.kvmem_host_mib!=null){
+      ctxSub='预算 '+nf(e.kvmem_budget)+' · 预留 '+nf(e.kvmem_reserve)+' · host '+nf(e.kvmem_host_mib)+' MiB';
+    } else {
+      const bits=[];
+      if(e.kv_type) bits.push('KV '+e.kv_type);
+      if(e.prefill_chunk) bits.push('预填块 '+nf(e.prefill_chunk));
+      if(e.has_vision) bits.push('vision 开');
+      if(e.expert_slots!=null) bits.push('专家槽 '+e.expert_slots);
+      if(e.reserve_mib!=null) bits.push('显存保留 '+nf(e.reserve_mib)+' MiB');
+      if(e.vram_free_mib!=null) bits.push('引擎报告空闲 '+nf(e.vram_free_mib)+' MiB');
+      if(e.sessions!=null) bits.push('会话 '+e.sessions);
+      ctxSub=bits.join(' · ')||'引擎未上报 KVMem 预算字段';
     }
-    if(hw.ram_total){
-      const used=hw.ram_used/1073741824, total=hw.ram_total/1073741824, p=used/total*100;
-      $('ram').innerHTML=(total-used).toFixed(1)+'<span>GB 可用</span>';
-      $('ramBar').style.width=p.toFixed(1)+'%';
+    $('ctxSub').textContent=ctxSub;
+    document.querySelectorAll('#ctxBar button').forEach(function(b){
+      b.classList.toggle('tier-on',d.mode===b.dataset.mode&&Number(ctxN)===Number(b.dataset.ctx));
+    });
+    const kvType=e.kv_type||({'basinkv-int8':'BasinKV int8','basinkv-1m':'BasinKV 1M wht_int4'}[d.mode]||null);
+    const kvChips=[['模式',modeTxt]];
+    if(kvType) kvChips.push(['KV',kvType]);
+    if(e.sessions!=null) kvChips.push(['会话',e.sessions]);
+    if(e.expert_slots!=null) kvChips.push(['专家槽',e.expert_slots]);
+    if(e.expert_cache_mib!=null) kvChips.push(['专家缓存',nf(e.expert_cache_mib)+' MiB']);
+    $('kvchips').innerHTML=kvChips.map(function(x){return '<span class="chip">'+x[0]+' <b>'+x[1]+'</b></span>';}).join('');
+    // 显存：用 Windows WDDM 专用占用（真值）；引擎 NVML 只补充温度/功耗/利用率
+    const vUsed=Number(sys.vramUsedBytes), vTotal=Number(sys.vramTotalBytes);
+    if(Number.isFinite(vUsed)&&vUsed>=0&&Number.isFinite(vTotal)&&vTotal>0){
+      const used=vUsed/1048576, total=vTotal/1048576, p=used/total*100;
+      $('vram').innerHTML=nf(Math.round(used))+'<span>/ '+nf(Math.round(total))+' MiB</span>';
+      $('vramBar').style.width=Math.min(100,p).toFixed(1)+'%';
+      $('vramBarWrap').className='bar'+(p>94?' b':p>88?' w':'');
+      const extras=[];
+      const hwFresh=(d.hardwareFreshMs!=null&&d.hardwareFreshMs<5000)||up;
+      if(hwFresh){
+        if(hw.gpu_util!=null) extras.push('GPU '+nf(hw.gpu_util)+'%');
+        if(hw.gpu_temp!=null) extras.push(nf(hw.gpu_temp)+'°C');
+        if(hw.gpu_power!=null) extras.push(nf(hw.gpu_power)+' W');
+      }
+      const age=sys.vramAt?Math.max(0,Math.round((d.now-sys.vramAt)/1000)):null;
+      $('vramSub').textContent='WDDM 专用占用'+(extras.length?' · '+extras.join(' · '):'')+(age!=null&&age>6?' · 采样 '+age+'s 前':'');
+    } else {
+      $('vram').innerHTML='–<span>MiB</span>';
+      $('vramBar').style.width='0%';
+      $('vramSub').textContent='Windows GPU 计数器尚无采样'+(sys.vramError?('（'+sys.vramError+'）'):'');
+    }
+    // 系统内存 / CPU：系统 API 直采
+    const rTotal=Number(sys.memTotalBytes), rUsed=Number(sys.memUsedBytes), rFree=Number(sys.memFreeBytes);
+    if(Number.isFinite(rTotal)&&rTotal>0&&Number.isFinite(rUsed)){
+      const total=rTotal/1073741824, used=rUsed/1073741824, free=rFree/1073741824, p=used/total*100;
+      $('ram').innerHTML=used.toFixed(1)+'<span>/ '+total.toFixed(1)+' GiB</span>';
+      $('ramBar').style.width=Math.min(100,p).toFixed(1)+'%';
       $('ramBarWrap').className='bar'+(p>94?' b':p>88?' w':'');
-      $('ramSub').textContent='已用 '+used.toFixed(1)+' / '+total.toFixed(1)+' GB'
-        +(hw.cpu!=null?' · CPU '+nf(hw.cpu)+'%':'');
+      $('ramSub').textContent='可用 '+free.toFixed(1)+' GiB'+(sys.cpuPercent!=null?' · CPU '+nf(sys.cpuPercent)+'%':' · CPU 采样中…');
+    } else {
+      $('ram').innerHTML='–<span>GiB</span>';
+      $('ramSub').textContent='系统内存读取失败';
     }
     if(last){
-      const ttftMs = last ? (last.ttft_ms != null ? Number(last.ttft_ms) : (last.first_engine_token_s != null ? Number(last.first_engine_token_s) * 1000 : Number(last.prompt_ms || 0))) : 0;
-    $('ttft').innerHTML=nf(ttftMs/1000)+'<span>s</span>';
-      $('ttftSub').textContent='首 token · 预填 '+nf(last.prompt_tokens)+' tok'+(inSess(last)?'':'（上次会话）');
+      const ttftMs=last.ttft_ms!=null?Number(last.ttft_ms):(last.first_engine_token_s!=null?Number(last.first_engine_token_s)*1000:null);
+      $('ttft').innerHTML=(ttftMs!=null?nf(ttftMs/1000):'–')+'<span>s</span>';
+      $('ttftSub').textContent=ttftMs!=null?((!up?'上次引擎运行 · ':'')+'首 token（含预填）· 预填 '+nf(last.prompt_tokens)+' tok'):'引擎未上报首 token 时间';
     } else {
       $('ttft').innerHTML='–<span>s</span>';
-      $('ttftSub').textContent='等待请求';
+      $('ttftSub').textContent='本次启动暂无请求';
     }
     if(tots.requests){
       $('tot').innerHTML=nf(tots.output_tokens)+'<span>tok</span>';
-      $('totSub').textContent='本次引擎启动 · 共 '+tots.requests+' 请求 · 提示 '+nf(tots.prompt_tokens)+' · 解码 '+(tots.decode_ms/1000).toFixed(0)+' s';
+      $('totSub').textContent=(!up?'上次引擎启动 · ':'本次引擎启动 · ')+'共 '+tots.requests+' 请求 · 提示 '+nf(tots.prompt_tokens)+' tok · 解码 '+(tots.decode_ms/1000).toFixed(0)+' s';
     } else {
       $('tot').innerHTML='0<span>tok</span>';
       $('totSub').textContent='本次引擎启动暂无请求';
     }
-    if($('engStop')) $('engStop').disabled = !d.up;
-  window.__up = !!d.up;
-    if($('engStart')){ $('engStart').disabled = false; $('engStart').title = window.__up ? '引擎已在运行（如需重启请先点终止）' : '启动大肥鱼引擎'; }
-    $('reqTag').textContent=(live.state||'idle')+(live.queued?(' · 排队 '+live.queued):'')+' · 本次启动共 '+reqs.filter(inSess).length+' 条';
-    $('rows').innerHTML=reqs.filter(inSess).map(function(r){
+    if($('engStop')) $('engStop').disabled=!up;
+    window.__up=up;
+    if($('engStart')){ $('engStart').disabled=false; $('engStart').title=window.__up?'引擎已在运行（如需重启请先点终止）':'启动大肥鱼引擎'; }
+    $('reqTag').textContent=(up?((liveActive?live.state:'idle')+(live.queued?(' · 排队 '+live.queued):'')):'引擎已停止')+' · '+(up?'引擎共 ':'上次共 ')+(tots.requests||0)+' 请求';
+    $('reqHint').textContent=up?('（面板已记录本次 '+sessReqs.length+' 条）'):('（引擎已停止，显示上次运行已记录的 '+sessReqs.length+' 条）');
+    $('rows').innerHTML=sessReqs.slice(0,60).map(function(r){
       const t=new Date(r.time*1000).toLocaleTimeString('zh-CN',{hour12:false});
-      return '<tr><td>'+t+'</td><td>'+(r.prompt_tokens||0)+'</td><td>'+(r.output_tokens||0)+'</td><td>'+nf(effTps(r))+'</td><td>'+Math.round((r.hit_rate||0)*100)+'%</td><td>'+nf(r.duration_s)+'s</td></tr>';
-    }).join('')||'<tr><td colspan="6" style="color:var(--mut)">暂无请求</td></tr>';
+      return '<tr><td>'+t+'</td><td>'+(r.prompt_tokens||0)+'</td><td>'+(r.output_tokens||0)+'</td><td>'+nf(effTps(r))+'</td><td>'+(r.hit_rate==null?'–':Math.round(r.hit_rate*100)+'%')+'</td><td>'+nf(r.duration_s)+'s</td></tr>';
+    }).join('')||'<tr><td colspan="6" style="color:var(--mut)">本次启动暂无请求记录</td></tr>';
     const st=d.static||{};
-    $('engChips').innerHTML=[['ctx',e.max_context==null?'–':nf(e.max_context)],['预算',e.kvmem_budget==null?'–':e.kvmem_budget],['host',e.kvmem_host_mib==null?'–':e.kvmem_host_mib+' MiB'],['专家槽',e.expert_slots==null?'–':e.expert_slots],['MTP',(e.mtp!=null?(e.mtp?'on':'off'):(tots.drafts_offered?('接受 '+Math.round(100*tots.drafts_accepted/tots.drafts_offered)+'%'):'–'))],['线程',e.pool_workers==null?'–':e.pool_workers],['引擎',e.version||'–']]
-      .map(function(x){return '<span class="chip">'+x[0]+' <b>'+x[1]+'</b></span>'}).join('')
-      +'<span class="chip">接口 <b>127.0.0.1:8080/v1</b></span>';
+    const chips=[];
+    if(e.max_context!=null) chips.push(['ctx',nf(e.max_context)]);
+    if(e.expert_slots!=null) chips.push(['专家槽',e.expert_slots]);
+    if(e.expert_cache_mib!=null) chips.push(['专家缓存',nf(e.expert_cache_mib)+' MiB']);
+    if(e.kvmem_budget!=null) chips.push(['预算',e.kvmem_budget]);
+    if(e.kvmem_host_mib!=null) chips.push(['host',e.kvmem_host_mib+' MiB']);
+    if(tots.drafts_offered>0) chips.push(['草稿接受',Math.round(100*tots.drafts_accepted/tots.drafts_offered)+'%']);
+    if(e.pool_workers!=null) chips.push(['工作池',e.pool_workers]);
+    if(e.version||e.engine) chips.push(['引擎',e.version||e.engine]);
+    chips.push(['接口',location.hostname+':8080/v1']);
+    $('engChips').innerHTML=chips.map(function(x){return '<span class="chip">'+x[0]+' <b>'+x[1]+'</b></span>';}).join('');
     $('hwInfo').innerHTML=(st.gpu_name?('<span class="chip">GPU <b>'+st.gpu_name+'</b></span>'):'')
-      +(st.cpu_name?('<span class="chip">CPU <b>'+String(st.cpu_name).replace(/\(R\)|\(TM\)| CPU| @.*$/g,'')+'</b></span>'):'')
-      +(st.threads?('<span class="chip">核/线程 <b>'+st.cores+'/'+st.threads+'</b></span>'):'');
+      +(st.cpu_name||sys.cpuModel?('<span class="chip">CPU <b>'+String(st.cpu_name||sys.cpuModel).replace(/\(R\)|\(TM\)| CPU| @.*$/g,'')+'</b></span>'):'')
+      +(st.threads?('<span class="chip">核/线程 <b>'+st.cores+'/'+st.threads+'</b></span>'):(sys.cpuCount?('<span class="chip">逻辑线程 <b>'+sys.cpuCount+'</b></span>'):''));
     $('wlog').textContent=(d.watchdog||[]).join(String.fromCharCode(10))||'（无日志）';
+    const fmtT=function(ms){ return ms?new Date(ms).toLocaleTimeString('zh-CN',{hour12:false}):'–'; };
+    $('srcAt').textContent='采样 · 系统 '+fmtT(sys.sampledAt)+' · 引擎 '+(up?fmtT(d.metricsAt):'未连接（显示上次）');
   }catch(err){
     $('pill').className='pill';$('pillTxt').textContent='面板异常';
+    $('srcAt').textContent='采样失败：'+String(err&&err.message||err);
   }
 }
 tick();setInterval(tick,1000);
@@ -626,20 +826,17 @@ function toast(msg){ let t=$('toast'); if(!t){ t=document.createElement('div'); 
     }
     $('engStart').onclick=function(){ engineAct('start') };
     async function loadMode(){
-  try{ const r=await fetch('/api/mode',{cache:'no-store'}); const m=await r.json();
+  try{ const m=await (await fetch('/api/mode',{cache:'no-store'})).json();
+    // defer-rank 档位只对 KVMem 模式有效；服务端按实际进程/启动器判断，不再看陈旧文件
+    const ok=!!m.available;
+    $('modeBar').style.display=ok?'flex':'none';
+    if(!ok) return;
     $('modeSpeed').classList.toggle('on', m.mode==='speed');
     $('modeQuality').classList.toggle('on', m.mode==='quality');
-    $('modeSpeed').title='defer-rank 2：约 60–66 tok/s（当前'+(m.mode==='speed'?'生效':'未选')+'）';
+    $('modeSpeed').disabled=false; $('modeQuality').disabled=false;
+    $('modeSpeed').title='defer-rank 2 · 当前'+(m.mode==='speed'?'生效':'未选')+'（KVMem 模式专用）';
+    $('modeQuality').title='defer-rank 4 · 当前'+(m.mode==='quality'?'生效':'未选')+'（KVMem 模式专用）';
   }catch(e){}
-  try { const e = await (await fetch('/api/engine-mode',{cache:'no-store'})).json();
-    const nat = (e.mode === 'native');
-    if ($('modeSpeed')) { $('modeSpeed').disabled = nat; $('modeQuality').disabled = nat; }
-    if (nat) {
-      $('modeSpeed').classList.remove('on'); $('modeQuality').classList.remove('on');
-      $('modeSpeed').title='native 模式没有 defer-rank 档位（切到 KVMem 才可用）';
-      $('modeQuality').title='native 模式没有 defer-rank 档位（切到 KVMem 才可用）';
-    }
-  } catch(e) {}
 }
 async function setMode(m){
   if(!confirm(m==='speed'?'切到「极速」？defer-rank 2，约 60–66 tok/s；个别多步算术会偶尔打滑。引擎会重启，约 40–70 秒不可用。':'切到「稳准」？defer-rank 4，约 53–55 tok/s；难度题更稳。引擎会重启，约 40–70 秒不可用。')) return;
@@ -650,25 +847,29 @@ $('modeSpeed').onclick=function(){ setMode('speed') };
 $('modeQuality').onclick=function(){ setMode('quality') };
 loadMode(); setInterval(loadMode, 15000);
 $('engStop').onclick=function(){ if(confirm('终止引擎？推理与聊天会停，看门狗一并暂停；点“启动引擎”才恢复。')) engineAct('stop') };
-async function loadEngMode(){ try{ const r=await fetch('/api/engine-mode',{cache:'no-store'}); const j=await r.json(); const E=j.engines||[]; const ei=E.findIndex(x=>x.name===j.mode); $('engMode').textContent='引擎 '+(ei>=0?ei+1:0)+'/'+E.length+' ▾：'+(ei>=0?(E[ei].label||E[ei].name):j.mode); $('engMode').title='4090 引擎模块（configs/rtx4090-24gb）：点击看列表（优 / 劣 · ← 当前），输入编号才切（bfe_engine.py use → 停旧 → 起新 → /health → smoke）'; }catch(e){} }
+const ENGINES={list:[],active:''};
+async function loadEngMode(){ try{ const j=await (await fetch('/api/engine-mode',{cache:'no-store'})).json(); const E=j.engines||[]; ENGINES.list=E; ENGINES.active=j.mode||''; const i=E.findIndex(function(x){return x.name===j.mode;}); $('engMode').textContent='引擎 '+(i>=0?i+1:0)+'/'+E.length+' ▾：'+(i>=0?(E[i].label||E[i].name):(j.mode||'–')); $('engMode').title='4090 引擎模块（configs/rtx4090-24gb）：点击看列表（优 / 劣 · ← 当前），输入编号才切（bfe_engine.py use → 停旧 → 起新 → /health → smoke）'; }catch(e){} }
 $('engMode').onclick=function(){
-  fetch('/api/engine-mode',{cache:'no-store'}).then(r=>r.json()).then(async j=>{
+  fetch('/api/engine-mode',{cache:'no-store'}).then(r=>r.json()).then(function(j){
     const E=j.engines||[];
     if(!E.length){ toast('没有找到 4090 引擎配置（configs/rtx4090-24gb）'); return; }
     const cur=j.mode||'';
     let msg='4090 引擎（configs/rtx4090-24gb）：共 '+E.length+' 个\n';
-    E.forEach((o,i)=>{ msg+='\n'+(i+1)+'. '+(o.label||o.name)+'   ['+o.name+']'+(o.best?'   ★ 4090 最优解':'')+(o.name===cur?'   ← 当前':'')+'\n    优：'+(o.pro||'—')+'\n    劣：'+(o.con||'—')+'\n'; });
+    E.forEach(function(o,i){ msg+='\n'+(i+1)+'. '+(o.label||o.name)+'   ['+o.name+']'+(o.best?'   ★ 4090 最优解':'')+(o.name===cur?'   ← 当前':'')+'\n    优：'+(o.pro||'—')+'\n    劣：'+(o.con||'—')+'\n'; });
     msg+='\n输入编号 1-'+E.length+' 切换（bfe_engine.py use：停旧 → 起新 → 等 /health → smoke）；取消返回。';
-    const pick=prompt(msg, String((E.findIndex(x=>x.name===cur)+1)||1));
+    const pick=prompt(msg, String((E.findIndex(function(x){return x.name===cur;})+1)||1));
     if(pick==null) return;
     const want=E[parseInt(pick,10)-1];
     if(!want){ alert('没有这个编号（只有 1-'+E.length+'）'); return; }
     if(want.name===cur){ toast('已经是 '+want.name); return; }
     if(!confirm('切换 4090 引擎到 '+(want.label||want.name)+'？会重启引擎，约 1 分钟不可用。')) return;
     toast('正在切换 4090 引擎…');
-    try{ const r2=await fetch('/api/engine-mode?m='+encodeURIComponent(want.name),{method:'POST'}); const k=await r2.json(); toast(k.ok?('已切换 '+want.name+'，引擎重启中（约 1 分钟）'):('切换失败：'+(k.error||''))); setTimeout(loadEngMode, 3000); }catch(e){ toast('切换失败：'+e.message); }
-  }).catch(()=>{});
+    try{ fetch('/api/engine-mode?m='+encodeURIComponent(want.name),{method:'POST'}).then(function(r){return r.json();}).then(function(k){ toast(k.ok?('已切换 '+want.name+'，引擎重启中（约 1 分钟）'):('切换失败：'+(k.error||''))); setTimeout(loadEngMode, 3000); }).catch(function(e){ toast('切换失败：'+e.message); }); }catch(e){ toast('切换失败：'+e.message); }
+  }).catch(function(){});
 };
+loadEngMode(); setInterval(loadEngMode, 15000);
+try{ ['optBtn','updateBtn'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display='none'; }); }catch(e){}
+
 $('benchBtn').onclick=async function(){
   const b=$('benchBtn'); if(b.disabled) return; b.disabled=true; $('benchOut').textContent='跑分中…（约 20 s，3×400 token）';
   try{ const r=await fetch('/api/bench',{method:'POST'}); const j=await r.json();
@@ -680,36 +881,34 @@ $('benchBtn').onclick=async function(){
 
 $('optBtn').onclick=async function(){
   const b=$('optBtn'); if(b.disabled) return; b.disabled=true;
-  const out=$('benchOut'); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
-  const waitLoaded=async()=>{ for(let i=0;i<100;i++){ await sleep(3000); try{ const s=await (await fetch('/api/status',{cache:'no-store'})).json(); if(s.health&&s.health.loaded===true) return true; }catch(e){} } return false; };
+  const out=$('benchOut');
   try{
-    out.textContent='一键优化：测当前速度…（约 20 s）';
+    out.textContent='诊断：跑 m400 测速（3×400 token，约 20 s）…';
     let j=await (await fetch('/api/optimize',{method:'POST'})).json();
-    if(!j.ok){ out.textContent='一键优化失败 '+String(j.out||j.error||'').slice(-150); b.disabled=false; return; }
-    const r=j.report||{}; const before=(r.bench&&r.bench.median)||null;
-    out.textContent='一键优化：当前 '+(before!=null?before.toFixed(1):'–')+' tok/s · '+r.profile+' · 推荐预设：'+(r.preset||'无');
-    if(r.preset && r.preset!==j.active){
-      toast('一键优化：应用推荐预设「'+r.preset+'」并重启…');
-      const a=await (await fetch('/api/presets/apply?name='+encodeURIComponent(r.preset),{method:'POST'})).json();
-      if(!a.ok){ out.textContent='一键优化：应用预设失败 '+String(a.error||''); b.disabled=false; return; }
-      await sleep(6000); const ok=await waitLoaded();
-      if(!ok){ out.textContent='一键优化：应用「'+r.preset+'」后等加载超时（3 分钟）'; b.disabled=false; return; }
-      let j2=await (await fetch('/api/optimize',{method:'POST'})).json();
-      const r2=j2.report||{}; const after=(r2.bench&&r2.bench.median)||null;
-      let msg='一键优化：'+before+' → '+(after!=null?after.toFixed(1):'–')+' tok/s（预设「'+r.preset+'」）';
-      if(after!=null && before!=null && after < before*0.97 && j.active){
-        await fetch('/api/presets/apply?name='+encodeURIComponent(j.active),{method:'POST'});
-        await sleep(6000); await waitLoaded();
-        msg+=' —— 没更快，已回滚到「'+j.active+'」';
-      }
-      out.textContent=msg; toast(msg); loadPresets();
-    } else {
-      toast('一键优化：'+out.textContent);
-    }
-  }catch(e){ out.textContent='一键优化失败 '+e.message; }
+    if(!j.ok){ out.textContent='诊断失败 '+String(j.out||j.error||'').slice(-200); b.disabled=false; return; }
+    const r=j.report||{}; const med=(r.bench&&r.bench.median!=null)?Number(r.bench.median):null;
+    const advice=Array.isArray(r.advice)?r.advice.join('；'):'';
+    out.textContent='诊断：m400 中位 '+(med!=null?med.toFixed(1):'–')+' tok/s · 机型 '+(r.profile||'–')+' · 建议预设 '+(r.preset||'无')+'（仅建议，未改配置）'+(advice?' · '+advice:'');
+    toast('诊断完成（未改配置）');
+  }catch(e){ out.textContent='诊断失败 '+e.message; }
   b.disabled=false;
 };
-loadEngMode(); setInterval(loadEngMode, 15000);
+$('updateBtn').onclick=async function(){
+  const b=$('updateBtn'); if(b.disabled) return;
+  if(!confirm('从 GitHub 仓库拉取最新版本？\n（git pull origin main；面板文件有变化会自动重启 8095 面板）')) return;
+  const old=b.textContent; b.disabled=true; b.textContent='更新中…';
+  const out=$('benchOut');
+  try{
+    if(out) out.textContent='正在从 GitHub 拉取最新版本（git pull）…';
+    const j=await (await fetch('/api/update',{method:'POST'})).json();
+    if(!j.ok){ if(out) out.textContent='更新失败：'+String(j.error||j.out||j.code||'').slice(-260); toast('更新失败'); b.textContent=old; b.disabled=false; return; }
+    const msg='更新完成：'+j.before+' → '+j.after+(j.changed?'（拉取 '+j.changed+' 个新提交）':'（已是最新）')+(j.synced&&j.synced.length?' · 已同步面板文件 '+j.synced.join(', '):'');
+    if(out) out.textContent=msg;
+    toast('更新完成'+(j.restart?'，面板重启中…':''));
+    if(j.restart){ setTimeout(function(){ location.reload(); }, 5000); }
+  }catch(e){ if(out) out.textContent='更新失败 '+e.message; toast('更新失败'); }
+  b.textContent=old; b.disabled=false;
+};
 async function loadPresets(){ try{ const j=await (await fetch('/api/presets',{cache:'no-store'})).json(); const sel=$('presetSel'); if(!sel) return; const cur=sel.value; sel.innerHTML=(j.presets||[]).map(function(n){return '<option>'+n+'</option>'}).join(''); sel.value=(j.active&&(j.presets||[]).indexOf(j.active)>=0)?j.active:(cur||(j.presets||[])[0]||''); }catch(e){} }
 if($('presetSel')) $('presetSel').onchange=async function(){ const name=this.value; if(!confirm('应用预设「'+name+'」？会改参数并重启引擎（约 1 分钟）')) { loadPresets(); return; } toast('正在应用预设并重启…'); try{ const j=await (await fetch('/api/presets/apply?name='+encodeURIComponent(name),{method:'POST'})).json(); toast(j.ok?('已应用 '+name+'，引擎重启中'):('应用失败：'+(j.error||''))); }catch(e){ toast('应用失败：'+e.message); } setTimeout(loadPresets, 3000); };
 if($('presetSave')) $('presetSave').onclick=async function(){ const name=prompt('预设名字：'); if(!name) return; try{ const j=await (await fetch('/api/presets/save?name='+encodeURIComponent(name.trim()),{method:'POST'})).json(); toast(j.ok?('已保存预设 '+j.saved):('保存失败：'+(j.error||''))); setTimeout(loadPresets, 500); }catch(e){ toast('保存失败：'+e.message); } };
@@ -719,42 +918,39 @@ $('dyRecheck').onclick=dyTick;
 $('dyOpen').onclick=()=>{ fetch('/api/dayu/open',{method:'POST'}) };
 $('dyLive').onclick=()=>{ window.open('http://127.0.0.1:8787/','_blank') };
 dyTick();setInterval(dyTick,8000);
-</script>
-<script>
-// 4090 特供版：隐藏 2060 专用按钮（一键优化 / 极速稳准档 / 预设 / 大肥鱼工作台）
-try { ['optBtn','modeSpeed','modeQuality','presetSel','presetSave'].forEach(function(id){ var el=document.getElementById(id); if (el) el.style.display='none'; }); var mb=document.querySelector('.modebar'); if(mb) mb.style.display='none'; var sd=document.querySelector('.side'); if(sd) sd.style.display='none'; } catch(e) {}
-</script>
-</body></html>`;
+</script></body></html>`;
 
 const server = http.createServer(async (req, res) => {
   if (req.url.startsWith('/api/status')) {
-    const s = await status();
+    if (!statusCache) await refreshStatus();
+    const s = statusCache || await status();
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     res.end(JSON.stringify(s));
     return;
   }
-   if (req.url.startsWith('/api/engine/stop')) {
-        const okSpawn = bfe(['--port', (new URL(API).port || '80'), 'stop']);
-        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: okSpawn, steps: [okSpawn ? '已调用 bfe_engine.py stop：停 8080 的 4090 引擎' : 'spawn bfe_engine.py 失败'] }));
-        return;
-      }
-      if (req.url.startsWith('/api/engine/start')) {
-        const el = engineList();
-        let name = '';
-        if (el.active && el.engines.some((x) => x.name === el.active)) name = el.active;
-        if (!name && el.engines.some((x) => x.name === 'seppia070')) name = 'seppia070';
-        if (!name && el.engines[0]) name = el.engines[0].name;
-        if (!name) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, steps: ['没有可用的 4090 引擎配置: ' + BFE_CFG_DIR] })); return; }
-        const okSpawn = bfe(['use', name, '--no-smoke']);
-        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: okSpawn, steps: [okSpawn ? ('已调用 bfe_engine.py use ' + name + '（停旧 → 起新 → 等 /health → smoke）') : 'spawn bfe_engine.py 失败'] }));
-        return;
-      }
-      if (req.url === '/api/presets' || req.url.startsWith('/api/presets?') || req.url.startsWith('/api/presets/')) {
-    const PF = 'D:\\HarnessWork\\kvmem\\presets.json';
-    const AF = 'D:\\HarnessWork\\kvmem\\.preset-active';
-    const TF = 'D:\\HarnessWork\\_upstream\\poly15\\strata-native-8083.json';
+  if (req.url.startsWith('/api/engine/stop')) {
+    const okSpawn = bfe(['--port', (new URL(API).port || '80'), 'stop']);
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: okSpawn, steps: [okSpawn ? '已调用 bfe_engine.py stop：停 ' + (new URL(API).port || '80') + ' 的 4090 引擎' : 'spawn bfe_engine.py 失败'] }));
+    return;
+  }
+  if (req.url.startsWith('/api/engine/start')) {
+    const el = engineList();
+    let name = '';
+    if (el.active && el.engines.some((x) => x.name === el.active)) name = el.active;
+    if (!name && el.engines.some((x) => x.name === 'seppia070')) name = 'seppia070';
+    if (!name && el.engines[0]) name = el.engines[0].name;
+    if (!name) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, steps: ['没有可用的 4090 引擎配置: ' + BFE_CFG_DIR] })); return; }
+    const okSpawn = bfe(['use', name, '--no-smoke']);
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: okSpawn, steps: [okSpawn ? ('已调用 bfe_engine.py use ' + name + '（停旧 → 起新 → 等 /health → smoke）') : 'spawn bfe_engine.py 失败'] }));
+    return;
+  }
+
+      if (false) {
+    const PF = kvPath('presets.json');
+    const AF = kvPath('.preset-active');
+    const TF = resolveNativeTemplate();
     const readPresets = () => { try { return JSON.parse((fs.readFileSync(PF, 'utf8') || '{}').replace(/^\uFEFF/, '')); } catch (e) { return {}; } };
     const readActive = () => { try { return fs.readFileSync(AF, 'utf8').trim(); } catch (e) { return ''; } };
     const u = new URL(req.url, 'http://x');
@@ -762,6 +958,7 @@ const server = http.createServer(async (req, res) => {
       const name = (u.searchParams.get('name') || '').trim();
       if (!name) { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'name required' })); return; }
       try {
+        if (!TF) throw new Error('找不到 native 模板（缺 configs/rtx2060-6gb/native-8083.json 或 config/native-8083.json）');
         const tpl = JSON.parse(fs.readFileSync(TF, 'utf8').replace(/^\uFEFF/, ''));
         const all = readPresets();
         all.native = Array.isArray(all.native) ? all.native : [];
@@ -780,6 +977,7 @@ const server = http.createServer(async (req, res) => {
       const p = (all.native || []).find((x) => x.name === name);
       if (!p) { res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'preset not found' })); return; }
       try {
+        if (!TF) throw new Error('找不到 native 模板（缺 configs/rtx2060-6gb/native-8083.json 或 config/native-8083.json）');
         const tpl = JSON.parse(fs.readFileSync(TF, 'utf8').replace(/^\uFEFF/, ''));
         if (Array.isArray(p.args)) { tpl.args = p.args.slice(); }
         else {
@@ -794,7 +992,7 @@ const server = http.createServer(async (req, res) => {
         }
         fs.writeFileSync(TF, JSON.stringify(tpl, null, 1), 'utf8');
         fs.writeFileSync(AF, name, 'utf8');
-        fs.writeFileSync('D:\\HarnessWork\\kvmem\\.engine-mode', 'native', 'utf8');
+        fs.writeFileSync(kvPath('.engine-mode'), 'native', 'utf8');
       } catch (e) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: String(e.message || e) })); return; }
       await new Promise((resolve) => {
         const cmd = "Get-Process -Name 'strata-poly' -ErrorAction SilentlyContinue | Stop-Process -Force; " +
@@ -815,23 +1013,115 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST') {
       const want = new URL(req.url, 'http://x').searchParams.get('m');
       if (!el.engines.some((x) => x.name === want)) { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '未知引擎（只列 configs/rtx4090-24gb 的 4090 引擎）' })); return; }
-      if (want === el.active) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: true, mode: want, already: true })); return; }
+      if (want === el.active) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: true, mode: want, already: true, engines: el.engines })); return; }
       const okSpawn = bfe(['use', want, '--no-smoke']);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: okSpawn, mode: want, switching: okSpawn }));
+      res.end(JSON.stringify({ ok: okSpawn, mode: want, switching: okSpawn, engines: el.engines }));
       return;
     }
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     res.end(JSON.stringify({ ok: true, mode: el.active, engines: el.engines }));
     return;
   }
-  if (req.url === '/api/optimize' || req.url.startsWith('/api/optimize?')) {
-    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: false, error: '4090 特供版：一键优化是 2060 的 KVMem 专用功能，已停用' }));
+  if (req.url === '/api/update' || req.url.startsWith('/api/update?')) {
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ ok: false, error: '4090 特供版：一键更新已停用（本机 D:\\BigFatFishEngine 有本地调优改动，不自动 git pull）。要更新请手动拉仓库。' }));
     return;
   }
   if (req.url === '/api/optimize' || req.url.startsWith('/api/optimize?')) {
-    const OPT = 'D:\\HarnessWork\\dafeiyu-engine\\tools\\optimize.mjs';
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: false, error: '4090 特供版：一键诊断/优化是 2060 的 KVMem 专用功能，已停用' }));
+    return;
+  }
+  if (req.url === '/api/presets' || req.url.startsWith('/api/presets?') || req.url.startsWith('/api/presets/')) {
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, presets: [], active: '' }));
+    return;
+  }
+  if (req.url === '/api/mode' || req.url.startsWith('/api/mode?')) {
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ available: false, mode: 'unavailable', deferRank: null, note: '4090 特供版没有极速/稳准档位（2060 的 defer-rank 档只用于 KVMem）' }));
+    return;
+  }
+
+  if (req.url === '/api/update' || req.url.startsWith('/api/update?')) {
+    const REPO = resolveRepoDir();
+    const MON = kvPath('monitor');
+    if (req.method !== 'POST') { res.writeHead(405, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: 'POST only' })); return; }
+    if (!REPO) {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ ok: false, deployed: true, error: '当前面板是一键部署版（' + REPO_ROOT + ' 不是 git 仓库）：请重新运行 BigFatFish2060-Setup.exe 更新（会重新拉取 dashboard/脚本/配置）；或手动下载新版 dashboard-v3-2060.mjs 覆盖 repo\\dashboard\\ 后重启面板。' }));
+      return;
+    }
+    const runGit = (args) => new Promise((resolve) => {
+      let out = '', err = '';
+      try {
+        const p = spawn('git', ['-C', REPO, ...args], { windowsHide: true });
+        p.stdout.on('data', (c) => { out += c.toString('utf8'); });
+        p.stderr.on('data', (c) => { err += c.toString('utf8'); });
+        p.on('error', (e) => { err += String(e.message || e); resolve({ code: -1, out, err }); });
+        p.on('close', (code) => resolve({ code, out, err }));
+      } catch (e) { resolve({ code: -1, out, err: String(e.message || e) }); }
+    });
+    (async () => {
+      const r0 = await runGit(['rev-parse', '--short', 'HEAD']);
+      const before = (r0.out || '').trim();
+      const st = await runGit(['status', '--porcelain']);
+      const dirty = (st.out || '').trim().length > 0;
+      let stash = false;
+      if (dirty) { const rs = await runGit(['stash', 'push', '-m', 'bfe-oneclick-update']); stash = rs.code === 0; }
+      let pull = await runGit(['pull', '--ff-only', 'origin', 'main']);
+      if (pull.code !== 0) {
+        const rf = await runGit(['fetch', 'origin', 'main']);
+        if (rf.code === 0) pull = await runGit(['reset', '--hard', 'origin/main']);
+      }
+      if (stash) await runGit(['stash', 'pop']);
+      if (pull.code !== 0) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, before, error: 'git pull 失败', out: ((pull.out || '') + (pull.err || '')).slice(-600) })); return; }
+      const r1 = await runGit(['rev-parse', '--short', 'HEAD']);
+      const after = (r1.out || '').trim();
+      let changed = 0;
+      if (before && after && before !== after) {
+        const rc2 = await runGit(['rev-list', '--count', before + '..' + after]);
+        if (rc2.code === 0) changed = Number((rc2.out || '0').trim()) || 0;
+      }
+      const synced = [];
+      const pairs = [['dashboard\\dashboard-v3-2060.mjs', 'dashboard-v3.mjs'], ['dashboard\\splash.html', 'splash.html'], ['dashboard\\chat.html', 'chat.html']];
+      for (const [srcRel, dstName] of pairs) {
+        try {
+          const src = REPO + '\\' + srcRel; const dst = MON + '\\' + dstName;
+          if (fs.existsSync(src)) {
+            const a = fs.readFileSync(src, 'utf8'); let b2 = '';
+            try { b2 = fs.readFileSync(dst, 'utf8'); } catch {}
+            if (a !== b2) { fs.copyFileSync(src, dst); synced.push(dstName); }
+          }
+        } catch {}
+      }
+      const restart = synced.includes('dashboard-v3.mjs');
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ ok: true, before, after, changed, synced, restart, dirty, out: (pull.out || '').trim().slice(-500) }));
+      if (restart) {
+        const nodeExe = String(process.execPath || 'node').replace(/'/g, "''");
+        const scriptArg = '"' + String(SCRIPT_PATH) + '"';
+        const logDir = path.dirname(SCRIPT_PATH);
+        const updLog = path.join(logDir, 'update.log');
+        const updRLog = path.join(logDir, 'update-restart.log');
+        const ps = "Start-Sleep -Milliseconds 1500; " +
+          "$c=Get-NetTCPConnection -LocalPort 8095 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if($c){ Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue }; " +
+          "Start-Sleep -Milliseconds 500; Start-Process -FilePath '" + nodeExe + "' -ArgumentList '" + scriptArg.replace(/'/g, "''") + "' -WindowStyle Hidden";
+        try {
+          fs.appendFileSync(updLog, '[' + new Date().toISOString() + '] restart requested (after ' + before + ' -> ' + after + ')\n');
+          const ps2 = ps + ' *>> "' + updRLog + '"';
+          const ch = spawn('cmd.exe', ['/c', 'start', '', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps2], { windowsHide: true, detached: true, stdio: 'ignore' });
+          ch.on('error', (e) => { try { fs.appendFileSync(updLog, 'spawn error: ' + e.message + '\n'); } catch {} });
+          ch.unref();
+        } catch (e) { try { fs.appendFileSync(updLog, 'exception: ' + e.message + '\n'); } catch {} }
+      }
+    })();
+    return;
+  }
+  if (req.url === '/api/optimize' || req.url.startsWith('/api/optimize?')) {
+    const OPT = resolveRepoTool('optimize.mjs');
+    if (!OPT) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '当前面板没有 tools/optimize.mjs（一键部署版不带该工具，仅源码仓库可用）' })); return; }
     const p = spawn(process.execPath, [OPT, '--port', '8083', '--json'], { windowsHide: true });
     let out = '';
     p.stdout.on('data', (c) => { out += c.toString('utf8'); });
@@ -840,7 +1130,7 @@ const server = http.createServer(async (req, res) => {
       let j = null;
       try { const lines = out.trim().split('\n'); j = JSON.parse(lines[lines.length - 1]); } catch {}
       let active = '';
-      try { active = fs.readFileSync('D:\\HarnessWork\\kvmem\\.preset-active', 'utf8').trim(); } catch {}
+      try { active = fs.readFileSync(kvPath('.preset-active'), 'utf8').trim(); } catch {}
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       if (j) res.end(JSON.stringify({ ok: true, report: j, active }));
       else res.end(JSON.stringify({ ok: false, code, out: out.slice(-600) }));
@@ -848,39 +1138,41 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/api/bench' || req.url.startsWith('/api/bench?')) {
-    const BFE_BENCH = process.env.BFE_BENCH || 'D:\\dsh_work\\solo\\comfyui_researcher\\tools\\bench_fair.py';
-    const out = process.env.BFE_BENCH_OUT || 'D:\\dsh_work\\solo\\comfyui_researcher\\bench\\fair\\dashboard-last.json';
-    const p = spawn(BFE_PY, [BFE_BENCH, '--url', API, '--tag', 'dashboard-4090', '--rounds', '5', '--warmup', '2', '--max-tokens', '100', '--out', out], { windowsHide: true });
+    if (!fs.existsSync(BF_BENCH)) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '找不到 4090 公平测速脚本: ' + BF_BENCH })); return; }
+    try { fs.mkdirSync(path.dirname(BF_BENCH_OUT), { recursive: true }); } catch {}
+    const p = spawn(BFE_PY, [BF_BENCH, '--url', API, '--tag', 'dashboard-4090', '--rounds', '5', '--warmup', '2', '--max-tokens', '100', '--out', BF_BENCH_OUT], { windowsHide: true });
     let so = '';
     p.stdout.on('data', (c) => { so += c.toString('utf8'); });
     p.stderr.on('data', (c) => { so += c.toString('utf8'); });
+    p.on('error', (e) => { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: String(e.message || e) })); });
     p.on('close', (code) => {
       let j = null;
-      try { j = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {}
+      try { j = JSON.parse(fs.readFileSync(BF_BENCH_OUT, 'utf8')); } catch {}
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       if (j && j.summary) {
         const rows = (j.rows || []).filter((x) => x.ok && typeof x.decode_tps === 'number').map((x) => x.decode_tps.toFixed(1));
-        res.end(JSON.stringify({ ok: true, median: j.summary.median, mean: j.summary.mean, runs: rows, n: j.summary.n }));
+        res.end(JSON.stringify({ ok: true, median: j.summary.median, mean: j.summary.mean, n: j.summary.n, runs: rows.map((v) => ({ tok_s: Number(v) })) }));
       } else {
         res.end(JSON.stringify({ ok: false, code, out: so.slice(-600) }));
       }
     });
     return;
   }
+
   if (req.url === '/api/mode' || req.url.startsWith('/api/mode?')) {
-    let engineMode = 'kvmem';
-    try { engineMode = ((fs.readFileSync('D:\\HarnessWork\\kvmem\\.engine-mode', 'utf8') || 'kvmem').trim().toLowerCase()); } catch {}
-    if (engineMode === 'native') {
-      if (req.method === 'POST') { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, mode: 'native', error: 'native poly.15 mode: defer-rank switch is not available' })); return; }
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ mode: 'native', deferRank: null })); return;
+    const engineMode = readEngineMode();
+    if (engineMode !== 'kvmem') {
+      const unavailable = { available: false, mode: 'unavailable', deferRank: null, engineMode, note: '极速/稳准（defer-rank）仅 KVMem 模式可用；当前模式 ' + engineMode };
+      if (req.method === 'POST') { res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(Object.assign({ ok: false, error: unavailable.note }, unavailable))); return; }
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(unavailable)); return;
     }
-    const LAUNCHER = 'D:\\HarnessWork\\kvmem\\start-kvmem-8083.ps1';
+    const LAUNCHER = kvPath('start-kvmem-8083.ps1');
     const readMode = () => {
       try {
         const s = fs.readFileSync(LAUNCHER, 'utf8');
         const m = s.match(/--defer-rank',\s*'(\d+)'/);
         const n = m ? Number(m[1]) : null;
-        return { deferRank: n, mode: n === 2 ? 'speed' : (n === 4 ? 'quality' : 'custom') };
+        return { available: true, deferRank: n, mode: n === 2 ? 'speed' : (n === 4 ? 'quality' : 'custom') };
       } catch (e) { return { deferRank: null, mode: 'unknown', error: e.message }; }
     };
     if (req.method === 'POST') {
@@ -931,15 +1223,15 @@ const server = http.createServer(async (req, res) => {
       p.on('close', () => { steps.push(label + ' → ' + (out.trim() || 'ok')); resolve(); });
       p.on('error', (e) => { steps.push(label + ' → ' + e.message); resolve(); });
     });
-    await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & 'D:\\HarnessWork\\dafeiyu2\\workbench\\workbench.ps1' -Cmd start"], '大肥鱼服务');
-    await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='SilentlyContinue'; $ProgressPreference='SilentlyContinue'; & 'D:\\HarnessWork\\live-room\\tools\\watchdog.ps1' 2>$null; '直播台/语音已检查'"], '直播台/语音');
+    await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & '" + path.join(DAYU_ROOT, 'dafeiyu2', 'workbench', 'workbench.ps1') + "' -Cmd start"], '大肥鱼服务');
+    await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='SilentlyContinue'; $ProgressPreference='SilentlyContinue'; & '" + path.join(DAYU_ROOT, 'live-room', 'tools', 'watchdog.ps1') + "' 2>$null; '直播台/语音已检查'"], '直播台/语音');
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ ok: true, steps }));
     return;
   }
   if (req.url.startsWith('/api/dayu/open')) {
     try {
-      spawn('cmd.exe', ['/c', 'start', '', 'D:\\HarnessWork\\dafeiyu2\\workbench\\启动工作台.bat'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+      spawn('cmd.exe', ['/c', 'start', '', path.join(DAYU_ROOT, 'dafeiyu2', 'workbench', '启动工作台.bat')], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: true }));
     } catch (e) {
@@ -999,7 +1291,9 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     try {
-      const ps = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'D:\\HarnessWork\\kvmem\\switch-model.ps1', '-Model', id], {
+      const SW = kvPath('switch-model.ps1');
+      if (!fs.existsSync(SW)) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ ok: false, error: '当前安装没有 switch-model.ps1（部署版切换模型请重新运行 Setup）' })); return; }
+      const ps = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', SW, '-Model', id], {
         detached: true, stdio: 'ignore', windowsHide: true,
       });
       ps.unref();
@@ -1042,6 +1336,17 @@ const server = http.createServer(async (req, res) => {
     }
     return;
   }
+  if (req.url.startsWith('/splash')) {
+    try {
+      const page = fs.readFileSync(new URL('./splash.html', import.meta.url));
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(page);
+    } catch (e) {
+      res.writeHead(302, { location: '/' });
+      res.end();
+    }
+    return;
+  }
   if (req.url.startsWith('/chat')) {
     try {
       const page = fs.readFileSync(CHAT_HTML);
@@ -1057,4 +1362,4 @@ const server = http.createServer(async (req, res) => {
   res.end(PAGE);
 });
 
-server.listen(PORT, HOST, () => console.log('KVMem monitor v3 -> http://' + HOST + ':' + PORT + '/'));
+server.listen(PORT, HOST, () => console.log('BigFatFish 4090 monitor v3 -> http://' + HOST + ':' + PORT + '/'));

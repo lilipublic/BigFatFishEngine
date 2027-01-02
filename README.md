@@ -19,7 +19,7 @@
 
 </div>
 
-> **版本：v1.6.174** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
+> **版本：v1.6.175** · **版本迭代说明 → [docs/ITERATIONS.md](docs/ITERATIONS.md)** · 更新点见 [CHANGELOG.md](CHANGELOG.md) · 声明核对见 [docs/VERIFICATION.md](docs/VERIFICATION.md) · 上库门禁 `node tools/upload_gate.mjs`（[AGENTS §3.3](AGENTS.md)）
 
 > 📌 **2026-12-30 最新口径**：128K 中位 **84**（最高 **93 tokens/s**）· 256K 69.7 · 512K **67** · 1M **57**（legacy）。旧 74.4 / 66.4 / 57.4 为 12-27 记录（docs/benchmarks.md §117）；新口径来源：用户 2026-12-30 更正，原始 JSON 待补录。
 
@@ -42,6 +42,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.6.175** | 2027-01-02 17:46 | **4090 面板换新：dashboard-v3-4090.mjs（2060 v1.6.174 面板基线 + 4090 模块）；旧 dashboard-v3.mjs 删除** | dashboard/dashboard-v3-4090.mjs · dashboard/open-dashboard-4090.ps1 · docs/DASHBOARD-STANDARD.md · README.md | 8097 临时实例 API smoke 全 200；无头 Edge 截图 524,288 / 5 引擎 / 467 tok/s；upload_gate PASS |
 | **v1.6.174** | 2027-01-01 22:01 | **docs/2060-ENGINE-FEATURES.md 增补「选型原则（2027-01-01 实测汇总）」：KVMem+X 最能充分利用硬件；MoE→KVMem+PolyStrata、dense→KVMem+ninfer；不用过度压精度换速度；量化类实验（UD3.5/engram/SM75_PERF/poly19 exe）均未超基线 81.45** | docs/2060-ENGINE-FEATURES.md | —（文档） |
 | **v1.6.173** | 2027-01-01 14:00 | **4090 256K 最快仍是 seppia v0.7.0（c4 中位 393.7 tok/s）；查清 0.8.6/0.9.0 更慢原因（moe_mma=OFF / 专家槽只剩 106）；seppia070.json → 512K c4 配置** | configs/rtx4090-24gb/seppia070.json · docs/BENCH-4090.md | 256K 套件 c4 393.7；upload_gate PASS |
 | **v1.6.172** | 2027-01-01 13:23 | **修「重跑一键部署仍是旧面板代码」：open-panel 发现旧面板在跑先停掉再起新面板（确保加载新 dashboard；旧 ENOENT bug 不再复现）** | deploy/open-panel-2060.ps1 | 临时 InstallDir + PanelPort 8099 实测：第二次运行会换新 PID、/api/status 200；upload_gate PASS |
@@ -77,9 +78,9 @@
 
 > ⚠️ **两个面板别搞混**：本机 8095 跑的是 **dashboard-v3**（完整版，v1.6.79 起「引擎 N/3」可选引擎，数据来自 8083 /metrics）。仓库里的 **`dashboard/panel.mjs`（便携面板 v1.6.17，12-20 的极简旧版）** 是另一份页面（单文件、只看状态/跑 m400，**不是**本机 8095 那个）——看到「便携面板 v1.6.17」就说明开的是旧版。两者默认端口都是 8095，别同时开。
 >
-> 🧭 **2060 的本机版是 `dashboard/dashboard-v3-2060.mjs`**（线上 `D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs`）：3 引擎列表+优/劣、4 个档位按钮、大肥鱼工作台 `BFE_DAYU=1` 才显示。`dashboard-v3.mjs` 现在是 **4090 特供**。修改前先读 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)（按机型定制版统一标准：归属 / 规则 / 自检表 / 发版）。
+> 🧭 **2060 的本机版是 `dashboard/dashboard-v3-2060.mjs`**（线上 `D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs`）：3 引擎列表+优/劣、4 个档位按钮、大肥鱼工作台 `BFE_DAYU=1` 才显示。**4090 特供** 是 `dashboard/dashboard-v3-4090.mjs`（v1.6.175 起以 2060 同款新面板为基线；旧 `dashboard-v3.mjs` 已删）。修改前先读 [docs/DASHBOARD-STANDARD.md](docs/DASHBOARD-STANDARD.md)（按机型定制版统一标准：归属 / 规则 / 自检表 / 发版）。
 
-> 🟢 **4090 特供版（v1.6.98 · 按 docs/DASHBOARD-STANDARD.md 统一标准）**：本面板专给 4090 —— 引擎 5 选 1 列表（`引擎 N/5 ▾：label`；点开每项写 优 / 劣 实测数字 + `← 当前`，输入编号才切；★ = `best: true` 的 **seppia070 = 4090 最优解**：seppia v0.7.0 · 1M ctx · DFlash2-only · fp8 KV · vision，公平对决 n=15 中位 429.8 / mean 546.9）。其它 4 个：seppia、seppia_run40、seppia082、strata（优/劣 见列表 + docs/DASHBOARD-STANDARD.md §4）。切换/启停走 `bfe_engine.py use|stop`，跑分走 `tools/bench_fair.py`；2060 的引擎与「一键优化·极速稳准档·预设」已隐藏。无 /metrics 时回退 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 加 `D:\seppia\models`；`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。启动：`cd /d D:\BigFatFishEngine\dashboard && set "BFE_WLOG=D:\seppia070\run.log" && node dashboard-v3.mjs`（8095）。※ 速度大数字门槛 ≥50 token（bench 的 100-token 回答计入）；1M needle 压测后 0.7.0 会掉速（~430→~260），重启引擎即恢复（实测 412.8）。
+> 🟢 **4090 特供版（v1.6.175 起 = `dashboard/dashboard-v3-4090.mjs`，2060 v1.6.174 面板基线 + 4090 模块）**：本面板专给 4090 —— 引擎 5 选 1 列表（`引擎 N/5 ▾：label`；点开每项写 优 / 劣 实测数字 + `← 当前`，输入编号才切；★ = `best: true` 的 **seppia070 = 4090 最优解**：seppia v0.7.0 · 512K ctx · hybrid DFlash2 · fp8 KV · vision，4090 256K 最快 c4（256K 套件中位 393.7；旧 1M 口径 n=15 中位 429.8 / mean 546.9 已取代））。其它 4 个：seppia、seppia_run40、seppia082、strata（优/劣 见列表 + docs/DASHBOARD-STANDARD.md §4）。切换/启停走 `bfe_engine.py use|stop`，跑分走 `tools/bench_fair.py`；2060 的引擎与「一键优化·极速稳准档·预设」已隐藏。无 /metrics 时回退 `/v1/stats` + `/v1/logs`；`MODEL_ROOTS` 加 `D:\seppia\models`；`BFE_API` / `BFE_WLOG` / `BFE_MODEL_ROOTS` 可覆盖。启动：`node dashboard/dashboard-v3-4090.mjs`（8095；`BFE_API` 默认 `http://127.0.0.1:8080`）。※ 速度大数字门槛 ≥50 token（bench 的 100-token 回答计入）；1M needle 压测后 0.7.0 会掉速（~430→~260），重启引擎即恢复（实测 412.8）。
 
 **部署完看不到页面？** 现在仓库自带一个便携面板，一键就能打开：
 
@@ -88,7 +89,7 @@
 3. 不想建快捷方式也行：直接双击 `dashboard\一键打开面板.cmd`
 
 面板显示：**引擎状态 / 模型 / 上下文上限 / m400 解码速度（点按钮跑 3×400）/ 网关接入参数**。
-- **完整版面板**（`dashboard/dashboard-v3.mjs`，就是本机 8095 在跑的那个，吃 8083 的 `/metrics`；**4090 适配版**：无 /metrics 时自动回退 `/v1/stats` + `/v1/logs`）：解码速度曲线 / 专家缓存命中 / 显存 / 上下文 / 最近请求 / 引擎参数 / 看门狗日志（路径按作者机器写的，需要 `D:\HarnessWork\kvmem\...`）
+- **完整版面板**：`dashboard/dashboard-v3-2060.mjs`（2060 本机 8095 在跑的那个，吃 8083 的 `/metrics`）+ **4090 专用版 `dashboard/dashboard-v3-4090.mjs`**（v1.6.175 起，2060 v1.6.174 面板基线 + 4090 模块；无 /metrics 时自动回退 `/v1/stats` + `/v1/logs`）：解码速度曲线 / 专家缓存命中 / 显存 / 上下文 / 最近请求 / 引擎参数 / 看门狗日志（路径按作者机器写的，需要 `D:\HarnessWork\kvmem\...`）
 - 仓库自带的**便携版**（`dashboard/panel.mjs`，单文件 node，无外部依赖），**不依赖** `D:\HarnessWork\kvmem` 作者路径
 - 改端口/API：环境变量 `BFE_PORT`（默认 8095）、`BFE_API`（默认 `http://127.0.0.1:8083`）、`BFE_NODE`（node 路径）
 - 前提：引擎已按 docs/QUICKSTART.md 起在 8083（面板本身不启动引擎）

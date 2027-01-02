@@ -12,11 +12,11 @@
 | 机型 | 仓库文件 | 本机 8095 跑的 |
 |---|---|---|
 | RTX 2060 6GB | `dashboard/dashboard-v3-2060.mjs` | `D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs`（2060 版） |
-| RTX 4090 24GB | `dashboard/dashboard-v3.mjs`（4090 特供，历史名） | 4090 会话自己的 8095 |
+| RTX 4090 24GB | `dashboard/dashboard-v3-4090.mjs`（4090 特供，v1.6.175 起） | 4090 会话自己的 8095 |
 | 其它 / 新机型 | 新建 `dashboard/dashboard-v3-<机型>.mjs` | — |
 | 旧便携面板 `dashboard/panel.mjs` | v1.6.17 旧极简；**不再作为推荐入口** | — |
 
-- 4090 版文件名没带 4090 是历史原因（v1.6.88/89 拿走了 `dashboard-v3.mjs`）；**别把它当公共 core 去改**。2060 的改动只进 `dashboard-v3-2060.mjs`。
+- 4090 版 v1.6.175 起叫 `dashboard/dashboard-v3-4090.mjs`（以 2060 v1.6.174 面板为基线 + 4090 模块）；旧 `dashboard-v3.mjs`（v1.6.88/89–1.6.174 的 4090 特供历史名）已删除。**别把它当公共 core 去改**。2060 的改动只进 `dashboard-v3-2060.mjs`。
 - 改公共 bug（两边都有的）：**两个文件都改 + 同一次提交**。只改一边 → CHANGELOG 写明「只 2060」或「只 4090」。
 - 改完要同时更新本机线上文件（2060：`D:\HarnessWork\kvmem\monitor\dashboard-v3.mjs`），保证 repo = 线上。
 
@@ -24,7 +24,7 @@
 
 1. `git fetch origin --tags`；`git log -5 --oneline`；看 `VERSION`、CHANGELOG 顶部三节。
    - 别的会话可能刚推了同号（2026-12-22 撞过 1.6.81/82、84、88/89）→ **用下一个号**；被抢号就 rebase 后重做。
-2. 确认机型 & 文件名（§1）。**2060 不要改 `dashboard-v3.mjs`。**
+2. 确认机型 & 文件名（§1）。**2060 只改 `dashboard-v3-2060.mjs`，4090 只改 `dashboard-v3-4090.mjs`。**
 3. 读 §4 本机型档案 —— 新加按钮/标签的数字要跟它一致（实测数字，不许编）。
 
 ## 3. 必须遵守的界面规则
@@ -72,9 +72,9 @@
 - 可选块：大肥鱼工作台 → 仅 `BFE_DAYU=1` 显示（本机启动 8095 时要带；别人默认看不到）
 - 端口：`PORT`（默认 8095）；改完重启 8095。
 
-### RTX 4090 24GB（v1.6.98）
+### RTX 4090 24GB（v1.6.175）
 
-- 文件：`dashboard/dashboard-v3.mjs`（4090 特供，线上 8095）。引擎 = 4090 引擎模块（`configs/rtx4090-24gb` 的 5 个 json + `tools/bfe_engine.py`）；`/api/engine-mode` 的 engines 来自配置的 engine/label/context/vision/pro/con/best。`pro`/`con` = 列表里的优/劣 文案（带实测数字）。
+- 文件：`dashboard/dashboard-v3-4090.mjs`（4090 特供，线上 8095；v1.6.175 起 = 2060 v1.6.174 面板基线 + 4090 模块）。引擎 = 4090 引擎模块（`configs/rtx4090-24gb` 的 5 个 json + `tools/bfe_engine.py`）；`/api/engine-mode` 的 engines 来自配置的 engine/label/context/vision/pro/con/best。`pro`/`con` = 列表里的优/劣 文案（带实测数字）。
 - 引擎（5 个，`引擎 N/5 ▾：名字` 列表选择，输入编号才切；★ = `best: true` 的 4090 最优解 seppia070，排第一、当前）：
   - **seppia070 ★** — 优：4090 最快（公平对决 n=15 中位 429.8 / mean 546.9 / 峰 883.8）；1M ctx + vision。劣：1M 长上下文压测后掉速 ~430→~260，重启即回（quick 412.8）
   - **seppia082** — 优：上游最新 v0.8.2，1M int8 KV（同题 377.3 中位 / 487.0 平均；横评 404.5 / 493.5）。劣：无 vision；1M 时 37/40 层 MoE host-backed（15.03 GiB pinned）→ 比 seppia070 慢 6–11%
@@ -82,7 +82,7 @@
   - **seppia_run40** — 优：524,288 ctx 最快（411.3 中位 / 492.2 平均，Q4_TREE，chunk 8192）。劣：不能 1M（524,288 就 OOM）、无 vision
   - **strata** — 优：PolyStrata 原生 1M + vision（DFlash2，q8_0 KV，hc-fp8）。劣：最慢（调优后中位 283.8）
 - 没有档位按钮：4090 不按上下文档位切；`/api/mode` 的 speed/quality 是 2060 的，4090 上隐藏。
-- 当前生产：seppia070（ctx 1048576，kv fp8，drafter dflash2，vision on）。`/metrics` 404 → 回退 `/v1/stats` + `/v1/logs`（statsAsMetrics）；`BFE_API`、`BFE_WLOG=D:\seppia070\run.log`、`BFE_DAYU=1`（工作台）等 env 可覆盖。
+- 当前生产：seppia070（512K ctx，hybrid DFlash2，fp8 KV，draft int8 T12，min-conf 0.7，prefill-chunk 2048，vision on；256K 套件中位 393.7）。`/metrics` 404 → 回退 `/v1/stats` + `/v1/logs`（statsAsMetrics）；`BFE_API`（默认 `http://127.0.0.1:8080`）、`BFE_WLOG=D:\seppia\logs\serve.err`、`BFE_HOME`/`BFE_CFG_DIR`（默认仓库 `configs/rtx4090-24gb`）、`BFE_DAYU=1`（工作台）等 env 可覆盖。
 - 详见 `docs/BENCH-4090.md`、`configs/rtx4090-24gb/README.md`。
 
 ## 5. 改完自检表（全过才算完，缺一项不上库）
@@ -93,7 +93,7 @@
 - [ ] API smoke 200：`/api/status`、`/api/engine-mode`、`/api/mode`、`/api/dayu`（带 env → 正常；临时 `PORT=8097` 无 env 的实例 → `disabled:true`）
 - [ ] `/api/engine-mode` 的 mode 正确、与 `.engine-mode` 文件一致（当前 native）
 - [ ] 8083 状态没被自检改掉：`/health` loaded=true 且 max_context 与自检前一样（现在 131072）
-- [ ] 目视/截图：引擎 N/3、4 个档位按钮、工作台按 env 显隐
+- [ ] 目视/截图：引擎 N/3（4090：N/5）、4 个档位按钮（4090 无）、工作台按 env 显隐
 - [ ] `/chat` 200（chat.html 在 repo dashboard/ 下、相对路径读取）；`/api/models` 200
 - [ ] 有实测数字 → `docs/benchmarks.md` 新 §（编号递增）
 

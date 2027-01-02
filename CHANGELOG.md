@@ -1,5 +1,14 @@
 # 更新日志
 
+## v1.6.175 — 2027-01-02 17:46
+
+### 4090 面板换新：`dashboard/dashboard-v3-4090.mjs`（以 2060 v1.6.174 面板为基线做 4090 定制），旧 `dashboard/dashboard-v3.mjs` 退役删除
+- 用户 m25011：「把我们大肥鱼引擎的最新的控制面板拉下来，做1个4090的定制款上传上去。你原来的版本呢有问题，那个版本就不要了。」
+- 新 `dashboard/dashboard-v3-4090.mjs` = 2060 最新面板（引擎选择列表 / 一键更新 / 看门狗 / 请求表 / 曲线 / 跑分按钮等）为底 + 4090 模块（`tools/bfe_engine.py` 5 引擎列表、无档位按钮、无 2060 的 `/api/mode` 极速稳准；`/api/optimize`、`/api/update` 返回 4090 停用；`/metrics` 缺失回退 `/v1/stats` + `/v1/logs`；默认 `configs/rtx4090-24gb` 相对仓库路径）。
+- 旧 `dashboard/dashboard-v3.mjs` 删除；`dashboard/open-dashboard-4090.ps1` 改起 `dashboard-v3-4090.mjs`；`docs/DASHBOARD-STANDARD.md` 归属表 / §4 4090 档案、`README.md` 同步。
+- 实测（8097 临时端口，8080 仍是 seppia 0.7.0 c4 524288）：`node --check` PASS；`/api/status` 200 up=true mode=seppia070；`/api/engine-mode` 5 引擎（seppia070 ★）；`/api/presets` 200；`/api/mode` 4090 unavailable；`/api/update` `/api/optimize` 4090 停用；`/api/models` 200；`/chat` 200；无头 Edge 截图：运行中、524,288 tokens、5 引擎选择、435–467 tok/s 实时、专家缓存 100%、显存 22,197 / 24,564 MiB。
+- upload_gate PASS。
+
 ## v1.6.174 — 2027-01-01 22:01
 
 ### docs/2060-ENGINE-FEATURES.md 增补「选型原则」：KVMem+X 是最能充分利用硬件的方案
